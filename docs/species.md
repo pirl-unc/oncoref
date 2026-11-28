@@ -56,9 +56,11 @@ views. Imports do not load matrices or fetch assets.
 
 The existing `for_species(...)` helper and registry IDs remain available for
 dynamic callers, CLI input and serialized provenance. Historical flat human APIs,
-`oncoref.hpa` and `oncoref.hpa_cancer` continue to work. The mouse registry entry
-has an explicit `oncoref.mouse` module with a pinned Ensembl 115 GRCm39 host reference
-(`mouse.references.registered_references()`), a sparse P1A evidence seed and no human fallback.
+`oncoref.hpa` and `oncoref.hpa_cancer` continue to work. `oncoref.mouse` exposes a
+pinned Ensembl 115 `GRCm39` host reference (`mouse.references.registered_references()`),
+a genome-wide multi-assay target catalog (`mouse.target_selection()`: `21,433` PEGs,
+`8` *in vivo* CTAs, `30` CA only, `303` RA only), curated `P1A` (`Trap1a`) somatic
+counterevidence, and zero human fallback.
 
 The direct species methods `cta_candidates()`, `cta_evidence()`,
 `cta_gene_ids(reference=...)`, and `cta_snapshot()` expose a common evidence
@@ -135,12 +137,13 @@ Exact protein identity also cannot establish individual isoform abundance.
 Native counts, CPM, ERCC-normalized counts, FPKM, TPM, pseudo-TPM and iBAQ retain
 their unit labels; transformations never turn a proxy into a measured quantity.
 
-## Staged canine support
+## Staged canine support (1.9.0 foundation)
 
-Version 1.9.0 supplies species collections, source/measurement contracts and join
-validation. Canine source manifests, offline hash verification and native-unit
-readers follow in separate versioned changes. No canine CTA admission or target
-selection follows from registering references or expression sources.
+Version 1.9.0 established species collections, source/measurement contracts and join
+validation without inferring CTA membership from raw source registration alone. Full
+genome-wide canine (`20,082` `CanFam3.1` PEGs, `118` CTAs) and murine (`21,433`
+`GRCm39` PEGs, `8` *in vivo* CTAs) multi-assay screening builds on top of these
+contracts in [Cross-species target selection and comparative host contexts](#cross-species-target-selection-and-comparative-host-contexts).
 
 ## Pinned canine references (1.9.1)
 

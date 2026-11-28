@@ -52,3 +52,34 @@ def test_ca_only_adjudications_match_active_human_catalog():
     csag3 = ca_only_review.ca_only_functional_review("CSAG3").iloc[0]
     assert csag3["post_adjudication_classification"] == "Cancer Antigen only"
     assert csag3["functional_class"] == "sub_10x_ctx_cancer_germline_paralog"
+
+    # Zero empty string columns for tumor cancer codes & reproductive context, and exact 9-mer parity
+    assert df["tumor_top_cancer_code"].astype(str).str.len().gt(0).all()
+    assert df["qualifying_cancer_codes"].astype(str).str.len().gt(0).all()
+    assert df["reproductive_top_context"].astype(str).str.len().gt(0).all()
+    for col in (
+        "uniprot_accession",
+        "reproductive_top_context",
+        "tumor_top_cancer_code",
+        "qualifying_cancer_codes",
+        "hpa_v25_top_cell_ncpm",
+        "home_panel_735_highlight",
+    ):
+        assert df[col].isna().sum() == 0, col
+
+    non_unsafe = df[df["post_adjudication_classification"].ne("Unsafe")]
+    for r in non_unsafe.itertuples(index=False):
+        assert int(r.exact_unique_9mers) == int(cat.loc[r.entity_id, "exact_unique_9mers"]), (
+            r.protein_group_label
+        )
+        assert int(r.safe_2mm_9mers) == int(cat.loc[r.entity_id, "safe_2mm_9mers"]), (
+            r.protein_group_label
+        )
+
+    from pathlib import Path
+
+    audit_md = (
+        Path(__file__).resolve().parents[1]
+        / "docs/audits/ca-only-functional-review-20261127/index.md"
+    ).read_text(encoding="utf-8")
+    assert "``" not in audit_md

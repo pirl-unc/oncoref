@@ -561,9 +561,10 @@ python -m oncoref.curation fetch --include-tumors
 # 2. Rebuild the full curation graph (catalog, host exposure, figures, reports, whitepaper)
 python -m oncoref.curation build
 
-# 3. Verify every tracked implementation file, catalog table, and whitepaper artifact byte-for-byte
+# 3. Verify every tracked implementation file, catalog table, whitepaper, and preprint artifact byte-for-byte
 python -m oncoref.curation check
 python scripts/render_antigen_whitepaper.py --check
+python scripts/build_antigen_preprint.py --check
 ```
 
 ### Limitations
@@ -575,6 +576,8 @@ Cross-cohort tumor matrices come from distinct studies and processing pipelines;
 | Resource | Contents |
 |---|---|
 | [Interactive antigen explorer](antigen-explorer.html) | Multi-species interactive browser across human, dog, and mouse with physiological sex presets, ectopic/replication toggles, and CSV export |
+| [Antigen preprint (`preprint/index.md` & PDF)](preprint/index.md) | Standalone manuscript unifying multi-species architecture, clinical `TCR-T` calibration, the 66-protein `CA only` review, and 24 surface-ectodomain `CAR-T`/`ADC`/`RLT` candidates ([surface topology CSV](preprint/tables/candidate-surface-topology.csv)) |
+| [66-protein `CA only` functional review](audits/ca-only-functional-review-20261127/index.md) | Primary-literature molecular biology and adult human micro-niche resolution across all 66 baseline `CA only` proteins (`7 → Unsafe`, `6 → Other:Review`, `53` retained) |
 | [Multi-species antigen whitepaper](species-antigen-whitepaper.md) | Full human (`9606`), canine (`9615`), and murine (`10090`) parameterization, *in vivo* cohorts, *in vitro* cell-line references, and ortholog ledgers |
 | [Summary figures and distributions](audits/target-selection-20261110/rebuild/summary.md) | Threshold heatmaps, scale distributions, rare-cell plots, and stage breakdowns |
 | [Classification rules](target-selection.md) · [Build guide](curation.md) | Policy contract, CLI commands, and reproducible build instructions |

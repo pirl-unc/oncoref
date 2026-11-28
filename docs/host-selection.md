@@ -46,7 +46,8 @@ from oncoref import antigen_sets, host_context
 from oncoref.host_context import HostContext, SEX_RESTRICTION_CODES
 
 dog_compartments = host_context.compartments("dog")
-host_preset = HostContext.for_host("female-patient", lactating=True, species="dog")
+female_dog_host = HostContext.for_host(sex="female", absent=("ovary", "uterus"), species="dog")
+legacy_preset = HostContext.for_host("female-patient", lactating=True, species="dog")
 
 # Illustrative declarations, not a patient recommendation.
 host = HostContext(
@@ -110,9 +111,7 @@ every annotated isoform. Negative staining does not erase rare-cell signals.
 
 ## Mammary and developmental scope
 
-The milk-program rule labels a sample `secretory_signature` when at least three of
-LALBA, CSN1S1, CSN2 and CSN3 reach 100 TPM. Complete panels below that rule are
-`no_high_secretory_signature`; missing markers are `unknown`. These are expression
+Two complementary milk-program thresholds separate lactation from baseline resting mammary tissue: for positive `RA` admission (`lactating_breast`), a biopsy is labeled high-output `secretory_signature` when at least three of `LALBA`, `CSN1S1`, `CSN2` and `CSN3` reach `100 TPM` (complete panels below that rule are `no_high_secretory_signature`; missing markers are `unknown`). Conversely, when building `resting_breast` host-exposure ceilings (`host_context`), any mammary biopsy—male or female—expressing at least three milk markers `≥5 TPM` with peak `≥15 TPM` is quarantined from `resting_breast` so sub-maximal peripartum lobules and ICU drug-induced male galactorrhea cannot masquerade as baseline resting breast. These remain expression
 inferences, **not provider-confirmed physiological states**. Legacy column names
 `lactating_breast` and `resting_breast` remain for compatibility. An unknown-state
 sample is applied to both states and prevents state-specific clearance.

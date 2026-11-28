@@ -16,6 +16,7 @@ nav:
       - Antigen whitepaper: antigen-whitepaper.md
       - Multi-species whitepaper: species-antigen-whitepaper.md
       - Classification rules: target-selection.md
+      - CA-only functional review: audits/ca-only-functional-review-20261127/index.md
       - Patient profiles & organ filters: target-filters.md
       - Patient-anatomy rules & limits: host-selection.md
       - Sequences & peptide subtraction: antigen-sequences.md
@@ -24,14 +25,9 @@ nav:
       - Summary figures: audits/target-selection-20261110/rebuild/summary.md
       - Normal RNA tissue coverage: audits/target-selection-20261110/rebuild/normal-rna/index.md
       - Donor-level rare-cell RNA: audits/normal-cell-atlas-20261110/rare-cell/index.md
-      - CA-only functional review: audits/ca-only-functional-review-20261127/index.md
-      - CTpedia comparison: ctpedia-filtering.md
   - Tissues & Safety:
       - Tissue injury tiers: tissue-tiers.md
       - Organ & cell hierarchy: tissue-hierarchy.md
-      - Normal tissue scopes: normal-tissue-scopes.md
-      - Tissue manageability: normal-tissue-manageability.md
-      - Patient-context gene filters: normal-tissue-gene-filters.md
   - Data, Species & API:
       - API guide: api.md
       - GTEx reference & deconvolution: gtex.md
@@ -41,4 +37,9 @@ nav:
       - SRA expression sources: sra-expression-integration.md
       - Reference gene identities: cta-gene-identities.md
       - Figures: figures.md
-      - Releases & archive: releases.md
+  - Releases & archive:
+      - Release history: releases.md
+      - CTpedia comparison (archive): ctpedia-filtering.md
+      - Normal tissue scopes (1.21 archive): normal-tissue-scopes.md
+      - Tissue manageability (1.21 archive): normal-tissue-manageability.md
+      - Patient-context gene filters (1.21 archive): normal-tissue-gene-filters.md

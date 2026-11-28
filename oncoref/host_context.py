@@ -130,25 +130,33 @@ class HostContext:
         cls,
         profile="all",
         *,
+        sex: str | None = None,
         pregnant: bool = False,
         lactating: bool = False,
         allow_tissues=(),
         protect_tissues=(),
         absent_tissues=(),
+        accept_loss=(),
+        protect=(),
+        absent=(),
         species="human",
         allow_incomplete_scope: bool = False,
         max_tpm: float = 8.0,
         max_ntpm: float = 8.0,
         negative_ihc_multiplier: float | None = None,
     ) -> HostContext | None:
-        """Build a species-aware ``HostContext`` from host profile and state choices (#790)."""
+        """Build a species-aware ``HostContext`` from host sex/profile and state choices (#790)."""
         return for_host(
             profile,
+            sex=sex,
             pregnant=pregnant,
             lactating=lactating,
             allow_tissues=allow_tissues,
             protect_tissues=protect_tissues,
             absent_tissues=absent_tissues,
+            accept_loss=accept_loss,
+            protect=protect,
+            absent=absent,
             species=species,
             allow_incomplete_scope=allow_incomplete_scope,
             max_tpm=max_tpm,
@@ -179,51 +187,118 @@ class HostContext:
 def for_host(
     profile="all",
     *,
+    sex: str | None = None,
     pregnant: bool = False,
     lactating: bool = False,
     allow_tissues=(),
     protect_tissues=(),
     absent_tissues=(),
+    accept_loss=(),
+    protect=(),
+    absent=(),
     species="human",
     allow_incomplete_scope: bool = False,
     max_tpm: float = 8.0,
     max_ntpm: float = 8.0,
     negative_ihc_multiplier: float | None = None,
 ) -> HostContext | None:
-    """Build a species-aware ``HostContext`` from profile/physiological arguments (#790).
+    """Build a species-aware ``HostContext`` from sex/profile and physiological arguments (#790).
 
-    Retains every anatomy and physiological-state assumption on ``HostContext.assumptions``.
+    Passing ``sex="female"`` or ``sex="male"`` automatically protects all non-pregnant,
+    non-lactating adult reproductive and resting mammary compartments of that sex in
+    ``species`` while marking opposite-sex compartments absent. Passing legacy
+    ``profile="female-patient" | "male-patient"`` marks opposite-sex compartments absent
+    without protecting same-sex reproductive tissue unless ``protect`` / ``protect_tissues``
+    is supplied.
+
     When ``pregnant=True``, protects ``("embryo", "placenta", <lactating_mammary>)``;
     because ``embryo`` carries ``scope_complete=False`` (no 1st–3rd trimester fetal
     organogenesis panel), ``assess()`` fails closed (0 eligible) unless
     ``allow_incomplete_scope=True`` is explicitly requested or ``embryo`` is omitted.
     """
     from .species import resolve_species
+    from .species_target_selection import anatomy_for_species
 
     if not isinstance(allow_incomplete_scope, bool):
         raise ValueError("allow_incomplete_scope must be a boolean")
+    if sex is not None and profile != "all":
+        raise ValueError("Use sex='female'|'male' or legacy profile, not both")
     resolved_species = resolve_species(species)
-    allow, protect, absent_override = (
-        normalize(values, species=resolved_species)
-        for values in (allow_tissues, protect_tissues, absent_tissues)
-    )
-    if (set(allow) & set(protect)) or (set(absent_override) & (set(allow) | set(protect))):
-        raise ValueError("Compartment choices conflict")
+    anat = anatomy_for_species(resolved_species)
+    allow_norm = normalize((*tuple(allow_tissues), *tuple(accept_loss)), species=resolved_species)
+    protect_norm = normalize((*tuple(protect_tissues), *tuple(protect)), species=resolved_species)
+    absent_norm = normalize((*tuple(absent_tissues), *tuple(absent)), species=resolved_species)
+    if (set(allow_norm) & set(protect_norm)) or (
+        set(absent_norm) & (set(allow_norm) | set(protect_norm))
+    ):
+        raise ValueError(
+            "Compartment choices conflict: a tissue cannot appear in more than one of protect, accept_loss, absent"
+        )
+
+    lactating_comp = anat.lactating_mammary_compartment
+    if sex is not None:
+        sex_norm = str(sex).strip().lower()
+        if sex_norm in {"f", "female", "xx"}:
+            sex_protected = set(anat.female_adult_protected_compartments)
+            sex_absent = set(anat.male_sex_compartments)
+            notes: list[str] = ["female-patient: explicit sex='female' adult organ protection"]
+        elif sex_norm in {"m", "male", "xy"}:
+            if pregnant or lactating:
+                raise ValueError(
+                    "pregnant=True and lactating=True are incompatible with sex='male'"
+                )
+            sex_protected = set(anat.male_adult_protected_compartments)
+            sex_absent = set(anat.female_sex_compartments)
+            if resolved_species.taxon_id == 10090:
+                sex_absent.add(anat.resting_mammary_compartment)
+            notes = ["male-patient: explicit sex='male' adult organ protection"]
+        else:
+            raise ValueError(f"sex must be 'female', 'male', or None; got {sex!r}")
+
+        allow_s, prot_s, abs_s = set(allow_norm), set(protect_norm), set(absent_norm)
+        eff_protect = (sex_protected | prot_s) - allow_s - abs_s
+        eff_absent = (sex_absent | abs_s) - allow_s - prot_s
+        eff_allow = set(allow_s)
+        if pregnant:
+            preg_comps = {"embryo", "placenta", lactating_comp} - allow_s - abs_s
+            eff_absent.difference_update(preg_comps)
+            eff_protect.update(preg_comps)
+        else:
+            eff_absent.update({"embryo", "placenta"} - eff_protect - eff_allow)
+        if lactating:
+            if lactating_comp not in abs_s and lactating_comp not in allow_s:
+                eff_absent.discard(lactating_comp)
+                eff_protect.add(lactating_comp)
+        elif not pregnant and lactating_comp not in eff_protect and lactating_comp not in eff_allow:
+            eff_absent.add(lactating_comp)
+        if allow_incomplete_scope:
+            notes.append(
+                "allow_incomplete_scope=True: waives sampled-scope completeness holds "
+                "(early-embryo atlases lack 1st-3rd trimester fetal organogenesis coverage)"
+            )
+        return HostContext(
+            absent=tuple(sorted(eff_absent)),
+            accept_loss=tuple(sorted(eff_allow)),
+            protect=tuple(sorted(eff_protect)),
+            assumptions=tuple(notes),
+            species=resolved_species.name,
+            max_tpm=max_tpm,
+            max_ntpm=max_ntpm,
+            negative_ihc_multiplier=negative_ihc_multiplier,
+            allow_incomplete_scope=allow_incomplete_scope,
+        )
+
     if profile == "core":
         raise ValueError(
             "core describes biological origin, not host protection; use explicit HostContext protection choices"
         )
     if profile not in {"all", "male-patient", "female-patient"}:
         raise ValueError("Unknown host profile")
-    if not any((profile != "all", pregnant, lactating, allow, protect, absent_override)):
+    if not any((profile != "all", pregnant, lactating, allow_norm, protect_norm, absent_norm)):
         return None
-    from .species_target_selection import anatomy_for_species
-
-    anat = anatomy_for_species(resolved_species)
     female_tract = anat.female_tract_compartments
     male_accessory = anat.male_accessory_compartments
-    lactating_comp = anat.lactating_mammary_compartment
-    absent, accepted, protected, notes = set(), set(), set(protect), []
+    absent_set, accepted, protected, notes = set(), set(), set(protect_norm), []
     if profile in {"male-patient", "female-patient"}:
         opposite = (
             (
@@ -234,17 +309,17 @@ def for_host(
             if profile == "male-patient"
             else (*male_accessory, "testis")
         )
-        absent.update(opposite)
+        absent_set.update(opposite)
         notes.append(
             f"{profile}: assumed anatomy; verify actual organs rather than inferring them from sex or chromosomes"
         )
         if not pregnant:
-            absent.update(("embryo", "placenta"))
+            absent_set.update(("embryo", "placenta"))
             notes.append(
                 "Assumes no current pregnancy; does not assess future pregnancy during persistent treatment"
             )
         if not lactating and not pregnant:
-            absent.add(lactating_comp)
+            absent_set.add(lactating_comp)
             notes.append(
                 "Assumes inactive milk-secretory state, not an absent breast; state inference has limited sampling"
             )
@@ -252,24 +327,24 @@ def for_host(
         notes.append("Custom context: only explicitly requested compartments protected")
     notes.append("Unspecified reproductive compartments are not protected by this screen")
     if pregnant:
-        absent.difference_update(("embryo", "placenta", lactating_comp))
+        absent_set.difference_update(("embryo", "placenta", lactating_comp))
         protected.update(("embryo", "placenta", lactating_comp))
     if lactating:
-        absent.discard(lactating_comp)
+        absent_set.discard(lactating_comp)
         protected.add(lactating_comp)
         accepted.discard(lactating_comp)
-    absent.difference_update((*allow, *protect))
-    accepted.difference_update((*protect, *absent_override))
-    absent.update(absent_override)
-    accepted.update(allow)
-    protected.difference_update((*allow, *absent_override))
+    absent_set.difference_update((*allow_norm, *protect_norm))
+    accepted.difference_update((*protect_norm, *absent_norm))
+    absent_set.update(absent_norm)
+    accepted.update(allow_norm)
+    protected.difference_update((*allow_norm, *absent_norm))
     if allow_incomplete_scope:
         notes.append(
             "allow_incomplete_scope=True: waives sampled-scope completeness holds (e.g. early-embryo "
             "atlases lack 1st-3rd trimester fetal organogenesis coverage)"
         )
     return HostContext(
-        absent=tuple(absent),
+        absent=tuple(absent_set),
         accept_loss=tuple(accepted),
         protect=tuple(protected),
         assumptions=tuple(notes),

@@ -67,7 +67,7 @@ remain on the documentation site. This keeps the published site within
 
 Resolve a default once, save the concrete version and checksum, and pass the concrete version when reproducing the analysis. Do not save the word `latest` as a scientific input identity.
 
-The [current CTA analysis](audits/cta-source-walkthrough-20261028/index.md) pins GTEx v11, HPA v23 normal panels, and the Tyser and Petropoulos snapshots. It does not pool v8, v10 and v11 as independent assays. Public loader defaults can advance without changing these saved choices. HPA nTPM and direct GTEx donor-median TPM remain separate evidence streams; a donor median is not a bound on every donor. The GTEx reader retains all 68 native contexts; the current whole-organ adapter uses 52 and explicitly reports the remaining microdissected/cultured contexts.
+The [current antigen catalog](antigen-whitepaper.md) (`oncoref.target-selection.2026-11-27.1`, evolving from the earlier [source walkthrough](audits/cta-source-walkthrough-20261028/index.md)) pins GTEx v11, HPA v23/v25.1 normal panels, and the Tyser and Petropoulos snapshots. It does not pool v8, v10 and v11 as independent assays. Public loader defaults can advance without changing these saved choices. HPA nTPM and direct GTEx donor-median/P95 TPM remain separate evidence streams; a donor median is not a bound on every donor. The GTEx reader retains all 68 native contexts; the current whole-organ adapter uses 52 and explicitly reports the remaining microdissected/cultured contexts.
 
 ## Registering another release
 

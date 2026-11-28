@@ -639,7 +639,82 @@ comparison plots and the downstream migration contract.
 
 ## CTA Antigens
 
-Use the current representative accessor when selecting a transcript for a CTA:
+The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-11-27.1`; see also the [Antigen preprint](preprint/index.md) and [Antigen whitepaper](antigen-whitepaper.md)) classifies **19,893** human Ensembl 115 protein-equivalence groups (**20,099** coding loci) into **322 CTA, 53 Cancer Antigen only, 146 Reproductive Antigen only, 1,116 Other and 18,256 Unsafe** (`521` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` PEGs, `118` CTAs) and murine (`21,433` `GRCm39` PEGs, `8` *in vivo* CTAs) catalogs.
+
+For everyday queries across human, dog, and mouse, start with `oncoref.antigens`:
+
+```python
+from oncoref import antigens
+
+antigens.summary()  # Cross-species overview (human, dog, mouse)
+female_safe_ctas = antigens.table("CTA", sex="female", ectopic_only=True)
+male_safe_ctas = antigens.table("CTA", sex="male")
+dog_ctas = antigens.table("CTA", species="dog", replicated_only=True)
+antigens.explain("PRAME", sex="female")
+antigens.funnel(species="human", sex="female")
+unique_9mers = antigens.subtract("MAGEA4", sex="female", max_mismatches=1, lengths=[9])
+```
+
+For lower-level catalog inspection, explicit `HostContext` organ-loss protection (`HostContext.for_host(sex=...)`), clinical `TCR-T` gold-standard calibration (`oncoref.tcr_trials`), the 66-protein `CA only` functional review (`oncoref.ca_only_review`), and provenance ledgers:
+
+```python
+from oncoref import (
+    antigen_sets,
+    assay_boundary_adjudications,
+    ca_only_review,
+    canine,
+    clinical_organ_clearance,
+    dog,
+    host_context,
+    human,
+    mouse,
+    normal_library_qc,
+    rare_cell_compartment_qc,
+    repeat_family_equivalence,
+    target_selection,
+    tcr_trials,
+)
+
+contract = target_selection.definition()
+counts = target_selection.metadata()["summary"]
+catalog = target_selection.results()
+changes = target_selection.results(changed_only=True)
+cancer_only_current = target_selection.results(category="Cancer Antigen only")
+ctag2 = target_selection.results("CTAG2")  # Exact protein label or member Ensembl ID.
+
+# Explicit HostContext builder (shared by antigens.table and CLI --sex)
+female_host = host_context.for_host(sex="female", absent=("ovary", "uterus"), species="human")
+dog_compartments = host_context.compartments("dog")
+
+# Disjoint 4-way physiological sex-restriction partition (222 CTA-M, 12 CTA-F, 40 CTA-MF, 48 CTA-P) & canine/murine catalogs
+cta_female_safe = antigen_sets.select("CTA-M").proteins()
+ra_female_only = antigen_sets.select("RA-F").proteins()
+pregnancy_only_ctas = antigen_sets.select("CTA-P").proteins()
+dog_ctas = dog.target_selection(category="CTA")
+mouse_ctas = mouse.target_selection(category="CTA")
+
+# Clinical TCR-T / ImmTAC gold-standard calibration (16 regimens) & 66-protein CA-only functional review
+tcr_benchmark = tcr_trials.gold_standard()
+ca_only_lit = ca_only_review.ca_only_functional_review()
+
+# Underlying assay-boundary, clinical-clearance & repeat-family ledgers
+bleed_deltas = normal_library_qc.multiplex_bleed_gene_deltas(only_applied=True)
+nuclear_qc = rare_cell_compartment_qc.nuclear_spillover_adjudications()
+clearances = clinical_organ_clearance.clearances_table()
+repeat_fams = repeat_family_equivalence.closed_homolog_families()
+near_self = assay_boundary_adjudications.candidate_near_self_1mm()
+```
+
+`antigens.table()`, `target_selection.results()`, `antigen_sets.proteins()`, and `sequence_bundle.target_selection_dispositions()` return pre-baked Cancer Antigen and Reproductive Antigen memberships, their intersection (`CTA`), mutually exclusive 4-way sex-restriction codes (`CTA-M`, `CTA-F`, `CTA-MF`, `CTA-P` and `RA-{M,F,MF,P}-only`), `tumor_activation_mode` (`"ectopic"`, `"ectopic_and_lineage_retained"`, `"lineage_retained"`), `tumor_support` (`"replicated"` vs. `"single_sample"`), structured isoform/epitope clinical clearances (`clinical_clearance_*`), closed homolog family sibling IDs (`closed_homolog_family_id`, `co_silenced_coding_sibling_ids`), and 1-mismatch Hamming near-self & tryptic-MS paralog metrics (`exact_unique_9mers`, `safe_2mm_9mers`, `unsafe_near_self_1mm_pct`, `unsafe_shared_tryptic_peptides`). Reproducible single-rule ablations against the frozen `2026-11-20.2` baseline remain available via `human.evaluate_integrated_catalog(...)` (`oncoref.human_screening_inputs`). `cta_literature.attestations()` preserves paper links and claim scope independently of category.
+
+Paper occurrences include `publication_claims` (exact source-table records) and
+`nomination_gene_ids` (the supported member loci). Background-only rows retain their
+paper links with `published_nomination=False`; the paper's overall topic does not
+promote every listed gene to a target nomination. `results()` includes deterministic `representative_transcripts` (across `human`, `dog`, and `mouse`), sequence hashes, tumor maximum, normal comparison maximum and its source contexts, patient support, reproductive measurements and paper references. Missing measurements stay missing.
+
+### Representative transcripts, literature registry, and curated findings
+
+Use `cta_representatives` when selecting pinned Ensembl 115 representative transcripts for historical CTA compatibility sets (for active catalogs across all three species, read `representative_transcripts` on `target_selection.results()` or `antigen_sets.sequences()`):
 
 ```python
 from oncoref import cta_representatives
@@ -737,7 +812,11 @@ The next selection replay includes these updates by default. The released
 classification and sequence APIs retain the published snapshot until a complete
 release rebuild. Ambiguous normal findings produce review holds, not Unsafe calls.
 
-The localization table covers all 602 released CTAs. Its facets distinguish secretion,
+### Historical & compatibility CTA snapshots (`1.0`–`1.36.0`)
+
+> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and [Surface & ectodomain topology](preprint/index.md#6-subcellular-localization-extracellular-domain-architecture-routing-ctas-across-tcr-t-car-t-adc-and-rlt).
+
+The `1.31.0` localization table covers the frozen 602-protein snapshot. Its facets distinguish secretion,
 extracellular detection, cell-surface / integral plasma-membrane annotations, and
 intracellular compartments. Shared-entry and partial-member annotations remain
 separate. UniProt evidence codes, isoform notes, source version and primary-paper
@@ -745,7 +824,7 @@ additions are preserved. These annotations do not establish localization of the
 selected sequence or accessibility of a tumor epitope.
 
 The [37-protein membrane table](audits/cta-literature-20261107/report.html#surface)
-adds UniProt 2026_04 feature coordinates. It reports total external residues and
+adds UniProt 2026_04 feature coordinates on the `1.31.0` snapshot (for the current `521`-candidate / `24`-surface-`CA` topology map under `2026-11-27.1`, see `docs/preprint/tables/candidate-surface-topology.csv`). It reports total external residues and
 the longest continuous external segment, with GPI processing and selected-sequence
 matches recorded separately. Unknown boundaries remain missing. The HPA 25.1 RNA
 tables retain measured-sample denominators, native pTPM cutoffs and separate TCGA
@@ -754,9 +833,8 @@ staining. All measurements are gene-level and do not establish selected-proteofo
 expression or epitope accessibility. Full source versions and hashes are in
 `cta_literature.registry()["surface_sources"]`.
 
-The cancer-only audit reviews 47 proteins with cancer RNA and zero adult reproductive
-bulk RNA. It returns individual normal-tissue evidence, primary-source links,
-original assay scope and reviewed classifications:
+The historical `1.35.0` zero-reproductive-RNA audit (`oncoref.cancer_only`, superseded on the current catalog by `oncoref.ca_only_review.ca_only_functional_review()`) reviews 47 proteins from the `1.35.0` snapshot with cancer RNA and zero adult reproductive
+bulk RNA:
 
 ```python
 from oncoref import cancer_only
@@ -766,14 +844,10 @@ one = cancer_only.records("OR5D18")
 selection = cancer_only.audit()["definition"]
 ```
 
-The set has no confirmed cancer-only member. It includes three Unsafe proteins,
-36 Other:Review and eight Other:Expression under accepted pending curation.
-The [full report and filterable table](audits/cancer-only-20261109/report.html)
-retain all 66 starting matches, the 47 selected proteins, exact olfactory assay
-identities, supporting tumor observations and source receipts. These reviews are
-an evidence overlay on the named 1.35.0 classification snapshot.
+That `1.35.0` zero-RNA subset had three Unsafe proteins,
+36 Other:Review and eight Other:Expression under accepted pending curation; see the [historical zero-RNA report](audits/cancer-only-20261109/report.html). (For the current `10 × H₀` catalog's **66-protein `CA only` functional & micro-niche review** resolving `7 → Unsafe`, `6 → Other:Review`, and `53` retained `CA only`, use `oncoref.ca_only_review.ca_only_functional_review()` and [66-protein `CA only` review](audits/ca-only-functional-review-20261127/index.md).)
 
-The released human decision view uses three categories and three Other reasons:
+The `1.36.0` compatibility decision view (`oncoref.cta_selection`) uses three categories and three Other reasons:
 
 ```python
 from oncoref import cta_selection, cta_decision_flow
@@ -790,73 +864,7 @@ Both use released evidence; accepted pending curations are applied by the next
 selection build. [The full-inventory curation replay](audits/cta-candidate-evidence-20261108/index.md)
 contains 600 CTA after seven normal-evidence holds; it is not yet a release.
 
-The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-11-27.1`) classifies **19,893** human Ensembl 115 protein-equivalence groups (**20,099** coding loci) into **322 CTA, 53 Cancer Antigen only, 146 Reproductive Antigen only, 1,116 Other and 18,256 Unsafe** (`521` candidate union `CA ∪ RA`), alongside native genome-wide canine (`118` CTAs) and murine (`8` *in vivo* CTAs) catalogs.
-
-For everyday queries, start with `oncoref.antigens` (the unified plain-language front door across human, dog, and mouse):
-
-```python
-from oncoref import antigens
-
-antigens.summary()  # Cross-species overview (human, dog, mouse)
-female_safe_ctas = antigens.table("CTA", sex="female", ectopic_only=True)
-male_safe_ctas = antigens.table("CTA", sex="male")
-dog_ctas = antigens.table("CTA", species="dog", replicated_only=True)
-antigens.explain("PRAME", sex="female")
-antigens.funnel(species="human", sex="female")
-unique_9mers = antigens.subtract("MAGEA4", sex="female", max_mismatches=1, lengths=[9])
-```
-
-For lower-level catalog inspection, host-context customization, and provenance ledgers:
-
-```python
-from oncoref import (
-    antigen_sets,
-    assay_boundary_adjudications,
-    canine,
-    clinical_organ_clearance,
-    human,
-    mouse,
-    normal_library_qc,
-    rare_cell_compartment_qc,
-    repeat_family_equivalence,
-    target_selection,
-)
-
-contract = target_selection.definition()
-counts = target_selection.metadata()["summary"]
-catalog = target_selection.results()
-changes = target_selection.results(changed_only=True)
-cancer_only = target_selection.results(category="Cancer Antigen only")
-ctag2 = target_selection.results("CTAG2")  # Exact protein label or member Ensembl ID.
-
-# Disjoint 4-way physiological sex-restriction partition (222 CTA-M, 12 CTA-F, 40 CTA-MF, 48 CTA-P) & canine/murine catalogs
-cta_female_safe = antigen_sets.select("CTA-M").proteins()
-ra_female_only = antigen_sets.select("RA-F").proteins()
-pregnancy_only_ctas = antigen_sets.select("CTA-P").proteins()
-dog_ctas = canine.target_selection(category="CTA")
-mouse_ctas = mouse.target_selection(category="CTA")
-
-# Underlying assay-boundary, clinical-clearance & repeat-family ledgers
-bleed_deltas = normal_library_qc.multiplex_bleed_gene_deltas(only_applied=True)
-nuclear_qc = rare_cell_compartment_qc.nuclear_spillover_adjudications()
-clearances = clinical_organ_clearance.clearances_table()
-repeat_fams = repeat_family_equivalence.closed_homolog_families()
-near_self = assay_boundary_adjudications.candidate_near_self_1mm()
-```
-
-`antigens.table()`, `target_selection.results()`, `antigen_sets.proteins()`, and `sequence_bundle.target_selection_dispositions()` return pre-baked Cancer Antigen and Reproductive Antigen memberships, their intersection (`CTA`), mutually exclusive 4-way sex-restriction codes (`CTA-M`, `CTA-F`, `CTA-MF`, `CTA-P` and `RA-{M,F,MF,P}-only`), `tumor_activation_mode` (`"ectopic"`, `"ectopic_and_lineage_retained"`, `"lineage_retained"`), `tumor_support` (`"replicated"` vs. `"single_sample"`), structured isoform/epitope clinical clearances (`clinical_clearance_*`), closed homolog family sibling IDs (`closed_homolog_family_id`, `co_silenced_coding_sibling_ids`), and 1-mismatch Hamming near-self & tryptic-MS paralog metrics (`exact_unique_9mers`, `safe_2mm_9mers`, `unsafe_near_self_1mm_pct`, `unsafe_shared_tryptic_peptides`). Reproducible single-rule ablations against the frozen `2026-11-20.2` baseline remain available via `human.evaluate_integrated_catalog(...)` (`oncoref.human_screening_inputs`). `cta_literature.attestations()` preserves paper links and claim scope independently of category.
-
-Paper occurrences include `publication_claims` (exact source-table records) and
-`nomination_gene_ids` (the supported member loci). Background-only rows retain their
-paper links with `published_nomination=False`; the paper's overall topic does not
-promote every listed gene to a target nomination.
-
-`results()` includes the selected transcripts and sequence hashes, tumor maximum,
-normal comparison maximum and its source contexts, patient support, reproductive
-measurements and paper references. Missing measurements stay missing. The 1.36.0
-`cta_selection` API and sequence assets remain a separate compatibility snapshot.
-
-The 1.36.0 compatibility snapshot is also available through the species-scoped API:
+The `1.36.0` compatibility snapshot is also available through the species-scoped API:
 
 ```python
 from oncoref import human, canine, mouse
@@ -2296,7 +2304,9 @@ proteins. Legacy canonical CTA sets remain canonical reference-space IDs.
 
 ## Disjoint gene and exact-protein sets
 
-The [current downloads](audits/normal-sequence-sets-20261021/index.md) contain disjoint
+> **Historical compatibility module (`2026-10-21`):** For active multi-species sequence sets and exact/1-mismatch `PeptideIndex` self-subtraction against `Unsafe|Other` + host-excluded proteins, use `oncoref.antigen_sets.sequences()`, `oncoref.peptide_subtraction.PeptideIndex`, or `oncoref.antigens.subtract()` ([Sequences & peptide subtraction](antigen-sequences.md)).
+
+The [historical sequence-set downloads](audits/normal-sequence-sets-20261021/index.md) contain disjoint
 Reproductive, Normal, Other and Unassessed gene lists and complete-protein FASTA files.
 They use human Ensembl 115 / GRCh38.p14 and the HPA v23 expression categories.
 

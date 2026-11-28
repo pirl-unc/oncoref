@@ -65,15 +65,16 @@ stay downstream.
 
 ## Species
 
-Use explicit species and dataset modules:
+Use explicit species (`oncoref.human`, `oncoref.dog` / `oncoref.canine`, `oncoref.mouse`) and dataset modules:
 
 ```python
 import oncoref
 
 oncoref.human.human_protein_atlas.rna_consensus()
-oncoref.canine.barkbase.source()  # native TMM-CPM and provenance
-oncoref.canine.references.registered_references()
-oncoref.canine.antigens.coverage()
+oncoref.dog.barkbase.source()  # native TMM-CPM and provenance (alias: oncoref.canine)
+oncoref.dog.references.registered_references()
+oncoref.dog.target_selection(category="CTA")    # 118 canine CTAs across 20,082 CanFam3.1 PEGs
+oncoref.mouse.target_selection(category="CTA")  # 8 murine in vivo CTAs across 21,433 GRCm39 PEGs
 
 # Datasets also have direct top-level imports, with the same implementation.
 from oncoref import barkbase, human_protein_atlas
@@ -81,10 +82,10 @@ from oncoref import barkbase, human_protein_atlas
 dataset = barkbase.read(offline=True)  # verified cache or configured local overrides
 ```
 
-`oncoref.human` and `oncoref.canine` are ordinary Python modules with named datasets
-and references, expression, cancer, antigens and normalization groups. Dataset
+`oncoref.human`, `oncoref.dog` (alias `oncoref.canine`), and `oncoref.mouse` are ordinary Python modules with named datasets
+and `references`, `expression`, `cancer`, `antigens`, and `normalization` groups. Dataset
 modules expose source-specific operations; groups expose inventories and coverage.
-Missing coverage is explicit; canine requests never fall back to human datasets.
+Missing coverage is explicit; dog and mouse requests never fall back to human datasets.
 Existing flat APIs retain their human defaults, and `for_species(...)` remains
 available for dynamic selection. See the
 [species and expression contract guide](docs/species.md).
@@ -100,9 +101,9 @@ available for dynamic selection. See the
 - **Provenance is part of the result.** Reference rows expose source scope,
   sample counts, versions, and review status. Missing or ineligible data stays
   distinguishable from a valid empty result.
-- **Consumer policy stays downstream.** oncoref exposes HPA-derived CTA calls
-  and empirical expression facts; it does not turn them into therapy panels or
-  one-sample decisions.
+- **Consumer policy stays downstream.** `oncoref` exposes multi-assay `CA` / `RA` / `CTA`
+  classifications, `HostContext` organ-protection primitives, and empirical expression facts;
+  it does not turn them into therapy panels or one-sample clinical treatment decisions.
 
 ## Install
 
@@ -149,10 +150,11 @@ od.rna_protein_hpa_priors(gene="TP53")       # HPA normal-tissue RNA/IHC weak pr
 od.hpa_cancer_ihc_prevalence()               # scored-patient IHC counts, HPA 25.1
 od.hpa_cancer_rna_prevalence(cohort="TCGA")   # genome-wide native-pTPM RNA summaries
 
-# Cancer-testis antigens (HPA-derived tissue-restriction):
-od.cta_gene_names()                       # expressed CTA symbols (MAGEA4, CT83, …)
-od.cta_evidence()                         # full HPA restriction table
-od.cta_clinical_target_evidence()         # explicit clinical/canonical tier + leak flags
+# Cancer, Reproductive & Cancer-Testis Antigens (active multi-assay catalog; legacy od.cta_* retained):
+od.antigens.table("CTA", sex="female")       # 258 female-safe human CTAs (also species="dog"|"mouse")
+od.tcr_trials.gold_standard()                # 16 clinical TCR-T / ImmTAC calibration regimens
+od.ca_only_review.ca_only_functional_review()  # 66-protein CA-only functional & micro-niche review
+od.cta_gene_names()                          # legacy v1 HPA-derived CTA compatibility set
 
 # Per-cohort expression percentiles (downloads the data bundle on first use):
 od.cohort_gene_percentiles("PRAD")        # per-gene p0…p100 vector (within-cohort)

@@ -21,7 +21,6 @@ from . import antigen_sets, host_context, target_filters
 from .host_context import SEX_RESTRICTION_CODES
 from .species import available_species, resolve_species
 from .species_target_selection import (
-    anatomy_for_species,
     packaged_species_host_exposure,
     packaged_species_results,
 )
@@ -40,84 +39,38 @@ def _build_host_context(
     absent: Iterable[str] = (),
     allow_incomplete_scope: bool = False,
 ) -> host_context.HostContext | None:
-    """Construct a species-aware HostContext from plain-language sex and organ arguments."""
-    if not isinstance(allow_incomplete_scope, bool):
-        raise ValueError("allow_incomplete_scope must be a boolean")
-    resolved = resolve_species(species)
-    anat = anatomy_for_species(resolved)
-    protect_t = anat.normalize_compartments(tuple(protect))
-    allow_t = anat.normalize_compartments(tuple(accept_loss))
-    absent_t = anat.normalize_compartments(tuple(absent))
-
-    prot_s, allow_s, absent_s = set(protect_t), set(allow_t), set(absent_t)
-    if (prot_s & allow_s) or (prot_s & absent_s) or (allow_s & absent_s):
-        raise ValueError(
-            "Compartment choices conflict: a tissue cannot appear in more than one of protect, accept_loss, absent"
-        )
-
-    assumptions: tuple[str, ...] = ()
-    if sex is not None:
-        sex_norm = str(sex).strip().lower()
-        if sex_norm in {"f", "female", "xx"}:
-            sex_protected = set(anat.female_adult_protected_compartments)
-            sex_absent = set(anat.male_sex_compartments)
-            assumptions = ("female-patient: explicit sex='female' adult organ protection",)
-        elif sex_norm in {"m", "male", "xy"}:
-            if pregnant or lactating:
-                raise ValueError(
-                    "pregnant=True and lactating=True are incompatible with sex='male'"
-                )
-            sex_protected = set(anat.male_adult_protected_compartments)
-            sex_absent = set(anat.female_sex_compartments)
-            if resolved.taxon_id == 10090:
-                sex_absent.add(anat.resting_mammary_compartment)
-            assumptions = ("male-patient: explicit sex='male' adult organ protection",)
-        else:
-            raise ValueError(f"sex must be 'female', 'male', or None; got {sex!r}")
-    else:
-        sex_protected = set()
-        sex_absent = set()
-
-    eff_protect = (sex_protected | prot_s) - allow_s - absent_s
-    eff_absent = (sex_absent | absent_s) - allow_s - prot_s
-    eff_allow = set(allow_s)
-
-    lact_comp = anat.lactating_mammary_compartment
-    if pregnant:
-        preg_comps = {"embryo", "placenta", lact_comp} - allow_s - absent_s
-        eff_absent.difference_update(preg_comps)
-        eff_protect.update(preg_comps)
-    elif sex is not None:
-        eff_absent.update({"embryo", "placenta"} - eff_protect - eff_allow)
-
-    if lactating:
-        if lact_comp not in absent_s and lact_comp not in allow_s:
-            eff_absent.discard(lact_comp)
-            eff_protect.add(lact_comp)
-    elif (
-        sex is not None
-        and not pregnant
-        and lact_comp not in eff_protect
-        and lact_comp not in eff_allow
-    ):
-        eff_absent.add(lact_comp)
-
-    if not (eff_protect or eff_absent or eff_allow or assumptions):
-        return None
-    if allow_incomplete_scope:
-        assumptions = (
-            *assumptions,
-            "allow_incomplete_scope=True: waives sampled-scope completeness holds "
-            "(early-embryo atlases lack 1st-3rd trimester fetal organogenesis coverage)",
-        )
-    return host_context.HostContext(
-        protect=tuple(sorted(eff_protect)),
-        accept_loss=tuple(sorted(eff_allow)),
-        absent=tuple(sorted(eff_absent)),
-        assumptions=assumptions,
-        species=resolved.name,
+    """Delegate plain-language sex and organ arguments to :func:`host_context.for_host`."""
+    return host_context.for_host(
+        sex=sex,
+        pregnant=pregnant,
+        lactating=lactating,
+        protect=tuple(protect),
+        accept_loss=tuple(accept_loss),
+        absent=tuple(absent),
+        species=species,
         allow_incomplete_scope=allow_incomplete_scope,
     )
+
+
+def _filter_candidate_flags(
+    df: pd.DataFrame, *, ectopic_only: bool = False, replicated_only: bool = False
+) -> pd.DataFrame:
+    """Apply canonical ectopic-activation and multi-patient/sample replication filters."""
+    out = df
+    if ectopic_only and "tumor_activation_mode" in out.columns:
+        out = out[
+            out["tumor_activation_mode"].isin(["ectopic", "ectopic_and_lineage_retained"])
+        ].reset_index(drop=True)
+    if replicated_only:
+        if "tumor_support" in out.columns:
+            out = out[out["tumor_support"].eq("replicated")].reset_index(drop=True)
+        else:
+            p_cnt = out.get(
+                "independent_patients_at_tenfold", pd.Series(0, index=out.index)
+            ).fillna(0)
+            s_cnt = out.get("samples_at_tenfold", pd.Series(0, index=out.index)).fillna(0)
+            out = out[(p_cnt >= 2) | (s_cnt >= 2)].reset_index(drop=True)
+    return out
 
 
 def table(
@@ -204,21 +157,9 @@ def table(
     if min_patients > 0:
         overrides["min_tumor_patients"] = int(min_patients)
     sel = antigen_sets.select(group, mode=mode, host=host, species=resolved.name, **overrides)
-    df = sel.proteins()
-    if ectopic_only and "tumor_activation_mode" in df.columns:
-        df = df[
-            df["tumor_activation_mode"].isin(["ectopic", "ectopic_and_lineage_retained"])
-        ].reset_index(drop=True)
-    if replicated_only:
-        if "tumor_support" in df.columns:
-            df = df[df["tumor_support"].eq("replicated")].reset_index(drop=True)
-        else:
-            p_cnt = df.get("independent_patients_at_tenfold", pd.Series(0, index=df.index)).fillna(
-                0
-            )
-            s_cnt = df.get("samples_at_tenfold", pd.Series(0, index=df.index)).fillna(0)
-            df = df[(p_cnt >= 2) | (s_cnt >= 2)].reset_index(drop=True)
-    return df
+    return _filter_candidate_flags(
+        sel.proteins(), ectopic_only=ectopic_only, replicated_only=replicated_only
+    )
 
 
 def gene_ids(group: str = "CTA", **kwargs) -> frozenset[str]:
