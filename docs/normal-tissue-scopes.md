@@ -1,6 +1,6 @@
 # Normal tissue scopes
 
-Current adult human tier calls are centralized in the [tissue-tier ontology](tissue-tiers.md), independently of reproductive membership.
+> **Historical policy archive (`v1.21`):** This page documents the earlier `normal-tissue-scopes` union vocabulary (`2026-10-21.2`), preserved for backward compatibility. For the active four-tier injury model (`Vital ≤ 4`, `Protected ≤ 8`, `Manageable 16–128`, `Disposable ≤ 32`) and multi-species `CA` / `RA` / `CTA` classification (`human`, `dog`, `mouse`), see [Tissue injury tiers](tissue-tiers.md), [Organ & cell hierarchy](tissue-hierarchy.md), and [Classification rules](target-selection.md).
 
 oncoref uses one cited anatomical vocabulary for human, dog and mouse. A **scope
 is a set of permitted normal anatomical/developmental contexts**. A detected

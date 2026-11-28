@@ -1,6 +1,8 @@
 # Patient-context gene restriction filters
 
-For the broader **Reproductive / Normal / Other** screening groups, see the
+> **Historical policy archive (`v1.21`):** This page documents the earlier `evaluate_normal_tissue_gene_filter()` profiles (`male_reproductive_maternal_fetal_excluded` / `female_developmental_male_reproductive_excluded`). For active patient-specific host organ protection (`HostContext.for_host(sex="female" | "male")`, `antigens.table(..., sex=...)`, and the 4-way `CTA-M` / `CTA-F` / `CTA-P` / `CTA-MF` partition), see [Patient-anatomy rules & limits](host-selection.md) and [Patient profiles & organ filters](target-filters.md).
+
+For the historical **Reproductive / Normal / Other** screening groups, see the
 [genome-wide expression report](audits/normal-expression-categories-20261021-r2/index.md).
 Other contains Disposable and Silent under the approved category/IHC absolute
 ceilings; missing routine RNA stays Unassessed. These groups include non-CTA genes.

@@ -23,26 +23,27 @@ def emit(frame, output_format):
 
 def _host_overrides(args) -> dict:
     sex = getattr(args, "sex", None)
-    if sex is not None and getattr(args, "profile", "all") != "all":
+    profile = getattr(args, "profile", "all")
+    if sex is not None and profile != "all":
         raise ValueError("Use --sex or legacy --profile, not both")
     if sex is not None:
-        from . import antigens
+        from . import host_context
 
-        host = antigens._build_host_context(
-            species=getattr(args, "species", "human"),
+        host = host_context.for_host(
             sex=sex,
             pregnant=bool(getattr(args, "pregnant", False)),
             lactating=bool(getattr(args, "lactating", False)),
-            protect=tuple(getattr(args, "protect_tissues", None) or ()),
-            accept_loss=tuple(getattr(args, "allow_tissues", None) or ()),
-            absent=tuple(getattr(args, "absent_tissues", None) or ()),
+            protect_tissues=tuple(getattr(args, "protect_tissues", None) or ()),
+            allow_tissues=tuple(getattr(args, "allow_tissues", None) or ()),
+            absent_tissues=tuple(getattr(args, "absent_tissues", None) or ()),
+            species=getattr(args, "species", "human"),
             allow_incomplete_scope=bool(getattr(args, "allow_incomplete_scope", False)),
         )
         return {"host": host} if host is not None else {}
 
     overrides = {}
-    if getattr(args, "profile", "all") != "all":
-        overrides["host_profile"] = args.profile
+    if profile != "all":
+        overrides["host_profile"] = profile
     if getattr(args, "lactating", False):
         overrides["lactating"] = True
     if getattr(args, "pregnant", False):
@@ -82,21 +83,12 @@ def list_antigens(args):
             raise ValueError("Candidate filters do not apply to Unsafe/Other backgrounds")
         rows = antigen_sets.proteins(args.set, species=resolved)
     else:
+        from .antigens import _filter_candidate_flags
+
         selection = antigen_sets.select(args.set, mode=args.mode, species=resolved, **overrides)
-        rows = selection.proteins()
-        if ectopic_only and "tumor_activation_mode" in rows.columns:
-            rows = rows[
-                rows["tumor_activation_mode"].isin(["ectopic", "ectopic_and_lineage_retained"])
-            ].reset_index(drop=True)
-        if replicated:
-            if "tumor_support" in rows.columns:
-                rows = rows[rows["tumor_support"].eq("replicated")].reset_index(drop=True)
-            else:
-                p_cnt = rows.get(
-                    "independent_patients_at_tenfold", pd.Series(0, index=rows.index)
-                ).fillna(0)
-                s_cnt = rows.get("samples_at_tenfold", pd.Series(0, index=rows.index)).fillna(0)
-                rows = rows[(p_cnt >= 2) | (s_cnt >= 2)].reset_index(drop=True)
+        rows = _filter_candidate_flags(
+            selection.proteins(), ectopic_only=ectopic_only, replicated_only=replicated
+        )
         if args.format == "json":
             print(json.dumps(selection.metadata), file=sys.stderr)
     if args.ids:

@@ -107,6 +107,28 @@ def test_anatomy_presets_leave_protection_opt_in():
         assert host.assumptions
     pregnant = hc.from_legacy("female-patient", pregnant=True)
     assert {"embryo", "placenta", "lactating_breast"} <= set(pregnant.protected)
+    for sp, fem_expected, male_expected in (
+        ("human", {"ovary", "uterus", "resting_breast"}, {"testis", "prostate", "resting_breast"}),
+        (
+            "dog",
+            {"ovary", "uterus", "uterine_horn", "resting_mammary"},
+            {"testis", "prostate", "resting_mammary"},
+        ),
+        (
+            "mouse",
+            {"ovary", "uterus", "uterine_horn", "resting_mammary"},
+            {"testis", "prostate", "coagulating_gland"},
+        ),
+    ):
+        fem_ctx = hc.for_host(sex="female", species=sp)
+        male_ctx = hc.for_host(sex="male", species=sp)
+        assert fem_expected <= set(fem_ctx.protected)
+        assert "testis" in fem_ctx.absent
+        assert male_expected <= set(male_ctx.protected)
+        assert "ovary" in male_ctx.absent
+    assert "resting_mammary" in hc.for_host(sex="male", species="mouse").absent
+    with pytest.raises(ValueError, match="sex must be"):
+        hc.for_host(sex="unknown")
     with pytest.raises(ValueError, match="biological origin"):
         tf.TargetFilter(host_profile="core")
     with pytest.raises(ValueError, match="both absent"):

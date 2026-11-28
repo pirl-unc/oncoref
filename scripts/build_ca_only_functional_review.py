@@ -30,6 +30,7 @@ from oncoref import (  # noqa: E402
     hpa,
     human_screening_inputs,
     protein_annotations,
+    target_selection,
     unmeasured_home_panels,
 )
 
@@ -537,7 +538,7 @@ CURATED_66: dict[str, dict[str, str]] = {
         "primary_urls": "https://pubmed.ncbi.nlm.nih.gov/19844256/",
         "adjudication_rationale": (
             "Retained CA-only (1,394.9 TPM across 49 B_ALL/CLL patients); shares 64.7% 9-mers with ubiquitous RPS4X/"
-            "RPS4Y1, leaving 91 exact unique male-specific 9-mers (56 safe >=2-mm) absent in XX hosts."
+            "RPS4Y1, leaving 90 exact unique male-specific 9-mers (19 safe >=2-mm) absent in XX hosts."
         ),
     },
     "DCAF8L1": {
@@ -1144,7 +1145,7 @@ CURATED_66: dict[str, dict[str, str]] = {
         "primary_urls": "https://pubmed.ncbi.nlm.nih.gov/20479465/|https://pubmed.ncbi.nlm.nih.gov/12181776/",
         "adjudication_rationale": (
             "Retained CA-only (36.5 TPM in NEC_MERKEL vs N = 1.33 TPM; shares 55.4% 9-mers with somatic USP17L "
-            "paralogs, leaving 233 exact unique / 127 safe >=2-mm 9-mers)."
+            "paralogs, leaving 233 exact unique / 56 safe >=2-mm 9-mers)."
         ),
     },
     "TRIM64C": {
@@ -1282,7 +1283,7 @@ CURATED_66: dict[str, dict[str, str]] = {
         "primary_citations": "Suzuki et al. 2014 J Biol Chem (PMID:25138273)",
         "primary_urls": "https://pubmed.ncbi.nlm.nih.gov/25138273/",
         "adjudication_rationale": (
-            "Retained CA-only (22.9 TPM across 3 SARC_RMS_ARMS/WILMS patients vs N = 1.60 TPM; 673 safe >=2-mm 9-mers)."
+            "Retained CA-only (22.9 TPM across 3 SARC_RMS_ARMS/WILMS patients vs N = 1.60 TPM; 656 safe >=2-mm 9-mers)."
         ),
     },
     "SMIM28": {
@@ -1488,6 +1489,11 @@ def main() -> None:
             updated_ns += 1
 
     ns_by_eid = ns_df.set_index("entity_id").to_dict("index")
+    ts_post = target_selection.results().set_index("entity_id")
+    base_150 = pd.read_csv(
+        ROOT / "tests/fixtures/release-1.50-inputs/oncoref/data/target-selection.csv.gz",
+        low_memory=False,
+    ).set_index("entity_id")
 
     rows_out: list[dict[str, object]] = []
     for r in ca_only.to_dict("records"):
@@ -1533,6 +1539,38 @@ def main() -> None:
         uh_str = "; ".join(uh_parts)
 
         ns_rec = ns_by_eid.get(eid, {})
+        top_cancer_code = str(r.get("tumor_top_cancer_code") or "").strip()
+        qualifying_codes = ""
+        if eid in ts_post.index and pd.notna(ts_post.loc[eid, "qualifying_cancer_codes"]):
+            qualifying_codes = str(ts_post.loc[eid, "qualifying_cancer_codes"]).strip()
+        if not qualifying_codes:
+            qualifying_codes = top_cancer_code
+
+        repro_top_ctx = ""
+        if eid in ts_post.index and pd.notna(ts_post.loc[eid, "reproductive_top_context"]):
+            repro_top_ctx = str(ts_post.loc[eid, "reproductive_top_context"]).strip()
+        if (
+            not repro_top_ctx
+            and eid in base_150.index
+            and pd.notna(base_150.loc[eid, "reproductive_top_context"])
+        ):
+            repro_top_ctx = str(base_150.loc[eid, "reproductive_top_context"]).strip()
+        if not repro_top_ctx:
+            repro_top_ctx = (
+                str(r.get("reproductive_qualifying_compartments") or "").strip() or "none"
+            )
+
+        if (
+            cur["post_adjudication_classification"] != "Unsafe"
+            and eid in ts_post.index
+            and pd.notna(ts_post.loc[eid, "exact_unique_9mers"])
+        ):
+            exact_9m = int(ts_post.loc[eid, "exact_unique_9mers"])
+            safe_2mm_9m = int(ts_post.loc[eid, "safe_2mm_9mers"])
+        else:
+            exact_9m = int(ns_rec.get("exact_unique_9mers_integrated", 0))
+            safe_2mm_9m = int(ns_rec.get("safe_2mm_9mers_integrated", 0))
+
         rows_out.append(
             {
                 "entity_id": eid,
@@ -1548,17 +1586,18 @@ def main() -> None:
                 "reproductive_fold": round(float(r["reproductive_fold"] or 0.0), 4)
                 if pd.notna(r["reproductive_fold"])
                 else 0.0,
-                "reproductive_top_context": str(r.get("reproductive_top_context") or ""),
+                "reproductive_top_context": repro_top_ctx,
                 "tumor_max_tpm": round(float(r["tumor_max_tpm"]), 4),
                 "tumor_fold": round(float(r["tumor_fold"]), 4),
                 "independent_patients_at_tenfold": int(r["independent_patients_at_tenfold"] or 0)
                 if pd.notna(r["independent_patients_at_tenfold"])
                 else 0,
-                "qualifying_cancer_codes": str(r.get("qualifying_cancer_codes") or ""),
+                "tumor_top_cancer_code": top_cancer_code,
+                "qualifying_cancer_codes": qualifying_codes,
                 "hpa_v25_top_cell_ncpm": sc_str,
                 "home_panel_735_highlight": uh_str,
-                "exact_unique_9mers": int(ns_rec.get("exact_unique_9mers_integrated", 0)),
-                "safe_2mm_9mers": int(ns_rec.get("safe_2mm_9mers_integrated", 0)),
+                "exact_unique_9mers": exact_9m,
+                "safe_2mm_9mers": safe_2mm_9m,
                 "unsafe_near_self_1mm_pct": (
                     round(float(ns_rec["unsafe_near_self_1mm_pct_integrated"]), 2)
                     if pd.notna(ns_rec.get("unsafe_near_self_1mm_pct_integrated"))

@@ -78,3 +78,28 @@ def test_surface_topology_audit_covers_all_human_candidates_and_benchmarks():
     bench = topo[topo["clinical_alias"].fillna("").ne("")]
     assert len(bench) == 24
     assert bench["category"].eq("Unsafe").all()
+
+
+def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
+    md_text = (PREPRINT_DIR / "index.md").read_text(encoding="utf-8")
+    tex_text = (PREPRINT_DIR / "oncoref-antigen-preprint.tex").read_text(encoding="utf-8")
+    ts = target_selection.results()
+    cta_f = sorted(
+        ts.loc[ts["sex_restriction_code"].eq("CTA-F"), "protein_group_label"].astype(str).tolist()
+    )
+    assert len(cta_f) == 12
+    expected_cta_f_md = ", ".join(f"`{s}`" for s in cta_f)
+    assert f"female-restricted, safe in men: {expected_cta_f_md})" in md_text
+    for sym in cta_f:
+        assert f"\\texttt{{{sym}}}" in tex_text
+
+    # Mouse in vivo tumor sample count matches mouse.tumor_cohorts() (57, never 201)
+    assert "`57` tumors across `H-2b`" in md_text
+    assert "`201` tumors" not in md_text
+
+    # Section 5 & Section 6 verified metrics and typo regression checks
+    assert "### 6.1 Why `84.0%` of Human Cancer Antigens" in md_text
+    assert "`683` and `691` safe `≥2-mm` 9-mers" in md_text
+    assert "562.9×" in md_text and "13,473.4×" in md_text
+    assert "EVDPIGHLY → TTN ESDPIVAQY" in md_text
+    assert "Massivelyonenumber" not in md_text

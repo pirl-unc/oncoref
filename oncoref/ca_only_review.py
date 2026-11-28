@@ -97,6 +97,16 @@ def ca_only_functional_review(
     """Return the SHA-256-verified 66-protein ``CA only`` functional & micro-niche review table."""
     _verify_receipt()
     df = get_data("ca-only-functional-review").copy()
+    for str_col in (
+        "uniprot_accession",
+        "reproductive_top_context",
+        "tumor_top_cancer_code",
+        "qualifying_cancer_codes",
+        "hpa_v25_top_cell_ncpm",
+        "home_panel_735_highlight",
+    ):
+        if str_col in df.columns:
+            df[str_col] = ["" if pd.isna(v) else str(v) for v in df[str_col].tolist()]
     if disposition is not None:
         if disposition not in CA_ONLY_DISPOSITIONS:
             raise ValueError(

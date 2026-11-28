@@ -1,6 +1,6 @@
 # Tissue injury and manageability: evidence for policy
 
-The [1.29.0 central ontology](tissue-tiers.md) is the current source of tissue and cell calls. The numerical grids below document the earlier tissue-scope screening API; the current CTA cascade is described in [CTA selection](cta-selection.md).
+> **Historical policy archive (`v1.21`):** The numerical `2 / 4 / 6 / 12 nTPM` grids below document the earlier tissue-scope screening API, preserved for reproducibility of historical October 2026 audits. For the active four-tier injury ontology (`Vital ≤ 4`, `Protected ≤ 8`, `Manageable 16–128`, `Disposable ≤ 32`) and current `CA` / `RA` / `CTA` classification (`oncoref.target-selection.2026-11-27.1`), see [Tissue injury tiers](tissue-tiers.md), [Organ & cell hierarchy](tissue-hierarchy.md), and [Classification rules](target-selection.md).
 
 This review concerns **significant immune injury**, its consequences, persistence
 and control. Complete organ removal is one evidence source; it is not a model for
