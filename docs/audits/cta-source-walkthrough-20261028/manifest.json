@@ -147,11 +147,12 @@
   "input_snapshots": [
     "docs/audits/cta-selection-20261028/manifest.json",
     "docs/audits/cta-tcr-trials-20261029/manifest.json",
-    "docs/cta-evidence-axes.md"
+    "docs/cta-evidence-axes.md",
+    "docs/data-versions.md"
   ],
   "input_snapshot_archive": {
     "path": "release-inputs.zip",
-    "sha256": "b6ad63af928399a2955170be2fe3be10058e298bd42ca67ec68de6b164ff5662",
+    "sha256": "d2420d29927a63d607af6721a8aae1a5f203c8dccd2bfacbe11504537d6e4e6f",
     "reason": "Original scientific inputs preserved byte-for-byte as the live implementation advances."
   }
 }
