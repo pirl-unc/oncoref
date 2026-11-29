@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gzip
+
 import build_cta_nomination_ledger as builder
 
 import oncoref
@@ -100,4 +102,6 @@ def test_unmapped_nominations_and_alias_collision_guards():
 def test_checked_in_cta_nomination_ledger_reproduces():
     built = builder.build_ledger()
     assert built["summary"] == cta_nomination_ledger.nomination_completeness_summary()
-    assert builder.serialize_ledger(built) == builder.DEFAULT_OUTPUT.read_bytes()
+    assert builder.canonical_ledger_bytes(built) == gzip.decompress(
+        builder.DEFAULT_OUTPUT.read_bytes()
+    )

@@ -514,9 +514,12 @@ def build_ledger() -> dict[str, object]:
     }
 
 
+def canonical_ledger_bytes(ledger: dict[str, object]) -> bytes:
+    return json.dumps(ledger, separators=(",", ":"), sort_keys=True).encode("utf-8")
+
+
 def serialize_ledger(ledger: dict[str, object]) -> bytes:
-    raw = json.dumps(ledger, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    return gzip.compress(raw, compresslevel=9, mtime=0)
+    return gzip.compress(canonical_ledger_bytes(ledger), compresslevel=9, mtime=0)
 
 
 def main() -> None:
@@ -525,12 +528,14 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     ledger = build_ledger()
-    compressed = serialize_ledger(ledger)
     if args.check:
-        if not args.output.is_file() or args.output.read_bytes() != compressed:
+        if not args.output.is_file() or gzip.decompress(
+            args.output.read_bytes()
+        ) != canonical_ledger_bytes(ledger):
             raise SystemExit(f"Out-of-date ledger: {args.output}")
         print("CTA nomination adjudication ledger reproduces identically.")
         return
+    compressed = serialize_ledger(ledger)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(compressed)
     print(json.dumps(ledger["summary"], indent=2))
