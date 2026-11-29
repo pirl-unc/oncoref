@@ -1,0 +1,11 @@
+patient_id,sample_id,oncotree_code,sample_type,gene_panel,sample_coverage_x,fusion,fusion_source,primary_site_detailed,tmb_evaluable,tmb_mut_mb
+P-0003486,P-0003486-T01-IM5,RCS_Other,Primary,IMPACT410,574,CIC-DUX4,FISH,Bone,false,
+P-0004473,P-0004473-T01-IM5,RCS_Other,Primary,IMPACT410,844,CIC-LEUTX fusion,IMPACT,Soft tissue,true,1
+P-0004772,P-0004772-T01-IM5,RCS_Other,Primary,IMPACT410,716,CIC-DUX4,FISH,Bone,false,
+P-0012337,P-0012337-T01-IM5,RCS_Other,Primary,IMPACT410,719,CIC,FISH,Brain,false,
+P-0027224,P-0027224-T01-IM6,RCS_Other,Primary,IMPACT468,291,DUX4-CIC fusion,Archer,Soft tissue,false,
+P-0037407,P-0037407-T01-IM6,RCS_Other,Primary,IMPACT468,589,CIC,FISH,Arm,true,0.9
+P-0038411,P-0038411-T01-IM6,RCS_Other,Primary,IMPACT468,634,NUTM1-CIC fusion,IMPACT,Soft tissue,true,0
+P-0038698,P-0038698-T02-IM6,RCS_Other,Primary,IMPACT468,424,CIC-DUX4,Archer,Neck,true,0.9
+P-0040316,P-0040316-T02-IM6,RCS_Other,Primary,IMPACT468,723,CIC-DUX4,Archer,Leg,true,0.9
+P-0043486,P-0043486-T01-IM6,RCS_Other,Primary,IMPACT468,570,CIC-DUX4,Archer,Soft tissue,true,0

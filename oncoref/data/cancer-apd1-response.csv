@@ -1,5 +1,5 @@
 cancer_code,apd1_orr_pct,drug,trial_name,trial_alias,trial_nct,setting,pmid_doi,confidence,notes,drug_target
-SKCM,43.7,nivolumab,CheckMate 067,CA209-067,NCT01844505,first-line advanced melanoma; nivolumab 3 mg/kg monotherapy arm,PMID:28889792,high,Selected source endpoint 43.7% replaces legacy anchor 42.0%; population/selection as specified in setting. See endpoint ledger for denominator and CI.,PD-1
+SKCM,44.0,nivolumab,CheckMate 067,CA209-067,NCT01844505,first-line advanced melanoma; nivolumab 3 mg/kg monotherapy arm,PMID:28889792,high,CheckMate 067 3-year update (PMID:28889792 Table 1): nivolumab monotherapy ORR 44% (140/316; 95% CI 39-50); 9-month Larkin 2015 report was 43.7%.,PD-1
 LUAD,19.0,nivolumab,CheckMate 057,CA209-057,NCT01673867,pretreated non-squamous; PD-L1 unselected (all-comer),PMID:26412456,high,All-comer mono ORR 19.2% (Borghaei 2015); PD-L1>=1% ~31% / >=50% ~36%; KEYNOTE-024 PD-L1 TPS>=50% 1L was 45% (PMID:27718847) — population-matched to all-comer TMB/expression per audit,PD-1
 LUSC,20.0,nivolumab,CheckMate 017,CA209-017,NCT01642004,pretreated squamous; PD-L1 unselected (all-comer),PMID:26028407,high,All-comer mono ORR 20% (Brahmer 2015); PD-L1-independent in squamous; KEYNOTE-024 PD-L1>=50% 1L was 45% (PMID:27718847),PD-1
 LUAD_STK11,,,,,,,PMID:29773717,none,KRAS/STK11 subgroup evidence does not represent the STK11/KEAP1 ontology union; the 637-patient genomic cohort is not an ICI response denominator.,
@@ -24,7 +24,7 @@ GBM,7.8,nivolumab,CheckMate 143,CA209-143,NCT02017717,recurrent glioblastoma aft
 CRC_MSI,43.8,pembrolizumab,KEYNOTE-177,MK-3475-177,NCT02563002,first-line MSI-H/dMMR mCRC,PMID:33264544,high,MSI-H/dMMR metastatic colorectal; source-level KEYNOTE-177 estimate for COAD_MSI/READ_MSI lookups,PD-1
 COAD_MSS,0.0,pembrolizumab,KEYNOTE-016,,NCT01876511,MSS,PMID:26028255,high,Microsatellite-stable colon; immune-cold; ~0% response,PD-1
 READ_MSS,0.0,pembrolizumab,KEYNOTE-016,NCT01876511,NCT01876511,MSS,PMID:26028255,high,Microsatellite-stable rectal; immune-cold,PD-1
-UCEC_MSI,48,pembrolizumab,KEYNOTE-158,MK-3475-158,NCT02628067,dMMR/MSI-H advanced EC,PMID:39847999,high,ORR 48% (95% CI 37-60); MSI-H/dMMR cohort n~94 (KEYNOTE-158 long-term FU),PD-1
+UCEC_MSI,50,pembrolizumab,KEYNOTE-158,MK-3475-158,NCT02628067,dMMR/MSI-H advanced EC,PMID:39847999,high,"ORR 50% (47/94; 95% CI 40-61); MSI-H/dMMR cohort n=94 (KEYNOTE-158 long-term FU, PMID:39847999)",PD-1
 UCEC_POLE,,,,,,,PMID:27159395,none,No defensible representative subtype ORR: selected responder reports and small molecular subgroups cannot establish a population rate or comparative rank; see curation audit #523.,
 UCEC_CNL,,,,,,,PMID:39847999,none,The cited KEYNOTE-158 pMMR/MSS cohort does not isolate copy-number-low or NSMP disease; subtype ORR remains unestablished.,
 UCEC_CNH,,,,,,,PMID:39847999,none,The cited KEYNOTE-158 pMMR/MSS cohort does not isolate copy-number-high or p53-abnormal disease; subtype ORR remains unestablished.,

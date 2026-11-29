@@ -10,6 +10,7 @@ import pytest
 from scripts import audit_tmb_ici_apd1 as audit
 from scripts.recompute_grobner2018_tmb import summarize as summarize_grobner
 from scripts.recompute_lawrence2013_tmb import summarize as summarize_lawrence
+from scripts.recompute_nacev2022_cic_tmb import summarize as summarize_nacev
 from scripts.recompute_neuroblastoma_tmb import summarize
 from scripts.recompute_normal_like_breast_tmb import summarize as summarize_normal_like
 from scripts.recompute_tcga_pancan_tmb import summarize as summarize_pancan
@@ -45,6 +46,7 @@ def test_remaining_tmb_gap_stays_missing_even_with_numeric_ancestor(code):
     "code,value,statistic,estimate_type,status",
     [
         ("HL", 7.66, "unspecified", "reported_summary", "source_checked"),
+        ("CRANIO", 0.9, "unspecified", "reported_summary", "source_checked"),
         ("UCEC_CNL", 2.9, "unspecified", "reported_summary", "source_checked"),
         ("UCEC_CNH", 2.3, "unspecified", "reported_summary", "source_checked"),
         ("CTCL", 3.5, "median", "subtype_proxy", "source_checked_proxy"),
@@ -52,6 +54,7 @@ def test_remaining_tmb_gap_stays_missing_even_with_numeric_ancestor(code):
         ("NPC", 2.7, "median", "broader_cohort_proxy", "source_checked_proxy"),
         ("BRCA_Normal", 1.28, "median", "sample_recomputed_median", "source_checked"),
         ("BRCA_TNBC", 2.12, "median", "sample_recomputed_median", "source_checked"),
+        ("SARC_CIC", 0.9, "median", "sample_recomputed_median", "source_checked"),
         ("HCL", 0.2, "approximate", "approximate_capture_normalized", "approximation_reviewed"),
     ],
 )
@@ -321,7 +324,7 @@ def test_full_inventory_has_no_unresolved_arithmetic_or_anchor_mismatch():
         for r in rows
         if r["dataset"] == "cancer-tmb" and "tmb_source_not_revalidated" in r["findings"].split(";")
     }
-    assert unreviewed_tmb == {"SCLC", "CRANIO", "SARC_CIC"}
+    assert unreviewed_tmb == set()
 
 
 def test_round6_lawrence_grobner_pancan_recalculations_and_ledger_reproduce():
@@ -377,6 +380,28 @@ def test_round6_lawrence_grobner_pancan_recalculations_and_ledger_reproduce():
         round6 = list(csv.DictReader(handle))
     assert len(round6) == len({r["cancer_code"] for r in round6}) == 64
     assert all(r["original_source_assessment"] and r["decision_notes"] for r in round6)
+
+    with (audit_dir / "tmb-nacev2022-cic-sample-rates.csv").open(newline="") as handle:
+        nacev_samples = list(csv.DictReader(handle))
+    assert len(nacev_samples) == 10
+    nacev_summary = summarize_nacev(nacev_samples)
+    nacev_receipt = json.loads((audit_dir / "tmb-nacev2022-cic-recomputed.json").read_text())
+    assert nacev_summary == nacev_receipt["results"]
+    assert nacev_summary["n_tmb_evaluable"] == 6
+    assert nacev_summary["rounded_median_mut_mb"] == 0.9
+    cic_row = tmb_rows.loc["SARC_CIC"]
+    assert cic_row["median_tmb_mut_mb"] == 0.9
+    assert cic_row["mean_tmb_mut_mb"] == 0.62
+    assert int(cic_row["n_samples"]) == 6
+    assert cic_row["source_scope"] == "msk_impact_primary_cic_rearranged_sarcoma_cohort"
+
+    with (audit_dir / "tmb-round7-source-verification.csv").open(newline="") as handle:
+        round7 = list(csv.DictReader(handle))
+    assert {r["cancer_code"] for r in round7} == {"SCLC", "CRANIO", "SARC_CIC"}
+
+    with (audit_dir / "ici-round7-source-verification.csv").open(newline="") as handle:
+        ici_round7 = list(csv.DictReader(handle))
+    assert len(ici_round7) == 282
 
 
 def test_inventory_catches_wrong_denominator_and_drug_identity(tmp_path):

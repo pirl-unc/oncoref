@@ -75,29 +75,27 @@ def test_all_source_document_urls_are_rendered_once(report):
         assert len(normalized) == len(set(normalized)), reference["reference"]
 
 
-def test_dart_pmc_document_keeps_existing_locator_provenance(report):
+def test_dart_pmc_document_is_verified_and_cleared_from_flagged_records(report):
     identifier = "DOI:10.1158/1078-0432.CCR-19-3356"
     url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7231627/"
-    reference = next(row for row in report["references"] if row["reference"] == identifier)
-    card = report["cards"][reference["reference_id"]]
-    assert {"url": url, "label": "Existing source document"} in card["links"]
-    assert reference["pmcid"] == ""
-    assert reference["metadata_provider"] == "Crossref DOI registry"
-    assert "PMCID:" not in card["text"]
-    assert reference["numeric_claim_review_status"] == "unresolved_audit_flags"
-    records = [row for row in report["records"] if row["reference"] == identifier]
-    assert records
-    for row in records:
+    assert not [row for row in report["references"] if row["reference"] == identifier]
+    assert not [row for row in report["records"] if row["reference"] == identifier]
+    locators = inventory.read_csv(
+        inventory.ROOT / "oncoref/data/cancer-ici-source-locator-audit.csv"
+    )
+    dart_rows = [row for row in locators if row["ref"] == identifier]
+    assert len(dart_rows) == 6
+    for row in dart_rows:
         assert row["source_document_url"] == url
         assert row["source_document_kind"] == "pmc_full_text"
-        assert "numeric_source_location_not_verified" in row["findings"].split(";")
+        assert row["source_locator_status"] == "verified"
 
 
 def test_pmc_counts_distinguish_snapshot_identifiers_from_existing_urls(report):
-    assert report["summary"]["references_with_pmc"] == 46
-    assert report["summary"]["references_with_pmc_document_links"] == 47
-    assert "46 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
-    assert "47 references with PMC document links" in report["artifacts"]["bibliography.html"]
+    assert report["summary"]["references_with_pmc"] == 19
+    assert report["summary"]["references_with_pmc_document_links"] == 19
+    assert "19 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
+    assert "19 references with PMC document links" in report["artifacts"]["bibliography.html"]
 
 
 def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(report):
@@ -107,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 371
+    assert len(report["records"]) == len(selected) == 192
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -121,9 +119,8 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "tmb_source_not_revalidated": 3,
-            "numeric_source_location_not_verified": 338,
-            "response_denominator_missing": 33,
+            "numeric_source_location_not_verified": 153,
+            "response_denominator_missing": 19,
             "small_denominator": 47,
         }
     )

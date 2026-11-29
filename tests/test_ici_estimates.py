@@ -231,7 +231,7 @@ def test_msi_subtype_value_corrected_and_rolls_up():
     assert orr("COAD_MSS") == 0.0
     for code in ("COAD", "READ", "UCEC", "UCEC_POLE", "UCEC_CNL", "UCEC_CNH"):
         assert ici.cancer_ici_response(code) is None
-    assert abs(orr("UCEC_MSI") - 48.0) < 0.01
+    assert abs(orr("UCEC_MSI") - 50.0) < 0.01
 
 
 def test_crc_msi_estimates_are_source_scoped_and_detailed():

@@ -249,7 +249,10 @@ _TMB_EVIDENCE_OVERRIDES = {
         "estimate_type": "sample_recomputed",
         "source_scope": "tcga_pancancer_synovial_sarcoma_subtype",
     },
-    "CRANIO": {"source_scope": "adamantinomatous_and_papillary_discovery_cohort"},
+    "CRANIO": {
+        "estimate_type": "reported_summary",
+        "source_scope": "adamantinomatous_and_papillary_discovery_cohort",
+    },
     "HCL": {
         "estimate_type": "approximate_capture_normalized",
         "source_scope": "classic_hcl_five_exome_cohort",
@@ -288,7 +291,10 @@ _TMB_EVIDENCE_OVERRIDES = {
         "estimate_type": "sample_recomputed",
         "source_scope": "soft_tissue_sarcoma_subset",
     },
-    "SARC_CIC": {"source_scope": "renal_cic_rearranged_sarcoma_proxy"},
+    "SARC_CIC": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "msk_impact_primary_cic_rearranged_sarcoma_cohort",
+    },
     "SARC_CHON": {"source_scope": "bone_chondrosarcoma_cohort"},
     "STAD": {"source_scope": "intestinal_type_gastric_subset"},
     "CHOL": {"source_scope": "liver_cholangiocarcinoma_cohort"},

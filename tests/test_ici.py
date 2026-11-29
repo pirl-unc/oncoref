@@ -462,7 +462,7 @@ def test_whole_table_per_regimen_mapping():
     # cancer_type=None with fallback=False -> {code: {regimen: orr}} for every cancer.
     per = ici.cancer_ici_response(fallback=False)
     assert isinstance(per["SKCM"], dict)
-    assert per["SKCM"] == {"PD-1": 43.7, "PD-1+CTLA-4": 57.6}
+    assert per["SKCM"] == {"PD-1": 44.0, "PD-1+CTLA-4": 57.6}
     # single-regimen cancers carry a one-entry mapping
     assert set(per["SARC_ASPS"]) == {"PD-L1"}
     # the PD-L1 members match the pinned PD-L1 map
