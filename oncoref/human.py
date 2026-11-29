@@ -5,11 +5,30 @@ Dataset modules are shared with their top-level imports, for example
 ``human.human_protein_atlas`` is ``oncoref.human_protein_atlas``.
 """
 
-from . import ca_only_review, gtex, human_protein_atlas, human_screening_inputs, normal_cell_data
+from . import (
+    ca_only_review,
+    cta_nomination_ledger,
+    gtex,
+    human_protein_atlas,
+    human_screening_inputs,
+    normal_cell_data,
+)
 from .ca_only_review import (
     ca_only_class_summary,
     ca_only_functional_review,
     ca_only_niche_adjudications,
+)
+from .cta_nomination_ledger import (
+    alias_collisions as cta_alias_collisions,
+)
+from .cta_nomination_ledger import (
+    nomination_completeness_summary as cta_nomination_completeness_summary,
+)
+from .cta_nomination_ledger import (
+    nomination_ledger as cta_nomination_adjudications,
+)
+from .cta_nomination_ledger import (
+    unmapped_nominations as cta_unmapped_nominations,
 )
 from .human_screening_inputs import (
     build_human_screening_inputs as screening_inputs,
@@ -69,15 +88,20 @@ __all__ = [
     "ca_only_review",
     "cancer",
     "cell_lines",
+    "cta_alias_collisions",
     "cta_candidates",
     "cta_evidence",
     "cta_gene_ids",
+    "cta_nomination_adjudications",
+    "cta_nomination_completeness_summary",
+    "cta_nomination_ledger",
     "cta_selection",
     "cta_selection_audit",
     "cta_selection_coverage",
     "cta_snapshot",
     "cta_sources",
     "cta_tissue_annotations",
+    "cta_unmapped_nominations",
     "datasets",
     "evaluate_integrated_catalog",
     "evaluate_target_catalog",
