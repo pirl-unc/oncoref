@@ -54,10 +54,16 @@ def test_tmb_df_exposes_evidence_schema():
     assert {"estimate_type", "source_scope", "missing_reason"} <= set(df.columns)
 
     crc_msi = df.set_index("cancer_code").loc["CRC_MSI"]
-    assert crc_msi["estimate_type"] == "curated_estimate"
-    assert crc_msi["source_review_status"] == "needs_source_review"
+    assert crc_msi["median_tmb_mut_mb"] == 46.8
+    assert crc_msi["estimate_type"] == "published_median"
+    assert crc_msi["source_review_status"] == "source_checked"
     assert crc_msi["source_scope"] == "aggregate_source"
     assert pd.isna(crc_msi["missing_reason"])
+
+    sclc = df.set_index("cancer_code").loc["SCLC"]
+    assert sclc["estimate_type"] == "curated_estimate"
+    assert sclc["source_review_status"] == "needs_source_review"
+    assert pd.isna(sclc["missing_reason"])
 
     net_midgut = df.set_index("cancer_code").loc["NET_MIDGUT"]
     assert net_midgut["median_tmb_mut_mb"] == 1.05
@@ -115,7 +121,7 @@ def test_tmb_inherits_from_parent():
 
 def test_crc_msi_tmb_is_single_source_scope_row():
     mapping = tmb.cancer_tmb()
-    assert mapping["CRC_MSI"] == 46.0
+    assert mapping["CRC_MSI"] == 46.8
     assert "COAD_MSI" not in mapping
     assert "READ_MSI" not in mapping
     assert tmb.cancer_tmb("COAD_MSI") == mapping["CRC_MSI"]
@@ -130,9 +136,10 @@ def test_crc_msi_tmb_record_preserves_source_scope_metadata():
     assert record["resolved_cancer_code"] == "CRC_MSI"
     assert record["inheritance_kind"] == "source_scope"
     assert record["is_inherited_evidence"] is True
-    assert record["median_tmb_mut_mb"] == 46.0
+    assert record["median_tmb_mut_mb"] == 46.8
     assert record["source_scope"] == "aggregate_source"
-    assert record["estimate_type"] == "curated_estimate"
+    assert record["estimate_type"] == "published_median"
+    assert record["source_review_status"] == "source_checked"
 
     direct = tmb.resolve_tmb_source("CRC_MSI")
     assert direct["requested_cancer_code"] == "CRC_MSI"
@@ -145,7 +152,8 @@ def test_crc_msi_tmb_record_preserves_source_scope_metadata():
 def test_sarc_tmb_row_is_soft_tissue_subset_not_grand_union_direct():
     row = tmb.cancer_tmb_df().set_index("cancer_code").loc["SARC"]
 
-    assert row["median_tmb_mut_mb"] == 1.8
+    assert row["median_tmb_mut_mb"] == 1.4
+    assert row["estimate_type"] == "sample_recomputed_median"
     assert row["source_scope"] == "soft_tissue_sarcoma_subset"
     assert row["source_scope"] != "cancer_code_direct"
     assert "soft-tissue" in row["notes"]
@@ -269,3 +277,24 @@ def test_stad_msi_is_an_audited_gap_not_the_pooled_stomach_median():
     # median is dominated by CIN and no subtype-specific medians are curated.
     assert tmb.resolve_tmb_source("STAD_CIN")["inheritance_kind"] == "ancestor"
     assert tmb.cancer_tmb("STAD_CIN") == 5.0
+
+
+@pytest.mark.parametrize("code", ["SARC_RMS_PRMS", "SARC_RMS_SSRMS", "CHOROID_PLEXUS"])
+def test_round6_withdrawn_tmb_gaps_block_ancestor_inheritance(code):
+    assert tmb.cancer_tmb(code) is None
+    assert code not in tmb.cancer_tmb()
+    record = tmb.resolve_tmb_source(code)
+    assert record["inheritance_kind"] == "direct_missing"
+    assert record["has_tmb_source"] is True
+    assert record["source_review_status"] == "audited_gap"
+    assert record["missing_reason"] is not None
+
+
+def test_npc_tmb_uses_explicit_broader_cohort_proxy():
+    assert tmb.cancer_tmb("NPC") == 2.7
+    record = tmb.cancer_tmb_record("NPC")
+    assert record["inheritance_kind"] == "direct"
+    assert record["n_samples"] == 105
+    assert record["estimate_type"] == "broader_cohort_proxy"
+    assert record["source_review_status"] == "source_checked_proxy"
+    assert record["source_scope"] == "nasopharynx_and_paranasal_undifferentiated_proxy"

@@ -94,10 +94,10 @@ def test_dart_pmc_document_keeps_existing_locator_provenance(report):
 
 
 def test_pmc_counts_distinguish_snapshot_identifiers_from_existing_urls(report):
-    assert report["summary"]["references_with_pmc"] == 61
-    assert report["summary"]["references_with_pmc_document_links"] == 62
-    assert "61 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
-    assert "62 references with PMC document links" in report["artifacts"]["bibliography.html"]
+    assert report["summary"]["references_with_pmc"] == 46
+    assert report["summary"]["references_with_pmc_document_links"] == 47
+    assert "46 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
+    assert "47 references with PMC document links" in report["artifacts"]["bibliography.html"]
 
 
 def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(report):
@@ -107,7 +107,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 435
+    assert len(report["records"]) == len(selected) == 371
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -121,7 +121,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "tmb_source_not_revalidated": 67,
+            "tmb_source_not_revalidated": 3,
             "numeric_source_location_not_verified": 338,
             "response_denominator_missing": 33,
             "small_denominator": 47,

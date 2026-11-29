@@ -34,6 +34,9 @@ _TMB_EVIDENCE_OVERRIDES = {
     "CRC_MSI": {
         "source_scope": "aggregate_source",
     },
+    "CRC": {
+        "source_scope": "aggregate_source",
+    },
     # The full-text WGS study explicitly separates pancreatic and midgut NET.
     "NET_MIDGUT": {
         "source_scope": "advanced_site_specific_cohort",
@@ -90,11 +93,162 @@ _TMB_EVIDENCE_OVERRIDES = {
         "source_scope": "no_direct_source",
         "missing_reason": "no_published_per_mb_median_curated",
     },
-    "SARC_RMS_ERMS": {"estimate_type": "approximate_literature"},
-    "SARC_RMS_ARMS": {"estimate_type": "approximate_literature"},
-    "WILMS": {"estimate_type": "approximate_literature"},
-    "BL": {"estimate_type": "approximate_literature"},
-    "T_ALL": {"estimate_type": "approximate_literature"},
+    "SARC_RMS_ERMS": {"source_scope": "pediatric_primary_embryonal_rms_cohort"},
+    "SARC_RMS_ARMS": {"source_scope": "pediatric_primary_alveolar_rms_cohort"},
+    "SARC_RMS_PRMS": {
+        "estimate_type": "unknown",
+        "source_scope": "source_rejected_for_subtype_value",
+        "missing_reason": "no_supported_subtype_median",
+    },
+    "SARC_RMS_SSRMS": {
+        "estimate_type": "unknown",
+        "source_scope": "source_rejected_for_subtype_value",
+        "missing_reason": "no_supported_subtype_median",
+    },
+    "CHOROID_PLEXUS": {
+        "estimate_type": "unknown",
+        "source_scope": "source_reports_counts_without_per_mb_denominator",
+        "missing_reason": "tumor_only_variant_counts_do_not_establish_tmb_median",
+    },
+    "HEPB": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_hepatoblastoma_cohort",
+    },
+    "WILMS": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_wilms_cohort",
+    },
+    "ATRT": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_atrt_cohort",
+    },
+    "SARC_OS": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_osteosarcoma_cohort",
+    },
+    "SARC_EWS": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_ewing_sarcoma_cohort",
+    },
+    "BL": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_burkitt_cohort",
+    },
+    "B_ALL": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_ball_cohort",
+    },
+    "T_ALL": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_tall_cohort",
+    },
+    "EPN": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_ependymoma_cohort",
+    },
+    "DIPG": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_h3k27m_hgg_cohort",
+    },
+    "MBL_WNT": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_medulloblastoma_wnt_cohort",
+    },
+    "MBL_SHH": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_medulloblastoma_shh_cohort",
+    },
+    "MBL_G3": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_medulloblastoma_group3_cohort",
+    },
+    "MBL_G4": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "pediatric_primary_medulloblastoma_group4_cohort",
+    },
+    "BLCA": {"estimate_type": "sample_recomputed"},
+    "BRCA": {"estimate_type": "sample_recomputed"},
+    "CESC": {"estimate_type": "sample_recomputed"},
+    "CLL": {"estimate_type": "sample_recomputed"},
+    "DLBC": {"estimate_type": "sample_recomputed"},
+    "ESCA": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "esophageal_adenocarcinoma_subset",
+    },
+    "GBM": {"estimate_type": "sample_recomputed"},
+    "HNSC": {"estimate_type": "sample_recomputed"},
+    "KIRC": {"estimate_type": "sample_recomputed"},
+    "LAML": {"estimate_type": "sample_recomputed"},
+    "LGG": {"estimate_type": "sample_recomputed"},
+    "LUAD": {"estimate_type": "sample_recomputed"},
+    "LUSC": {"estimate_type": "sample_recomputed"},
+    "MBL": {"estimate_type": "sample_recomputed"},
+    "MM": {"estimate_type": "sample_recomputed"},
+    "OV": {"estimate_type": "sample_recomputed"},
+    "PRAD": {"estimate_type": "sample_recomputed"},
+    "RT": {"estimate_type": "sample_recomputed"},
+    "SKCM": {"estimate_type": "sample_recomputed"},
+    "NPC": {
+        "estimate_type": "broader_cohort_proxy",
+        "source_scope": "nasopharynx_and_paranasal_undifferentiated_proxy",
+    },
+    "SARC_CHOR": {"source_scope": "skull_base_chordoma_cohort"},
+    "BRCA_Basal": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_basal_like_expression_subtype",
+    },
+    "BRCA_HER2": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_her2_enriched_expression_subtype",
+    },
+    "BRCA_LumB": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_luminal_b_expression_subtype",
+    },
+    "BRCA_LumA": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_luminal_a_expression_subtype",
+    },
+    "HNSC_HPVneg": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_hpv_negative_hnsc_subtype",
+    },
+    "HNSC_HPVpos": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_hpv_positive_hnsc_subtype",
+    },
+    "KICH": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_chromophobe_rcc_cohort",
+    },
+    "PCPG": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_pcpg_cohort",
+    },
+    "TGCT": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_tgct_seminoma_and_nonseminoma_cohort",
+    },
+    "SARC_DDLPS": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_ddlp_pathology_subtype",
+    },
+    "SARC_LMS": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_lms_pathology_subtype",
+    },
+    "SARC_UPS": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_ups_concordant_subtype",
+    },
+    "SARC_MYXFIB": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_mfs_concordant_subtype",
+    },
+    "SARC_SYN": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "tcga_pancancer_synovial_sarcoma_subtype",
+    },
     "CRANIO": {"source_scope": "adamantinomatous_and_papillary_discovery_cohort"},
     "HCL": {
         "estimate_type": "approximate_capture_normalized",
@@ -130,7 +284,10 @@ _TMB_EVIDENCE_OVERRIDES = {
     },
     # TCGA-SARC is a soft-tissue sarcoma cohort. It does not span the full oncoref
     # SARC member-union scope, which also includes bone sarcomas and RMS.
-    "SARC": {"source_scope": "soft_tissue_sarcoma_subset"},
+    "SARC": {
+        "estimate_type": "sample_recomputed",
+        "source_scope": "soft_tissue_sarcoma_subset",
+    },
     "SARC_CIC": {"source_scope": "renal_cic_rearranged_sarcoma_proxy"},
     "SARC_CHON": {"source_scope": "bone_chondrosarcoma_cohort"},
     "STAD": {"source_scope": "intestinal_type_gastric_subset"},

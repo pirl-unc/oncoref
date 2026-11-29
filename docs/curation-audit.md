@@ -25,8 +25,8 @@ Issues were filed before their corresponding fixes:
 ## Scope and reproducible evidence
 
 Every row in the four numerical reference tables is inventoried, including blanks
-and contextual estimates: 130 TMB, 110 ICI anchors, 84 aPD1 anchors, and 787 endpoint
-estimates (1,111 total). No estimate IDs were deleted. The
+and contextual estimates: 131 TMB, 111 ICI anchors, 85 aPD1 anchors, and 787 endpoint
+estimates (1,114 total). No estimate IDs were deleted. The
 [row ledger](audits/tmb-ici-apd1.csv) records each value, citation, locator status and
 unresolved checks. Run:
 
@@ -39,33 +39,37 @@ ordering, drug/regimen consistency, compact-anchor agreement, missing denominato
 and provenance. Its output is tested for reproducibility. These checks cannot prove
 that a source supports the biological population assigned to a row.
 
-The [citation inventory](audits/source-citations.csv) includes 191 distinct original
+The [citation inventory](audits/source-citations.csv) includes 192 distinct original
 and current references. PMID/DOI metadata identifies the actual article behind a
 citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
-for all 130 rows, including rejected legacy values, assay, locator, and review notes.
+for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After source recovery and the best-effort round, 48 numeric TMB rows have direct
-source checks (41 published medians, two published means, two sample-recomputed
-medians, and three reported summaries whose statistic is unspecified). Two more
-rows have checked numerical sources but use explicit population proxies; one is
-a reviewed capture-size approximation. Another 67 numeric entries still require
-exact source verification, and 12 explicit gaps remain. All 20 initial withdrawals
-now have replacement estimates, with these quality distinctions preserved; an
-existing MPN gap was also filled. The endpoint
+After Round 6 primary-source verification, 109 numeric TMB rows have direct
+source checks (53 published medians, two published means, 51 sample-recomputed
+medians, and three reported summaries whose statistic is unspecified). Three more
+rows have checked numerical sources but use explicit population proxies (`CTCL`,
+`LUAD_EGFR`, and `NPC`); one (`HCL`) is a reviewed capture-size approximation. Only
+three numeric entries (`SCLC`, `CRANIO`, and `SARC_CIC`) still require exact source
+verification, and 15 explicit gaps remain. All 20 initial withdrawals have
+replacement estimates with quality distinctions preserved, an MPN gap was filled,
+and three unsupported rare pediatric/sarcoma entries (`SARC_RMS_PRMS`,
+`SARC_RMS_SSRMS`, and `CHOROID_PLEXUS`) were converted to explicit `audited_gap`
+rows rather than silently inherited. The endpoint
 inventory still flags 338 rows/anchors
 whose numeric source locator is not verified, 33 without response denominators,
 and 47 with denominators below 10. These counts overlap; they are review flags, not
 338 independently demonstrated errors. Earlier `source_verified` and locator
 `verified` fields remain historical curation metadata, not a fresh scientific
-certification. #524 remains open for this source work.
+certification. #524 remains open for the three remaining TMB rows and ICI endpoint
+locator/denominator verification.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those flags to 435 records and 106 cited references: 19 TMB
-references and 87 response references. Its 2026-10-05 bibliographic snapshot
+maps the union of those flags to 371 records and 90 cited references: three TMB
+references and 87 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
-61 snapshot PMCIDs. An additional PMC document URL comes from existing source-locator
-records, so the bibliography links to PMC documents for 62 references. Known PMID,
+46 snapshot PMCIDs. An additional PMC document URL comes from existing source-locator
+records, so the bibliography links to PMC documents for 47 references. Known PMID,
 DOI and PMCID values are displayed and searchable; existing document links retain
 their source-locator provenance and review status. Download the
 [reference list](audits/issue-524-references/references.csv),
@@ -73,10 +77,11 @@ their source-locator provenance and review status. Download the
 [source-chain notes](audits/issue-524-references/source-traces.csv).
 Citation identity does not validate the values or populations. The three records
 without direct citations are modeled blends; their component papers are mapped,
-but their prevalence weights still lack explicit citations. The recovered
-original chordoma study reports the selected median in 80 skull-base tumors;
-its assay definition and fit to the broader registry remain to be reviewed.
-The exact NPC estimate is still unresolved.
+but their prevalence weights still lack explicit citations. The skull-base
+chordoma median (`SARC_CHOR`, 0.53 mut/Mb, n=80) is now cited directly to
+[Bai 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7859411/) with skull-base scope
+explicit, and `NPC` uses an explicit broader-cohort proxy (2.7 mut/Mb, n=105) from
+Chalmers Table S1 rather than an unsupported review figure.
 
 The bibliographic metadata and manually traced source chains are frozen inputs.
 Rebuild the exports offline, or verify that they match the current audit tables:
@@ -237,9 +242,8 @@ unsupported claims. The initial review established, for example:
   metastatic exon19del/L858R cases. Hastings is now selected as an explicitly labeled broader-cohort proxy; its
   population fit is not presented as exact.
 * The primary Lawrence 2013 text establishes the median statistic and reports AML
-  0.37/Mb, but the precise remaining per-type claims require its sample supplement.
-  Download attempts returned access challenges, not the data. These remain
-  explicitly unverified; reading the abstract does not validate the numbers.
+  0.37/Mb, while per-type medians require its sample supplement (`MOESM256_ESM.xls`,
+  resolved in Round 6 below).
 
 Runtime review found no additional failures in the current regimen-fallback,
 overlap-exclusion and gap-resolution cases. Passing software tests does not close
@@ -285,9 +289,8 @@ reviewed = tmb.cancer_tmb_df().query("source_review_status == 'source_checked'")
 # Keep tmb_assay, source_scope, source_review_notes and n_samples in comparisons.
 ```
 
-Open source work under #524 includes reproducing exact Lawrence supplementary
-medians, resolving unmatched Chalmers populations, validating pediatric and molecular-subtype proxies,
-resolving review-derived citations, and checking all remaining ICI endpoint
+Open source work under #524 includes resolving the three remaining unverified TMB
+rows (`SCLC`, `CRANIO`, and `SARC_CIC`) and checking all remaining ICI endpoint
 populations and denominators against their original tables. No inference from TMB,
 mutation mechanism, binding predictions, or a response-rate ranking fills those gaps.
 
@@ -449,3 +452,84 @@ reported rates. Their values live in `estimate_tmb_mut_mb`, selected only after
 median and mean, with `tmb_statistic` set to `unspecified` or `approximate`.
 The audit retains explicit flags for unknown summary statistic, population proxy
 and approximation. Source checking is separate from fit to the ontology population.
+
+
+## Sixth round: Lawrence 2013, Gröbner 2018, PanCancer Atlas and remaining TMB cohorts
+
+Round 6 downloaded and SHA-256-verified the primary supplements and clinical portal
+tables behind 64 of the 67 remaining `needs_source_review` TMB rows, reducing
+`tmb_source_not_revalidated` from **67 to 3**. Every row-level disposition, legacy
+comparison, assay definition and locator is recorded in the
+[64-row Round 6 verification ledger](audits/tmb-round6-source-verification.csv).
+
+* **Lawrence et al. 2013 (`PMID:23770567`, 19 recomputed cohorts + 3 misattributed rows resolved):**
+  Supplementary workbook `MOESM256_ESM.xls` (`Table S2!A2:E3084`) supplies published
+  per-sample `coding_mutation_rate` values (`n_coding_mutations / 30,000,000`,
+  counting synonymous and nonsynonymous coding base substitutions across 3,083 unique
+  tumor-normal pairs: 2,957 WES and 126 WGS). Exact medians and sample counts are
+  recomputed for 19 cohorts (`BLCA`, `BRCA`, `CESC`, `CLL`, `DLBC`, `ESCA` with
+  explicit `esophageal_adenocarcinoma_subset` scope, `GBM`, `HNSC`, `KIRC`, `LAML`,
+  `LGG`, `LUAD`, `LUSC`, `MBL`, `MM`, `OV`, `PRAD`, `RT`, and `SKCM`) in
+  [sample rates](audits/tmb-lawrence2013-sample-rates.csv) and
+  [provenance JSON](audits/tmb-lawrence2013-recomputed.json). Endometrial carcinoma
+  (`UCEC`) was absent from Lawrence's 27 cohorts and is replaced by
+  [Wu 2019 Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC6944566/) (`2.63` mut/Mb,
+  `n=522`); Lawrence's pooled `Colorectal` cohort (`3.2` mut/Mb, `n=231`) did not
+  separate colon from rectum, so `COAD` (`4.5`, `n=7,758`) and `READ` (`3.6`,
+  `n=1,318`) now use site-specific medians from Chalmers Table S1 (`31` checked rows
+  in [tmb-chalmers-source-rows.csv](audits/tmb-chalmers-source-rows.csv)).
+* **Gröbner et al. 2018 (`PMID:29489754`, 16 primary pediatric cohorts):**
+  Joining `MOESM3_ESM.xlsx` `S_Table2` (`Type=Primary`) to `S_Table3` (`Total
+  Mutations Per Mb`) across all 879 unique primary pediatric tumors reproduces the
+  paper's published overall primary median (`0.13/Mb`), `HEPB` lower bound (`0.02/Mb`,
+  `n=16`), and rhabdomyosarcoma subgroup medians (`SARC_RMS_ERMS` `0.27/Mb`, `n=13`;
+  `SARC_RMS_ARMS` `0.12/Mb`, `n=4`), while establishing primary-tumor medians for
+  `WILMS`, `ATRT`, `SARC_OS`, `SARC_EWS`, `B_ALL`, `T_ALL`, `EPN`, `BL` (replaces
+  count-free Love 2012), `DIPG` (`HGG_K27M`, replaces count-only Mackay 2017), and
+  all four medulloblastoma molecular subgroups (`MBL_WNT`, `MBL_SHH`, `MBL_G3`,
+  `MBL_G4`, replacing raw genome-wide count tables in Northcott 2017). Gröbner
+  normalizes coding SNVs and indels by sample-specific `>=6x` `MuSiC-bmr` covered
+  ROI (`~95–135 Mb` WES, `~218 Mb` WGS), documented in `tmb_assay` (`*_MuSiC_bmr`)
+  and [provenance JSON](audits/tmb-grobner2018-recomputed.json) alongside
+  [extracted primary sample rates](audits/tmb-grobner2018-sample-rates.csv).
+* **Pinned TCGA PanCancer Atlas (`PMID:29625048`, 15 additional subtype/histology cohorts):**
+  Extending the pinned `cBioPortal/datahub` (`0cc9138746c08b304f8dac92c31983e0ef44af1d`)
+  methodology from `BRCA_Normal` across `BRCA` (`BRCA_Basal`, `BRCA_HER2`, `BRCA_LumB`,
+  `BRCA_LumA`, where TCGA 2012 Fig. 2 reported means rather than medians), `HNSC`
+  (`HNSC_HPVneg`, `HNSC_HPVpos`), pathology-reviewed `SARC` (`SARC` soft-tissue
+  subset `1.4` mut/Mb in `n=227` excluding two benign desmoid cases, plus `SARC_DDLPS`,
+  `SARC_LMS`, `SARC_UPS`, `SARC_MYXFIB`, `SARC_SYN`), `KICH`, `PCPG`, and `TGCT`
+  yields one primary sample per unique mutation-profile-eligible subtyped patient
+  ([sample rates](audits/tmb-pancan-sample-rates.csv),
+  [cohort summary](audits/tmb-pancan-cohort-summary.csv), and
+  [provenance JSON](audits/tmb-pancan-recomputed.json)). Requiring non-empty PanCancer
+  Atlas `SUBTYPE` alongside `cases_sequenced` eligibility excludes portal rows where
+  absent MAF calls were zero-filled.
+* **Direct primary-text checks, proxies, and three new `audited_gap` rows:**
+  [Fabrizio 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6087857/) directly
+  verifies `CRC` (`4.5`, `n=6,004`) and `CRC_MSI` (`46.8`, `n=302`, `5.0%` of CRC,
+  replacing an unverified `46` attributed to Chalmers). `SARC_CHOR` (`0.53`, `n=80`)
+  is promoted from secondary review `PMID:38892063` to primary skull-base WGS study
+  [Bai 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7859411/). For `ATC`,
+  [Zeng 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11077417/) `3.8 ± 1.2` SNVs/Mb
+  is explicitly `mean ± 99% CI`, so `ATC` uses Chalmers Table S1 (`2.5`, `n=147`) and
+  retains the Zeng mean in [tmb-alternative-source-estimates.csv](audits/tmb-alternative-source-estimates.csv);
+  Chalmers Table S1 also supplies `NEC_MERKEL` (`4.3`, `n=206`), `MENINGIOMA` (`1.8`,
+  `n=326`), `SARC_LPS_UNSPEC` (`1.7`, `n=451`), and the broader-cohort `NPC` proxy
+  (`2.7`, `n=105`, nasopharynx and paranasal undifferentiated carcinoma). Adult/rare
+  `SARC_RMS_PRMS` and `SARC_RMS_SSRMS` (absent from pediatric Gröbner 2018 and
+  Chalmers Table S1) and `CHOROID_PLEXUS` ([Thomas 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8041331/)
+  reported tumor-only variant counts `20 ± 8` without matched normals or per-Mb
+  denominators) are withdrawn to explicit `audited_gap` rows. Only `SCLC` (`8.62`,
+  statistic unspecified in `PMID:26168399`), `CRANIO` (`0.9`, statistic unspecified in
+  `PMID:24413733`), and `SARC_CIC` (`0.5`, closed-access `PMID:29901569`) remain
+  `needs_source_review`.
+
+Reproduce the Round 6 extractions from downloaded primary supplements/tables:
+
+```bash
+python scripts/recompute_lawrence2013_tmb.py --workbook 41586_2013_BFnature12213_MOESM256_ESM.xls --output-dir docs/audits
+python scripts/recompute_grobner2018_tmb.py --workbook 41586_2018_BFnature25480_MOESM3_ESM.xlsx --output-dir docs/audits
+python scripts/recompute_tcga_pancan_tmb.py --source-dir /path/to/pancan-tables --output-dir docs/audits
+```
+

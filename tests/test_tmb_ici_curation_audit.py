@@ -8,8 +8,11 @@ from statistics import median
 import pandas as pd
 import pytest
 from scripts import audit_tmb_ici_apd1 as audit
+from scripts.recompute_grobner2018_tmb import summarize as summarize_grobner
+from scripts.recompute_lawrence2013_tmb import summarize as summarize_lawrence
 from scripts.recompute_neuroblastoma_tmb import summarize
 from scripts.recompute_normal_like_breast_tmb import summarize as summarize_normal_like
+from scripts.recompute_tcga_pancan_tmb import summarize as summarize_pancan
 
 from oncoref import apd1, ici, tmb
 from oncoref.load_dataset import get_data
@@ -27,7 +30,10 @@ def test_rejected_response_anchor_blocks_numeric_fallback(code):
     assert ici.pooled_ici_response(code, include_alternates=True)["pooled_pct"] is None
 
 
-@pytest.mark.parametrize("code", ["STAD_MSI", "RCC", "PITNET"])
+@pytest.mark.parametrize(
+    "code",
+    ["STAD_MSI", "RCC", "PITNET", "SARC_RMS_PRMS", "SARC_RMS_SSRMS", "CHOROID_PLEXUS"],
+)
 def test_remaining_tmb_gap_stays_missing_even_with_numeric_ancestor(code):
     assert tmb.cancer_tmb(code) is None
     source = tmb.resolve_tmb_source(code)
@@ -43,6 +49,7 @@ def test_remaining_tmb_gap_stays_missing_even_with_numeric_ancestor(code):
         ("UCEC_CNH", 2.3, "unspecified", "reported_summary", "source_checked"),
         ("CTCL", 3.5, "median", "subtype_proxy", "source_checked_proxy"),
         ("LUAD_EGFR", 3.8, "median", "broader_cohort_proxy", "source_checked_proxy"),
+        ("NPC", 2.7, "median", "broader_cohort_proxy", "source_checked_proxy"),
         ("BRCA_Normal", 1.28, "median", "sample_recomputed_median", "source_checked"),
         ("BRCA_TNBC", 2.12, "median", "sample_recomputed_median", "source_checked"),
         ("HCL", 0.2, "approximate", "approximate_capture_normalized", "approximation_reviewed"),
@@ -309,8 +316,67 @@ def test_full_inventory_has_no_unresolved_arithmetic_or_anchor_mismatch():
     for row in rows:
         assert not errors.intersection(row["findings"].split(";")), row
     # A clean arithmetic result must not certify an unreviewed TMB source.
-    legacy = next(r for r in rows if r["dataset"] == "cancer-tmb" and r["cancer_code"] == "CRC_MSI")
-    assert "tmb_source_not_revalidated" in legacy["findings"]
+    unreviewed_tmb = {
+        r["cancer_code"]
+        for r in rows
+        if r["dataset"] == "cancer-tmb" and "tmb_source_not_revalidated" in r["findings"].split(";")
+    }
+    assert unreviewed_tmb == {"SCLC", "CRANIO", "SARC_CIC"}
+
+
+def test_round6_lawrence_grobner_pancan_recalculations_and_ledger_reproduce():
+    audit_dir = Path(__file__).resolve().parents[1] / "docs/audits"
+    tmb_rows = tmb.cancer_tmb_df().set_index("cancer_code")
+
+    with (audit_dir / "tmb-lawrence2013-sample-rates.csv").open(newline="") as handle:
+        lawrence_samples = list(csv.DictReader(handle))
+    assert len(lawrence_samples) == 3083
+    lawrence_summary = summarize_lawrence(lawrence_samples)
+    lawrence_receipt = json.loads((audit_dir / "tmb-lawrence2013-recomputed.json").read_text())
+    assert lawrence_summary == lawrence_receipt["results"]
+    mapped_lawrence = [r for r in lawrence_summary if r["cancer_code"]]
+    assert len(mapped_lawrence) == 19
+    for item in mapped_lawrence:
+        row = tmb_rows.loc[item["cancer_code"]]
+        assert row["median_tmb_mut_mb"] == item["rounded_median_mut_mb"]
+        assert int(row["n_samples"]) == item["n"]
+        assert row["estimate_type"] == "sample_recomputed_median"
+        assert row["source_review_status"] == "source_checked"
+
+    with (audit_dir / "tmb-grobner2018-sample-rates.csv").open(newline="") as handle:
+        grobner_samples = list(csv.DictReader(handle))
+    assert len(grobner_samples) == 879
+    grobner_summary = summarize_grobner(grobner_samples)
+    grobner_receipt = json.loads((audit_dir / "tmb-grobner2018-recomputed.json").read_text())
+    assert grobner_summary == grobner_receipt["results"]
+    by_group = {r["group"]: r for r in grobner_summary}
+    assert round(by_group["all_primary"]["median_total_mut_mb"], 2) == 0.13
+    assert round(by_group["SARC_RMS_ERMS"]["median_total_mut_mb"], 2) == 0.27
+    assert round(by_group["SARC_RMS_ARMS"]["median_total_mut_mb"], 2) == 0.12
+    for group, item in by_group.items():
+        if group == "all_primary":
+            continue
+        row = tmb_rows.loc[group]
+        assert int(row["n_samples"]) == item["n"]
+        assert row["source_review_status"] == "source_checked"
+
+    with (audit_dir / "tmb-pancan-sample-rates.csv").open(newline="") as handle:
+        pancan_samples = list(csv.DictReader(handle))
+    pancan_summary = summarize_pancan(pancan_samples)
+    pancan_receipt = json.loads((audit_dir / "tmb-pancan-recomputed.json").read_text())
+    assert pancan_summary == pancan_receipt["results"]
+    assert len(pancan_summary) == 16
+    for item in pancan_summary:
+        row = tmb_rows.loc[item["cancer_code"]]
+        assert row["median_tmb_mut_mb"] == item["rounded_median"]
+        assert int(row["n_samples"]) == item["n"]
+        assert row["estimate_type"] == "sample_recomputed_median"
+        assert row["source_review_status"] == "source_checked"
+
+    with (audit_dir / "tmb-round6-source-verification.csv").open(newline="") as handle:
+        round6 = list(csv.DictReader(handle))
+    assert len(round6) == len({r["cancer_code"] for r in round6}) == 64
+    assert all(r["original_source_assessment"] and r["decision_notes"] for r in round6)
 
 
 def test_inventory_catches_wrong_denominator_and_drug_identity(tmp_path):

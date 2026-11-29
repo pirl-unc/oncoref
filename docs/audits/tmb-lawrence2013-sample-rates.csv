@@ -1,0 +1,3084 @@
+sample_name,tumor_type,datatype,n_coding_mutations,coding_mutation_rate_per_bp,coding_mut_mb,source_row
+LAML-AB-2802,Acute myeloid leukemia,exome,20,6.666667e-07,0.6666667,2
+LAML-AB-2803,Acute myeloid leukemia,exome,30,1e-06,1.0,3
+LAML-AB-2804,Acute myeloid leukemia,exome,14,4.666667e-07,0.4666667,4
+LAML-AB-2805,Acute myeloid leukemia,exome,25,8.333333e-07,0.8333333,5
+LAML-AB-2806,Acute myeloid leukemia,exome,134,4.466667e-06,4.466667,6
+LAML-AB-2807,Acute myeloid leukemia,exome,42,1.4e-06,1.4,7
+LAML-AB-2808,Acute myeloid leukemia,exome,406,1.353333e-05,13.53333,8
+LAML-AB-2810,Acute myeloid leukemia,exome,3,1e-07,0.1,9
+LAML-AB-2811,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,10
+LAML-AB-2812,Acute myeloid leukemia,exome,3,1e-07,0.1,11
+LAML-AB-2813,Acute myeloid leukemia,exome,8,2.666667e-07,0.2666667,12
+LAML-AB-2814,Acute myeloid leukemia,exome,48,1.6e-06,1.6,13
+LAML-AB-2815,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,14
+LAML-AB-2816,Acute myeloid leukemia,exome,25,8.333333e-07,0.8333333,15
+LAML-AB-2817,Acute myeloid leukemia,exome,9,3e-07,0.3,16
+LAML-AB-2818,Acute myeloid leukemia,exome,29,9.666667e-07,0.9666667,17
+LAML-AB-2819,Acute myeloid leukemia,exome,34,1.133333e-06,1.133333,18
+LAML-AB-2820,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,19
+LAML-AB-2821,Acute myeloid leukemia,exome,12,4e-07,0.4,20
+LAML-AB-2823,Acute myeloid leukemia,exome,16,5.333333e-07,0.5333333,21
+LAML-AB-2824,Acute myeloid leukemia,exome,13,4.333333e-07,0.4333333,22
+LAML-AB-2825,Acute myeloid leukemia,exome,4,1.333333e-07,0.1333333,23
+LAML-AB-2826,Acute myeloid leukemia,exome,174,5.8e-06,5.8,24
+LAML-AB-2827,Acute myeloid leukemia,exome,9,3e-07,0.3,25
+LAML-AB-2828,Acute myeloid leukemia,exome,396,1.32e-05,13.2,26
+LAML-AB-2829,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,27
+LAML-AB-2830,Acute myeloid leukemia,exome,9,3e-07,0.3,28
+LAML-AB-2831,Acute myeloid leukemia,exome,2,6.666667e-08,0.06666667,29
+LAML-AB-2832,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,30
+LAML-AB-2833,Acute myeloid leukemia,exome,111,3.7e-06,3.7,31
+LAML-AB-2834,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,32
+LAML-AB-2835,Acute myeloid leukemia,exome,8,2.666667e-07,0.2666667,33
+LAML-AB-2836,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,34
+LAML-AB-2837,Acute myeloid leukemia,exome,26,8.666667e-07,0.8666667,35
+LAML-AB-2838,Acute myeloid leukemia,exome,16,5.333333e-07,0.5333333,36
+LAML-AB-2839,Acute myeloid leukemia,exome,14,4.666667e-07,0.4666667,37
+LAML-AB-2840,Acute myeloid leukemia,exome,20,6.666667e-07,0.6666667,38
+LAML-AB-2841,Acute myeloid leukemia,exome,4,1.333333e-07,0.1333333,39
+LAML-AB-2842,Acute myeloid leukemia,exome,1,3.333333e-08,0.03333333,40
+LAML-AB-2843,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,41
+LAML-AB-2844,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,42
+LAML-AB-2846,Acute myeloid leukemia,exome,30,1e-06,1.0,43
+LAML-AB-2847,Acute myeloid leukemia,exome,16,5.333333e-07,0.5333333,44
+LAML-AB-2848,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,45
+LAML-AB-2849,Acute myeloid leukemia,exome,35,1.166667e-06,1.166667,46
+LAML-AB-2851,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,47
+LAML-AB-2852,Acute myeloid leukemia,exome,12,4e-07,0.4,48
+LAML-AB-2854,Acute myeloid leukemia,exome,83,2.766667e-06,2.766667,49
+LAML-AB-2855,Acute myeloid leukemia,exome,6,2e-07,0.2,50
+LAML-AB-2856,Acute myeloid leukemia,exome,0,0.0,0.0,51
+LAML-AB-2857,Acute myeloid leukemia,exome,24,8e-07,0.8,52
+LAML-AB-2859,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,53
+LAML-AB-2860,Acute myeloid leukemia,exome,13,4.333333e-07,0.4333333,54
+LAML-AB-2861,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,55
+LAML-AB-2862,Acute myeloid leukemia,exome,13,4.333333e-07,0.4333333,56
+LAML-AB-2863,Acute myeloid leukemia,exome,307,1.023333e-05,10.23333,57
+LAML-AB-2864,Acute myeloid leukemia,exome,13,4.333333e-07,0.4333333,58
+LAML-AB-2865,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,59
+LAML-AB-2866,Acute myeloid leukemia,exome,3,1e-07,0.1,60
+LAML-AB-2867,Acute myeloid leukemia,exome,18,6e-07,0.6,61
+LAML-AB-2869,Acute myeloid leukemia,exome,2,6.666667e-08,0.06666667,62
+LAML-AB-2870,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,63
+LAML-AB-2871,Acute myeloid leukemia,exome,15,5e-07,0.5,64
+LAML-AB-2873,Acute myeloid leukemia,exome,6,2e-07,0.2,65
+LAML-AB-2874,Acute myeloid leukemia,exome,8,2.666667e-07,0.2666667,66
+LAML-AB-2875,Acute myeloid leukemia,exome,13,4.333333e-07,0.4333333,67
+LAML-AB-2876,Acute myeloid leukemia,exome,6,2e-07,0.2,68
+LAML-AB-2877,Acute myeloid leukemia,exome,16,5.333333e-07,0.5333333,69
+LAML-AB-2878,Acute myeloid leukemia,exome,16,5.333333e-07,0.5333333,70
+LAML-AB-2879,Acute myeloid leukemia,exome,3,1e-07,0.1,71
+LAML-AB-2880,Acute myeloid leukemia,exome,6,2e-07,0.2,72
+LAML-AB-2881,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,73
+LAML-AB-2882,Acute myeloid leukemia,exome,4,1.333333e-07,0.1333333,74
+LAML-AB-2883,Acute myeloid leukemia,exome,3,1e-07,0.1,75
+LAML-AB-2884,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,76
+LAML-AB-2885,Acute myeloid leukemia,exome,20,6.666667e-07,0.6666667,77
+LAML-AB-2886,Acute myeloid leukemia,exome,12,4e-07,0.4,78
+LAML-AB-2887,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,79
+LAML-AB-2888,Acute myeloid leukemia,exome,9,3e-07,0.3,80
+LAML-AB-2890,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,81
+LAML-AB-2891,Acute myeloid leukemia,exome,16,5.333333e-07,0.5333333,82
+LAML-AB-2892,Acute myeloid leukemia,exome,4,1.333333e-07,0.1333333,83
+LAML-AB-2893,Acute myeloid leukemia,exome,14,4.666667e-07,0.4666667,84
+LAML-AB-2894,Acute myeloid leukemia,exome,6,2e-07,0.2,85
+LAML-AB-2895,Acute myeloid leukemia,exome,24,8e-07,0.8,86
+LAML-AB-2896,Acute myeloid leukemia,exome,8,2.666667e-07,0.2666667,87
+LAML-AB-2897,Acute myeloid leukemia,exome,6,2e-07,0.2,88
+LAML-AB-2898,Acute myeloid leukemia,exome,24,8e-07,0.8,89
+LAML-AB-2899,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,90
+LAML-AB-2900,Acute myeloid leukemia,exome,6,2e-07,0.2,91
+LAML-AB-2901,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,92
+LAML-AB-2904,Acute myeloid leukemia,exome,29,9.666667e-07,0.9666667,93
+LAML-AB-2908,Acute myeloid leukemia,exome,6,2e-07,0.2,94
+LAML-AB-2909,Acute myeloid leukemia,exome,31,1.033333e-06,1.033333,95
+LAML-AB-2910,Acute myeloid leukemia,exome,7,2.333333e-07,0.2333333,96
+LAML-AB-2911,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,97
+LAML-AB-2913,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,98
+LAML-AB-2914,Acute myeloid leukemia,exome,12,4e-07,0.4,99
+LAML-AB-2915,Acute myeloid leukemia,exome,19,6.333333e-07,0.6333333,100
+LAML-AB-2916,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,101
+LAML-AB-2917,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,102
+LAML-AB-2918,Acute myeloid leukemia,exome,19,6.333333e-07,0.6333333,103
+LAML-AB-2919,Acute myeloid leukemia,exome,6,2e-07,0.2,104
+LAML-AB-2920,Acute myeloid leukemia,exome,1,3.333333e-08,0.03333333,105
+LAML-AB-2922,Acute myeloid leukemia,exome,3,1e-07,0.1,106
+LAML-AB-2923,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,107
+LAML-AB-2924,Acute myeloid leukemia,exome,1,3.333333e-08,0.03333333,108
+LAML-AB-2925,Acute myeloid leukemia,exome,15,5e-07,0.5,109
+LAML-AB-2928,Acute myeloid leukemia,exome,3,1e-07,0.1,110
+LAML-AB-2929,Acute myeloid leukemia,exome,11,3.666667e-07,0.3666667,111
+LAML-AB-2930,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,112
+LAML-AB-2931,Acute myeloid leukemia,exome,9,3e-07,0.3,113
+LAML-AB-2932,Acute myeloid leukemia,exome,28,9.333333e-07,0.9333333,114
+LAML-AB-2933,Acute myeloid leukemia,exome,14,4.666667e-07,0.4666667,115
+LAML-AB-2934,Acute myeloid leukemia,exome,23,7.666667e-07,0.7666667,116
+LAML-AB-2935,Acute myeloid leukemia,exome,10,3.333333e-07,0.3333333,117
+LAML-AB-2936,Acute myeloid leukemia,exome,20,6.666667e-07,0.6666667,118
+LAML-AB-2937,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,119
+LAML-AB-2938,Acute myeloid leukemia,exome,21,7e-07,0.7,120
+LAML-AB-2939,Acute myeloid leukemia,exome,51,1.7e-06,1.7,121
+LAML-AB-2940,Acute myeloid leukemia,exome,3,1e-07,0.1,122
+LAML-AB-2941,Acute myeloid leukemia,exome,13,4.333333e-07,0.4333333,123
+LAML-AB-2942,Acute myeloid leukemia,exome,4,1.333333e-07,0.1333333,124
+LAML-AB-2943,Acute myeloid leukemia,exome,40,1.333333e-06,1.333333,125
+LAML-AB-2945,Acute myeloid leukemia,exome,8,2.666667e-07,0.2666667,126
+LAML-AB-2947,Acute myeloid leukemia,exome,1,3.333333e-08,0.03333333,127
+LAML-AB-2949,Acute myeloid leukemia,exome,12,4e-07,0.4,128
+LAML-AB-2950,Acute myeloid leukemia,exome,6,2e-07,0.2,129
+LAML-AB-2952,Acute myeloid leukemia,exome,2,6.666667e-08,0.06666667,130
+LAML-AB-2954,Acute myeloid leukemia,exome,5,1.666667e-07,0.1666667,131
+LAML-AB-2955,Acute myeloid leukemia,exome,2,6.666667e-08,0.06666667,132
+LAML-AB-2956,Acute myeloid leukemia,exome,9,3e-07,0.3,133
+LAML-AB-2957,Acute myeloid leukemia,exome,0,0.0,0.0,134
+LAML-AB-2959,Acute myeloid leukemia,exome,27,9e-07,0.9,135
+BLNP-BL-A0C8,Bladder,exome,133,4.433333e-06,4.433333,136
+BLNP-BL-A13I,Bladder,exome,106,3.533333e-06,3.533333,137
+BLNP-BL-A13J,Bladder,exome,121,4.033333e-06,4.033333,138
+BLNP-BT-A0S7,Bladder,exome,38,1.266667e-06,1.266667,139
+BLNP-BT-A0YX,Bladder,exome,724,2.413333e-05,24.13333,140
+BLNP-BT-A20J,Bladder,exome,492,1.64e-05,16.4,141
+BLNP-BT-A20N,Bladder,exome,207,6.9e-06,6.9,142
+BLNP-BT-A20O,Bladder,exome,91,3.033333e-06,3.033333,143
+BLNP-BT-A20P,Bladder,exome,97,3.233333e-06,3.233333,144
+BLNP-BT-A20Q,Bladder,exome,111,3.7e-06,3.7,145
+BLNP-BT-A20T,Bladder,exome,293,9.766667e-06,9.766667,146
+BLNP-BT-A20U,Bladder,exome,88,2.933333e-06,2.933333,147
+BLNP-BT-A20V,Bladder,exome,101,3.366667e-06,3.366667,148
+BLNP-BT-A20W,Bladder,exome,34,1.133333e-06,1.133333,149
+BLNP-C4-A0EZ,Bladder,exome,218,7.266667e-06,7.266667,150
+BLNP-C4-A0F0,Bladder,exome,93,3.1e-06,3.1,151
+BLNP-C4-A0F1,Bladder,exome,200,6.666667e-06,6.666667,152
+BLNP-C4-A0F6,Bladder,exome,233,7.766667e-06,7.766667,153
+BLNP-C4-A0F7,Bladder,exome,81,2.7e-06,2.7,154
+BLNP-CF-A1HR,Bladder,exome,178,5.933333e-06,5.933333,155
+BLNP-CF-A1HS,Bladder,exome,197,6.566667e-06,6.566667,156
+BLNP-CU-A0YN,Bladder,exome,157,5.233333e-06,5.233333,157
+BLNP-CU-A0YO,Bladder,exome,87,2.9e-06,2.9,158
+BLNP-CU-A0YR,Bladder,exome,155,5.166667e-06,5.166667,159
+BLNP-DK-A1A3,Bladder,exome,686,2.286667e-05,22.86667,160
+BLNP-DK-A1A5,Bladder,exome,296,9.866667e-06,9.866667,161
+BLNP-DK-A1A6,Bladder,exome,298,9.933333e-06,9.933333,162
+BLNP-DK-A1A7,Bladder,exome,231,7.7e-06,7.7,163
+BLNP-DK-A1AA,Bladder,exome,83,2.766667e-06,2.766667,164
+BLNP-DK-A1AB,Bladder,exome,223,7.433333e-06,7.433333,165
+BLNP-DK-A1AC,Bladder,exome,1719,5.73e-05,57.3,166
+BLNP-DK-A1AD,Bladder,exome,260,8.666667e-06,8.666667,167
+BLNP-DK-A1AE,Bladder,exome,118,3.933333e-06,3.933333,168
+BLNP-DK-A1AF,Bladder,exome,23,7.666667e-07,0.7666667,169
+BLNP-DK-A1AG,Bladder,exome,125,4.166667e-06,4.166667,170
+BR-0001,Breast,genome,2,6.666667e-08,0.06666667,171
+BR-0002,Breast,genome,77,2.566667e-06,2.566667,172
+BR-0003,Breast,genome,15,5e-07,0.5,173
+BR-0004,Breast,genome,44,1.466667e-06,1.466667,174
+BR-0005,Breast,genome,20,6.666667e-07,0.6666667,175
+BR-0006,Breast,genome,41,1.366667e-06,1.366667,176
+BR-0007,Breast,exome,20,6.666667e-07,0.6666667,177
+BR-0008,Breast,genome,29,9.666667e-07,0.9666667,178
+BR-0009,Breast,genome,60,2e-06,2.0,179
+BR-0010,Breast,genome,16,5.333333e-07,0.5333333,180
+BR-0011,Breast,exome,23,7.666667e-07,0.7666667,181
+BR-0012,Breast,exome,35,1.166667e-06,1.166667,182
+BR-0013,Breast,exome,25,8.333333e-07,0.8333333,183
+BR-0014,Breast,exome,70,2.333333e-06,2.333333,184
+BR-0015,Breast,exome,8,2.666667e-07,0.2666667,185
+BR-0016,Breast,exome,13,4.333333e-07,0.4333333,186
+BR-0017,Breast,exome,20,6.666667e-07,0.6666667,187
+BR-0018,Breast,exome,21,7e-07,0.7,188
+BR-0019,Breast,exome,23,7.666667e-07,0.7666667,189
+BR-0020,Breast,exome,23,7.666667e-07,0.7666667,190
+BR-0021,Breast,exome,12,4e-07,0.4,191
+BR-0022,Breast,exome,66,2.2e-06,2.2,192
+BR-0023,Breast,exome,44,1.466667e-06,1.466667,193
+BR-0024,Breast,exome,34,1.133333e-06,1.133333,194
+BR-0025,Breast,exome,207,6.9e-06,6.9,195
+BR-0026,Breast,exome,16,5.333333e-07,0.5333333,196
+BR-0027,Breast,exome,118,3.933333e-06,3.933333,197
+BR-0028,Breast,exome,38,1.266667e-06,1.266667,198
+BR-0030,Breast,exome,21,7e-07,0.7,199
+BR-0031,Breast,exome,20,6.666667e-07,0.6666667,200
+BR-0032,Breast,exome,27,9e-07,0.9,201
+BR-0033,Breast,exome,33,1.1e-06,1.1,202
+BR-0034,Breast,exome,50,1.666667e-06,1.666667,203
+BR-0036,Breast,exome,56,1.866667e-06,1.866667,204
+BR-0037,Breast,exome,87,2.9e-06,2.9,205
+BR-0038,Breast,exome,12,4e-07,0.4,206
+BR-0039,Breast,exome,14,4.666667e-07,0.4666667,207
+BR-0040,Breast,exome,21,7e-07,0.7,208
+BR-0041,Breast,exome,10,3.333333e-07,0.3333333,209
+BR-0042,Breast,exome,29,9.666667e-07,0.9666667,210
+BR-0043,Breast,exome,237,7.9e-06,7.9,211
+BR-0044,Breast,exome,29,9.666667e-07,0.9666667,212
+BR-0045,Breast,exome,12,4e-07,0.4,213
+BR-0046,Breast,exome,7,2.333333e-07,0.2333333,214
+BR-0047,Breast,exome,10,3.333333e-07,0.3333333,215
+BR-0048,Breast,exome,22,7.333333e-07,0.7333333,216
+BR-0049,Breast,exome,18,6e-07,0.6,217
+BR-0050,Breast,exome,43,1.433333e-06,1.433333,218
+BR-0051,Breast,exome,18,6e-07,0.6,219
+BR-0052,Breast,exome,28,9.333333e-07,0.9333333,220
+BR-0054,Breast,exome,22,7.333333e-07,0.7333333,221
+BR-0060,Breast,exome,61,2.033333e-06,2.033333,222
+BR-0064,Breast,exome,12,4e-07,0.4,223
+BR-0065,Breast,exome,8,2.666667e-07,0.2666667,224
+BR-0066,Breast,exome,5,1.666667e-07,0.1666667,225
+BR-0067,Breast,exome,35,1.166667e-06,1.166667,226
+BR-0069,Breast,exome,13,4.333333e-07,0.4333333,227
+BR-0070,Breast,exome,24,8e-07,0.8,228
+BR-0071,Breast,exome,39,1.3e-06,1.3,229
+BR-MEX-005,Breast,exome,22,7.333333e-07,0.7333333,230
+BR-MEX-015,Breast,genome,44,1.466667e-06,1.466667,231
+BR-MEX-026,Breast,exome,31,1.033333e-06,1.033333,232
+BR-MEX-027,Breast,exome,60,2e-06,2.0,233
+BR-MEX-028,Breast,exome,32,1.066667e-06,1.066667,234
+BR-MEX-030,Breast,exome,27,9e-07,0.9,235
+BR-MEX-031,Breast,exome,7,2.333333e-07,0.2333333,236
+BR-MEX-034,Breast,exome,38,1.266667e-06,1.266667,237
+BR-MEX-036,Breast,exome,16,5.333333e-07,0.5333333,238
+BR-MEX-037,Breast,exome,77,2.566667e-06,2.566667,239
+BR-MEX-038,Breast,exome,52,1.733333e-06,1.733333,240
+BR-MEX-039,Breast,exome,13,4.333333e-07,0.4333333,241
+BR-MEX-041,Breast,exome,72,2.4e-06,2.4,242
+BR-MEX-044,Breast,exome,3,1e-07,0.1,243
+BR-MEX-045,Breast,genome,130,4.333333e-06,4.333333,244
+BR-MEX-048,Breast,exome,7,2.333333e-07,0.2333333,245
+BR-MEX-050,Breast,genome,34,1.133333e-06,1.133333,246
+BR-MEX-055,Breast,exome,90,3e-06,3.0,247
+BR-MEX-058,Breast,exome,10,3.333333e-07,0.3333333,248
+BR-MEX-059,Breast,exome,36,1.2e-06,1.2,249
+BR-MEX-069,Breast,exome,0,0.0,0.0,250
+BR-MEX-071,Breast,genome,22,7.333333e-07,0.7333333,251
+BR-MEX-073,Breast,exome,48,1.6e-06,1.6,252
+BR-MEX-074,Breast,exome,26,8.666667e-07,0.8666667,253
+BR-MEX-076,Breast,exome,40,1.333333e-06,1.333333,254
+BR-MEX-079,Breast,exome,38,1.266667e-06,1.266667,255
+BR-MEX-080,Breast,exome,15,5e-07,0.5,256
+BR-MEX-082,Breast,genome,64,2.133333e-06,2.133333,257
+BR-MEX-083,Breast,exome,27,9e-07,0.9,258
+BR-MEX-085,Breast,exome,20,6.666667e-07,0.6666667,259
+BR-MEX-094,Breast,exome,27,9e-07,0.9,260
+BR-MEX-095,Breast,exome,67,2.233333e-06,2.233333,261
+BR-MEX-098,Breast,genome,38,1.266667e-06,1.266667,262
+BR-MEX-105,Breast,exome,27,9e-07,0.9,263
+BR-MEX-106,Breast,genome,27,9e-07,0.9,264
+BR-MEX-110,Breast,exome,61,2.033333e-06,2.033333,265
+BR-MEX-116,Breast,genome,122,4.066667e-06,4.066667,266
+BR-MEX-120,Breast,exome,53,1.766667e-06,1.766667,267
+BR-MEX-121,Breast,exome,19,6.333333e-07,0.6333333,268
+BR-MEX-122,Breast,exome,44,1.466667e-06,1.466667,269
+BR-MEX-123,Breast,genome,49,1.633333e-06,1.633333,270
+BR-MEX-126,Breast,exome,31,1.033333e-06,1.033333,271
+BR-MEX-129,Breast,exome,18,6e-07,0.6,272
+BR-MEX-138,Breast,exome,21,7e-07,0.7,273
+BR-MEX-150,Breast,exome,29,9.666667e-07,0.9666667,274
+BR-MEX-154,Breast,genome,28,9.333333e-07,0.9333333,275
+BR-MEX-155,Breast,exome,36,1.2e-06,1.2,276
+BR-MEX-158,Breast,exome,29,9.666667e-07,0.9666667,277
+BR-MEX-165,Breast,genome,24,8e-07,0.8,278
+BR-MEX-166,Breast,exome,52,1.733333e-06,1.733333,279
+BR-MEX-167,Breast,exome,13,4.333333e-07,0.4333333,280
+BR-MEX-169,Breast,exome,15,5e-07,0.5,281
+BR-MEX-172,Breast,exome,33,1.1e-06,1.1,282
+BR-MEX-174,Breast,exome,55,1.833333e-06,1.833333,283
+BR-MEX-184,Breast,exome,24,8e-07,0.8,284
+BR-MEX-186,Breast,exome,31,1.033333e-06,1.033333,285
+BR-MEX-189,Breast,exome,63,2.1e-06,2.1,286
+BR-MEX-191,Breast,exome,268,8.933333e-06,8.933333,287
+BR-MEX-192,Breast,exome,30,1e-06,1.0,288
+BR-MEX-193,Breast,exome,74,2.466667e-06,2.466667,289
+BR-MEX-198,Breast,genome,29,9.666667e-07,0.9666667,290
+BR-MEX-200,Breast,genome,18,6e-07,0.6,291
+Car_A3,Carcinoid,exome,9,3e-07,0.3,292
+Car_A4,Carcinoid,exome,6,2e-07,0.2,293
+Car_A5,Carcinoid,exome,17,5.666667e-07,0.5666667,294
+Car_A6,Carcinoid,exome,31,1.033333e-06,1.033333,295
+Car_A8,Carcinoid,exome,16,5.333333e-07,0.5333333,296
+Car_A9,Carcinoid,exome,10,3.333333e-07,0.3333333,297
+Car_H10,Carcinoid,exome,31,1.033333e-06,1.033333,298
+Car_H15,Carcinoid,exome,29,9.666667e-07,0.9666667,299
+Car_H17,Carcinoid,exome,5,1.666667e-07,0.1666667,300
+Car_H26,Carcinoid,exome,27,9e-07,0.9,301
+Car_H27,Carcinoid,exome,35,1.166667e-06,1.166667,302
+Car_H32,Carcinoid,exome,14,4.666667e-07,0.4666667,303
+Car_H52,Carcinoid,exome,16,5.333333e-07,0.5333333,304
+Car_H53,Carcinoid,exome,15,5e-07,0.5,305
+Car_H54,Carcinoid,exome,31,1.033333e-06,1.033333,306
+Car_H55,Carcinoid,exome,13,4.333333e-07,0.4333333,307
+Car_H56,Carcinoid,exome,13,4.333333e-07,0.4333333,308
+Car_H57,Carcinoid,exome,14,4.666667e-07,0.4666667,309
+Car_H58,Carcinoid,exome,14,4.666667e-07,0.4666667,310
+Car_H6,Carcinoid,exome,27,9e-07,0.9,311
+Car_H61,Carcinoid,exome,35,1.166667e-06,1.166667,312
+Car_H62,Carcinoid,exome,19,6.333333e-07,0.6333333,313
+Car_H7,Carcinoid,exome,18,6e-07,0.6,314
+CESC-BI-A0VR,Cervical,exome,109,3.633333e-06,3.633333,315
+CESC-BI-A0VS,Cervical,exome,114,3.8e-06,3.8,316
+CESC-BI-A20A,Cervical,exome,63,2.1e-06,2.1,317
+CESC-C5-A0TN,Cervical,exome,20,6.666667e-07,0.6666667,318
+CESC-C5-A1BN,Cervical,exome,77,2.566667e-06,2.566667,319
+CESC-C5-A1MH,Cervical,exome,291,9.7e-06,9.7,320
+CESC-C5-A1MI,Cervical,exome,63,2.1e-06,2.1,321
+CESC-C5-A1MJ,Cervical,exome,93,3.1e-06,3.1,322
+CESC-C5-A1MK,Cervical,exome,352,1.173333e-05,11.73333,323
+CESC-C5-A1ML,Cervical,exome,78,2.6e-06,2.6,324
+CESC-C5-A1MN,Cervical,exome,168,5.6e-06,5.6,325
+CESC-C5-A1MP,Cervical,exome,43,1.433333e-06,1.433333,326
+CESC-C5-A1MQ,Cervical,exome,42,1.4e-06,1.4,327
+CESC-DR-A0ZL,Cervical,exome,57,1.9e-06,1.9,328
+CESC-DR-A0ZM,Cervical,exome,1394,4.646667e-05,46.46667,329
+CESC-DS-A0VK,Cervical,exome,136,4.533333e-06,4.533333,330
+CESC-DS-A0VL,Cervical,exome,71,2.366667e-06,2.366667,331
+CESC-DS-A0VM,Cervical,exome,333,1.11e-05,11.1,332
+CESC-DS-A0VN,Cervical,exome,152,5.066667e-06,5.066667,333
+CESC-EA-A1QT,Cervical,exome,77,2.566667e-06,2.566667,334
+CLL-CR,Chronic lymphocytic leukemia,exome,6,2e-07,0.2,335
+CLL-JE,Chronic lymphocytic leukemia,genome,18,6e-07,0.6,336
+CLL-JJ,Chronic lymphocytic leukemia,exome,11,3.666667e-07,0.3666667,337
+CLL-JP,Chronic lymphocytic leukemia,exome,24,8e-07,0.8,338
+CLL_003,Chronic lymphocytic leukemia,exome,28,9.333333e-07,0.9333333,339
+CLL_004,Chronic lymphocytic leukemia,exome,31,1.033333e-06,1.033333,340
+CLL_011,Chronic lymphocytic leukemia,exome,17,5.666667e-07,0.5666667,341
+CLL_012,Chronic lymphocytic leukemia,exome,21,7e-07,0.7,342
+CLL_014,Chronic lymphocytic leukemia,exome,30,1e-06,1.0,343
+CLL_020,Chronic lymphocytic leukemia,exome,17,5.666667e-07,0.5666667,344
+CLL_023,Chronic lymphocytic leukemia,exome,30,1e-06,1.0,345
+CLL_024,Chronic lymphocytic leukemia,exome,15,5e-07,0.5,346
+CLL_025,Chronic lymphocytic leukemia,exome,27,9e-07,0.9,347
+CLL_031,Chronic lymphocytic leukemia,exome,22,7.333333e-07,0.7333333,348
+CLL_032,Chronic lymphocytic leukemia,exome,25,8.333333e-07,0.8333333,349
+CLL_037,Chronic lymphocytic leukemia,exome,20,6.666667e-07,0.6666667,350
+CLL_041,Chronic lymphocytic leukemia,exome,22,7.333333e-07,0.7333333,351
+CLL_048,Chronic lymphocytic leukemia,exome,13,4.333333e-07,0.4333333,352
+CLL_049,Chronic lymphocytic leukemia,exome,10,3.333333e-07,0.3333333,353
+CLL_050,Chronic lymphocytic leukemia,exome,24,8e-07,0.8,354
+CLL_053,Chronic lymphocytic leukemia,exome,17,5.666667e-07,0.5666667,355
+CLL_054,Chronic lymphocytic leukemia,exome,49,1.633333e-06,1.633333,356
+CLL_056,Chronic lymphocytic leukemia,exome,20,6.666667e-07,0.6666667,357
+CLL_059,Chronic lymphocytic leukemia,exome,14,4.666667e-07,0.4666667,358
+CLL_062,Chronic lymphocytic leukemia,exome,24,8e-07,0.8,359
+CLL_064,Chronic lymphocytic leukemia,exome,33,1.1e-06,1.1,360
+CLL_065,Chronic lymphocytic leukemia,exome,18,6e-07,0.6,361
+CLL_067,Chronic lymphocytic leukemia,exome,34,1.133333e-06,1.133333,362
+CLL_073,Chronic lymphocytic leukemia,exome,18,6e-07,0.6,363
+CLL_074,Chronic lymphocytic leukemia,exome,17,5.666667e-07,0.5666667,364
+CLL_075,Chronic lymphocytic leukemia,exome,20,6.666667e-07,0.6666667,365
+CLL_077,Chronic lymphocytic leukemia,exome,13,4.333333e-07,0.4333333,366
+CLL_080,Chronic lymphocytic leukemia,exome,18,6e-07,0.6,367
+CLL_082,Chronic lymphocytic leukemia,exome,7,2.333333e-07,0.2333333,368
+CLL_083,Chronic lymphocytic leukemia,exome,13,4.333333e-07,0.4333333,369
+CLL_084,Chronic lymphocytic leukemia,exome,29,9.666667e-07,0.9666667,370
+CLL_089,Chronic lymphocytic leukemia,exome,33,1.1e-06,1.1,371
+CLL_093,Chronic lymphocytic leukemia,exome,25,8.333333e-07,0.8333333,372
+CLL_095,Chronic lymphocytic leukemia,exome,29,9.666667e-07,0.9666667,373
+CLL_097,Chronic lymphocytic leukemia,exome,12,4e-07,0.4,374
+CLL_100,Chronic lymphocytic leukemia,exome,10,3.333333e-07,0.3333333,375
+CLL_101,Chronic lymphocytic leukemia,exome,2,6.666667e-08,0.06666667,376
+CLL_102,Chronic lymphocytic leukemia,exome,84,2.8e-06,2.8,377
+CLL_103,Chronic lymphocytic leukemia,exome,19,6.333333e-07,0.6333333,378
+CLL_105,Chronic lymphocytic leukemia,exome,31,1.033333e-06,1.033333,379
+CLL_107,Chronic lymphocytic leukemia,exome,33,1.1e-06,1.1,380
+CLL_109,Chronic lymphocytic leukemia,exome,40,1.333333e-06,1.333333,381
+CLL_166,Chronic lymphocytic leukemia,exome,21,7e-07,0.7,382
+CW104,Chronic lymphocytic leukemia,exome,15,5e-07,0.5,383
+CW111,Chronic lymphocytic leukemia,exome,26,8.666667e-07,0.8666667,384
+CW112,Chronic lymphocytic leukemia,exome,32,1.066667e-06,1.066667,385
+CW113,Chronic lymphocytic leukemia,exome,39,1.3e-06,1.3,386
+CW115,Chronic lymphocytic leukemia,exome,25,8.333333e-07,0.8333333,387
+CW116,Chronic lymphocytic leukemia,exome,39,1.3e-06,1.3,388
+CW117,Chronic lymphocytic leukemia,exome,50,1.666667e-06,1.666667,389
+CW119,Chronic lymphocytic leukemia,exome,12,4e-07,0.4,390
+CW127,Chronic lymphocytic leukemia,exome,26,8.666667e-07,0.8666667,391
+CW130,Chronic lymphocytic leukemia,exome,22,7.333333e-07,0.7333333,392
+CW131,Chronic lymphocytic leukemia,exome,117,3.9e-06,3.9,393
+CW135,Chronic lymphocytic leukemia,genome,50,1.666667e-06,1.666667,394
+CW139,Chronic lymphocytic leukemia,exome,23,7.666667e-07,0.7666667,395
+CW140,Chronic lymphocytic leukemia,exome,4,1.333333e-07,0.1333333,396
+CW141,Chronic lymphocytic leukemia,exome,28,9.333333e-07,0.9333333,397
+CW144,Chronic lymphocytic leukemia,exome,33,1.1e-06,1.1,398
+CW149-TN,Chronic lymphocytic leukemia,exome,20,6.666667e-07,0.6666667,399
+CW150,Chronic lymphocytic leukemia,exome,35,1.166667e-06,1.166667,400
+CW151,Chronic lymphocytic leukemia,exome,23,7.666667e-07,0.7666667,401
+CW152,Chronic lymphocytic leukemia,exome,26,8.666667e-07,0.8666667,402
+CW155,Chronic lymphocytic leukemia,exome,19,6.333333e-07,0.6333333,403
+CW159,Chronic lymphocytic leukemia,exome,23,7.666667e-07,0.7666667,404
+CW160,Chronic lymphocytic leukemia,exome,4,1.333333e-07,0.1333333,405
+CW163,Chronic lymphocytic leukemia,exome,37,1.233333e-06,1.233333,406
+CW164,Chronic lymphocytic leukemia,exome,50,1.666667e-06,1.666667,407
+CW165,Chronic lymphocytic leukemia,exome,33,1.1e-06,1.1,408
+CW172,Chronic lymphocytic leukemia,exome,15,5e-07,0.5,409
+CW173,Chronic lymphocytic leukemia,exome,33,1.1e-06,1.1,410
+CW175,Chronic lymphocytic leukemia,exome,24,8e-07,0.8,411
+CW176,Chronic lymphocytic leukemia,exome,18,6e-07,0.6,412
+CW177,Chronic lymphocytic leukemia,exome,25,8.333333e-07,0.8333333,413
+CW179,Chronic lymphocytic leukemia,exome,25,8.333333e-07,0.8333333,414
+CW180,Chronic lymphocytic leukemia,exome,32,1.066667e-06,1.066667,415
+CW188,Chronic lymphocytic leukemia,exome,31,1.033333e-06,1.033333,416
+CW190,Chronic lymphocytic leukemia,exome,22,7.333333e-07,0.7333333,417
+CW194,Chronic lymphocytic leukemia,exome,14,4.666667e-07,0.4666667,418
+CW198,Chronic lymphocytic leukemia,exome,23,7.666667e-07,0.7666667,419
+CW199,Chronic lymphocytic leukemia,exome,29,9.666667e-07,0.9666667,420
+CW202,Chronic lymphocytic leukemia,exome,19,6.333333e-07,0.6333333,421
+CW22-TN,Chronic lymphocytic leukemia,exome,15,5e-07,0.5,422
+CW90,Chronic lymphocytic leukemia,exome,16,5.333333e-07,0.5333333,423
+CWAR,Chronic lymphocytic leukemia,exome,19,6.333333e-07,0.6333333,424
+JN_08,Chronic lymphocytic leukemia,genome,36,1.2e-06,1.2,425
+CRC-0002,Colorectal,genome,64,2.133333e-06,2.133333,426
+CRC-0003,Colorectal,genome,130,4.333333e-06,4.333333,427
+CRC-0004,Colorectal,genome,124,4.133333e-06,4.133333,428
+CRC-0005,Colorectal,genome,96,3.2e-06,3.2,429
+CRC-0006,Colorectal,genome,44,1.466667e-06,1.466667,430
+CRC-0007,Colorectal,genome,105,3.5e-06,3.5,431
+CRC-0008,Colorectal,genome,112,3.733333e-06,3.733333,432
+CRC-0009,Colorectal,genome,184,6.133333e-06,6.133333,433
+CRC-0010,Colorectal,genome,86,2.866667e-06,2.866667,434
+TCGA-A6-2670,Colorectal,exome,30,1e-06,1.0,435
+TCGA-A6-2672,Colorectal,exome,578,1.926667e-05,19.26667,436
+TCGA-A6-2674,Colorectal,exome,29,9.666667e-07,0.9666667,437
+TCGA-A6-2676,Colorectal,exome,770,2.566667e-05,25.66667,438
+TCGA-A6-2677,Colorectal,exome,75,2.5e-06,2.5,439
+TCGA-A6-2678,Colorectal,exome,68,2.266667e-06,2.266667,440
+TCGA-A6-2683,Colorectal,exome,103,3.433333e-06,3.433333,441
+TCGA-A6-3807,Colorectal,exome,96,3.2e-06,3.2,442
+TCGA-A6-3808,Colorectal,exome,120,4e-06,4.0,443
+TCGA-A6-3810,Colorectal,exome,119,3.966667e-06,3.966667,444
+TCGA-AA-3514,Colorectal,exome,90,3e-06,3.0,445
+TCGA-AA-3516,Colorectal,exome,895,2.983333e-05,29.83333,446
+TCGA-AA-3517,Colorectal,exome,38,1.266667e-06,1.266667,447
+TCGA-AA-3518,Colorectal,exome,553,1.843333e-05,18.43333,448
+TCGA-AA-3519,Colorectal,exome,54,1.8e-06,1.8,449
+TCGA-AA-3520,Colorectal,exome,67,2.233333e-06,2.233333,450
+TCGA-AA-3521,Colorectal,exome,53,1.766667e-06,1.766667,451
+TCGA-AA-3522,Colorectal,exome,60,2e-06,2.0,452
+TCGA-AA-3524,Colorectal,exome,51,1.7e-06,1.7,453
+TCGA-AA-3525,Colorectal,exome,585,1.95e-05,19.5,454
+TCGA-AA-3526,Colorectal,exome,66,2.2e-06,2.2,455
+TCGA-AA-3527,Colorectal,exome,99,3.3e-06,3.3,456
+TCGA-AA-3529,Colorectal,exome,62,2.066667e-06,2.066667,457
+TCGA-AA-3530,Colorectal,exome,87,2.9e-06,2.9,458
+TCGA-AA-3531,Colorectal,exome,74,2.466667e-06,2.466667,459
+TCGA-AA-3532,Colorectal,exome,41,1.366667e-06,1.366667,460
+TCGA-AA-3534,Colorectal,exome,64,2.133333e-06,2.133333,461
+TCGA-AA-3538,Colorectal,exome,45,1.5e-06,1.5,462
+TCGA-AA-3542,Colorectal,exome,399,1.33e-05,13.3,463
+TCGA-AA-3543,Colorectal,exome,226,7.533333e-06,7.533333,464
+TCGA-AA-3544,Colorectal,exome,65,2.166667e-06,2.166667,465
+TCGA-AA-3548,Colorectal,exome,38,1.266667e-06,1.266667,466
+TCGA-AA-3549,Colorectal,exome,75,2.5e-06,2.5,467
+TCGA-AA-3552,Colorectal,exome,61,2.033333e-06,2.033333,468
+TCGA-AA-3553,Colorectal,exome,35,1.166667e-06,1.166667,469
+TCGA-AA-3554,Colorectal,exome,332,1.106667e-05,11.06667,470
+TCGA-AA-3556,Colorectal,exome,44,1.466667e-06,1.466667,471
+TCGA-AA-3560,Colorectal,exome,61,2.033333e-06,2.033333,472
+TCGA-AA-3561,Colorectal,exome,59,1.966667e-06,1.966667,473
+TCGA-AA-3562,Colorectal,exome,49,1.633333e-06,1.633333,474
+TCGA-AA-3664,Colorectal,exome,160,5.333333e-06,5.333333,475
+TCGA-AA-3666,Colorectal,exome,152,5.066667e-06,5.066667,476
+TCGA-AA-3667,Colorectal,exome,66,2.2e-06,2.2,477
+TCGA-AA-3672,Colorectal,exome,1638,5.46e-05,54.6,478
+TCGA-AA-3673,Colorectal,exome,79,2.633333e-06,2.633333,479
+TCGA-AA-3678,Colorectal,exome,72,2.4e-06,2.4,480
+TCGA-AA-3679,Colorectal,exome,76,2.533333e-06,2.533333,481
+TCGA-AA-3680,Colorectal,exome,112,3.733333e-06,3.733333,482
+TCGA-AA-3681,Colorectal,exome,122,4.066667e-06,4.066667,483
+TCGA-AA-3684,Colorectal,exome,126,4.2e-06,4.2,484
+TCGA-AA-3685,Colorectal,exome,75,2.5e-06,2.5,485
+TCGA-AA-3688,Colorectal,exome,62,2.066667e-06,2.066667,486
+TCGA-AA-3692,Colorectal,exome,59,1.966667e-06,1.966667,487
+TCGA-AA-3693,Colorectal,exome,136,4.533333e-06,4.533333,488
+TCGA-AA-3695,Colorectal,exome,175,5.833333e-06,5.833333,489
+TCGA-AA-3696,Colorectal,exome,91,3.033333e-06,3.033333,490
+TCGA-AA-3710,Colorectal,exome,1297,4.323333e-05,43.23333,491
+TCGA-AA-3715,Colorectal,exome,1859,6.196667e-05,61.96667,492
+TCGA-AA-3811,Colorectal,exome,1080,3.6e-05,36.0,493
+TCGA-AA-3812,Colorectal,exome,113,3.766667e-06,3.766667,494
+TCGA-AA-3814,Colorectal,exome,107,3.566667e-06,3.566667,495
+TCGA-AA-3818,Colorectal,exome,139,4.633333e-06,4.633333,496
+TCGA-AA-3819,Colorectal,exome,168,5.6e-06,5.6,497
+TCGA-AA-3821,Colorectal,exome,708,2.36e-05,23.6,498
+TCGA-AA-3831,Colorectal,exome,114,3.8e-06,3.8,499
+TCGA-AA-3833,Colorectal,exome,528,1.76e-05,17.6,500
+TCGA-AA-3837,Colorectal,exome,148,4.933333e-06,4.933333,501
+TCGA-AA-3842,Colorectal,exome,83,2.766667e-06,2.766667,502
+TCGA-AA-3844,Colorectal,exome,116,3.866667e-06,3.866667,503
+TCGA-AA-3845,Colorectal,exome,842,2.806667e-05,28.06667,504
+TCGA-AA-3846,Colorectal,exome,98,3.266667e-06,3.266667,505
+TCGA-AA-3848,Colorectal,exome,151,5.033333e-06,5.033333,506
+TCGA-AA-3850,Colorectal,exome,107,3.566667e-06,3.566667,507
+TCGA-AA-3851,Colorectal,exome,94,3.133333e-06,3.133333,508
+TCGA-AA-3852,Colorectal,exome,138,4.6e-06,4.6,509
+TCGA-AA-3854,Colorectal,exome,144,4.8e-06,4.8,510
+TCGA-AA-3855,Colorectal,exome,141,4.7e-06,4.7,511
+TCGA-AA-3856,Colorectal,exome,62,2.066667e-06,2.066667,512
+TCGA-AA-3858,Colorectal,exome,57,1.9e-06,1.9,513
+TCGA-AA-3860,Colorectal,exome,48,1.6e-06,1.6,514
+TCGA-AA-3864,Colorectal,exome,2682,8.94e-05,89.4,515
+TCGA-AA-3866,Colorectal,exome,134,4.466667e-06,4.466667,516
+TCGA-AA-3867,Colorectal,exome,96,3.2e-06,3.2,517
+TCGA-AA-3869,Colorectal,exome,86,2.866667e-06,2.866667,518
+TCGA-AA-3870,Colorectal,exome,126,4.2e-06,4.2,519
+TCGA-AA-3872,Colorectal,exome,65,2.166667e-06,2.166667,520
+TCGA-AA-3875,Colorectal,exome,124,4.133333e-06,4.133333,521
+TCGA-AA-3877,Colorectal,exome,1059,3.53e-05,35.3,522
+TCGA-AA-3930,Colorectal,exome,161,5.366667e-06,5.366667,523
+TCGA-AA-3939,Colorectal,exome,127,4.233333e-06,4.233333,524
+TCGA-AA-3941,Colorectal,exome,111,3.7e-06,3.7,525
+TCGA-AA-3947,Colorectal,exome,1550,5.166667e-05,51.66667,526
+TCGA-AA-3949,Colorectal,exome,917,3.056667e-05,30.56667,527
+TCGA-AA-3952,Colorectal,exome,80,2.666667e-06,2.666667,528
+TCGA-AA-3955,Colorectal,exome,120,4e-06,4.0,529
+TCGA-AA-3956,Colorectal,exome,133,4.433333e-06,4.433333,530
+TCGA-AA-3966,Colorectal,exome,1051,3.503333e-05,35.03333,531
+TCGA-AA-3971,Colorectal,exome,59,1.966667e-06,1.966667,532
+TCGA-AA-3972,Colorectal,exome,111,3.7e-06,3.7,533
+TCGA-AA-3973,Colorectal,exome,80,2.666667e-06,2.666667,534
+TCGA-AA-3975,Colorectal,exome,118,3.933333e-06,3.933333,535
+TCGA-AA-3976,Colorectal,exome,92,3.066667e-06,3.066667,536
+TCGA-AA-3977,Colorectal,exome,3648,0.0001216,121.6,537
+TCGA-AA-3979,Colorectal,exome,134,4.466667e-06,4.466667,538
+TCGA-AA-3980,Colorectal,exome,72,2.4e-06,2.4,539
+TCGA-AA-3982,Colorectal,exome,105,3.5e-06,3.5,540
+TCGA-AA-3984,Colorectal,exome,4064,0.0001354667,135.4667,541
+TCGA-AA-3986,Colorectal,exome,84,2.8e-06,2.8,542
+TCGA-AA-3989,Colorectal,exome,105,3.5e-06,3.5,543
+TCGA-AA-3994,Colorectal,exome,184,6.133333e-06,6.133333,544
+TCGA-AA-A004,Colorectal,exome,68,2.266667e-06,2.266667,545
+TCGA-AA-A00A,Colorectal,exome,405,1.35e-05,13.5,546
+TCGA-AA-A00D,Colorectal,exome,75,2.5e-06,2.5,547
+TCGA-AA-A00E,Colorectal,exome,629,2.096667e-05,20.96667,548
+TCGA-AA-A00F,Colorectal,exome,45,1.5e-06,1.5,549
+TCGA-AA-A00J,Colorectal,exome,1096,3.653333e-05,36.53333,550
+TCGA-AA-A00K,Colorectal,exome,174,5.8e-06,5.8,551
+TCGA-AA-A00L,Colorectal,exome,56,1.866667e-06,1.866667,552
+TCGA-AA-A00N,Colorectal,exome,4655,0.0001551667,155.1667,553
+TCGA-AA-A00O,Colorectal,exome,87,2.9e-06,2.9,554
+TCGA-AA-A00Q,Colorectal,exome,38,1.266667e-06,1.266667,555
+TCGA-AA-A00R,Colorectal,exome,424,1.413333e-05,14.13333,556
+TCGA-AA-A00U,Colorectal,exome,88,2.933333e-06,2.933333,557
+TCGA-AA-A00W,Colorectal,exome,28,9.333333e-07,0.9333333,558
+TCGA-AA-A00Z,Colorectal,exome,45,1.5e-06,1.5,559
+TCGA-AA-A010,Colorectal,exome,0,0.0,0.0,560
+TCGA-AA-A017,Colorectal,exome,64,2.133333e-06,2.133333,561
+TCGA-AA-A01D,Colorectal,exome,165,5.5e-06,5.5,562
+TCGA-AA-A01F,Colorectal,exome,61,2.033333e-06,2.033333,563
+TCGA-AA-A01G,Colorectal,exome,72,2.4e-06,2.4,564
+TCGA-AA-A01I,Colorectal,exome,97,3.233333e-06,3.233333,565
+TCGA-AA-A01K,Colorectal,exome,157,5.233333e-06,5.233333,566
+TCGA-AA-A01P,Colorectal,exome,498,1.66e-05,16.6,567
+TCGA-AA-A01Q,Colorectal,exome,739,2.463333e-05,24.63333,568
+TCGA-AA-A01R,Colorectal,exome,1695,5.65e-05,56.5,569
+TCGA-AA-A01S,Colorectal,exome,63,2.1e-06,2.1,570
+TCGA-AA-A01T,Colorectal,exome,95,3.166667e-06,3.166667,571
+TCGA-AA-A01V,Colorectal,exome,130,4.333333e-06,4.333333,572
+TCGA-AA-A01X,Colorectal,exome,62,2.066667e-06,2.066667,573
+TCGA-AA-A01Z,Colorectal,exome,101,3.366667e-06,3.366667,574
+TCGA-AA-A022,Colorectal,exome,1194,3.98e-05,39.8,575
+TCGA-AA-A024,Colorectal,exome,81,2.7e-06,2.7,576
+TCGA-AA-A029,Colorectal,exome,103,3.433333e-06,3.433333,577
+TCGA-AA-A02F,Colorectal,exome,61,2.033333e-06,2.033333,578
+TCGA-AA-A02H,Colorectal,exome,78,2.6e-06,2.6,579
+TCGA-AA-A02J,Colorectal,exome,128,4.266667e-06,4.266667,580
+TCGA-AA-A02O,Colorectal,exome,160,5.333333e-06,5.333333,581
+TCGA-AA-A02W,Colorectal,exome,120,4e-06,4.0,582
+TCGA-AA-A02Y,Colorectal,exome,118,3.933333e-06,3.933333,583
+TCGA-AA-A03F,Colorectal,exome,132,4.4e-06,4.4,584
+TCGA-AA-A03J,Colorectal,exome,93,3.1e-06,3.1,585
+TCGA-AF-2689,Colorectal,exome,63,2.1e-06,2.1,586
+TCGA-AF-2691,Colorectal,exome,73,2.433333e-06,2.433333,587
+TCGA-AF-2692,Colorectal,exome,39,1.3e-06,1.3,588
+TCGA-AF-3400,Colorectal,exome,33,1.1e-06,1.1,589
+TCGA-AF-3913,Colorectal,exome,112,3.733333e-06,3.733333,590
+TCGA-AG-3574,Colorectal,exome,43,1.433333e-06,1.433333,591
+TCGA-AG-3575,Colorectal,exome,50,1.666667e-06,1.666667,592
+TCGA-AG-3578,Colorectal,exome,28,9.333333e-07,0.9333333,593
+TCGA-AG-3580,Colorectal,exome,43,1.433333e-06,1.433333,594
+TCGA-AG-3581,Colorectal,exome,52,1.733333e-06,1.733333,595
+TCGA-AG-3582,Colorectal,exome,33,1.1e-06,1.1,596
+TCGA-AG-3583,Colorectal,exome,63,2.1e-06,2.1,597
+TCGA-AG-3584,Colorectal,exome,34,1.133333e-06,1.133333,598
+TCGA-AG-3586,Colorectal,exome,79,2.633333e-06,2.633333,599
+TCGA-AG-3587,Colorectal,exome,68,2.266667e-06,2.266667,600
+TCGA-AG-3593,Colorectal,exome,77,2.566667e-06,2.566667,601
+TCGA-AG-3594,Colorectal,exome,42,1.4e-06,1.4,602
+TCGA-AG-3598,Colorectal,exome,76,2.533333e-06,2.533333,603
+TCGA-AG-3599,Colorectal,exome,66,2.2e-06,2.2,604
+TCGA-AG-3600,Colorectal,exome,91,3.033333e-06,3.033333,605
+TCGA-AG-3601,Colorectal,exome,107,3.566667e-06,3.566667,606
+TCGA-AG-3602,Colorectal,exome,46,1.533333e-06,1.533333,607
+TCGA-AG-3605,Colorectal,exome,68,2.266667e-06,2.266667,608
+TCGA-AG-3608,Colorectal,exome,60,2e-06,2.0,609
+TCGA-AG-3609,Colorectal,exome,96,3.2e-06,3.2,610
+TCGA-AG-3611,Colorectal,exome,54,1.8e-06,1.8,611
+TCGA-AG-3612,Colorectal,exome,72,2.4e-06,2.4,612
+TCGA-AG-3726,Colorectal,exome,125,4.166667e-06,4.166667,613
+TCGA-AG-3727,Colorectal,exome,79,2.633333e-06,2.633333,614
+TCGA-AG-3878,Colorectal,exome,80,2.666667e-06,2.666667,615
+TCGA-AG-3881,Colorectal,exome,98,3.266667e-06,3.266667,616
+TCGA-AG-3882,Colorectal,exome,60,2e-06,2.0,617
+TCGA-AG-3883,Colorectal,exome,124,4.133333e-06,4.133333,618
+TCGA-AG-3887,Colorectal,exome,74,2.466667e-06,2.466667,619
+TCGA-AG-3890,Colorectal,exome,74,2.466667e-06,2.466667,620
+TCGA-AG-3892,Colorectal,exome,2245,7.483333e-05,74.83333,621
+TCGA-AG-3893,Colorectal,exome,114,3.8e-06,3.8,622
+TCGA-AG-3894,Colorectal,exome,97,3.233333e-06,3.233333,623
+TCGA-AG-3896,Colorectal,exome,105,3.5e-06,3.5,624
+TCGA-AG-3898,Colorectal,exome,109,3.633333e-06,3.633333,625
+TCGA-AG-3901,Colorectal,exome,67,2.233333e-06,2.233333,626
+TCGA-AG-3902,Colorectal,exome,134,4.466667e-06,4.466667,627
+TCGA-AG-3909,Colorectal,exome,85,2.833333e-06,2.833333,628
+TCGA-AG-3999,Colorectal,exome,103,3.433333e-06,3.433333,629
+TCGA-AG-4001,Colorectal,exome,120,4e-06,4.0,630
+TCGA-AG-4005,Colorectal,exome,116,3.866667e-06,3.866667,631
+TCGA-AG-4007,Colorectal,exome,164,5.466667e-06,5.466667,632
+TCGA-AG-4008,Colorectal,exome,76,2.533333e-06,2.533333,633
+TCGA-AG-4015,Colorectal,exome,99,3.3e-06,3.3,634
+TCGA-AG-A002,Colorectal,exome,12207,0.0004069,406.9,635
+TCGA-AG-A008,Colorectal,exome,49,1.633333e-06,1.633333,636
+TCGA-AG-A00C,Colorectal,exome,68,2.266667e-06,2.266667,637
+TCGA-AG-A00H,Colorectal,exome,75,2.5e-06,2.5,638
+TCGA-AG-A00Y,Colorectal,exome,128,4.266667e-06,4.266667,639
+TCGA-AG-A011,Colorectal,exome,111,3.7e-06,3.7,640
+TCGA-AG-A014,Colorectal,exome,118,3.933333e-06,3.933333,641
+TCGA-AG-A015,Colorectal,exome,65,2.166667e-06,2.166667,642
+TCGA-AG-A016,Colorectal,exome,57,1.9e-06,1.9,643
+TCGA-AG-A01L,Colorectal,exome,74,2.466667e-06,2.466667,644
+TCGA-AG-A01W,Colorectal,exome,125,4.166667e-06,4.166667,645
+TCGA-AG-A01Y,Colorectal,exome,91,3.033333e-06,3.033333,646
+TCGA-AG-A020,Colorectal,exome,76,2.533333e-06,2.533333,647
+TCGA-AG-A025,Colorectal,exome,88,2.933333e-06,2.933333,648
+TCGA-AG-A026,Colorectal,exome,215,7.166667e-06,7.166667,649
+TCGA-AG-A02G,Colorectal,exome,54,1.8e-06,1.8,650
+TCGA-AG-A02N,Colorectal,exome,1121,3.736667e-05,37.36667,651
+TCGA-AG-A02X,Colorectal,exome,140,4.666667e-06,4.666667,652
+TCGA-AG-A032,Colorectal,exome,82,2.733333e-06,2.733333,653
+TCGA-AG-A036,Colorectal,exome,146,4.866667e-06,4.866667,654
+TCGA-AY-4070,Colorectal,exome,139,4.633333e-06,4.633333,655
+TCGA-AY-4071,Colorectal,exome,108,3.6e-06,3.6,656
+DLBCL-LS3271,Diffuse large B-cell lymphoma,exome,18,6e-07,0.6,657
+DLBCL-Ls1065,Diffuse large B-cell lymphoma,exome,95,3.166667e-06,3.166667,658
+DLBCL-Ls1098,Diffuse large B-cell lymphoma,exome,173,5.766667e-06,5.766667,659
+DLBCL-Ls1395,Diffuse large B-cell lymphoma,exome,43,1.433333e-06,1.433333,660
+DLBCL-Ls146,Diffuse large B-cell lymphoma,exome,168,5.6e-06,5.6,661
+DLBCL-Ls148,Diffuse large B-cell lymphoma,exome,61,2.033333e-06,2.033333,662
+DLBCL-Ls1546,Diffuse large B-cell lymphoma,exome,47,1.566667e-06,1.566667,663
+DLBCL-Ls155,Diffuse large B-cell lymphoma,exome,262,8.733333e-06,8.733333,664
+DLBCL-Ls1583,Diffuse large B-cell lymphoma,exome,94,3.133333e-06,3.133333,665
+DLBCL-Ls1620,Diffuse large B-cell lymphoma,exome,214,7.133333e-06,7.133333,666
+DLBCL-Ls1668,Diffuse large B-cell lymphoma,exome,119,3.966667e-06,3.966667,667
+DLBCL-Ls1683,Diffuse large B-cell lymphoma,exome,67,2.233333e-06,2.233333,668
+DLBCL-Ls1757,Diffuse large B-cell lymphoma,exome,122,4.066667e-06,4.066667,669
+DLBCL-Ls1899,Diffuse large B-cell lymphoma,exome,309,1.03e-05,10.3,670
+DLBCL-Ls1921,Diffuse large B-cell lymphoma,exome,173,5.766667e-06,5.766667,671
+DLBCL-Ls2089,Diffuse large B-cell lymphoma,exome,47,1.566667e-06,1.566667,672
+DLBCL-Ls2154,Diffuse large B-cell lymphoma,exome,17,5.666667e-07,0.5666667,673
+DLBCL-Ls2208,Diffuse large B-cell lymphoma,exome,33,1.1e-06,1.1,674
+DLBCL-Ls2245,Diffuse large B-cell lymphoma,exome,102,3.4e-06,3.4,675
+DLBCL-Ls2258,Diffuse large B-cell lymphoma,exome,20,6.666667e-07,0.6666667,676
+DLBCL-Ls2264,Diffuse large B-cell lymphoma,exome,21,7e-07,0.7,677
+DLBCL-Ls2305,Diffuse large B-cell lymphoma,exome,135,4.5e-06,4.5,678
+DLBCL-Ls2328,Diffuse large B-cell lymphoma,exome,56,1.866667e-06,1.866667,679
+DLBCL-Ls2357,Diffuse large B-cell lymphoma,exome,98,3.266667e-06,3.266667,680
+DLBCL-Ls2367,Diffuse large B-cell lymphoma,exome,188,6.266667e-06,6.266667,681
+DLBCL-Ls2590,Diffuse large B-cell lymphoma,exome,172,5.733333e-06,5.733333,682
+DLBCL-Ls2596,Diffuse large B-cell lymphoma,exome,92,3.066667e-06,3.066667,683
+DLBCL-Ls2599,Diffuse large B-cell lymphoma,exome,269,8.966667e-06,8.966667,684
+DLBCL-Ls297,Diffuse large B-cell lymphoma,exome,91,3.033333e-06,3.033333,685
+DLBCL-Ls2978,Diffuse large B-cell lymphoma,exome,168,5.6e-06,5.6,686
+DLBCL-Ls3200,Diffuse large B-cell lymphoma,exome,56,1.866667e-06,1.866667,687
+DLBCL-Ls3204,Diffuse large B-cell lymphoma,exome,159,5.3e-06,5.3,688
+DLBCL-Ls3245,Diffuse large B-cell lymphoma,exome,129,4.3e-06,4.3,689
+DLBCL-Ls3309,Diffuse large B-cell lymphoma,exome,212,7.066667e-06,7.066667,690
+DLBCL-Ls3387,Diffuse large B-cell lymphoma,exome,207,6.9e-06,6.9,691
+DLBCL-Ls3499,Diffuse large B-cell lymphoma,exome,186,6.2e-06,6.2,692
+DLBCL-Ls3615,Diffuse large B-cell lymphoma,exome,59,1.966667e-06,1.966667,693
+DLBCL-Ls3749,Diffuse large B-cell lymphoma,exome,55,1.833333e-06,1.833333,694
+DLBCL-Ls378,Diffuse large B-cell lymphoma,exome,94,3.133333e-06,3.133333,695
+DLBCL-Ls3808,Diffuse large B-cell lymphoma,exome,89,2.966667e-06,2.966667,696
+DLBCL-Ls3809,Diffuse large B-cell lymphoma,exome,65,2.166667e-06,2.166667,697
+DLBCL-Ls3820,Diffuse large B-cell lymphoma,exome,56,1.866667e-06,1.866667,698
+DLBCL-Ls3866,Diffuse large B-cell lymphoma,exome,244,8.133333e-06,8.133333,699
+DLBCL-Ls4085,Diffuse large B-cell lymphoma,exome,75,2.5e-06,2.5,700
+DLBCL-Ls420,Diffuse large B-cell lymphoma,exome,172,5.733333e-06,5.733333,701
+DLBCL-Ls762,Diffuse large B-cell lymphoma,exome,31,1.033333e-06,1.033333,702
+DLBCL-Ls843,Diffuse large B-cell lymphoma,exome,131,4.366667e-06,4.366667,703
+DLBCL-Ls88,Diffuse large B-cell lymphoma,exome,32,1.066667e-06,1.066667,704
+DLBCL-Ls951,Diffuse large B-cell lymphoma,exome,67,2.233333e-06,2.233333,705
+ESO-0059,Esophageal adenocarcinoma,exome,99,3.3e-06,3.3,706
+ESO-0121,Esophageal adenocarcinoma,exome,14,4.666667e-07,0.4666667,707
+ESO-0141,Esophageal adenocarcinoma,exome,89,2.966667e-06,2.966667,708
+ESO-0167,Esophageal adenocarcinoma,exome,38,1.266667e-06,1.266667,709
+ESO-0176,Esophageal adenocarcinoma,exome,22,7.333333e-07,0.7333333,710
+ESO-0255,Esophageal adenocarcinoma,exome,77,2.566667e-06,2.566667,711
+ESO-0280,Esophageal adenocarcinoma,exome,199,6.633333e-06,6.633333,712
+ESO-0292,Esophageal adenocarcinoma,exome,803,2.676667e-05,26.76667,713
+ESO-0459,Esophageal adenocarcinoma,exome,185,6.166667e-06,6.166667,714
+ESO-0950,Esophageal adenocarcinoma,exome,160,5.333333e-06,5.333333,715
+ESO-1059,Esophageal adenocarcinoma,exome,200,6.666667e-06,6.666667,716
+ESO-1060,Esophageal adenocarcinoma,genome,189,6.3e-06,6.3,717
+ESO-1067,Esophageal adenocarcinoma,exome,71,2.366667e-06,2.366667,718
+ESO-1096,Esophageal adenocarcinoma,exome,147,4.9e-06,4.9,719
+ESO-1130,Esophageal adenocarcinoma,exome,86,2.866667e-06,2.866667,720
+ESO-1133,Esophageal adenocarcinoma,exome,167,5.566667e-06,5.566667,721
+ESO-1145,Esophageal adenocarcinoma,exome,226,7.533333e-06,7.533333,722
+ESO-1154,Esophageal adenocarcinoma,exome,60,2e-06,2.0,723
+ESO-1163,Esophageal adenocarcinoma,genome,217,7.233333e-06,7.233333,724
+ESO-117,Esophageal adenocarcinoma,exome,93,3.1e-06,3.1,725
+ESO-130,Esophageal adenocarcinoma,genome,146,4.866667e-06,4.866667,726
+ESO-1427,Esophageal adenocarcinoma,exome,154,5.133333e-06,5.133333,727
+ESO-1481,Esophageal adenocarcinoma,exome,122,4.066667e-06,4.066667,728
+ESO-1488,Esophageal adenocarcinoma,exome,133,4.433333e-06,4.433333,729
+ESO-152,Esophageal adenocarcinoma,exome,162,5.4e-06,5.4,730
+ESO-1594,Esophageal adenocarcinoma,exome,73,2.433333e-06,2.433333,731
+ESO-160,Esophageal adenocarcinoma,exome,169,5.633333e-06,5.633333,732
+ESO-1608,Esophageal adenocarcinoma,exome,115,3.833333e-06,3.833333,733
+ESO-164,Esophageal adenocarcinoma,exome,117,3.9e-06,3.9,734
+ESO-1670,Esophageal adenocarcinoma,exome,170,5.666667e-06,5.666667,735
+ESO-1733,Esophageal adenocarcinoma,exome,121,4.033333e-06,4.033333,736
+ESO-1748,Esophageal adenocarcinoma,exome,73,2.433333e-06,2.433333,737
+ESO-184,Esophageal adenocarcinoma,exome,71,2.366667e-06,2.366667,738
+ESO-1872,Esophageal adenocarcinoma,exome,49,1.633333e-06,1.633333,739
+ESO-2143,Esophageal adenocarcinoma,exome,157,5.233333e-06,5.233333,740
+ESO-224,Esophageal adenocarcinoma,exome,117,3.9e-06,3.9,741
+ESO-2472,Esophageal adenocarcinoma,exome,38,1.266667e-06,1.266667,742
+ESO-250,Esophageal adenocarcinoma,exome,220,7.333333e-06,7.333333,743
+ESO-251,Esophageal adenocarcinoma,exome,93,3.1e-06,3.1,744
+ESO-2536,Esophageal adenocarcinoma,exome,121,4.033333e-06,4.033333,745
+ESO-327,Esophageal adenocarcinoma,exome,143,4.766667e-06,4.766667,746
+ESO-408,Esophageal adenocarcinoma,exome,74,2.466667e-06,2.466667,747
+ESO-409,Esophageal adenocarcinoma,genome,117,3.9e-06,3.9,748
+ESO-512,Esophageal adenocarcinoma,exome,114,3.8e-06,3.8,749
+ESO-536,Esophageal adenocarcinoma,exome,143,4.766667e-06,4.766667,750
+ESO-539,Esophageal adenocarcinoma,exome,175,5.833333e-06,5.833333,751
+ESO-555,Esophageal adenocarcinoma,exome,101,3.366667e-06,3.366667,752
+ESO-582,Esophageal adenocarcinoma,exome,78,2.6e-06,2.6,753
+ESO-601,Esophageal adenocarcinoma,exome,100,3.333333e-06,3.333333,754
+ESO-610,Esophageal adenocarcinoma,exome,84,2.8e-06,2.8,755
+ESO-632,Esophageal adenocarcinoma,exome,58,1.933333e-06,1.933333,756
+ESO-640,Esophageal adenocarcinoma,exome,105,3.5e-06,3.5,757
+ESO-648,Esophageal adenocarcinoma,exome,98,3.266667e-06,3.266667,758
+ESO-669,Esophageal adenocarcinoma,exome,95,3.166667e-06,3.166667,759
+ESO-682,Esophageal adenocarcinoma,genome,172,5.733333e-06,5.733333,760
+ESO-683,Esophageal adenocarcinoma,exome,83,2.766667e-06,2.766667,761
+ESO-708,Esophageal adenocarcinoma,exome,134,4.466667e-06,4.466667,762
+ESO-717,Esophageal adenocarcinoma,exome,844,2.813333e-05,28.13333,763
+ESO-718,Esophageal adenocarcinoma,exome,108,3.6e-06,3.6,764
+ESO-720,Esophageal adenocarcinoma,exome,138,4.6e-06,4.6,765
+ESO-721,Esophageal adenocarcinoma,genome,357,1.19e-05,11.9,766
+ESO-732,Esophageal adenocarcinoma,exome,110,3.666667e-06,3.666667,767
+ESO-752,Esophageal adenocarcinoma,exome,88,2.933333e-06,2.933333,768
+ESO-774,Esophageal adenocarcinoma,genome,190,6.333333e-06,6.333333,769
+ESO-805,Esophageal adenocarcinoma,exome,97,3.233333e-06,3.233333,770
+ESO-837,Esophageal adenocarcinoma,exome,127,4.233333e-06,4.233333,771
+ESO-838,Esophageal adenocarcinoma,genome,190,6.333333e-06,6.333333,772
+ESO-859,Esophageal adenocarcinoma,exome,1886,6.286667e-05,62.86667,773
+ESO-864,Esophageal adenocarcinoma,exome,41,1.366667e-06,1.366667,774
+ESO-866,Esophageal adenocarcinoma,exome,117,3.9e-06,3.9,775
+ESO-874,Esophageal adenocarcinoma,exome,109,3.633333e-06,3.633333,776
+ESO-887,Esophageal adenocarcinoma,exome,310,1.033333e-05,10.33333,777
+ESO-913,Esophageal adenocarcinoma,genome,177,5.9e-06,5.9,778
+ESO-916,Esophageal adenocarcinoma,exome,59,1.966667e-06,1.966667,779
+ESO-931,Esophageal adenocarcinoma,exome,64,2.133333e-06,2.133333,780
+ESO-963,Esophageal adenocarcinoma,exome,72,2.4e-06,2.4,781
+EwngSRC-SJDES001,Ewing Sarcoma,exome,36,1.2e-06,1.2,782
+EwngSRC-SJDES002,Ewing Sarcoma,exome,5,1.666667e-07,0.1666667,783
+EwngSRC-SJDES003,Ewing Sarcoma,exome,15,5e-07,0.5,784
+EwngSRC-SJDES004,Ewing Sarcoma,exome,7,2.333333e-07,0.2333333,785
+EwngSRC-SJDES005,Ewing Sarcoma,exome,10,3.333333e-07,0.3333333,786
+EwngSRC-SJDES006,Ewing Sarcoma,exome,2,6.666667e-08,0.06666667,787
+EwngSRC-SJDES007,Ewing Sarcoma,exome,19,6.333333e-07,0.6333333,788
+EwngSRC-SJDES008,Ewing Sarcoma,exome,3,1e-07,0.1,789
+EwngSRC-SJDES009,Ewing Sarcoma,exome,4,1.333333e-07,0.1333333,790
+EwngSRC-SJDES010,Ewing Sarcoma,exome,5,1.666667e-07,0.1666667,791
+EwngSRC-SJDES011,Ewing Sarcoma,exome,32,1.066667e-06,1.066667,792
+EwngSRC-SJDES012,Ewing Sarcoma,exome,6,2e-07,0.2,793
+EwngSRC-SJDES013,Ewing Sarcoma,exome,10,3.333333e-07,0.3333333,794
+EwngSRC-SJDES014,Ewing Sarcoma,exome,17,5.666667e-07,0.5666667,795
+EwngSRC-SJDES015,Ewing Sarcoma,exome,9,3e-07,0.3,796
+EwngSRC-SJDES016,Ewing Sarcoma,exome,12,4e-07,0.4,797
+EwngSRC-SJDES017,Ewing Sarcoma,exome,8,2.666667e-07,0.2666667,798
+EwngSRC-SJDES018,Ewing Sarcoma,exome,40,1.333333e-06,1.333333,799
+EwngSRC-SJDES019,Ewing Sarcoma,exome,4,1.333333e-07,0.1333333,800
+EwngSRC-SJDES020,Ewing Sarcoma,exome,8,2.666667e-07,0.2666667,801
+GBM-06-0145,Glioblastoma multiforme,genome,198,6.6e-06,6.6,802
+GBM-06-0152,Glioblastoma multiforme,genome,130,4.333333e-06,4.333333,803
+GBM-06-0155,Glioblastoma multiforme,genome,154,5.133333e-06,5.133333,804
+GBM-06-0185,Glioblastoma multiforme,genome,113,3.766667e-06,3.766667,805
+GBM-06-0188,Glioblastoma multiforme,genome,89,2.966667e-06,2.966667,806
+GBM-06-0648,Glioblastoma multiforme,genome,138,4.6e-06,4.6,807
+GBM-14-0786,Glioblastoma multiforme,genome,95,3.166667e-06,3.166667,808
+GBM-Native-02-0003,Glioblastoma multiforme,exome,60,2e-06,2.0,809
+GBM-Native-02-0033,Glioblastoma multiforme,exome,47,1.566667e-06,1.566667,810
+GBM-Native-02-0047,Glioblastoma multiforme,exome,63,2.1e-06,2.1,811
+GBM-Native-02-0055,Glioblastoma multiforme,exome,69,2.3e-06,2.3,812
+GBM-Native-02-2470,Glioblastoma multiforme,exome,61,2.033333e-06,2.033333,813
+GBM-Native-02-2483,Glioblastoma multiforme,exome,42,1.4e-06,1.4,814
+GBM-Native-02-2485,Glioblastoma multiforme,exome,63,2.1e-06,2.1,815
+GBM-Native-02-2486,Glioblastoma multiforme,exome,73,2.433333e-06,2.433333,816
+GBM-Native-06-0119,Glioblastoma multiforme,exome,54,1.8e-06,1.8,817
+GBM-Native-06-0122,Glioblastoma multiforme,exome,90,3e-06,3.0,818
+GBM-Native-06-0124,Glioblastoma multiforme,exome,72,2.4e-06,2.4,819
+GBM-Native-06-0125,Glioblastoma multiforme,exome,78,2.6e-06,2.6,820
+GBM-Native-06-0126,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,821
+GBM-Native-06-0128,Glioblastoma multiforme,exome,50,1.666667e-06,1.666667,822
+GBM-Native-06-0129,Glioblastoma multiforme,exome,35,1.166667e-06,1.166667,823
+GBM-Native-06-0130,Glioblastoma multiforme,exome,30,1e-06,1.0,824
+GBM-Native-06-0132,Glioblastoma multiforme,exome,23,7.666667e-07,0.7666667,825
+GBM-Native-06-0137,Glioblastoma multiforme,exome,82,2.733333e-06,2.733333,826
+GBM-Native-06-0139,Glioblastoma multiforme,exome,6,2e-07,0.2,827
+GBM-Native-06-0140,Glioblastoma multiforme,exome,56,1.866667e-06,1.866667,828
+GBM-Native-06-0141,Glioblastoma multiforme,exome,12,4e-07,0.4,829
+GBM-Native-06-0142,Glioblastoma multiforme,exome,9,3e-07,0.3,830
+GBM-Native-06-0151,Glioblastoma multiforme,exome,21,7e-07,0.7,831
+GBM-Native-06-0154,Glioblastoma multiforme,exome,60,2e-06,2.0,832
+GBM-Native-06-0157,Glioblastoma multiforme,exome,63,2.1e-06,2.1,833
+GBM-Native-06-0158,Glioblastoma multiforme,exome,53,1.766667e-06,1.766667,834
+GBM-Native-06-0165,Glioblastoma multiforme,exome,5,1.666667e-07,0.1666667,835
+GBM-Native-06-0166,Glioblastoma multiforme,exome,50,1.666667e-06,1.666667,836
+GBM-Native-06-0167,Glioblastoma multiforme,exome,5,1.666667e-07,0.1666667,837
+GBM-Native-06-0168,Glioblastoma multiforme,exome,42,1.4e-06,1.4,838
+GBM-Native-06-0169,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,839
+GBM-Native-06-0171,Glioblastoma multiforme,exome,53,1.766667e-06,1.766667,840
+GBM-Native-06-0173,Glioblastoma multiforme,exome,80,2.666667e-06,2.666667,841
+GBM-Native-06-0178,Glioblastoma multiforme,exome,10,3.333333e-07,0.3333333,842
+GBM-Native-06-0184,Glioblastoma multiforme,exome,56,1.866667e-06,1.866667,843
+GBM-Native-06-0187,Glioblastoma multiforme,exome,30,1e-06,1.0,844
+GBM-Native-06-0189,Glioblastoma multiforme,exome,15,5e-07,0.5,845
+GBM-Native-06-0190,Glioblastoma multiforme,exome,125,4.166667e-06,4.166667,846
+GBM-Native-06-0192,Glioblastoma multiforme,exome,67,2.233333e-06,2.233333,847
+GBM-Native-06-0195,Glioblastoma multiforme,exome,83,2.766667e-06,2.766667,848
+GBM-Native-06-0209,Glioblastoma multiforme,exome,82,2.733333e-06,2.733333,849
+GBM-Native-06-0210,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,850
+GBM-Native-06-0211,Glioblastoma multiforme,exome,63,2.1e-06,2.1,851
+GBM-Native-06-0213,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,852
+GBM-Native-06-0214,Glioblastoma multiforme,exome,61,2.033333e-06,2.033333,853
+GBM-Native-06-0216,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,854
+GBM-Native-06-0219,Glioblastoma multiforme,exome,47,1.566667e-06,1.566667,855
+GBM-Native-06-0221,Glioblastoma multiforme,exome,33,1.1e-06,1.1,856
+GBM-Native-06-0237,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,857
+GBM-Native-06-0238,Glioblastoma multiforme,exome,32,1.066667e-06,1.066667,858
+GBM-Native-06-0240,Glioblastoma multiforme,exome,7,2.333333e-07,0.2333333,859
+GBM-Native-06-0241,Glioblastoma multiforme,exome,63,2.1e-06,2.1,860
+GBM-Native-06-0644,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,861
+GBM-Native-06-0645,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,862
+GBM-Native-06-0646,Glioblastoma multiforme,exome,43,1.433333e-06,1.433333,863
+GBM-Native-06-0649,Glioblastoma multiforme,exome,86,2.866667e-06,2.866667,864
+GBM-Native-06-0686,Glioblastoma multiforme,exome,71,2.366667e-06,2.366667,865
+GBM-Native-06-0743,Glioblastoma multiforme,exome,96,3.2e-06,3.2,866
+GBM-Native-06-0744,Glioblastoma multiforme,exome,83,2.766667e-06,2.766667,867
+GBM-Native-06-0745,Glioblastoma multiforme,exome,72,2.4e-06,2.4,868
+GBM-Native-06-0747,Glioblastoma multiforme,exome,84,2.8e-06,2.8,869
+GBM-Native-06-0749,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,870
+GBM-Native-06-0750,Glioblastoma multiforme,exome,52,1.733333e-06,1.733333,871
+GBM-Native-06-0875,Glioblastoma multiforme,exome,88,2.933333e-06,2.933333,872
+GBM-Native-06-0876,Glioblastoma multiforme,exome,79,2.633333e-06,2.633333,873
+GBM-Native-06-0877,Glioblastoma multiforme,exome,96,3.2e-06,3.2,874
+GBM-Native-06-0878,Glioblastoma multiforme,exome,56,1.866667e-06,1.866667,875
+GBM-Native-06-0879,Glioblastoma multiforme,exome,67,2.233333e-06,2.233333,876
+GBM-Native-06-0881,Glioblastoma multiforme,exome,18,6e-07,0.6,877
+GBM-Native-06-0882,Glioblastoma multiforme,exome,50,1.666667e-06,1.666667,878
+GBM-Native-06-2557,Glioblastoma multiforme,exome,60,2e-06,2.0,879
+GBM-Native-06-2558,Glioblastoma multiforme,exome,81,2.7e-06,2.7,880
+GBM-Native-06-2559,Glioblastoma multiforme,exome,63,2.1e-06,2.1,881
+GBM-Native-06-2561,Glioblastoma multiforme,exome,35,1.166667e-06,1.166667,882
+GBM-Native-06-2562,Glioblastoma multiforme,exome,72,2.4e-06,2.4,883
+GBM-Native-06-2563,Glioblastoma multiforme,exome,86,2.866667e-06,2.866667,884
+GBM-Native-06-2564,Glioblastoma multiforme,exome,68,2.266667e-06,2.266667,885
+GBM-Native-06-2565,Glioblastoma multiforme,exome,47,1.566667e-06,1.566667,886
+GBM-Native-06-2567,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,887
+GBM-Native-06-2569,Glioblastoma multiforme,exome,34,1.133333e-06,1.133333,888
+GBM-Native-06-2570,Glioblastoma multiforme,exome,43,1.433333e-06,1.433333,889
+GBM-Native-06-5414,Glioblastoma multiforme,exome,36,1.2e-06,1.2,890
+GBM-Native-06-5415,Glioblastoma multiforme,exome,53,1.766667e-06,1.766667,891
+GBM-Native-06-5416,Glioblastoma multiforme,exome,14082,0.0004694,469.4,892
+GBM-Native-06-5417,Glioblastoma multiforme,exome,60,2e-06,2.0,893
+GBM-Native-06-5418,Glioblastoma multiforme,exome,48,1.6e-06,1.6,894
+GBM-Native-08-0386,Glioblastoma multiforme,exome,17,5.666667e-07,0.5666667,895
+GBM-Native-12-0615,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,896
+GBM-Native-12-0616,Glioblastoma multiforme,exome,39,1.3e-06,1.3,897
+GBM-Native-12-0618,Glioblastoma multiforme,exome,45,1.5e-06,1.5,898
+GBM-Native-12-0619,Glioblastoma multiforme,exome,57,1.9e-06,1.9,899
+GBM-Native-12-0688,Glioblastoma multiforme,exome,63,2.1e-06,2.1,900
+GBM-Native-12-0692,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,901
+GBM-Native-12-0821,Glioblastoma multiforme,exome,64,2.133333e-06,2.133333,902
+GBM-Native-12-1597,Glioblastoma multiforme,exome,69,2.3e-06,2.3,903
+GBM-Native-12-3649,Glioblastoma multiforme,exome,90,3e-06,3.0,904
+GBM-Native-12-3650,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,905
+GBM-Native-12-3652,Glioblastoma multiforme,exome,72,2.4e-06,2.4,906
+GBM-Native-12-3653,Glioblastoma multiforme,exome,34,1.133333e-06,1.133333,907
+GBM-Native-12-5295,Glioblastoma multiforme,exome,79,2.633333e-06,2.633333,908
+GBM-Native-12-5299,Glioblastoma multiforme,exome,41,1.366667e-06,1.366667,909
+GBM-Native-12-5301,Glioblastoma multiforme,exome,76,2.533333e-06,2.533333,910
+GBM-Native-14-0787,Glioblastoma multiforme,exome,50,1.666667e-06,1.666667,911
+GBM-Native-14-0789,Glioblastoma multiforme,exome,87,2.9e-06,2.9,912
+GBM-Native-14-0790,Glioblastoma multiforme,exome,73,2.433333e-06,2.433333,913
+GBM-Native-14-0813,Glioblastoma multiforme,exome,99,3.3e-06,3.3,914
+GBM-Native-14-0817,Glioblastoma multiforme,exome,82,2.733333e-06,2.733333,915
+GBM-Native-14-0871,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,916
+GBM-Native-14-1034,Glioblastoma multiforme,exome,85,2.833333e-06,2.833333,917
+GBM-Native-14-1456,Glioblastoma multiforme,exome,26,8.666667e-07,0.8666667,918
+GBM-Native-14-1823,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,919
+GBM-Native-14-1825,Glioblastoma multiforme,exome,67,2.233333e-06,2.233333,920
+GBM-Native-14-1829,Glioblastoma multiforme,exome,60,2e-06,2.0,921
+GBM-Native-14-2554,Glioblastoma multiforme,exome,77,2.566667e-06,2.566667,922
+GBM-Native-15-0742,Glioblastoma multiforme,exome,76,2.533333e-06,2.533333,923
+GBM-Native-16-0846,Glioblastoma multiforme,exome,84,2.8e-06,2.8,924
+GBM-Native-16-0848,Glioblastoma multiforme,exome,359,1.196667e-05,11.96667,925
+GBM-Native-16-0861,Glioblastoma multiforme,exome,72,2.4e-06,2.4,926
+GBM-Native-16-1045,Glioblastoma multiforme,exome,78,2.6e-06,2.6,927
+GBM-Native-19-1390,Glioblastoma multiforme,exome,120,4e-06,4.0,928
+GBM-Native-19-1787,Glioblastoma multiforme,exome,685,2.283333e-05,22.83333,929
+GBM-Native-19-2619,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,930
+GBM-Native-19-2620,Glioblastoma multiforme,exome,75,2.5e-06,2.5,931
+GBM-Native-19-2623,Glioblastoma multiforme,exome,93,3.1e-06,3.1,932
+GBM-Native-19-2624,Glioblastoma multiforme,exome,50,1.666667e-06,1.666667,933
+GBM-Native-19-2625,Glioblastoma multiforme,exome,60,2e-06,2.0,934
+GBM-Native-19-2629,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,935
+GBM-Native-19-5959,Glioblastoma multiforme,exome,92,3.066667e-06,3.066667,936
+GBM-Native-19-5960,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,937
+GBM-Native-26-1442,Glioblastoma multiforme,exome,34,1.133333e-06,1.133333,938
+GBM-Native-26-5132,Glioblastoma multiforme,exome,49,1.633333e-06,1.633333,939
+GBM-Native-26-5133,Glioblastoma multiforme,exome,32,1.066667e-06,1.066667,940
+GBM-Native-26-5134,Glioblastoma multiforme,exome,56,1.866667e-06,1.866667,941
+GBM-Native-26-5135,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,942
+GBM-Native-26-5136,Glioblastoma multiforme,exome,54,1.8e-06,1.8,943
+GBM-Native-26-5139,Glioblastoma multiforme,exome,51,1.7e-06,1.7,944
+GBM-Native-27-1830,Glioblastoma multiforme,exome,54,1.8e-06,1.8,945
+GBM-Native-27-1831,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,946
+GBM-Native-27-1832,Glioblastoma multiforme,exome,48,1.6e-06,1.6,947
+GBM-Native-27-1833,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,948
+GBM-Native-27-1834,Glioblastoma multiforme,exome,58,1.933333e-06,1.933333,949
+GBM-Native-27-1835,Glioblastoma multiforme,exome,74,2.466667e-06,2.466667,950
+GBM-Native-27-1836,Glioblastoma multiforme,exome,56,1.866667e-06,1.866667,951
+GBM-Native-27-1837,Glioblastoma multiforme,exome,47,1.566667e-06,1.566667,952
+GBM-Native-27-1838,Glioblastoma multiforme,exome,91,3.033333e-06,3.033333,953
+GBM-Native-27-2518,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,954
+GBM-Native-27-2519,Glioblastoma multiforme,exome,45,1.5e-06,1.5,955
+GBM-Native-27-2521,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,956
+GBM-Native-27-2523,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,957
+GBM-Native-27-2524,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,958
+GBM-Native-27-2526,Glioblastoma multiforme,exome,47,1.566667e-06,1.566667,959
+GBM-Native-27-2527,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,960
+GBM-Native-27-2528,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,961
+GBM-Native-28-1747,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,962
+GBM-Native-28-1753,Glioblastoma multiforme,exome,57,1.9e-06,1.9,963
+GBM-Native-28-2499,Glioblastoma multiforme,exome,38,1.266667e-06,1.266667,964
+GBM-Native-28-2501,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,965
+GBM-Native-28-2502,Glioblastoma multiforme,exome,61,2.033333e-06,2.033333,966
+GBM-Native-28-2509,Glioblastoma multiforme,exome,60,2e-06,2.0,967
+GBM-Native-28-2510,Glioblastoma multiforme,exome,28,9.333333e-07,0.9333333,968
+GBM-Native-28-2513,Glioblastoma multiforme,exome,69,2.3e-06,2.3,969
+GBM-Native-28-2514,Glioblastoma multiforme,exome,54,1.8e-06,1.8,970
+GBM-Native-28-5204,Glioblastoma multiforme,exome,43,1.433333e-06,1.433333,971
+GBM-Native-28-5207,Glioblastoma multiforme,exome,54,1.8e-06,1.8,972
+GBM-Native-28-5208,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,973
+GBM-Native-28-5209,Glioblastoma multiforme,exome,90,3e-06,3.0,974
+GBM-Native-28-5213,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,975
+GBM-Native-28-5214,Glioblastoma multiforme,exome,41,1.366667e-06,1.366667,976
+GBM-Native-28-5215,Glioblastoma multiforme,exome,38,1.266667e-06,1.266667,977
+GBM-Native-28-5216,Glioblastoma multiforme,exome,44,1.466667e-06,1.466667,978
+GBM-Native-28-5218,Glioblastoma multiforme,exome,21,7e-07,0.7,979
+GBM-Native-28-5219,Glioblastoma multiforme,exome,52,1.733333e-06,1.733333,980
+GBM-Native-28-5220,Glioblastoma multiforme,exome,34,1.133333e-06,1.133333,981
+GBM-Native-28-6450,Glioblastoma multiforme,exome,54,1.8e-06,1.8,982
+GBM-Native-32-1970,Glioblastoma multiforme,exome,87,2.9e-06,2.9,983
+GBM-Native-32-1979,Glioblastoma multiforme,exome,81,2.7e-06,2.7,984
+GBM-Native-32-1980,Glioblastoma multiforme,exome,9,3e-07,0.3,985
+GBM-Native-32-1982,Glioblastoma multiforme,exome,84,2.8e-06,2.8,986
+GBM-Native-32-1986,Glioblastoma multiforme,exome,58,1.933333e-06,1.933333,987
+GBM-Native-32-2615,Glioblastoma multiforme,exome,47,1.566667e-06,1.566667,988
+GBM-Native-32-2616,Glioblastoma multiforme,exome,1235,4.116667e-05,41.16667,989
+GBM-Native-32-2632,Glioblastoma multiforme,exome,93,3.1e-06,3.1,990
+GBM-Native-32-2634,Glioblastoma multiforme,exome,50,1.666667e-06,1.666667,991
+GBM-Native-32-2638,Glioblastoma multiforme,exome,65,2.166667e-06,2.166667,992
+GBM-Native-32-5222,Glioblastoma multiforme,exome,71,2.366667e-06,2.366667,993
+GBM-Native-41-2571,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,994
+GBM-Native-41-2573,Glioblastoma multiforme,exome,46,1.533333e-06,1.533333,995
+GBM-Native-41-2575,Glioblastoma multiforme,exome,69,2.3e-06,2.3,996
+GBM-Native-41-3392,Glioblastoma multiforme,exome,64,2.133333e-06,2.133333,997
+GBM-Native-41-5651,Glioblastoma multiforme,exome,96,3.2e-06,3.2,998
+GBM-Native-76-4925,Glioblastoma multiforme,exome,70,2.333333e-06,2.333333,999
+GBM-Native-76-4926,Glioblastoma multiforme,exome,55,1.833333e-06,1.833333,1000
+GBM-Native-76-4927,Glioblastoma multiforme,exome,54,1.8e-06,1.8,1001
+GBM-Native-76-4928,Glioblastoma multiforme,exome,73,2.433333e-06,2.433333,1002
+GBM-Native-76-4929,Glioblastoma multiforme,exome,68,2.266667e-06,2.266667,1003
+GBM-Native-76-4931,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,1004
+GBM-Native-76-4932,Glioblastoma multiforme,exome,66,2.2e-06,2.2,1005
+GBM-Native-76-4934,Glioblastoma multiforme,exome,56,1.866667e-06,1.866667,1006
+GBM-Native-76-4935,Glioblastoma multiforme,exome,41,1.366667e-06,1.366667,1007
+GBM-Native-76-6191,Glioblastoma multiforme,exome,61,2.033333e-06,2.033333,1008
+GBM-Native-76-6192,Glioblastoma multiforme,exome,59,1.966667e-06,1.966667,1009
+GBM-Native-76-6193,Glioblastoma multiforme,exome,49,1.633333e-06,1.633333,1010
+GBM-Native-76-6282,Glioblastoma multiforme,exome,53,1.766667e-06,1.766667,1011
+GBM-Native-76-6285,Glioblastoma multiforme,exome,62,2.066667e-06,2.066667,1012
+GBM-Native-81-5910,Glioblastoma multiforme,exome,52,1.733333e-06,1.733333,1013
+GBM-Native-87-5896,Glioblastoma multiforme,exome,66,2.2e-06,2.2,1014
+WU-GBM-06-0208,Glioblastoma multiforme,genome,33,1.1e-06,1.1,1015
+WU-GBM-14-1401,Glioblastoma multiforme,genome,63,2.1e-06,2.1,1016
+WU-GBM-14-1454,Glioblastoma multiforme,genome,62,2.066667e-06,2.066667,1017
+WU-GBM-14-1459,Glioblastoma multiforme,genome,60,2e-06,2.0,1018
+WU-GBM-16-1460,Glioblastoma multiforme,genome,29,9.666667e-07,0.9666667,1019
+WU-GBM-26-1438,Glioblastoma multiforme,genome,20,6.666667e-07,0.6666667,1020
+HNSC-BA-4074,Head and neck,exome,150,5e-06,5.0,1021
+HNSC-BA-4075,Head and neck,exome,88,2.933333e-06,2.933333,1022
+HNSC-BA-4076,Head and neck,exome,339,1.13e-05,11.3,1023
+HNSC-BA-4077,Head and neck,exome,264,8.8e-06,8.8,1024
+HNSC-BA-4078,Head and neck,exome,473,1.576667e-05,15.76667,1025
+HNSC-BA-5149,Head and neck,exome,108,3.6e-06,3.6,1026
+HNSC-BA-5151,Head and neck,exome,87,2.9e-06,2.9,1027
+HNSC-BA-5153,Head and neck,exome,37,1.233333e-06,1.233333,1028
+HNSC-BA-5555,Head and neck,exome,140,4.666667e-06,4.666667,1029
+HNSC-BA-5556,Head and neck,exome,111,3.7e-06,3.7,1030
+HNSC-BA-5557,Head and neck,exome,29,9.666667e-07,0.9666667,1031
+HNSC-BA-5558,Head and neck,exome,167,5.566667e-06,5.566667,1032
+HNSC-BA-5559,Head and neck,exome,52,1.733333e-06,1.733333,1033
+HNSC-BB-4223,Head and neck,exome,69,2.3e-06,2.3,1034
+HNSC-BB-4224,Head and neck,exome,79,2.633333e-06,2.633333,1035
+HNSC-BB-4225,Head and neck,exome,72,2.4e-06,2.4,1036
+HNSC-BB-4228,Head and neck,exome,41,1.366667e-06,1.366667,1037
+HNSC-CN-4723,Head and neck,exome,898,2.993333e-05,29.93333,1038
+HNSC-CN-4725,Head and neck,exome,55,1.833333e-06,1.833333,1039
+HNSC-CN-4726,Head and neck,exome,68,2.266667e-06,2.266667,1040
+HNSC-CN-4727,Head and neck,exome,440,1.466667e-05,14.66667,1041
+HNSC-CN-4728,Head and neck,exome,47,1.566667e-06,1.566667,1042
+HNSC-CN-4729,Head and neck,exome,123,4.1e-06,4.1,1043
+HNSC-CN-4730,Head and neck,exome,163,5.433333e-06,5.433333,1044
+HNSC-CN-4731,Head and neck,exome,121,4.033333e-06,4.033333,1045
+HNSC-CN-4734,Head and neck,exome,171,5.7e-06,5.7,1046
+HNSC-CN-4735,Head and neck,exome,140,4.666667e-06,4.666667,1047
+HNSC-CN-4736,Head and neck,exome,83,2.766667e-06,2.766667,1048
+HNSC-CN-4737,Head and neck,exome,43,1.433333e-06,1.433333,1049
+HNSC-CN-4738,Head and neck,exome,76,2.533333e-06,2.533333,1050
+HNSC-CN-4739,Head and neck,exome,190,6.333333e-06,6.333333,1051
+HNSC-CN-4740,Head and neck,exome,97,3.233333e-06,3.233333,1052
+HNSC-CN-4741,Head and neck,exome,100,3.333333e-06,3.333333,1053
+HNSC-CN-5355,Head and neck,exome,112,3.733333e-06,3.733333,1054
+HNSC-CN-5356,Head and neck,exome,356,1.186667e-05,11.86667,1055
+HNSC-CN-5358,Head and neck,exome,9,3e-07,0.3,1056
+HNSC-CN-5359,Head and neck,exome,71,2.366667e-06,2.366667,1057
+HNSC-CN-5360,Head and neck,exome,519,1.73e-05,17.3,1058
+HNSC-CN-5361,Head and neck,exome,115,3.833333e-06,3.833333,1059
+HNSC-CN-5363,Head and neck,exome,199,6.633333e-06,6.633333,1060
+HNSC-CN-5364,Head and neck,exome,125,4.166667e-06,4.166667,1061
+HNSC-CN-5365,Head and neck,exome,55,1.833333e-06,1.833333,1062
+HNSC-CN-5366,Head and neck,exome,87,2.9e-06,2.9,1063
+HNSC-CN-5367,Head and neck,exome,77,2.566667e-06,2.566667,1064
+HNSC-CN-5369,Head and neck,exome,181,6.033333e-06,6.033333,1065
+HNSC-CN-5373,Head and neck,exome,148,4.933333e-06,4.933333,1066
+HNSC-CN-5374,Head and neck,exome,145,4.833333e-06,4.833333,1067
+HNSC-CN-6010,Head and neck,exome,321,1.07e-05,10.7,1068
+HNSC-CN-6011,Head and neck,exome,377,1.256667e-05,12.56667,1069
+HNSC-CN-6012,Head and neck,exome,98,3.266667e-06,3.266667,1070
+HNSC-CN-6013,Head and neck,exome,184,6.133333e-06,6.133333,1071
+HNSC-CN-6016,Head and neck,exome,119,3.966667e-06,3.966667,1072
+HNSC-CN-6018,Head and neck,exome,93,3.1e-06,3.1,1073
+HNSC-CN-6019,Head and neck,exome,123,4.1e-06,4.1,1074
+HNSC-CN-6020,Head and neck,exome,108,3.6e-06,3.6,1075
+HNSC-CN-6021,Head and neck,exome,290,9.666667e-06,9.666667,1076
+HNSC-CN-6022,Head and neck,exome,78,2.6e-06,2.6,1077
+HNSC-CN-6023,Head and neck,exome,99,3.3e-06,3.3,1078
+HNSC-CN-6024,Head and neck,exome,192,6.4e-06,6.4,1079
+HNSC-CQ-5323,Head and neck,exome,48,1.6e-06,1.6,1080
+HNSC-CQ-5324,Head and neck,exome,78,2.6e-06,2.6,1081
+HNSC-CQ-5325,Head and neck,exome,34,1.133333e-06,1.133333,1082
+HNSC-CQ-5327,Head and neck,exome,245,8.166667e-06,8.166667,1083
+HNSC-CQ-5329,Head and neck,exome,30,1e-06,1.0,1084
+HNSC-CQ-5330,Head and neck,exome,67,2.233333e-06,2.233333,1085
+HNSC-CQ-5332,Head and neck,exome,141,4.7e-06,4.7,1086
+HNSC-CQ-5334,Head and neck,exome,184,6.133333e-06,6.133333,1087
+HNSC-CR-5243,Head and neck,exome,60,2e-06,2.0,1088
+HNSC-CR-5249,Head and neck,exome,31,1.033333e-06,1.033333,1089
+HNSC-CR-5250,Head and neck,exome,35,1.166667e-06,1.166667,1090
+HNSC-CV-5430,Head and neck,exome,143,4.766667e-06,4.766667,1091
+HNSC-CV-5431,Head and neck,exome,100,3.333333e-06,3.333333,1092
+HNSC-CV-5432,Head and neck,exome,285,9.5e-06,9.5,1093
+HNSC-CV-5434,Head and neck,exome,129,4.3e-06,4.3,1094
+HNSC-CV-5435,Head and neck,exome,108,3.6e-06,3.6,1095
+HNSC-CV-5436,Head and neck,exome,99,3.3e-06,3.3,1096
+HNSC-CV-5439,Head and neck,exome,104,3.466667e-06,3.466667,1097
+HNSC-CV-5440,Head and neck,exome,116,3.866667e-06,3.866667,1098
+HNSC-CV-5441,Head and neck,exome,388,1.293333e-05,12.93333,1099
+HNSC-CV-5442,Head and neck,exome,259,8.633333e-06,8.633333,1100
+HNSC-CV-5443,Head and neck,exome,60,2e-06,2.0,1101
+HNSC-CV-5444,Head and neck,exome,103,3.433333e-06,3.433333,1102
+HNSC-CV-5966,Head and neck,exome,108,3.6e-06,3.6,1103
+HNSC-CV-5970,Head and neck,exome,193,6.433333e-06,6.433333,1104
+HNSC-CV-5971,Head and neck,exome,5,1.666667e-07,0.1666667,1105
+HNSC-CV-5973,Head and neck,exome,66,2.2e-06,2.2,1106
+HNSC-CV-5976,Head and neck,exome,77,2.566667e-06,2.566667,1107
+HNSC-CV-5977,Head and neck,exome,100,3.333333e-06,3.333333,1108
+HNSC-CV-5978,Head and neck,exome,164,5.466667e-06,5.466667,1109
+HNSC-CV-5979,Head and neck,exome,29,9.666667e-07,0.9666667,1110
+HNSC-CV-6003,Head and neck,exome,98,3.266667e-06,3.266667,1111
+HNSC-CV-6433,Head and neck,exome,44,1.466667e-06,1.466667,1112
+HNSC-CV-6436,Head and neck,exome,85,2.833333e-06,2.833333,1113
+HNSC-CV-6441,Head and neck,exome,231,7.7e-06,7.7,1114
+HN_0-046,Head and neck,exome,99,3.3e-06,3.3,1115
+HN_0-064,Head and neck,exome,22,7.333333e-07,0.7333333,1116
+HN_00076,Head and neck,exome,119,3.966667e-06,3.966667,1117
+HN_00122,Head and neck,exome,68,2.266667e-06,2.266667,1118
+HN_00176,Head and neck,exome,5,1.666667e-07,0.1666667,1119
+HN_00190,Head and neck,exome,220,7.333333e-06,7.333333,1120
+HN_00313,Head and neck,exome,77,2.566667e-06,2.566667,1121
+HN_00338,Head and neck,exome,41,1.366667e-06,1.366667,1122
+HN_00361,Head and neck,exome,36,1.2e-06,1.2,1123
+HN_00378,Head and neck,exome,84,2.8e-06,2.8,1124
+HN_00443,Head and neck,exome,62,2.066667e-06,2.066667,1125
+HN_00466,Head and neck,exome,36,1.2e-06,1.2,1126
+HN_00750,Head and neck,exome,9,3e-07,0.3,1127
+HN_00761,Head and neck,exome,92,3.066667e-06,3.066667,1128
+HN_01000,Head and neck,exome,106,3.533333e-06,3.533333,1129
+HN_62237,Head and neck,exome,171,5.7e-06,5.7,1130
+HN_62273,Head and neck,exome,4,1.333333e-07,0.1333333,1131
+HN_62275,Head and neck,exome,0,0.0,0.0,1132
+HN_62276,Head and neck,exome,1,3.333333e-08,0.03333333,1133
+HN_62298,Head and neck,exome,84,2.8e-06,2.8,1134
+HN_62302,Head and neck,exome,5,1.666667e-07,0.1666667,1135
+HN_62315,Head and neck,exome,0,0.0,0.0,1136
+HN_62318,Head and neck,exome,64,2.133333e-06,2.133333,1137
+HN_62338,Head and neck,exome,80,2.666667e-06,2.666667,1138
+HN_62374,Head and neck,exome,18,6e-07,0.6,1139
+HN_62397,Head and neck,exome,6,2e-07,0.2,1140
+HN_62415,Head and neck,exome,220,7.333333e-06,7.333333,1141
+HN_62417,Head and neck,exome,94,3.133333e-06,3.133333,1142
+HN_62421,Head and neck,exome,598,1.993333e-05,19.93333,1143
+HN_62426,Head and neck,exome,280,9.333333e-06,9.333333,1144
+HN_62427,Head and neck,exome,8,2.666667e-07,0.2666667,1145
+HN_62469,Head and neck,exome,119,3.966667e-06,3.966667,1146
+HN_62481,Head and neck,exome,142,4.733333e-06,4.733333,1147
+HN_62493,Head and neck,exome,48,1.6e-06,1.6,1148
+HN_62505,Head and neck,exome,215,7.166667e-06,7.166667,1149
+HN_62506,Head and neck,exome,409,1.363333e-05,13.63333,1150
+HN_62512,Head and neck,exome,2,6.666667e-08,0.06666667,1151
+HN_62515,Head and neck,exome,43,1.433333e-06,1.433333,1152
+HN_62521,Head and neck,exome,9,3e-07,0.3,1153
+HN_62532,Head and neck,exome,91,3.033333e-06,3.033333,1154
+HN_62537,Head and neck,exome,50,1.666667e-06,1.666667,1155
+HN_62539,Head and neck,exome,32,1.066667e-06,1.066667,1156
+HN_62561,Head and neck,exome,1,3.333333e-08,0.03333333,1157
+HN_62601,Head and neck,exome,100,3.333333e-06,3.333333,1158
+HN_62602,Head and neck,exome,15,5e-07,0.5,1159
+HN_62621,Head and neck,exome,0,0.0,0.0,1160
+HN_62624,Head and neck,exome,164,5.466667e-06,5.466667,1161
+HN_62646,Head and neck,exome,163,5.433333e-06,5.433333,1162
+HN_62652,Head and neck,exome,77,2.566667e-06,2.566667,1163
+HN_62671,Head and neck,exome,44,1.466667e-06,1.466667,1164
+HN_62672,Head and neck,exome,99,3.3e-06,3.3,1165
+HN_62686,Head and neck,exome,284,9.466667e-06,9.466667,1166
+HN_62699,Head and neck,exome,160,5.333333e-06,5.333333,1167
+HN_62728,Head and neck,exome,3,1e-07,0.1,1168
+HN_62739,Head and neck,exome,403,1.343333e-05,13.43333,1169
+HN_62740,Head and neck,exome,41,1.366667e-06,1.366667,1170
+HN_62741,Head and neck,exome,247,8.233333e-06,8.233333,1171
+HN_62755,Head and neck,exome,109,3.633333e-06,3.633333,1172
+HN_62756,Head and neck,exome,114,3.8e-06,3.8,1173
+HN_62807_2,Head and neck,exome,115,3.833333e-06,3.833333,1174
+HN_62814,Head and neck,exome,301,1.003333e-05,10.03333,1175
+HN_62825,Head and neck,exome,74,2.466667e-06,2.466667,1176
+HN_62832,Head and neck,exome,95,3.166667e-06,3.166667,1177
+HN_62847,Head and neck,exome,1,3.333333e-08,0.03333333,1178
+HN_62854,Head and neck,exome,740,2.466667e-05,24.66667,1179
+HN_62857,Head and neck,exome,2,6.666667e-08,0.06666667,1180
+HN_62857_2,Head and neck,exome,59,1.966667e-06,1.966667,1181
+HN_62860,Head and neck,exome,93,3.1e-06,3.1,1182
+HN_62861,Head and neck,exome,62,2.066667e-06,2.066667,1183
+HN_62863,Head and neck,exome,96,3.2e-06,3.2,1184
+HN_62884,Head and neck,exome,3,1e-07,0.1,1185
+HN_62897,Head and neck,exome,313,1.043333e-05,10.43333,1186
+HN_62921,Head and neck,exome,100,3.333333e-06,3.333333,1187
+HN_62926,Head and neck,exome,66,2.2e-06,2.2,1188
+HN_62984,Head and neck,exome,21,7e-07,0.7,1189
+HN_62995,Head and neck,exome,95,3.166667e-06,3.166667,1190
+HN_62996,Head and neck,exome,67,2.233333e-06,2.233333,1191
+HN_63007,Head and neck,exome,30,1e-06,1.0,1192
+HN_63021,Head and neck,exome,257,8.566667e-06,8.566667,1193
+HN_63027,Head and neck,exome,17,5.666667e-07,0.5666667,1194
+HN_63039,Head and neck,exome,51,1.7e-06,1.7,1195
+HN_63048,Head and neck,exome,57,1.9e-06,1.9,1196
+HN_63058,Head and neck,exome,113,3.766667e-06,3.766667,1197
+HN_63080,Head and neck,exome,300,1e-05,10.0,1198
+HN_63081,Head and neck,exome,103,3.433333e-06,3.433333,1199
+HN_63095,Head and neck,exome,25,8.333333e-07,0.8333333,1200
+HN_63114,Head and neck,exome,23,7.666667e-07,0.7666667,1201
+KIRC-A3-3308-D,Kidney clear cell,exome,68,2.266667e-06,2.266667,1202
+KIRC-A3-3311-D,Kidney clear cell,exome,47,1.566667e-06,1.566667,1203
+KIRC-A3-3313-D,Kidney clear cell,exome,75,2.5e-06,2.5,1204
+KIRC-A3-3316-D,Kidney clear cell,exome,31,1.033333e-06,1.033333,1205
+KIRC-A3-3317-D,Kidney clear cell,exome,68,2.266667e-06,2.266667,1206
+KIRC-A3-3319-D,Kidney clear cell,exome,71,2.366667e-06,2.366667,1207
+KIRC-A3-3320-D,Kidney clear cell,exome,72,2.4e-06,2.4,1208
+KIRC-A3-3322-D,Kidney clear cell,exome,47,1.566667e-06,1.566667,1209
+KIRC-A3-3323-D,Kidney clear cell,exome,39,1.3e-06,1.3,1210
+KIRC-A3-3324-D,Kidney clear cell,exome,34,1.133333e-06,1.133333,1211
+KIRC-A3-3326-D,Kidney clear cell,exome,44,1.466667e-06,1.466667,1212
+KIRC-A3-3331,Kidney clear cell,exome,66,2.2e-06,2.2,1213
+KIRC-A3-3346-D,Kidney clear cell,exome,79,2.633333e-06,2.633333,1214
+KIRC-A3-3357,Kidney clear cell,exome,88,2.933333e-06,2.933333,1215
+KIRC-A3-3363-D,Kidney clear cell,exome,43,1.433333e-06,1.433333,1216
+KIRC-A3-3365-D,Kidney clear cell,exome,30,1e-06,1.0,1217
+KIRC-A3-3367,Kidney clear cell,exome,52,1.733333e-06,1.733333,1218
+KIRC-A3-3370,Kidney clear cell,exome,39,1.3e-06,1.3,1219
+KIRC-A3-3372-D,Kidney clear cell,exome,64,2.133333e-06,2.133333,1220
+KIRC-A3-3373,Kidney clear cell,exome,55,1.833333e-06,1.833333,1221
+KIRC-A3-3374-D,Kidney clear cell,exome,17,5.666667e-07,0.5666667,1222
+KIRC-A3-3376,Kidney clear cell,exome,40,1.333333e-06,1.333333,1223
+KIRC-A3-3378-D,Kidney clear cell,exome,65,2.166667e-06,2.166667,1224
+KIRC-A3-3380-D,Kidney clear cell,exome,31,1.033333e-06,1.033333,1225
+KIRC-A3-3382-D,Kidney clear cell,exome,85,2.833333e-06,2.833333,1226
+KIRC-A3-3383-D,Kidney clear cell,exome,42,1.4e-06,1.4,1227
+KIRC-A3-3385,Kidney clear cell,exome,53,1.766667e-06,1.766667,1228
+KIRC-AK-3427-D,Kidney clear cell,exome,13,4.333333e-07,0.4333333,1229
+KIRC-AK-3440-D,Kidney clear cell,exome,15,5e-07,0.5,1230
+KIRC-AK-3443-D,Kidney clear cell,exome,6,2e-07,0.2,1231
+KIRC-AK-3444-D,Kidney clear cell,exome,78,2.6e-06,2.6,1232
+KIRC-AK-3447-D,Kidney clear cell,exome,20,6.666667e-07,0.6666667,1233
+KIRC-AK-3453-D,Kidney clear cell,exome,11,3.666667e-07,0.3666667,1234
+KIRC-AK-3455-D,Kidney clear cell,exome,53,1.766667e-06,1.766667,1235
+KIRC-AK-3465-D,Kidney clear cell,exome,26,8.666667e-07,0.8666667,1236
+KIRC-AS-3777-D,Kidney clear cell,exome,19,6.333333e-07,0.6333333,1237
+KIRC-AS-3778-D,Kidney clear cell,exome,53,1.766667e-06,1.766667,1238
+KIRC-B0-4823,Kidney clear cell,exome,107,3.566667e-06,3.566667,1239
+KIRC-B0-4827,Kidney clear cell,exome,78,2.6e-06,2.6,1240
+KIRC-B0-4842,Kidney clear cell,exome,43,1.433333e-06,1.433333,1241
+KIRC-B0-5075,Kidney clear cell,exome,80,2.666667e-06,2.666667,1242
+KIRC-B0-5077,Kidney clear cell,exome,47,1.566667e-06,1.566667,1243
+KIRC-B0-5081,Kidney clear cell,exome,30,1e-06,1.0,1244
+KIRC-B0-5083,Kidney clear cell,exome,7,2.333333e-07,0.2333333,1245
+KIRC-B0-5084,Kidney clear cell,exome,44,1.466667e-06,1.466667,1246
+KIRC-B0-5085,Kidney clear cell,exome,65,2.166667e-06,2.166667,1247
+KIRC-B0-5088,Kidney clear cell,exome,50,1.666667e-06,1.666667,1248
+KIRC-B0-5092,Kidney clear cell,exome,51,1.7e-06,1.7,1249
+KIRC-B0-5094,Kidney clear cell,exome,70,2.333333e-06,2.333333,1250
+KIRC-B0-5095,Kidney clear cell,exome,65,2.166667e-06,2.166667,1251
+KIRC-B0-5096,Kidney clear cell,exome,79,2.633333e-06,2.633333,1252
+KIRC-B0-5097,Kidney clear cell,exome,49,1.633333e-06,1.633333,1253
+KIRC-B0-5098,Kidney clear cell,exome,570,1.9e-05,19.0,1254
+KIRC-B0-5099,Kidney clear cell,exome,53,1.766667e-06,1.766667,1255
+KIRC-B0-5100,Kidney clear cell,exome,32,1.066667e-06,1.066667,1256
+KIRC-B0-5102,Kidney clear cell,exome,43,1.433333e-06,1.433333,1257
+KIRC-B0-5104,Kidney clear cell,exome,56,1.866667e-06,1.866667,1258
+KIRC-B0-5106,Kidney clear cell,exome,74,2.466667e-06,2.466667,1259
+KIRC-B0-5107,Kidney clear cell,exome,51,1.7e-06,1.7,1260
+KIRC-B0-5108,Kidney clear cell,exome,39,1.3e-06,1.3,1261
+KIRC-B0-5109,Kidney clear cell,exome,43,1.433333e-06,1.433333,1262
+KIRC-B0-5110,Kidney clear cell,exome,53,1.766667e-06,1.766667,1263
+KIRC-B0-5113,Kidney clear cell,exome,29,9.666667e-07,0.9666667,1264
+KIRC-B0-5115,Kidney clear cell,exome,45,1.5e-06,1.5,1265
+KIRC-B0-5116,Kidney clear cell,exome,49,1.633333e-06,1.633333,1266
+KIRC-B0-5117,Kidney clear cell,exome,10,3.333333e-07,0.3333333,1267
+KIRC-B0-5119,Kidney clear cell,exome,67,2.233333e-06,2.233333,1268
+KIRC-B0-5120,Kidney clear cell,exome,50,1.666667e-06,1.666667,1269
+KIRC-B0-5121,Kidney clear cell,exome,44,1.466667e-06,1.466667,1270
+KIRC-B0-5698,Kidney clear cell,exome,58,1.933333e-06,1.933333,1271
+KIRC-B0-5710,Kidney clear cell,exome,32,1.066667e-06,1.066667,1272
+KIRC-B0-5711,Kidney clear cell,exome,25,8.333333e-07,0.8333333,1273
+KIRC-B0-5712,Kidney clear cell,exome,91,3.033333e-06,3.033333,1274
+KIRC-B0-5713,Kidney clear cell,exome,84,2.8e-06,2.8,1275
+KIRC-B0-5812,Kidney clear cell,exome,42,1.4e-06,1.4,1276
+KIRC-B2-3923-DN,Kidney clear cell,exome,13,4.333333e-07,0.4333333,1277
+KIRC-B2-3924-DN,Kidney clear cell,exome,65,2.166667e-06,2.166667,1278
+KIRC-B2-4098-DN,Kidney clear cell,exome,54,1.8e-06,1.8,1279
+KIRC-B2-4099-DN,Kidney clear cell,exome,50,1.666667e-06,1.666667,1280
+KIRC-B2-4101-DN,Kidney clear cell,exome,33,1.1e-06,1.1,1281
+KIRC-B4-5832,Kidney clear cell,exome,55,1.833333e-06,1.833333,1282
+KIRC-B4-5834,Kidney clear cell,exome,29,9.666667e-07,0.9666667,1283
+KIRC-B4-5835,Kidney clear cell,exome,57,1.9e-06,1.9,1284
+KIRC-B4-5836,Kidney clear cell,exome,66,2.2e-06,2.2,1285
+KIRC-B4-5838,Kidney clear cell,exome,62,2.066667e-06,2.066667,1286
+KIRC-B4-5843,Kidney clear cell,exome,40,1.333333e-06,1.333333,1287
+KIRC-B4-5844,Kidney clear cell,exome,54,1.8e-06,1.8,1288
+KIRC-B8-4146,Kidney clear cell,exome,31,1.033333e-06,1.033333,1289
+KIRC-B8-4153,Kidney clear cell,exome,52,1.733333e-06,1.733333,1290
+KIRC-B8-5158,Kidney clear cell,exome,45,1.5e-06,1.5,1291
+KIRC-B8-5159,Kidney clear cell,exome,52,1.733333e-06,1.733333,1292
+KIRC-B8-5162,Kidney clear cell,exome,59,1.966667e-06,1.966667,1293
+KIRC-B8-5163,Kidney clear cell,exome,59,1.966667e-06,1.966667,1294
+KIRC-B8-5164,Kidney clear cell,exome,72,2.4e-06,2.4,1295
+KIRC-B8-5545,Kidney clear cell,exome,14,4.666667e-07,0.4666667,1296
+KIRC-B8-5552-DN,Kidney clear cell,exome,26,8.666667e-07,0.8666667,1297
+KIRC-BP-4177,Kidney clear cell,exome,15,5e-07,0.5,1298
+KIRC-BP-4760,Kidney clear cell,exome,11,3.666667e-07,0.3666667,1299
+KIRC-BP-4782,Kidney clear cell,exome,65,2.166667e-06,2.166667,1300
+KIRC-BP-4795,Kidney clear cell,exome,21,7e-07,0.7,1301
+KIRC-BP-4801,Kidney clear cell,exome,47,1.566667e-06,1.566667,1302
+KIRC-BP-4960,Kidney clear cell,exome,61,2.033333e-06,2.033333,1303
+KIRC-BP-4961,Kidney clear cell,exome,27,9e-07,0.9,1304
+KIRC-BP-4962,Kidney clear cell,exome,24,8e-07,0.8,1305
+KIRC-BP-4963,Kidney clear cell,exome,71,2.366667e-06,2.366667,1306
+KIRC-BP-4964,Kidney clear cell,exome,63,2.1e-06,2.1,1307
+KIRC-BP-4965,Kidney clear cell,exome,51,1.7e-06,1.7,1308
+KIRC-BP-4967,Kidney clear cell,exome,62,2.066667e-06,2.066667,1309
+KIRC-BP-4968,Kidney clear cell,exome,43,1.433333e-06,1.433333,1310
+KIRC-BP-4969,Kidney clear cell,exome,3,1e-07,0.1,1311
+KIRC-BP-4970,Kidney clear cell,exome,29,9.666667e-07,0.9666667,1312
+KIRC-BP-4971,Kidney clear cell,exome,42,1.4e-06,1.4,1313
+KIRC-BP-4972,Kidney clear cell,exome,35,1.166667e-06,1.166667,1314
+KIRC-BP-4973,Kidney clear cell,exome,23,7.666667e-07,0.7666667,1315
+KIRC-BP-4974,Kidney clear cell,exome,21,7e-07,0.7,1316
+KIRC-BP-4975,Kidney clear cell,exome,16,5.333333e-07,0.5333333,1317
+KIRC-BP-4976,Kidney clear cell,exome,85,2.833333e-06,2.833333,1318
+KIRC-BP-4977,Kidney clear cell,exome,42,1.4e-06,1.4,1319
+KIRC-BP-4981,Kidney clear cell,exome,49,1.633333e-06,1.633333,1320
+KIRC-BP-4982,Kidney clear cell,exome,34,1.133333e-06,1.133333,1321
+KIRC-BP-4983,Kidney clear cell,exome,50,1.666667e-06,1.666667,1322
+KIRC-BP-4985,Kidney clear cell,exome,75,2.5e-06,2.5,1323
+KIRC-BP-4986,Kidney clear cell,exome,38,1.266667e-06,1.266667,1324
+KIRC-BP-4987,Kidney clear cell,exome,19,6.333333e-07,0.6333333,1325
+KIRC-BP-4988,Kidney clear cell,exome,21,7e-07,0.7,1326
+KIRC-BP-4989,Kidney clear cell,exome,70,2.333333e-06,2.333333,1327
+KIRC-BP-4991,Kidney clear cell,exome,39,1.3e-06,1.3,1328
+KIRC-BP-4992,Kidney clear cell,exome,35,1.166667e-06,1.166667,1329
+KIRC-BP-4993,Kidney clear cell,exome,46,1.533333e-06,1.533333,1330
+KIRC-BP-4994,Kidney clear cell,exome,13,4.333333e-07,0.4333333,1331
+KIRC-BP-4995,Kidney clear cell,exome,48,1.6e-06,1.6,1332
+KIRC-BP-4998,Kidney clear cell,exome,31,1.033333e-06,1.033333,1333
+KIRC-BP-4999,Kidney clear cell,exome,44,1.466667e-06,1.466667,1334
+KIRC-BP-5000,Kidney clear cell,exome,37,1.233333e-06,1.233333,1335
+KIRC-BP-5001,Kidney clear cell,exome,33,1.1e-06,1.1,1336
+KIRC-BP-5004,Kidney clear cell,exome,38,1.266667e-06,1.266667,1337
+KIRC-BP-5006,Kidney clear cell,exome,31,1.033333e-06,1.033333,1338
+KIRC-BP-5007,Kidney clear cell,exome,24,8e-07,0.8,1339
+KIRC-BP-5008,Kidney clear cell,exome,28,9.333333e-07,0.9333333,1340
+KIRC-BP-5009,Kidney clear cell,exome,39,1.3e-06,1.3,1341
+KIRC-BP-5010,Kidney clear cell,exome,56,1.866667e-06,1.866667,1342
+KIRC-BP-5168,Kidney clear cell,exome,103,3.433333e-06,3.433333,1343
+KIRC-BP-5169,Kidney clear cell,exome,47,1.566667e-06,1.566667,1344
+KIRC-BP-5170,Kidney clear cell,exome,37,1.233333e-06,1.233333,1345
+KIRC-BP-5173,Kidney clear cell,exome,79,2.633333e-06,2.633333,1346
+KIRC-BP-5174,Kidney clear cell,exome,33,1.1e-06,1.1,1347
+KIRC-BP-5175,Kidney clear cell,exome,39,1.3e-06,1.3,1348
+KIRC-BP-5176,Kidney clear cell,exome,95,3.166667e-06,3.166667,1349
+KIRC-BP-5177,Kidney clear cell,exome,33,1.1e-06,1.1,1350
+KIRC-BP-5178,Kidney clear cell,exome,55,1.833333e-06,1.833333,1351
+KIRC-BP-5180,Kidney clear cell,exome,32,1.066667e-06,1.066667,1352
+KIRC-BP-5181,Kidney clear cell,exome,56,1.866667e-06,1.866667,1353
+KIRC-BP-5182,Kidney clear cell,exome,59,1.966667e-06,1.966667,1354
+KIRC-BP-5183,Kidney clear cell,exome,40,1.333333e-06,1.333333,1355
+KIRC-BP-5184,Kidney clear cell,exome,24,8e-07,0.8,1356
+KIRC-BP-5185,Kidney clear cell,exome,69,2.3e-06,2.3,1357
+KIRC-BP-5186,Kidney clear cell,exome,26,8.666667e-07,0.8666667,1358
+KIRC-BP-5187,Kidney clear cell,exome,55,1.833333e-06,1.833333,1359
+KIRC-BP-5189,Kidney clear cell,exome,40,1.333333e-06,1.333333,1360
+KIRC-BP-5190,Kidney clear cell,exome,36,1.2e-06,1.2,1361
+KIRC-BP-5191,Kidney clear cell,exome,56,1.866667e-06,1.866667,1362
+KIRC-BP-5192,Kidney clear cell,exome,41,1.366667e-06,1.366667,1363
+KIRC-BP-5194,Kidney clear cell,exome,27,9e-07,0.9,1364
+KIRC-BP-5195,Kidney clear cell,exome,60,2e-06,2.0,1365
+KIRC-BP-5196,Kidney clear cell,exome,43,1.433333e-06,1.433333,1366
+KIRC-BP-5198,Kidney clear cell,exome,60,2e-06,2.0,1367
+KIRC-BP-5199,Kidney clear cell,exome,66,2.2e-06,2.2,1368
+KIRC-BP-5200,Kidney clear cell,exome,35,1.166667e-06,1.166667,1369
+KIRC-BP-5201,Kidney clear cell,exome,33,1.1e-06,1.1,1370
+KIRC-BP-5202,Kidney clear cell,exome,34,1.133333e-06,1.133333,1371
+KIRC-CJ-4869,Kidney clear cell,exome,64,2.133333e-06,2.133333,1372
+KIRC-CJ-4882,Kidney clear cell,exome,47,1.566667e-06,1.566667,1373
+KIRC-CJ-4897,Kidney clear cell,exome,53,1.766667e-06,1.766667,1374
+KIRC-CJ-4899,Kidney clear cell,exome,28,9.333333e-07,0.9333333,1375
+KIRC-CJ-4900,Kidney clear cell,exome,32,1.066667e-06,1.066667,1376
+KIRC-CJ-4901,Kidney clear cell,exome,43,1.433333e-06,1.433333,1377
+KIRC-CJ-4902,Kidney clear cell,exome,53,1.766667e-06,1.766667,1378
+KIRC-CJ-4903,Kidney clear cell,exome,48,1.6e-06,1.6,1379
+KIRC-CJ-4904,Kidney clear cell,exome,24,8e-07,0.8,1380
+KIRC-CJ-4905,Kidney clear cell,exome,54,1.8e-06,1.8,1381
+KIRC-CJ-4907,Kidney clear cell,exome,54,1.8e-06,1.8,1382
+KIRC-CJ-4908,Kidney clear cell,exome,27,9e-07,0.9,1383
+KIRC-CJ-4912,Kidney clear cell,exome,76,2.533333e-06,2.533333,1384
+KIRC-CJ-4913,Kidney clear cell,exome,40,1.333333e-06,1.333333,1385
+KIRC-CJ-4916,Kidney clear cell,exome,43,1.433333e-06,1.433333,1386
+KIRC-CJ-4918,Kidney clear cell,exome,67,2.233333e-06,2.233333,1387
+KIRC-CJ-4920,Kidney clear cell,exome,117,3.9e-06,3.9,1388
+KIRC-CJ-4923,Kidney clear cell,exome,37,1.233333e-06,1.233333,1389
+KIRC-CJ-5686,Kidney clear cell,exome,58,1.933333e-06,1.933333,1390
+KIRC-CJ-6027,Kidney clear cell,exome,67,2.233333e-06,2.233333,1391
+KIRC-CJ-6028,Kidney clear cell,exome,38,1.266667e-06,1.266667,1392
+KIRC-CJ-6030,Kidney clear cell,exome,102,3.4e-06,3.4,1393
+KIRC-CJ-6031,Kidney clear cell,exome,49,1.633333e-06,1.633333,1394
+KIRC-CJ-6032,Kidney clear cell,exome,44,1.466667e-06,1.466667,1395
+KIRC-CJ-6033,Kidney clear cell,exome,73,2.433333e-06,2.433333,1396
+KIRC-CW-5580,Kidney clear cell,exome,83,2.766667e-06,2.766667,1397
+KIRC-CW-6087,Kidney clear cell,exome,43,1.433333e-06,1.433333,1398
+KIRC-CW-6090,Kidney clear cell,exome,104,3.466667e-06,3.466667,1399
+KIRC-CW-6093,Kidney clear cell,exome,105,3.5e-06,3.5,1400
+KIRC-CW-6097,Kidney clear cell,exome,12,4e-07,0.4,1401
+KIRC-CZ-4853,Kidney clear cell,exome,92,3.066667e-06,3.066667,1402
+KIRC-CZ-4856,Kidney clear cell,exome,38,1.266667e-06,1.266667,1403
+KIRC-CZ-4859,Kidney clear cell,exome,80,2.666667e-06,2.666667,1404
+KIRC-CZ-5982,Kidney clear cell,exome,42,1.4e-06,1.4,1405
+KIRC-CZ-5984,Kidney clear cell,exome,38,1.266667e-06,1.266667,1406
+KIRC-CZ-5985,Kidney clear cell,exome,47,1.566667e-06,1.566667,1407
+KIRC-CZ-5986,Kidney clear cell,exome,46,1.533333e-06,1.533333,1408
+KIRC-CZ-5987,Kidney clear cell,exome,48,1.6e-06,1.6,1409
+KIRC-CZ-5988,Kidney clear cell,exome,42,1.4e-06,1.4,1410
+KIRC-CZ-5989,Kidney clear cell,exome,37,1.233333e-06,1.233333,1411
+KIRC-EU-5904,Kidney clear cell,exome,38,1.266667e-06,1.266667,1412
+KIRC-EU-5905,Kidney clear cell,exome,51,1.7e-06,1.7,1413
+KIRC-EU-5906,Kidney clear cell,exome,54,1.8e-06,1.8,1414
+KIRC-EU-5907,Kidney clear cell,exome,42,1.4e-06,1.4,1415
+KIRP-AL-3468,Kidney papillary cell,exome,76,2.533333e-06,2.533333,1416
+KIRP-AL-3472,Kidney papillary cell,exome,46,1.533333e-06,1.533333,1417
+KIRP-AL-3473,Kidney papillary cell,exome,37,1.233333e-06,1.233333,1418
+KIRP-B3-3925-DN,Kidney papillary cell,exome,70,2.333333e-06,2.333333,1419
+KIRP-B3-3926,Kidney papillary cell,exome,9,3e-07,0.3,1420
+KIRP-B3-4103-DN,Kidney papillary cell,exome,46,1.533333e-06,1.533333,1421
+KIRP-B3-4104-DN,Kidney papillary cell,exome,81,2.7e-06,2.7,1422
+KIRP-B9-4113,Kidney papillary cell,exome,66,2.2e-06,2.2,1423
+KIRP-B9-4115,Kidney papillary cell,exome,48,1.6e-06,1.6,1424
+KIRP-B9-4117,Kidney papillary cell,exome,48,1.6e-06,1.6,1425
+KIRP-B9-4617,Kidney papillary cell,exome,46,1.533333e-06,1.533333,1426
+LGG-CS-4941,Low-grade glioma,exome,53,1.766667e-06,1.766667,1427
+LGG-CS-4942,Low-grade glioma,exome,27,9e-07,0.9,1428
+LGG-CS-4943,Low-grade glioma,exome,28,9.333333e-07,0.9333333,1429
+LGG-CS-4944,Low-grade glioma,exome,19,6.333333e-07,0.6333333,1430
+LGG-CS-5390,Low-grade glioma,exome,32,1.066667e-06,1.066667,1431
+LGG-CS-5393,Low-grade glioma,exome,28,9.333333e-07,0.9333333,1432
+LGG-CS-5394,Low-grade glioma,exome,21,7e-07,0.7,1433
+LGG-CS-5395,Low-grade glioma,exome,39,1.3e-06,1.3,1434
+LGG-CS-5396,Low-grade glioma,exome,26,8.666667e-07,0.8666667,1435
+LGG-CS-6290,Low-grade glioma,exome,17,5.666667e-07,0.5666667,1436
+LGG-DB-5270,Low-grade glioma,exome,20,6.666667e-07,0.6666667,1437
+LGG-DB-5273,Low-grade glioma,exome,17,5.666667e-07,0.5666667,1438
+LGG-DB-5274,Low-grade glioma,exome,27,9e-07,0.9,1439
+LGG-DB-5275,Low-grade glioma,exome,26,8.666667e-07,0.8666667,1440
+LGG-DB-5276,Low-grade glioma,exome,8,2.666667e-07,0.2666667,1441
+LGG-DB-5277,Low-grade glioma,exome,38,1.266667e-06,1.266667,1442
+LGG-DB-5278,Low-grade glioma,exome,6,2e-07,0.2,1443
+LGG-DB-5279,Low-grade glioma,exome,50,1.666667e-06,1.666667,1444
+LGG-DB-5280,Low-grade glioma,exome,16,5.333333e-07,0.5333333,1445
+LGG-DB-5281,Low-grade glioma,exome,49,1.633333e-06,1.633333,1446
+LGG-DH-5140,Low-grade glioma,exome,25,8.333333e-07,0.8333333,1447
+LGG-DH-5141,Low-grade glioma,exome,17,5.666667e-07,0.5666667,1448
+LGG-DH-5142,Low-grade glioma,exome,24,8e-07,0.8,1449
+LGG-DH-5143,Low-grade glioma,exome,22,7.333333e-07,0.7333333,1450
+LGG-DH-5144,Low-grade glioma,exome,30,1e-06,1.0,1451
+LGG-DU-5847,Low-grade glioma,exome,40,1.333333e-06,1.333333,1452
+LGG-DU-5849,Low-grade glioma,exome,31,1.033333e-06,1.033333,1453
+LGG-DU-5852,Low-grade glioma,exome,76,2.533333e-06,2.533333,1454
+LGG-DU-5854,Low-grade glioma,exome,51,1.7e-06,1.7,1455
+LGG-DU-5855,Low-grade glioma,exome,51,1.7e-06,1.7,1456
+LGG-DU-5870,Low-grade glioma,exome,16,5.333333e-07,0.5333333,1457
+LGG-DU-5871,Low-grade glioma,exome,26,8.666667e-07,0.8666667,1458
+LGG-DU-5872,Low-grade glioma,exome,33,1.1e-06,1.1,1459
+LGG-DU-5874,Low-grade glioma,exome,44,1.466667e-06,1.466667,1460
+LGG-DU-6393,Low-grade glioma,exome,33,1.1e-06,1.1,1461
+LGG-DU-6394,Low-grade glioma,exome,21,7e-07,0.7,1462
+LGG-DU-6395,Low-grade glioma,exome,22,7.333333e-07,0.7333333,1463
+LGG-DU-6396,Low-grade glioma,exome,43,1.433333e-06,1.433333,1464
+LGG-DU-6397,Low-grade glioma,exome,18,6e-07,0.6,1465
+LGG-DU-6399,Low-grade glioma,exome,44,1.466667e-06,1.466667,1466
+LGG-DU-6400,Low-grade glioma,exome,48,1.6e-06,1.6,1467
+LGG-DU-6401,Low-grade glioma,exome,21,7e-07,0.7,1468
+LGG-DU-6402,Low-grade glioma,exome,47,1.566667e-06,1.566667,1469
+LGG-DU-6403,Low-grade glioma,exome,57,1.9e-06,1.9,1470
+LGG-DU-6404,Low-grade glioma,exome,12,4e-07,0.4,1471
+LGG-DU-6405,Low-grade glioma,exome,58,1.933333e-06,1.933333,1472
+LGG-DU-6406,Low-grade glioma,exome,3,1e-07,0.1,1473
+LGG-DU-6407,Low-grade glioma,exome,23,7.666667e-07,0.7666667,1474
+LGG-DU-6408,Low-grade glioma,exome,21,7e-07,0.7,1475
+LGG-E1-5302,Low-grade glioma,exome,21,7e-07,0.7,1476
+LGG-E1-5303,Low-grade glioma,exome,24,8e-07,0.8,1477
+LGG-E1-5304,Low-grade glioma,exome,29,9.666667e-07,0.9666667,1478
+LGG-E1-5311,Low-grade glioma,exome,15,5e-07,0.5,1479
+LGG-E1-5318,Low-grade glioma,exome,26,8.666667e-07,0.8666667,1480
+LGG-E1-5322,Low-grade glioma,exome,21,7e-07,0.7,1481
+LGG-FG-5963,Low-grade glioma,exome,25,8.333333e-07,0.8333333,1482
+LGG-FG-5964,Low-grade glioma,exome,24,8e-07,0.8,1483
+LUAD-05-4244,Lung adenocarcinoma,exome,200,6.666667e-06,6.666667,1484
+LUAD-05-4249,Lung adenocarcinoma,exome,319,1.063333e-05,10.63333,1485
+LUAD-05-4250,Lung adenocarcinoma,exome,354,1.18e-05,11.8,1486
+LUAD-05-4382,Lung adenocarcinoma,exome,1200,4e-05,40.0,1487
+LUAD-05-4384,Lung adenocarcinoma,exome,127,4.233333e-06,4.233333,1488
+LUAD-05-4389,Lung adenocarcinoma,exome,201,6.7e-06,6.7,1489
+LUAD-05-4390,Lung adenocarcinoma,exome,563,1.876667e-05,18.76667,1490
+LUAD-05-4395,Lung adenocarcinoma,exome,288,9.6e-06,9.6,1491
+LUAD-05-4396,Lung adenocarcinoma,exome,816,2.72e-05,27.2,1492
+LUAD-05-4397,Lung adenocarcinoma,exome,830,2.766667e-05,27.66667,1493
+LUAD-05-4398,Lung adenocarcinoma,exome,636,2.12e-05,21.2,1494
+LUAD-05-4402,Lung adenocarcinoma,exome,58,1.933333e-06,1.933333,1495
+LUAD-05-4403,Lung adenocarcinoma,exome,149,4.966667e-06,4.966667,1496
+LUAD-05-4405,Lung adenocarcinoma,exome,329,1.096667e-05,10.96667,1497
+LUAD-05-4410,Lung adenocarcinoma,exome,1016,3.386667e-05,33.86667,1498
+LUAD-05-4415,Lung adenocarcinoma,exome,215,7.166667e-06,7.166667,1499
+LUAD-05-4417,Lung adenocarcinoma,exome,312,1.04e-05,10.4,1500
+LUAD-05-4418,Lung adenocarcinoma,exome,281,9.366667e-06,9.366667,1501
+LUAD-05-4420,Lung adenocarcinoma,exome,297,9.9e-06,9.9,1502
+LUAD-05-4422,Lung adenocarcinoma,exome,46,1.533333e-06,1.533333,1503
+LUAD-05-4424,Lung adenocarcinoma,exome,594,1.98e-05,19.8,1504
+LUAD-05-4425,Lung adenocarcinoma,exome,43,1.433333e-06,1.433333,1505
+LUAD-05-4426,Lung adenocarcinoma,exome,49,1.633333e-06,1.633333,1506
+LUAD-05-4427,Lung adenocarcinoma,exome,1017,3.39e-05,33.9,1507
+LUAD-05-4430,Lung adenocarcinoma,exome,235,7.833333e-06,7.833333,1508
+LUAD-05-4432,Lung adenocarcinoma,exome,524,1.746667e-05,17.46667,1509
+LUAD-05-4433,Lung adenocarcinoma,exome,41,1.366667e-06,1.366667,1510
+LUAD-05-4434,Lung adenocarcinoma,exome,32,1.066667e-06,1.066667,1511
+LUAD-05-5420,Lung adenocarcinoma,exome,62,2.066667e-06,2.066667,1512
+LUAD-05-5423,Lung adenocarcinoma,exome,164,5.466667e-06,5.466667,1513
+LUAD-05-5425,Lung adenocarcinoma,exome,25,8.333333e-07,0.8333333,1514
+LUAD-05-5428,Lung adenocarcinoma,exome,380,1.266667e-05,12.66667,1515
+LUAD-05-5429,Lung adenocarcinoma,exome,37,1.233333e-06,1.233333,1516
+LUAD-05-5715,Lung adenocarcinoma,exome,122,4.066667e-06,4.066667,1517
+LUAD-17-Z000,Lung adenocarcinoma,exome,114,3.8e-06,3.8,1518
+LUAD-17-Z001,Lung adenocarcinoma,exome,194,6.466667e-06,6.466667,1519
+LUAD-17-Z003,Lung adenocarcinoma,exome,203,6.766667e-06,6.766667,1520
+LUAD-17-Z004,Lung adenocarcinoma,exome,22,7.333333e-07,0.7333333,1521
+LUAD-17-Z005,Lung adenocarcinoma,exome,92,3.066667e-06,3.066667,1522
+LUAD-17-Z007,Lung adenocarcinoma,exome,58,1.933333e-06,1.933333,1523
+LUAD-17-Z008,Lung adenocarcinoma,exome,279,9.3e-06,9.3,1524
+LUAD-17-Z009,Lung adenocarcinoma,exome,13,4.333333e-07,0.4333333,1525
+LUAD-17-Z010,Lung adenocarcinoma,exome,247,8.233333e-06,8.233333,1526
+LUAD-17-Z011,Lung adenocarcinoma,exome,111,3.7e-06,3.7,1527
+LUAD-17-Z012,Lung adenocarcinoma,exome,398,1.326667e-05,13.26667,1528
+LUAD-17-Z013,Lung adenocarcinoma,exome,55,1.833333e-06,1.833333,1529
+LUAD-17-Z014,Lung adenocarcinoma,exome,321,1.07e-05,10.7,1530
+LUAD-17-Z015,Lung adenocarcinoma,exome,514,1.713333e-05,17.13333,1531
+LUAD-17-Z016,Lung adenocarcinoma,exome,319,1.063333e-05,10.63333,1532
+LUAD-17-Z017,Lung adenocarcinoma,exome,220,7.333333e-06,7.333333,1533
+LUAD-17-Z018,Lung adenocarcinoma,exome,261,8.7e-06,8.7,1534
+LUAD-17-Z020,Lung adenocarcinoma,exome,81,2.7e-06,2.7,1535
+LUAD-17-Z021,Lung adenocarcinoma,exome,83,2.766667e-06,2.766667,1536
+LUAD-17-Z022,Lung adenocarcinoma,exome,1235,4.116667e-05,41.16667,1537
+LUAD-17-Z023,Lung adenocarcinoma,exome,366,1.22e-05,12.2,1538
+LUAD-17-Z025,Lung adenocarcinoma,exome,221,7.366667e-06,7.366667,1539
+LUAD-17-Z026,Lung adenocarcinoma,exome,787,2.623333e-05,26.23333,1540
+LUAD-17-Z027,Lung adenocarcinoma,exome,100,3.333333e-06,3.333333,1541
+LUAD-17-Z028,Lung adenocarcinoma,exome,478,1.593333e-05,15.93333,1542
+LUAD-17-Z030,Lung adenocarcinoma,exome,490,1.633333e-05,16.33333,1543
+LUAD-17-Z031,Lung adenocarcinoma,exome,2277,7.59e-05,75.9,1544
+LUAD-17-Z032,Lung adenocarcinoma,exome,95,3.166667e-06,3.166667,1545
+LUAD-17-Z033,Lung adenocarcinoma,exome,130,4.333333e-06,4.333333,1546
+LUAD-17-Z035,Lung adenocarcinoma,exome,34,1.133333e-06,1.133333,1547
+LUAD-17-Z036,Lung adenocarcinoma,exome,79,2.633333e-06,2.633333,1548
+LUAD-17-Z037,Lung adenocarcinoma,exome,138,4.6e-06,4.6,1549
+LUAD-17-Z040,Lung adenocarcinoma,exome,83,2.766667e-06,2.766667,1550
+LUAD-17-Z041,Lung adenocarcinoma,exome,51,1.7e-06,1.7,1551
+LUAD-17-Z042,Lung adenocarcinoma,exome,486,1.62e-05,16.2,1552
+LUAD-17-Z043,Lung adenocarcinoma,exome,201,6.7e-06,6.7,1553
+LUAD-17-Z044,Lung adenocarcinoma,exome,124,4.133333e-06,4.133333,1554
+LUAD-17-Z045,Lung adenocarcinoma,exome,696,2.32e-05,23.2,1555
+LUAD-17-Z046,Lung adenocarcinoma,exome,474,1.58e-05,15.8,1556
+LUAD-17-Z047,Lung adenocarcinoma,exome,12,4e-07,0.4,1557
+LUAD-17-Z048,Lung adenocarcinoma,exome,31,1.033333e-06,1.033333,1558
+LUAD-17-Z049,Lung adenocarcinoma,exome,507,1.69e-05,16.9,1559
+LUAD-17-Z050,Lung adenocarcinoma,exome,146,4.866667e-06,4.866667,1560
+LUAD-17-Z051,Lung adenocarcinoma,exome,133,4.433333e-06,4.433333,1561
+LUAD-17-Z052,Lung adenocarcinoma,exome,73,2.433333e-06,2.433333,1562
+LUAD-17-Z053,Lung adenocarcinoma,exome,240,8e-06,8.0,1563
+LUAD-17-Z054,Lung adenocarcinoma,exome,3,1e-07,0.1,1564
+LUAD-17-Z055,Lung adenocarcinoma,exome,345,1.15e-05,11.5,1565
+LUAD-17-Z056,Lung adenocarcinoma,exome,301,1.003333e-05,10.03333,1566
+LUAD-17-Z057,Lung adenocarcinoma,exome,374,1.246667e-05,12.46667,1567
+LUAD-17-Z058,Lung adenocarcinoma,exome,80,2.666667e-06,2.666667,1568
+LUAD-17-Z059,Lung adenocarcinoma,exome,146,4.866667e-06,4.866667,1569
+LUAD-17-Z060,Lung adenocarcinoma,exome,192,6.4e-06,6.4,1570
+LUAD-17-Z061,Lung adenocarcinoma,exome,178,5.933333e-06,5.933333,1571
+LUAD-17-Z062,Lung adenocarcinoma,exome,293,9.766667e-06,9.766667,1572
+LUAD-2GUGK,Lung adenocarcinoma,exome,151,5.033333e-06,5.033333,1573
+LUAD-35-3615,Lung adenocarcinoma,exome,112,3.733333e-06,3.733333,1574
+LUAD-35-3621-D,Lung adenocarcinoma,exome,1016,3.386667e-05,33.86667,1575
+LUAD-35-4122,Lung adenocarcinoma,exome,225,7.5e-06,7.5,1576
+LUAD-35-4123,Lung adenocarcinoma,exome,292,9.733333e-06,9.733333,1577
+LUAD-35-5375,Lung adenocarcinoma,exome,423,1.41e-05,14.1,1578
+LUAD-38-4625,Lung adenocarcinoma,exome,577,1.923333e-05,19.23333,1579
+LUAD-38-4626,Lung adenocarcinoma,exome,76,2.533333e-06,2.533333,1580
+LUAD-38-4627,Lung adenocarcinoma,exome,15,5e-07,0.5,1581
+LUAD-38-4628,Lung adenocarcinoma,exome,111,3.7e-06,3.7,1582
+LUAD-38-4629,Lung adenocarcinoma,exome,267,8.9e-06,8.9,1583
+LUAD-38-4630,Lung adenocarcinoma,exome,120,4e-06,4.0,1584
+LUAD-38-4631,Lung adenocarcinoma,exome,756,2.52e-05,25.2,1585
+LUAD-38-4632,Lung adenocarcinoma,exome,463,1.543333e-05,15.43333,1586
+LUAD-38-6178,Lung adenocarcinoma,exome,47,1.566667e-06,1.566667,1587
+LUAD-44-2655-DN,Lung adenocarcinoma,exome,155,5.166667e-06,5.166667,1588
+LUAD-44-2656,Lung adenocarcinoma,exome,677,2.256667e-05,22.56667,1589
+LUAD-44-2657,Lung adenocarcinoma,exome,352,1.173333e-05,11.73333,1590
+LUAD-44-2659,Lung adenocarcinoma,exome,390,1.3e-05,13.0,1591
+LUAD-44-2661-DN,Lung adenocarcinoma,exome,35,1.166667e-06,1.166667,1592
+LUAD-44-2662-D,Lung adenocarcinoma,exome,186,6.2e-06,6.2,1593
+LUAD-44-2665-DN,Lung adenocarcinoma,exome,42,1.4e-06,1.4,1594
+LUAD-44-2666-D,Lung adenocarcinoma,exome,28,9.333333e-07,0.9333333,1595
+LUAD-44-2668-D,Lung adenocarcinoma,exome,347,1.156667e-05,11.56667,1596
+LUAD-44-3396,Lung adenocarcinoma,exome,133,4.433333e-06,4.433333,1597
+LUAD-44-3398-DN,Lung adenocarcinoma,exome,102,3.4e-06,3.4,1598
+LUAD-44-3918,Lung adenocarcinoma,exome,775,2.583333e-05,25.83333,1599
+LUAD-44-3919,Lung adenocarcinoma,exome,32,1.066667e-06,1.066667,1600
+LUAD-44-4112-DN,Lung adenocarcinoma,exome,435,1.45e-05,14.5,1601
+LUAD-44-5643_DN,Lung adenocarcinoma,exome,135,4.5e-06,4.5,1602
+LUAD-44-5645_DN,Lung adenocarcinoma,exome,39,1.3e-06,1.3,1603
+LUAD-44-6144-DN,Lung adenocarcinoma,exome,225,7.5e-06,7.5,1604
+LUAD-44-6145,Lung adenocarcinoma,exome,295,9.833333e-06,9.833333,1605
+LUAD-44-6146,Lung adenocarcinoma,exome,40,1.333333e-06,1.333333,1606
+LUAD-44-6147-DN,Lung adenocarcinoma,exome,146,4.866667e-06,4.866667,1607
+LUAD-44-6148,Lung adenocarcinoma,exome,4,1.333333e-07,0.1333333,1608
+LUAD-44-6774-DN,Lung adenocarcinoma,exome,306,1.02e-05,10.2,1609
+LUAD-44-6775,Lung adenocarcinoma,exome,56,1.866667e-06,1.866667,1610
+LUAD-44-6776-DN,Lung adenocarcinoma,exome,193,6.433333e-06,6.433333,1611
+LUAD-44-6777,Lung adenocarcinoma,exome,304,1.013333e-05,10.13333,1612
+LUAD-44-6778-DN,Lung adenocarcinoma,exome,349,1.163333e-05,11.63333,1613
+LUAD-44-6779,Lung adenocarcinoma,exome,86,2.866667e-06,2.866667,1614
+LUAD-49-4486,Lung adenocarcinoma,exome,126,4.2e-06,4.2,1615
+LUAD-49-4487,Lung adenocarcinoma,exome,257,8.566667e-06,8.566667,1616
+LUAD-49-4488,Lung adenocarcinoma,exome,289,9.633333e-06,9.633333,1617
+LUAD-49-4490,Lung adenocarcinoma,exome,27,9e-07,0.9,1618
+LUAD-49-4494,Lung adenocarcinoma,exome,191,6.366667e-06,6.366667,1619
+LUAD-49-4501,Lung adenocarcinoma,exome,38,1.266667e-06,1.266667,1620
+LUAD-49-4505,Lung adenocarcinoma,exome,185,6.166667e-06,6.166667,1621
+LUAD-49-4506,Lung adenocarcinoma,exome,110,3.666667e-06,3.666667,1622
+LUAD-49-4507,Lung adenocarcinoma,exome,186,6.2e-06,6.2,1623
+LUAD-49-4510,Lung adenocarcinoma,exome,53,1.766667e-06,1.766667,1624
+LUAD-49-4512,Lung adenocarcinoma,exome,37,1.233333e-06,1.233333,1625
+LUAD-49-4514,Lung adenocarcinoma,exome,338,1.126667e-05,11.26667,1626
+LUAD-49-6742,Lung adenocarcinoma,exome,253,8.433333e-06,8.433333,1627
+LUAD-49-6743,Lung adenocarcinoma,exome,699,2.33e-05,23.3,1628
+LUAD-49-6744,Lung adenocarcinoma,exome,138,4.6e-06,4.6,1629
+LUAD-49-6745,Lung adenocarcinoma,exome,103,3.433333e-06,3.433333,1630
+LUAD-49-6767,Lung adenocarcinoma,exome,488,1.626667e-05,16.26667,1631
+LUAD-50-5044,Lung adenocarcinoma,exome,92,3.066667e-06,3.066667,1632
+LUAD-50-5045,Lung adenocarcinoma,exome,235,7.833333e-06,7.833333,1633
+LUAD-50-5049,Lung adenocarcinoma,exome,640,2.133333e-05,21.33333,1634
+LUAD-50-5051,Lung adenocarcinoma,exome,119,3.966667e-06,3.966667,1635
+LUAD-50-5055,Lung adenocarcinoma,exome,6,2e-07,0.2,1636
+LUAD-50-5066,Lung adenocarcinoma,exome,241,8.033333e-06,8.033333,1637
+LUAD-50-5068,Lung adenocarcinoma,exome,83,2.766667e-06,2.766667,1638
+LUAD-50-5072,Lung adenocarcinoma,exome,159,5.3e-06,5.3,1639
+LUAD-50-5930,Lung adenocarcinoma,exome,0,0.0,0.0,1640
+LUAD-50-5931,Lung adenocarcinoma,exome,313,1.043333e-05,10.43333,1641
+LUAD-50-5932,Lung adenocarcinoma,exome,73,2.433333e-06,2.433333,1642
+LUAD-50-5933,Lung adenocarcinoma,exome,492,1.64e-05,16.4,1643
+LUAD-50-5935,Lung adenocarcinoma,exome,53,1.766667e-06,1.766667,1644
+LUAD-50-5936,Lung adenocarcinoma,exome,123,4.1e-06,4.1,1645
+LUAD-50-5939,Lung adenocarcinoma,exome,74,2.466667e-06,2.466667,1646
+LUAD-50-5941,Lung adenocarcinoma,exome,293,9.766667e-06,9.766667,1647
+LUAD-50-5942,Lung adenocarcinoma,exome,34,1.133333e-06,1.133333,1648
+LUAD-50-5944,Lung adenocarcinoma,exome,63,2.1e-06,2.1,1649
+LUAD-50-5946,Lung adenocarcinoma,exome,0,0.0,0.0,1650
+LUAD-50-6590,Lung adenocarcinoma,exome,820,2.733333e-05,27.33333,1651
+LUAD-50-6591,Lung adenocarcinoma,exome,46,1.533333e-06,1.533333,1652
+LUAD-50-6592,Lung adenocarcinoma,exome,276,9.2e-06,9.2,1653
+LUAD-50-6593,Lung adenocarcinoma,exome,286,9.533333e-06,9.533333,1654
+LUAD-50-6594,Lung adenocarcinoma,exome,557,1.856667e-05,18.56667,1655
+LUAD-50-6595,Lung adenocarcinoma,exome,60,2e-06,2.0,1656
+LUAD-50-6597,Lung adenocarcinoma,exome,51,1.7e-06,1.7,1657
+LUAD-55-1592,Lung adenocarcinoma,exome,480,1.6e-05,16.0,1658
+LUAD-55-1594,Lung adenocarcinoma,exome,157,5.233333e-06,5.233333,1659
+LUAD-55-1595-D,Lung adenocarcinoma,exome,310,1.033333e-05,10.33333,1660
+LUAD-55-1596-D,Lung adenocarcinoma,exome,180,6e-06,6.0,1661
+LUAD-55-5899,Lung adenocarcinoma,exome,470,1.566667e-05,15.66667,1662
+LUAD-55-6543,Lung adenocarcinoma,exome,22,7.333333e-07,0.7333333,1663
+LUAD-55-6642,Lung adenocarcinoma,exome,124,4.133333e-06,4.133333,1664
+LUAD-55-6712,Lung adenocarcinoma,exome,110,3.666667e-06,3.666667,1665
+LUAD-5O6B5,Lung adenocarcinoma,exome,13,4.333333e-07,0.4333333,1666
+LUAD-5V8LT,Lung adenocarcinoma,exome,1564,5.213333e-05,52.13333,1667
+LUAD-64-1676,Lung adenocarcinoma,exome,598,1.993333e-05,19.93333,1668
+LUAD-64-1677,Lung adenocarcinoma,exome,190,6.333333e-06,6.333333,1669
+LUAD-64-1678-D,Lung adenocarcinoma,exome,1,3.333333e-08,0.03333333,1670
+LUAD-64-1680,Lung adenocarcinoma,exome,42,1.4e-06,1.4,1671
+LUAD-64-5774,Lung adenocarcinoma,exome,142,4.733333e-06,4.733333,1672
+LUAD-64-5775,Lung adenocarcinoma,exome,491,1.636667e-05,16.36667,1673
+LUAD-64-5778,Lung adenocarcinoma,exome,464,1.546667e-05,15.46667,1674
+LUAD-64-5779,Lung adenocarcinoma,exome,360,1.2e-05,12.0,1675
+LUAD-64-5781,Lung adenocarcinoma,exome,1182,3.94e-05,39.4,1676
+LUAD-64-5815,Lung adenocarcinoma,exome,182,6.066667e-06,6.066667,1677
+LUAD-67-3770-D,Lung adenocarcinoma,exome,226,7.533333e-06,7.533333,1678
+LUAD-67-3771,Lung adenocarcinoma,exome,1063,3.543333e-05,35.43333,1679
+LUAD-67-3772,Lung adenocarcinoma,exome,47,1.566667e-06,1.566667,1680
+LUAD-67-3773,Lung adenocarcinoma,exome,93,3.1e-06,3.1,1681
+LUAD-67-3774,Lung adenocarcinoma,exome,100,3.333333e-06,3.333333,1682
+LUAD-67-4679,Lung adenocarcinoma,exome,299,9.966667e-06,9.966667,1683
+LUAD-67-6215,Lung adenocarcinoma,exome,102,3.4e-06,3.4,1684
+LUAD-67-6216,Lung adenocarcinoma,exome,14,4.666667e-07,0.4666667,1685
+LUAD-67-6217,Lung adenocarcinoma,exome,156,5.2e-06,5.2,1686
+LUAD-71-6725,Lung adenocarcinoma,exome,53,1.766667e-06,1.766667,1687
+LUAD-73-4658,Lung adenocarcinoma,exome,201,6.7e-06,6.7,1688
+LUAD-73-4659,Lung adenocarcinoma,exome,208,6.933333e-06,6.933333,1689
+LUAD-73-4662,Lung adenocarcinoma,exome,205,6.833333e-06,6.833333,1690
+LUAD-73-4666,Lung adenocarcinoma,exome,378,1.26e-05,12.6,1691
+LUAD-73-4668,Lung adenocarcinoma,exome,441,1.47e-05,14.7,1692
+LUAD-73-4670,Lung adenocarcinoma,exome,347,1.156667e-05,11.56667,1693
+LUAD-73-4675,Lung adenocarcinoma,exome,69,2.3e-06,2.3,1694
+LUAD-73-4676,Lung adenocarcinoma,exome,95,3.166667e-06,3.166667,1695
+LUAD-73-4677,Lung adenocarcinoma,exome,253,8.433333e-06,8.433333,1696
+LUAD-74TBW,Lung adenocarcinoma,exome,222,7.4e-06,7.4,1697
+LUAD-75-5122,Lung adenocarcinoma,exome,93,3.1e-06,3.1,1698
+LUAD-75-5125,Lung adenocarcinoma,exome,148,4.933333e-06,4.933333,1699
+LUAD-75-5126,Lung adenocarcinoma,exome,545,1.816667e-05,18.16667,1700
+LUAD-75-5147,Lung adenocarcinoma,exome,35,1.166667e-06,1.166667,1701
+LUAD-75-6203,Lung adenocarcinoma,exome,12,4e-07,0.4,1702
+LUAD-75-6205,Lung adenocarcinoma,exome,20,6.666667e-07,0.6666667,1703
+LUAD-75-6206,Lung adenocarcinoma,exome,92,3.066667e-06,3.066667,1704
+LUAD-75-6207,Lung adenocarcinoma,exome,62,2.066667e-06,2.066667,1705
+LUAD-75-6211,Lung adenocarcinoma,exome,378,1.26e-05,12.6,1706
+LUAD-75-6212,Lung adenocarcinoma,exome,20,6.666667e-07,0.6666667,1707
+LUAD-86-6562,Lung adenocarcinoma,exome,43,1.433333e-06,1.433333,1708
+LUAD-91-6828-DN,Lung adenocarcinoma,exome,256,8.533333e-06,8.533333,1709
+LUAD-91-6829,Lung adenocarcinoma,exome,603,2.01e-05,20.1,1710
+LUAD-91-6831,Lung adenocarcinoma,exome,278,9.266667e-06,9.266667,1711
+LUAD-91-6835,Lung adenocarcinoma,exome,48,1.6e-06,1.6,1712
+LUAD-91-6836,Lung adenocarcinoma,exome,486,1.62e-05,16.2,1713
+LUAD-AEIUF,Lung adenocarcinoma,exome,152,5.066667e-06,5.066667,1714
+LUAD-B00390,Lung adenocarcinoma,exome,153,5.1e-06,5.1,1715
+LUAD-B00416,Lung adenocarcinoma,exome,837,2.79e-05,27.9,1716
+LUAD-B00523,Lung adenocarcinoma,exome,457,1.523333e-05,15.23333,1717
+LUAD-B00631,Lung adenocarcinoma,exome,181,6.033333e-06,6.033333,1718
+LUAD-B00731,Lung adenocarcinoma,exome,572,1.906667e-05,19.06667,1719
+LUAD-B00859,Lung adenocarcinoma,exome,326,1.086667e-05,10.86667,1720
+LUAD-B00915,Lung adenocarcinoma,exome,507,1.69e-05,16.9,1721
+LUAD-B01024,Lung adenocarcinoma,exome,580,1.933333e-05,19.33333,1722
+LUAD-B01102,Lung adenocarcinoma,exome,41,1.366667e-06,1.366667,1723
+LUAD-B01145,Lung adenocarcinoma,exome,259,8.633333e-06,8.633333,1724
+LUAD-B01169,Lung adenocarcinoma,exome,213,7.1e-06,7.1,1725
+LUAD-B01246,Lung adenocarcinoma,exome,671,2.236667e-05,22.36667,1726
+LUAD-B01811,Lung adenocarcinoma,exome,1077,3.59e-05,35.9,1727
+LUAD-B01970,Lung adenocarcinoma,exome,153,5.1e-06,5.1,1728
+LUAD-B02050,Lung adenocarcinoma,exome,559,1.863333e-05,18.63333,1729
+LUAD-B02077,Lung adenocarcinoma,exome,274,9.133333e-06,9.133333,1730
+LUAD-B02216,Lung adenocarcinoma,exome,356,1.186667e-05,11.86667,1731
+LUAD-B02477,Lung adenocarcinoma,exome,165,5.5e-06,5.5,1732
+LUAD-B02515,Lung adenocarcinoma,exome,221,7.366667e-06,7.366667,1733
+LUAD-B02594,Lung adenocarcinoma,exome,736,2.453333e-05,24.53333,1734
+LUAD-D00147,Lung adenocarcinoma,exome,28,9.333333e-07,0.9333333,1735
+LUAD-D01278,Lung adenocarcinoma,exome,118,3.933333e-06,3.933333,1736
+LUAD-D01382,Lung adenocarcinoma,exome,207,6.9e-06,6.9,1737
+LUAD-D01603,Lung adenocarcinoma,exome,839,2.796667e-05,27.96667,1738
+LUAD-D01751,Lung adenocarcinoma,exome,173,5.766667e-06,5.766667,1739
+LUAD-D02085,Lung adenocarcinoma,exome,155,5.166667e-06,5.166667,1740
+LUAD-D02185,Lung adenocarcinoma,exome,390,1.3e-05,13.0,1741
+LUAD-E00163,Lung adenocarcinoma,exome,22,7.333333e-07,0.7333333,1742
+LUAD-E00443,Lung adenocarcinoma,exome,425,1.416667e-05,14.16667,1743
+LUAD-E00897,Lung adenocarcinoma,exome,308,1.026667e-05,10.26667,1744
+LUAD-E00918,Lung adenocarcinoma,exome,291,9.7e-06,9.7,1745
+LUAD-F00018,Lung adenocarcinoma,exome,238,7.933333e-06,7.933333,1746
+LUAD-F00057,Lung adenocarcinoma,exome,175,5.833333e-06,5.833333,1747
+LUAD-F00089,Lung adenocarcinoma,exome,327,1.09e-05,10.9,1748
+LUAD-F00121,Lung adenocarcinoma,exome,219,7.3e-06,7.3,1749
+LUAD-F00134,Lung adenocarcinoma,exome,35,1.166667e-06,1.166667,1750
+LUAD-F00162,Lung adenocarcinoma,exome,626,2.086667e-05,20.86667,1751
+LUAD-F00170,Lung adenocarcinoma,exome,47,1.566667e-06,1.566667,1752
+LUAD-F00257,Lung adenocarcinoma,exome,250,8.333333e-06,8.333333,1753
+LUAD-F00282,Lung adenocarcinoma,exome,364,1.213333e-05,12.13333,1754
+LUAD-F00365,Lung adenocarcinoma,exome,437,1.456667e-05,14.56667,1755
+LUAD-F00368,Lung adenocarcinoma,exome,713,2.376667e-05,23.76667,1756
+LUAD-FH5PJ,Lung adenocarcinoma,exome,210,7e-06,7.0,1757
+LUAD-LC15C,Lung adenocarcinoma,exome,381,1.27e-05,12.7,1758
+LUAD-LIP77,Lung adenocarcinoma,exome,331,1.103333e-05,11.03333,1759
+LUAD-QCHM7,Lung adenocarcinoma,exome,42,1.4e-06,1.4,1760
+LUAD-QJN9L,Lung adenocarcinoma,exome,56,1.866667e-06,1.866667,1761
+LUAD-QY22Z,Lung adenocarcinoma,exome,200,6.666667e-06,6.666667,1762
+LUAD-RS5Q7,Lung adenocarcinoma,exome,16,5.333333e-07,0.5333333,1763
+LUAD-S00484,Lung adenocarcinoma,exome,331,1.103333e-05,11.03333,1764
+LUAD-S00486,Lung adenocarcinoma,exome,137,4.566667e-06,4.566667,1765
+LUAD-S00488,Lung adenocarcinoma,exome,424,1.413333e-05,14.13333,1766
+LUAD-S00499,Lung adenocarcinoma,exome,65,2.166667e-06,2.166667,1767
+LUAD-S01302,Lung adenocarcinoma,exome,532,1.773333e-05,17.73333,1768
+LUAD-S01304,Lung adenocarcinoma,exome,22,7.333333e-07,0.7333333,1769
+LUAD-S01306,Lung adenocarcinoma,exome,362,1.206667e-05,12.06667,1770
+LUAD-S01315,Lung adenocarcinoma,exome,1578,5.26e-05,52.6,1771
+LUAD-S01320,Lung adenocarcinoma,exome,27,9e-07,0.9,1772
+LUAD-S01331,Lung adenocarcinoma,exome,240,8e-06,8.0,1773
+LUAD-S01341,Lung adenocarcinoma,exome,63,2.1e-06,2.1,1774
+LUAD-S01345,Lung adenocarcinoma,exome,367,1.223333e-05,12.23333,1775
+LUAD-S01346,Lung adenocarcinoma,exome,394,1.313333e-05,13.13333,1776
+LUAD-S01354,Lung adenocarcinoma,exome,164,5.466667e-06,5.466667,1777
+LUAD-S01356,Lung adenocarcinoma,exome,383,1.276667e-05,12.76667,1778
+LUAD-S01357,Lung adenocarcinoma,exome,991,3.303333e-05,33.03333,1779
+LUAD-S01362,Lung adenocarcinoma,exome,39,1.3e-06,1.3,1780
+LUAD-S01373,Lung adenocarcinoma,exome,17,5.666667e-07,0.5666667,1781
+LUAD-S01381,Lung adenocarcinoma,exome,186,6.2e-06,6.2,1782
+LUAD-S01404,Lung adenocarcinoma,exome,192,6.4e-06,6.4,1783
+LUAD-S01405,Lung adenocarcinoma,exome,305,1.016667e-05,10.16667,1784
+LUAD-S01407,Lung adenocarcinoma,exome,183,6.1e-06,6.1,1785
+LUAD-S01409,Lung adenocarcinoma,exome,583,1.943333e-05,19.43333,1786
+LUAD-S01413,Lung adenocarcinoma,exome,341,1.136667e-05,11.36667,1787
+LUAD-S01467,Lung adenocarcinoma,exome,241,8.033333e-06,8.033333,1788
+LUAD-S01468,Lung adenocarcinoma,exome,568,1.893333e-05,18.93333,1789
+LUAD-S01473,Lung adenocarcinoma,exome,171,5.7e-06,5.7,1790
+LUAD-S01474,Lung adenocarcinoma,exome,130,4.333333e-06,4.333333,1791
+LUAD-S01478,Lung adenocarcinoma,exome,480,1.6e-05,16.0,1792
+LUAD-S01482,Lung adenocarcinoma,exome,120,4e-06,4.0,1793
+LUAD-TJW61,Lung adenocarcinoma,exome,346,1.153333e-05,11.53333,1794
+LUAD-TLLGS,Lung adenocarcinoma,exome,134,4.466667e-06,4.466667,1795
+LUAD-U6SJ7,Lung adenocarcinoma,exome,146,4.866667e-06,4.866667,1796
+LUAD-UF7HM,Lung adenocarcinoma,exome,59,1.966667e-06,1.966667,1797
+LUAD-VUMN6,Lung adenocarcinoma,exome,111,3.7e-06,3.7,1798
+LUAD-YINHD,Lung adenocarcinoma,exome,1656,5.52e-05,55.2,1799
+LUAD-YKER9,Lung adenocarcinoma,exome,104,3.466667e-06,3.466667,1800
+LUAD_D02326,Lung adenocarcinoma,exome,50,1.666667e-06,1.666667,1801
+LUAD_E00522,Lung adenocarcinoma,exome,1073,3.576667e-05,35.76667,1802
+LUAD_E00565,Lung adenocarcinoma,exome,646,2.153333e-05,21.53333,1803
+LUAD_E00623,Lung adenocarcinoma,exome,556,1.853333e-05,18.53333,1804
+LUAD_E00703,Lung adenocarcinoma,exome,16,5.333333e-07,0.5333333,1805
+LUAD_E00905,Lung adenocarcinoma,exome,80,2.666667e-06,2.666667,1806
+LUAD_E00934,Lung adenocarcinoma,exome,636,2.12e-05,21.2,1807
+LUAD_E00945,Lung adenocarcinoma,exome,3,1e-07,0.1,1808
+LUAD_E01014,Lung adenocarcinoma,exome,122,4.066667e-06,4.066667,1809
+LUAD_E01047,Lung adenocarcinoma,exome,98,3.266667e-06,3.266667,1810
+LUAD_E01086,Lung adenocarcinoma,exome,49,1.633333e-06,1.633333,1811
+LUAD_E01147,Lung adenocarcinoma,exome,210,7e-06,7.0,1812
+LUAD_E01166,Lung adenocarcinoma,exome,126,4.2e-06,4.2,1813
+LUAD_E01217,Lung adenocarcinoma,exome,522,1.74e-05,17.4,1814
+LUAD_E01278,Lung adenocarcinoma,exome,255,8.5e-06,8.5,1815
+LUAD_E01317,Lung adenocarcinoma,exome,190,6.333333e-06,6.333333,1816
+LUAD_E01319,Lung adenocarcinoma,exome,7,2.333333e-07,0.2333333,1817
+LUAD_E01419,Lung adenocarcinoma,exome,67,2.233333e-06,2.233333,1818
+LUSC-18-3406,Lung squamous cell carcinoma,exome,263,8.766667e-06,8.766667,1819
+LUSC-18-3407,Lung squamous cell carcinoma,exome,140,4.666667e-06,4.666667,1820
+LUSC-18-3408,Lung squamous cell carcinoma,exome,91,3.033333e-06,3.033333,1821
+LUSC-18-3409,Lung squamous cell carcinoma,exome,3364,0.0001121333,112.1333,1822
+LUSC-18-3410,Lung squamous cell carcinoma,exome,266,8.866667e-06,8.866667,1823
+LUSC-18-3411,Lung squamous cell carcinoma,exome,345,1.15e-05,11.5,1824
+LUSC-18-3412,Lung squamous cell carcinoma,exome,145,4.833333e-06,4.833333,1825
+LUSC-18-3414,Lung squamous cell carcinoma,exome,346,1.153333e-05,11.53333,1826
+LUSC-18-3415,Lung squamous cell carcinoma,exome,192,6.4e-06,6.4,1827
+LUSC-18-3416,Lung squamous cell carcinoma,exome,417,1.39e-05,13.9,1828
+LUSC-18-3417,Lung squamous cell carcinoma,exome,261,8.7e-06,8.7,1829
+LUSC-18-3419,Lung squamous cell carcinoma,exome,337,1.123333e-05,11.23333,1830
+LUSC-18-3421,Lung squamous cell carcinoma,exome,400,1.333333e-05,13.33333,1831
+LUSC-18-4083,Lung squamous cell carcinoma,exome,346,1.153333e-05,11.53333,1832
+LUSC-18-4086,Lung squamous cell carcinoma,exome,176,5.866667e-06,5.866667,1833
+LUSC-18-4721,Lung squamous cell carcinoma,exome,168,5.6e-06,5.6,1834
+LUSC-18-5592,Lung squamous cell carcinoma,exome,271,9.033333e-06,9.033333,1835
+LUSC-18-5595,Lung squamous cell carcinoma,exome,231,7.7e-06,7.7,1836
+LUSC-21-1070-D,Lung squamous cell carcinoma,exome,507,1.69e-05,16.9,1837
+LUSC-21-1071-D,Lung squamous cell carcinoma,exome,142,4.733333e-06,4.733333,1838
+LUSC-21-1076-D,Lung squamous cell carcinoma,exome,271,9.033333e-06,9.033333,1839
+LUSC-21-1077-D,Lung squamous cell carcinoma,exome,198,6.6e-06,6.6,1840
+LUSC-21-1078,Lung squamous cell carcinoma,genome,163,5.433333e-06,5.433333,1841
+LUSC-21-1081-D,Lung squamous cell carcinoma,exome,194,6.466667e-06,6.466667,1842
+LUSC-21-5782,Lung squamous cell carcinoma,exome,406,1.353333e-05,13.53333,1843
+LUSC-21-5784,Lung squamous cell carcinoma,exome,134,4.466667e-06,4.466667,1844
+LUSC-21-5786,Lung squamous cell carcinoma,exome,393,1.31e-05,13.1,1845
+LUSC-21-5787,Lung squamous cell carcinoma,exome,444,1.48e-05,14.8,1846
+LUSC-22-0944-D,Lung squamous cell carcinoma,exome,118,3.933333e-06,3.933333,1847
+LUSC-22-1002-D,Lung squamous cell carcinoma,exome,201,6.7e-06,6.7,1848
+LUSC-22-1011-D,Lung squamous cell carcinoma,exome,100,3.333333e-06,3.333333,1849
+LUSC-22-1012-D,Lung squamous cell carcinoma,exome,219,7.3e-06,7.3,1850
+LUSC-22-1016-D,Lung squamous cell carcinoma,exome,335,1.116667e-05,11.16667,1851
+LUSC-22-4591,Lung squamous cell carcinoma,exome,198,6.6e-06,6.6,1852
+LUSC-22-4593,Lung squamous cell carcinoma,exome,195,6.5e-06,6.5,1853
+LUSC-22-4595,Lung squamous cell carcinoma,exome,319,1.063333e-05,10.63333,1854
+LUSC-22-4599,Lung squamous cell carcinoma,exome,363,1.21e-05,12.1,1855
+LUSC-22-4601,Lung squamous cell carcinoma,exome,170,5.666667e-06,5.666667,1856
+LUSC-22-4604,Lung squamous cell carcinoma,exome,211,7.033333e-06,7.033333,1857
+LUSC-22-4607,Lung squamous cell carcinoma,exome,45,1.5e-06,1.5,1858
+LUSC-22-4613,Lung squamous cell carcinoma,exome,628,2.093333e-05,20.93333,1859
+LUSC-22-5471,Lung squamous cell carcinoma,exome,223,7.433333e-06,7.433333,1860
+LUSC-22-5472,Lung squamous cell carcinoma,exome,426,1.42e-05,14.2,1861
+LUSC-22-5473,Lung squamous cell carcinoma,exome,806,2.686667e-05,26.86667,1862
+LUSC-22-5474,Lung squamous cell carcinoma,exome,89,2.966667e-06,2.966667,1863
+LUSC-22-5477,Lung squamous cell carcinoma,exome,182,6.066667e-06,6.066667,1864
+LUSC-22-5478,Lung squamous cell carcinoma,exome,184,6.133333e-06,6.133333,1865
+LUSC-22-5480,Lung squamous cell carcinoma,exome,164,5.466667e-06,5.466667,1866
+LUSC-22-5482,Lung squamous cell carcinoma,exome,167,5.566667e-06,5.566667,1867
+LUSC-22-5485,Lung squamous cell carcinoma,exome,229,7.633333e-06,7.633333,1868
+LUSC-22-5489,Lung squamous cell carcinoma,exome,248,8.266667e-06,8.266667,1869
+LUSC-22-5491,Lung squamous cell carcinoma,exome,307,1.023333e-05,10.23333,1870
+LUSC-22-5492,Lung squamous cell carcinoma,exome,242,8.066667e-06,8.066667,1871
+LUSC-33-4532,Lung squamous cell carcinoma,exome,348,1.16e-05,11.6,1872
+LUSC-33-4533,Lung squamous cell carcinoma,exome,280,9.333333e-06,9.333333,1873
+LUSC-33-4538,Lung squamous cell carcinoma,exome,192,6.4e-06,6.4,1874
+LUSC-33-4547,Lung squamous cell carcinoma,exome,200,6.666667e-06,6.666667,1875
+LUSC-33-4566,Lung squamous cell carcinoma,exome,1384,4.613333e-05,46.13333,1876
+LUSC-33-4582,Lung squamous cell carcinoma,exome,199,6.633333e-06,6.633333,1877
+LUSC-33-4583,Lung squamous cell carcinoma,exome,586,1.953333e-05,19.53333,1878
+LUSC-33-4586,Lung squamous cell carcinoma,exome,384,1.28e-05,12.8,1879
+LUSC-33-6737,Lung squamous cell carcinoma,exome,479,1.596667e-05,15.96667,1880
+LUSC-34-2596,Lung squamous cell carcinoma,genome,554,1.846667e-05,18.46667,1881
+LUSC-34-2600,Lung squamous cell carcinoma,genome,743,2.476667e-05,24.76667,1882
+LUSC-34-2608-D,Lung squamous cell carcinoma,exome,100,3.333333e-06,3.333333,1883
+LUSC-34-5231,Lung squamous cell carcinoma,exome,712,2.373333e-05,23.73333,1884
+LUSC-34-5232,Lung squamous cell carcinoma,exome,194,6.466667e-06,6.466667,1885
+LUSC-34-5234,Lung squamous cell carcinoma,exome,112,3.733333e-06,3.733333,1886
+LUSC-34-5236,Lung squamous cell carcinoma,exome,163,5.433333e-06,5.433333,1887
+LUSC-34-5239,Lung squamous cell carcinoma,exome,242,8.066667e-06,8.066667,1888
+LUSC-34-5240,Lung squamous cell carcinoma,exome,162,5.4e-06,5.4,1889
+LUSC-34-5241,Lung squamous cell carcinoma,exome,1,3.333333e-08,0.03333333,1890
+LUSC-34-5927,Lung squamous cell carcinoma,exome,273,9.1e-06,9.1,1891
+LUSC-34-5928,Lung squamous cell carcinoma,exome,298,9.933333e-06,9.933333,1892
+LUSC-34-5929,Lung squamous cell carcinoma,exome,217,7.233333e-06,7.233333,1893
+LUSC-37-3783,Lung squamous cell carcinoma,exome,365,1.216667e-05,12.16667,1894
+LUSC-37-3789,Lung squamous cell carcinoma,exome,379,1.263333e-05,12.63333,1895
+LUSC-37-4133,Lung squamous cell carcinoma,exome,274,9.133333e-06,9.133333,1896
+LUSC-37-4135,Lung squamous cell carcinoma,exome,311,1.036667e-05,10.36667,1897
+LUSC-37-4141,Lung squamous cell carcinoma,exome,325,1.083333e-05,10.83333,1898
+LUSC-37-5819,Lung squamous cell carcinoma,exome,761,2.536667e-05,25.36667,1899
+LUSC-39-5016,Lung squamous cell carcinoma,exome,374,1.246667e-05,12.46667,1900
+LUSC-39-5019,Lung squamous cell carcinoma,exome,160,5.333333e-06,5.333333,1901
+LUSC-39-5021,Lung squamous cell carcinoma,exome,140,4.666667e-06,4.666667,1902
+LUSC-39-5022,Lung squamous cell carcinoma,exome,91,3.033333e-06,3.033333,1903
+LUSC-39-5024,Lung squamous cell carcinoma,exome,181,6.033333e-06,6.033333,1904
+LUSC-39-5027,Lung squamous cell carcinoma,exome,326,1.086667e-05,10.86667,1905
+LUSC-39-5028,Lung squamous cell carcinoma,exome,113,3.766667e-06,3.766667,1906
+LUSC-39-5029,Lung squamous cell carcinoma,exome,150,5e-06,5.0,1907
+LUSC-39-5030,Lung squamous cell carcinoma,exome,92,3.066667e-06,3.066667,1908
+LUSC-39-5031,Lung squamous cell carcinoma,exome,524,1.746667e-05,17.46667,1909
+LUSC-39-5035,Lung squamous cell carcinoma,exome,164,5.466667e-06,5.466667,1910
+LUSC-39-5036,Lung squamous cell carcinoma,exome,221,7.366667e-06,7.366667,1911
+LUSC-39-5037,Lung squamous cell carcinoma,exome,236,7.866667e-06,7.866667,1912
+LUSC-39-5039,Lung squamous cell carcinoma,exome,145,4.833333e-06,4.833333,1913
+LUSC-43-2578-D,Lung squamous cell carcinoma,exome,313,1.043333e-05,10.43333,1914
+LUSC-43-3394,Lung squamous cell carcinoma,genome,188,6.266667e-06,6.266667,1915
+LUSC-43-3920,Lung squamous cell carcinoma,exome,405,1.35e-05,13.5,1916
+LUSC-43-5668_DN,Lung squamous cell carcinoma,exome,678,2.26e-05,22.6,1917
+LUSC-43-6143-DN,Lung squamous cell carcinoma,exome,316,1.053333e-05,10.53333,1918
+LUSC-43-6647-DN,Lung squamous cell carcinoma,exome,118,3.933333e-06,3.933333,1919
+LUSC-43-6770-DN,Lung squamous cell carcinoma,exome,192,6.4e-06,6.4,1920
+LUSC-43-6771-DN,Lung squamous cell carcinoma,exome,200,6.666667e-06,6.666667,1921
+LUSC-46-3765,Lung squamous cell carcinoma,exome,331,1.103333e-05,11.03333,1922
+LUSC-46-3766,Lung squamous cell carcinoma,exome,0,0.0,0.0,1923
+LUSC-46-3767,Lung squamous cell carcinoma,exome,184,6.133333e-06,6.133333,1924
+LUSC-46-3768,Lung squamous cell carcinoma,exome,298,9.933333e-06,9.933333,1925
+LUSC-46-3769,Lung squamous cell carcinoma,exome,954,3.18e-05,31.8,1926
+LUSC-46-6025,Lung squamous cell carcinoma,exome,184,6.133333e-06,6.133333,1927
+LUSC-46-6026,Lung squamous cell carcinoma,exome,227,7.566667e-06,7.566667,1928
+LUSC-51-4079-DN,Lung squamous cell carcinoma,exome,399,1.33e-05,13.3,1929
+LUSC-51-4080-DN,Lung squamous cell carcinoma,exome,287,9.566667e-06,9.566667,1930
+LUSC-51-4081-DN,Lung squamous cell carcinoma,exome,175,5.833333e-06,5.833333,1931
+LUSC-56-1622,Lung squamous cell carcinoma,genome,477,1.59e-05,15.9,1932
+LUSC-56-5897,Lung squamous cell carcinoma,exome,85,2.833333e-06,2.833333,1933
+LUSC-56-5898,Lung squamous cell carcinoma,exome,156,5.2e-06,5.2,1934
+LUSC-56-6545,Lung squamous cell carcinoma,exome,274,9.133333e-06,9.133333,1935
+LUSC-56-6546,Lung squamous cell carcinoma,exome,351,1.17e-05,11.7,1936
+LUSC-60-2695,Lung squamous cell carcinoma,genome,167,5.566667e-06,5.566667,1937
+LUSC-60-2698-D,Lung squamous cell carcinoma,exome,905,3.016667e-05,30.16667,1938
+LUSC-60-2707-D,Lung squamous cell carcinoma,exome,72,2.4e-06,2.4,1939
+LUSC-60-2708-D,Lung squamous cell carcinoma,exome,213,7.1e-06,7.1,1940
+LUSC-60-2709,Lung squamous cell carcinoma,exome,114,3.8e-06,3.8,1941
+LUSC-60-2710-D,Lung squamous cell carcinoma,exome,204,6.8e-06,6.8,1942
+LUSC-60-2711,Lung squamous cell carcinoma,genome,261,8.7e-06,8.7,1943
+LUSC-60-2712-D,Lung squamous cell carcinoma,exome,83,2.766667e-06,2.766667,1944
+LUSC-60-2713,Lung squamous cell carcinoma,genome,515,1.716667e-05,17.16667,1945
+LUSC-60-2715-D,Lung squamous cell carcinoma,exome,57,1.9e-06,1.9,1946
+LUSC-60-2719-D,Lung squamous cell carcinoma,exome,190,6.333333e-06,6.333333,1947
+LUSC-60-2720-D,Lung squamous cell carcinoma,exome,360,1.2e-05,12.0,1948
+LUSC-60-2721-D,Lung squamous cell carcinoma,exome,95,3.166667e-06,3.166667,1949
+LUSC-60-2722,Lung squamous cell carcinoma,genome,638,2.126667e-05,21.26667,1950
+LUSC-60-2723-D,Lung squamous cell carcinoma,exome,266,8.866667e-06,8.866667,1951
+LUSC-60-2724,Lung squamous cell carcinoma,genome,758,2.526667e-05,25.26667,1952
+LUSC-60-2725,Lung squamous cell carcinoma,exome,120,4e-06,4.0,1953
+LUSC-60-2726,Lung squamous cell carcinoma,genome,667,2.223333e-05,22.23333,1954
+LUSC-63-5128,Lung squamous cell carcinoma,exome,311,1.036667e-05,10.36667,1955
+LUSC-63-5131,Lung squamous cell carcinoma,exome,294,9.8e-06,9.8,1956
+LUSC-63-6202,Lung squamous cell carcinoma,exome,329,1.096667e-05,10.96667,1957
+LUSC-66-2727,Lung squamous cell carcinoma,exome,249,8.3e-06,8.3,1958
+LUSC-66-2734,Lung squamous cell carcinoma,exome,242,8.066667e-06,8.066667,1959
+LUSC-66-2742,Lung squamous cell carcinoma,exome,241,8.033333e-06,8.033333,1960
+LUSC-66-2744,Lung squamous cell carcinoma,exome,223,7.433333e-06,7.433333,1961
+LUSC-66-2754,Lung squamous cell carcinoma,exome,317,1.056667e-05,10.56667,1962
+LUSC-66-2755-D,Lung squamous cell carcinoma,exome,200,6.666667e-06,6.666667,1963
+LUSC-66-2756,Lung squamous cell carcinoma,genome,1011,3.37e-05,33.7,1964
+LUSC-66-2757,Lung squamous cell carcinoma,genome,424,1.413333e-05,14.13333,1965
+LUSC-66-2758-D,Lung squamous cell carcinoma,exome,329,1.096667e-05,10.96667,1966
+LUSC-66-2759-D,Lung squamous cell carcinoma,exome,442,1.473333e-05,14.73333,1967
+LUSC-66-2763-D,Lung squamous cell carcinoma,exome,380,1.266667e-05,12.66667,1968
+LUSC-66-2765-D,Lung squamous cell carcinoma,exome,90,3e-06,3.0,1969
+LUSC-66-2766,Lung squamous cell carcinoma,genome,827,2.756667e-05,27.56667,1970
+LUSC-66-2767-D,Lung squamous cell carcinoma,exome,292,9.733333e-06,9.733333,1971
+LUSC-66-2768-D,Lung squamous cell carcinoma,exome,283,9.433333e-06,9.433333,1972
+LUSC-66-2770-D,Lung squamous cell carcinoma,exome,264,8.8e-06,8.8,1973
+LUSC-66-2771,Lung squamous cell carcinoma,exome,241,8.033333e-06,8.033333,1974
+LUSC-66-2773,Lung squamous cell carcinoma,exome,450,1.5e-05,15.0,1975
+LUSC-66-2777,Lung squamous cell carcinoma,exome,159,5.3e-06,5.3,1976
+LUSC-66-2778-D,Lung squamous cell carcinoma,exome,136,4.533333e-06,4.533333,1977
+LUSC-66-2780-D,Lung squamous cell carcinoma,exome,140,4.666667e-06,4.666667,1978
+LUSC-66-2781-D,Lung squamous cell carcinoma,exome,125,4.166667e-06,4.166667,1979
+LUSC-66-2782-D,Lung squamous cell carcinoma,exome,321,1.07e-05,10.7,1980
+LUSC-66-2783,Lung squamous cell carcinoma,exome,245,8.166667e-06,8.166667,1981
+LUSC-66-2785-D,Lung squamous cell carcinoma,exome,1011,3.37e-05,33.7,1982
+LUSC-66-2786-D,Lung squamous cell carcinoma,exome,196,6.533333e-06,6.533333,1983
+LUSC-66-2787,Lung squamous cell carcinoma,exome,535,1.783333e-05,17.83333,1984
+LUSC-66-2788,Lung squamous cell carcinoma,exome,209,6.966667e-06,6.966667,1985
+LUSC-66-2789,Lung squamous cell carcinoma,exome,392,1.306667e-05,13.06667,1986
+LUSC-66-2791,Lung squamous cell carcinoma,exome,350,1.166667e-05,11.66667,1987
+LUSC-66-2792,Lung squamous cell carcinoma,exome,162,5.4e-06,5.4,1988
+LUSC-66-2793,Lung squamous cell carcinoma,exome,290,9.666667e-06,9.666667,1989
+LUSC-66-2794,Lung squamous cell carcinoma,exome,160,5.333333e-06,5.333333,1990
+LUSC-66-2795,Lung squamous cell carcinoma,exome,346,1.153333e-05,11.53333,1991
+LUSC-66-2800,Lung squamous cell carcinoma,exome,178,5.933333e-06,5.933333,1992
+LUSC-70-6722,Lung squamous cell carcinoma,exome,272,9.066667e-06,9.066667,1993
+LUSC-70-6723,Lung squamous cell carcinoma,exome,111,3.7e-06,3.7,1994
+LUSC-85-6175,Lung squamous cell carcinoma,exome,38,1.266667e-06,1.266667,1995
+LUSC-85-6560,Lung squamous cell carcinoma,exome,437,1.456667e-05,14.56667,1996
+LUSC-85-6561,Lung squamous cell carcinoma,exome,395,1.316667e-05,13.16667,1997
+MD-022,Medulloblastoma,exome,7,2.333333e-07,0.2333333,1998
+MD-274,Medulloblastoma,exome,12,4e-07,0.4,1999
+MD-275,Medulloblastoma,exome,9,3e-07,0.3,2000
+MD-276,Medulloblastoma,exome,6,2e-07,0.2,2001
+MD-277,Medulloblastoma,exome,16,5.333333e-07,0.5333333,2002
+MD-278,Medulloblastoma,exome,7,2.333333e-07,0.2333333,2003
+MD-279,Medulloblastoma,exome,15,5e-07,0.5,2004
+MD-280,Medulloblastoma,exome,14,4.666667e-07,0.4666667,2005
+MD-281,Medulloblastoma,exome,16,5.333333e-07,0.5333333,2006
+MD-282,Medulloblastoma,exome,10,3.333333e-07,0.3333333,2007
+MD-283,Medulloblastoma,exome,3,1e-07,0.1,2008
+MD-284,Medulloblastoma,exome,12,4e-07,0.4,2009
+MD-285,Medulloblastoma,exome,12,4e-07,0.4,2010
+MD-286,Medulloblastoma,exome,10,3.333333e-07,0.3333333,2011
+MD-287,Medulloblastoma,exome,6,2e-07,0.2,2012
+MD-288,Medulloblastoma,exome,7,2.333333e-07,0.2333333,2013
+MD-289,Medulloblastoma,exome,26,8.666667e-07,0.8666667,2014
+MD-290,Medulloblastoma,exome,15,5e-07,0.5,2015
+MD-292,Medulloblastoma,exome,12,4e-07,0.4,2016
+MD-293,Medulloblastoma,exome,7,2.333333e-07,0.2333333,2017
+MD-294,Medulloblastoma,exome,20,6.666667e-07,0.6666667,2018
+MD-295,Medulloblastoma,exome,9,3e-07,0.3,2019
+MD-296,Medulloblastoma,exome,11,3.666667e-07,0.3666667,2020
+MD-304,Medulloblastoma,exome,12,4e-07,0.4,2021
+MD-305,Medulloblastoma,exome,7,2.333333e-07,0.2333333,2022
+MD-306,Medulloblastoma,exome,8,2.666667e-07,0.2666667,2023
+ME001,Melanoma,exome,274,9.133333e-06,9.133333,2024
+ME002,Melanoma,exome,665,2.216667e-05,22.16667,2025
+ME009,Melanoma,genome,5396,0.0001798667,179.8667,2026
+ME010,Melanoma,exome,372,1.24e-05,12.4,2027
+ME011,Melanoma,exome,549,1.83e-05,18.3,2028
+ME012,Melanoma,genome,414,1.38e-05,13.8,2029
+ME014,Melanoma,exome,271,9.033333e-06,9.033333,2030
+ME015,Melanoma,genome,77,2.566667e-06,2.566667,2031
+ME016,Melanoma,exome,308,1.026667e-05,10.26667,2032
+ME017,Melanoma,exome,563,1.876667e-05,18.76667,2033
+ME018,Melanoma,exome,381,1.27e-05,12.7,2034
+ME020,Melanoma,exome,396,1.32e-05,13.2,2035
+ME021,Melanoma,exome,101,3.366667e-06,3.366667,2036
+ME024,Melanoma,exome,519,1.73e-05,17.3,2037
+ME029,Melanoma,exome,407,1.356667e-05,13.56667,2038
+ME030,Melanoma,exome,300,1e-05,10.0,2039
+ME032,Melanoma,genome,525,1.75e-05,17.5,2040
+ME033,Melanoma,exome,304,1.013333e-05,10.13333,2041
+ME034,Melanoma,exome,116,3.866667e-06,3.866667,2042
+ME035,Melanoma,exome,238,7.933333e-06,7.933333,2043
+ME037,Melanoma,exome,304,1.013333e-05,10.13333,2044
+ME041,Melanoma,exome,297,9.9e-06,9.9,2045
+ME043,Melanoma,exome,632,2.106667e-05,21.06667,2046
+ME044,Melanoma,exome,713,2.376667e-05,23.76667,2047
+ME045,Melanoma,genome,605,2.016667e-05,20.16667,2048
+ME048,Melanoma,exome,197,6.566667e-06,6.566667,2049
+ME049,Melanoma,exome,629,2.096667e-05,20.96667,2050
+ME050,Melanoma,exome,443,1.476667e-05,14.76667,2051
+MEL-13447,Melanoma,exome,484,1.613333e-05,16.13333,2052
+MEL-13456,Melanoma,exome,137,4.566667e-06,4.566667,2053
+MEL-13463,Melanoma,exome,228,7.6e-06,7.6,2054
+MEL-13468,Melanoma,exome,32,1.066667e-06,1.066667,2055
+MEL-13473,Melanoma,exome,234,7.8e-06,7.8,2056
+MEL-13531,Melanoma,exome,86,2.866667e-06,2.866667,2057
+MEL-13537,Melanoma,exome,122,4.066667e-06,4.066667,2058
+MEL-13543,Melanoma,exome,48,1.6e-06,1.6,2059
+MEL-13549,Melanoma,exome,138,4.6e-06,4.6,2060
+MEL-13560,Melanoma,exome,57,1.9e-06,1.9,2061
+MEL-13561,Melanoma,exome,309,1.03e-05,10.3,2062
+MEL-13567,Melanoma,exome,396,1.32e-05,13.2,2063
+MEL-13575,Melanoma,exome,495,1.65e-05,16.5,2064
+MEL-13591,Melanoma,exome,144,4.8e-06,4.8,2065
+MEL-13600,Melanoma,exome,393,1.31e-05,13.1,2066
+MEL-JWCI-14,Melanoma,exome,1949,6.496667e-05,64.96667,2067
+MEL-JWCI-27,Melanoma,exome,2240,7.466667e-05,74.66667,2068
+MEL-JWCI-WGS-1,Melanoma,exome,6193,0.0002064333,206.4333,2069
+MEL-JWCI-WGS-11,Melanoma,exome,695,2.316667e-05,23.16667,2070
+MEL-JWCI-WGS-12,Melanoma,exome,3600,0.00012,120.0,2071
+MEL-JWCI-WGS-13,Melanoma,exome,721,2.403333e-05,24.03333,2072
+MEL-JWCI-WGS-15,Melanoma,exome,181,6.033333e-06,6.033333,2073
+MEL-JWCI-WGS-18,Melanoma,exome,356,1.186667e-05,11.86667,2074
+MEL-JWCI-WGS-19,Melanoma,exome,220,7.333333e-06,7.333333,2075
+MEL-JWCI-WGS-2,Melanoma,exome,33,1.1e-06,1.1,2076
+MEL-JWCI-WGS-20,Melanoma,exome,142,4.733333e-06,4.733333,2077
+MEL-JWCI-WGS-21,Melanoma,exome,895,2.983333e-05,29.83333,2078
+MEL-JWCI-WGS-22,Melanoma,exome,1322,4.406667e-05,44.06667,2079
+MEL-JWCI-WGS-23,Melanoma,exome,318,1.06e-05,10.6,2080
+MEL-JWCI-WGS-24,Melanoma,exome,192,6.4e-06,6.4,2081
+MEL-JWCI-WGS-25,Melanoma,exome,2073,6.91e-05,69.1,2082
+MEL-JWCI-WGS-26,Melanoma,exome,110,3.666667e-06,3.666667,2083
+MEL-JWCI-WGS-29,Melanoma,exome,572,1.906667e-05,19.06667,2084
+MEL-JWCI-WGS-3,Melanoma,exome,700,2.333333e-05,23.33333,2085
+MEL-JWCI-WGS-31,Melanoma,exome,280,9.333333e-06,9.333333,2086
+MEL-JWCI-WGS-32,Melanoma,exome,780,2.6e-05,26.0,2087
+MEL-JWCI-WGS-33,Melanoma,exome,399,1.33e-05,13.3,2088
+MEL-JWCI-WGS-34,Melanoma,exome,1197,3.99e-05,39.9,2089
+MEL-JWCI-WGS-35,Melanoma,exome,597,1.99e-05,19.9,2090
+MEL-JWCI-WGS-36,Melanoma,exome,461,1.536667e-05,15.36667,2091
+MEL-JWCI-WGS-37,Melanoma,exome,92,3.066667e-06,3.066667,2092
+MEL-JWCI-WGS-38,Melanoma,exome,422,1.406667e-05,14.06667,2093
+MEL-JWCI-WGS-39,Melanoma,exome,977,3.256667e-05,32.56667,2094
+MEL-JWCI-WGS-4,Melanoma,exome,612,2.04e-05,20.4,2095
+MEL-JWCI-WGS-42,Melanoma,exome,364,1.213333e-05,12.13333,2096
+MEL-JWCI-WGS-43,Melanoma,exome,518,1.726667e-05,17.26667,2097
+MEL-JWCI-WGS-5,Melanoma,exome,492,1.64e-05,16.4,2098
+MEL-JWCI-WGS-6,Melanoma,exome,903,3.01e-05,30.1,2099
+MEL-JWCI-WGS-7,Melanoma,exome,2739,9.13e-05,91.3,2100
+MEL-JWCI-WGS-8,Melanoma,exome,443,1.476667e-05,14.76667,2101
+MEL-Ma-Mel-04,Melanoma,exome,230,7.666667e-06,7.666667,2102
+MEL-Ma-Mel-05,Melanoma,exome,644,2.146667e-05,21.46667,2103
+MEL-Ma-Mel-08a,Melanoma,exome,688,2.293333e-05,22.93333,2104
+MEL-Ma-Mel-102,Melanoma,exome,1824,6.08e-05,60.8,2105
+MEL-Ma-Mel-103b,Melanoma,exome,1526,5.086667e-05,50.86667,2106
+MEL-Ma-Mel-105,Melanoma,exome,678,2.26e-05,22.6,2107
+MEL-Ma-Mel-107,Melanoma,exome,87,2.9e-06,2.9,2108
+MEL-Ma-Mel-108,Melanoma,exome,127,4.233333e-06,4.233333,2109
+MEL-Ma-Mel-114,Melanoma,exome,2864,9.546667e-05,95.46667,2110
+MEL-Ma-Mel-119,Melanoma,exome,1049,3.496667e-05,34.96667,2111
+MEL-Ma-Mel-120,Melanoma,exome,265,8.833333e-06,8.833333,2112
+MEL-Ma-Mel-122,Melanoma,exome,295,9.833333e-06,9.833333,2113
+MEL-Ma-Mel-123,Melanoma,exome,48,1.6e-06,1.6,2114
+MEL-Ma-Mel-15,Melanoma,exome,70,2.333333e-06,2.333333,2115
+MEL-Ma-Mel-16,Melanoma,exome,134,4.466667e-06,4.466667,2116
+MEL-Ma-Mel-19,Melanoma,exome,276,9.2e-06,9.2,2117
+MEL-Ma-Mel-27,Melanoma,exome,76,2.533333e-06,2.533333,2118
+MEL-Ma-Mel-28,Melanoma,exome,90,3e-06,3.0,2119
+MEL-Ma-Mel-35,Melanoma,exome,1211,4.036667e-05,40.36667,2120
+MEL-Ma-Mel-36,Melanoma,exome,558,1.86e-05,18.6,2121
+MEL-Ma-Mel-37,Melanoma,exome,808,2.693333e-05,26.93333,2122
+MEL-Ma-Mel-48,Melanoma,exome,2048,6.826667e-05,68.26667,2123
+MEL-Ma-Mel-53,Melanoma,exome,215,7.166667e-06,7.166667,2124
+MEL-Ma-Mel-54a,Melanoma,exome,303,1.01e-05,10.1,2125
+MEL-Ma-Mel-55,Melanoma,exome,807,2.69e-05,26.9,2126
+MEL-Ma-Mel-59,Melanoma,exome,136,4.533333e-06,4.533333,2127
+MEL-Ma-Mel-62,Melanoma,exome,198,6.6e-06,6.6,2128
+MEL-Ma-Mel-63,Melanoma,exome,564,1.88e-05,18.8,2129
+MEL-Ma-Mel-65,Melanoma,exome,2491,8.303333e-05,83.03333,2130
+MEL-Ma-Mel-67,Melanoma,exome,3003,0.0001001,100.1,2131
+MEL-Ma-Mel-71,Melanoma,exome,47,1.566667e-06,1.566667,2132
+MEL-Ma-Mel-76,Melanoma,exome,117,3.9e-06,3.9,2133
+MEL-Ma-Mel-79,Melanoma,exome,562,1.873333e-05,18.73333,2134
+MEL-Ma-Mel-85,Melanoma,exome,953,3.176667e-05,31.76667,2135
+MEL-Ma-Mel-86,Melanoma,exome,339,1.13e-05,11.3,2136
+MEL-Ma-Mel-91,Melanoma,exome,199,6.633333e-06,6.633333,2137
+MEL-Ma-Mel-92,Melanoma,exome,229,7.633333e-06,7.633333,2138
+MEL-Ma-Mel-94,Melanoma,exome,1052,3.506667e-05,35.06667,2139
+MEL-UKRV-Mel-20,Melanoma,exome,680,2.266667e-05,22.66667,2140
+MEL-UKRV-Mel-24,Melanoma,exome,355,1.183333e-05,11.83333,2141
+MEL-UKRV-Mel-6,Melanoma,exome,387,1.29e-05,12.9,2142
+Mel-BRAFi-03,Melanoma,exome,168,5.6e-06,5.6,2143
+Mel_BRAFi_02_PRE,Melanoma,exome,771,2.57e-05,25.7,2144
+MM-0004,Multiple myeloma,exome,12,4e-07,0.4,2145
+MM-0028,Multiple myeloma,exome,22,7.333333e-07,0.7333333,2146
+MM-0191,Multiple myeloma,genome,71,2.366667e-06,2.366667,2147
+MM-0216,Multiple myeloma,exome,24,8e-07,0.8,2148
+MM-0242,Multiple myeloma,genome,43,1.433333e-06,1.433333,2149
+MM-0244,Multiple myeloma,exome,23,7.666667e-07,0.7666667,2150
+MM-0282,Multiple myeloma,exome,48,1.6e-06,1.6,2151
+MM-0284,Multiple myeloma,exome,14,4.666667e-07,0.4666667,2152
+MM-0286,Multiple myeloma,exome,55,1.833333e-06,1.833333,2153
+MM-0308,Multiple myeloma,exome,57,1.9e-06,1.9,2154
+MM-0309,Multiple myeloma,genome,40,1.333333e-06,1.333333,2155
+MM-0319,Multiple myeloma,genome,42,1.4e-06,1.4,2156
+MM-0322,Multiple myeloma,exome,57,1.9e-06,1.9,2157
+MM-0329,Multiple myeloma,exome,58,1.933333e-06,1.933333,2158
+MM-0332,Multiple myeloma,genome,44,1.466667e-06,1.466667,2159
+MM-0335,Multiple myeloma,genome,76,2.533333e-06,2.533333,2160
+MM-0338,Multiple myeloma,genome,44,1.466667e-06,1.466667,2161
+MM-0339,Multiple myeloma,exome,7,2.333333e-07,0.2333333,2162
+MM-0343,Multiple myeloma,genome,41,1.366667e-06,1.366667,2163
+MM-0344,Multiple myeloma,genome,40,1.333333e-06,1.333333,2164
+MM-0347,Multiple myeloma,exome,32,1.066667e-06,1.066667,2165
+MM-0356,Multiple myeloma,genome,39,1.3e-06,1.3,2166
+MM-0359,Multiple myeloma,exome,28,9.333333e-07,0.9333333,2167
+MM-0375,Multiple myeloma,genome,31,1.033333e-06,1.033333,2168
+MM-0376,Multiple myeloma,genome,37,1.233333e-06,1.233333,2169
+MM-0381,Multiple myeloma,exome,49,1.633333e-06,1.633333,2170
+MM-0383,Multiple myeloma,genome,51,1.7e-06,1.7,2171
+MM-0387,Multiple myeloma,genome,50,1.666667e-06,1.666667,2172
+MM-0389,Multiple myeloma,genome,142,4.733333e-06,4.733333,2173
+MM-0390,Multiple myeloma,genome,48,1.6e-06,1.6,2174
+MM-0392,Multiple myeloma,genome,41,1.366667e-06,1.366667,2175
+MM-0406,Multiple myeloma,genome,25,8.333333e-07,0.8333333,2176
+MM-0408,Multiple myeloma,genome,25,8.333333e-07,0.8333333,2177
+MM-0412,Multiple myeloma,genome,69,2.3e-06,2.3,2178
+MM-0421-FIX,Multiple myeloma,genome,48,1.6e-06,1.6,2179
+MM-0423,Multiple myeloma,exome,15,5e-07,0.5,2180
+MM-0425-FIX,Multiple myeloma,genome,27,9e-07,0.9,2181
+MM-0426,Multiple myeloma,exome,26,8.666667e-07,0.8666667,2182
+MM-0427,Multiple myeloma,exome,22,7.333333e-07,0.7333333,2183
+MM-0435,Multiple myeloma,exome,42,1.4e-06,1.4,2184
+MM-0438,Multiple myeloma,exome,42,1.4e-06,1.4,2185
+MM-0439,Multiple myeloma,exome,42,1.4e-06,1.4,2186
+MM-0447,Multiple myeloma,genome,61,2.033333e-06,2.033333,2187
+MM-0449,Multiple myeloma,exome,67,2.233333e-06,2.233333,2188
+MM-0450,Multiple myeloma,exome,78,2.6e-06,2.6,2189
+MM-0451,Multiple myeloma,exome,33,1.1e-06,1.1,2190
+MM-0458,Multiple myeloma,exome,26,8.666667e-07,0.8666667,2191
+MM-0459,Multiple myeloma,exome,13,4.333333e-07,0.4333333,2192
+MM-0460,Multiple myeloma,exome,59,1.966667e-06,1.966667,2193
+MM-0461,Multiple myeloma,exome,23,7.666667e-07,0.7666667,2194
+MM-0462,Multiple myeloma,exome,34,1.133333e-06,1.133333,2195
+MM-0463,Multiple myeloma,exome,3,1e-07,0.1,2196
+MM-0464,Multiple myeloma,exome,33,1.1e-06,1.1,2197
+MM-0465,Multiple myeloma,exome,57,1.9e-06,1.9,2198
+MM-0466,Multiple myeloma,exome,323,1.076667e-05,10.76667,2199
+MM-0467,Multiple myeloma,exome,49,1.633333e-06,1.633333,2200
+MM-0468,Multiple myeloma,exome,45,1.5e-06,1.5,2201
+MM-0469,Multiple myeloma,exome,41,1.366667e-06,1.366667,2202
+MM-0470,Multiple myeloma,exome,48,1.6e-06,1.6,2203
+MM-0471,Multiple myeloma,exome,71,2.366667e-06,2.366667,2204
+MM-0472,Multiple myeloma,exome,80,2.666667e-06,2.666667,2205
+MM-0473,Multiple myeloma,exome,93,3.1e-06,3.1,2206
+MM-442,Multiple myeloma,exome,46,1.533333e-06,1.533333,2207
+NB-0038,Neuroblastoma,exome,10,3.333333e-07,0.3333333,2208
+NB-0058,Neuroblastoma,exome,18,6e-07,0.6,2209
+NB-0061,Neuroblastoma,exome,10,3.333333e-07,0.3333333,2210
+NB-0072,Neuroblastoma,exome,14,4.666667e-07,0.4666667,2211
+NB-0121,Neuroblastoma,exome,33,1.1e-06,1.1,2212
+NB-0153,Neuroblastoma,exome,2,6.666667e-08,0.06666667,2213
+NB-0192,Neuroblastoma,exome,22,7.333333e-07,0.7333333,2214
+NB-0198,Neuroblastoma,exome,13,4.333333e-07,0.4333333,2215
+NB-0230,Neuroblastoma,exome,47,1.566667e-06,1.566667,2216
+NB-0232,Neuroblastoma,exome,5,1.666667e-07,0.1666667,2217
+NB-0419,Neuroblastoma,exome,29,9.666667e-07,0.9666667,2218
+NB-0433,Neuroblastoma,exome,21,7e-07,0.7,2219
+NB-0445,Neuroblastoma,exome,18,6e-07,0.6,2220
+NB-0462,Neuroblastoma,exome,43,1.433333e-06,1.433333,2221
+NB-0478,Neuroblastoma,exome,23,7.666667e-07,0.7666667,2222
+NB-0495,Neuroblastoma,exome,8,2.666667e-07,0.2666667,2223
+NB-0505,Neuroblastoma,exome,1,3.333333e-08,0.03333333,2224
+NB-0974,Neuroblastoma,exome,10,3.333333e-07,0.3333333,2225
+NB-0982,Neuroblastoma,exome,32,1.066667e-06,1.066667,2226
+NB-0992,Neuroblastoma,exome,17,5.666667e-07,0.5666667,2227
+NB-0997,Neuroblastoma,exome,14,4.666667e-07,0.4666667,2228
+NB-1042,Neuroblastoma,exome,9,3e-07,0.3,2229
+NB-1056,Neuroblastoma,exome,26,8.666667e-07,0.8666667,2230
+NB-1092,Neuroblastoma,exome,16,5.333333e-07,0.5333333,2231
+NB-1100,Neuroblastoma,exome,27,9e-07,0.9,2232
+NB-1110,Neuroblastoma,exome,82,2.733333e-06,2.733333,2233
+NB-1112,Neuroblastoma,exome,1,3.333333e-08,0.03333333,2234
+NB-1155,Neuroblastoma,exome,50,1.666667e-06,1.666667,2235
+NB-1181,Neuroblastoma,exome,7,2.333333e-07,0.2333333,2236
+NB-1194,Neuroblastoma,exome,30,1e-06,1.0,2237
+NB-1199,Neuroblastoma,exome,3,1e-07,0.1,2238
+NB-1204,Neuroblastoma,exome,24,8e-07,0.8,2239
+NB-1243,Neuroblastoma,exome,23,7.666667e-07,0.7666667,2240
+NB-1246,Neuroblastoma,exome,20,6.666667e-07,0.6666667,2241
+NB-1263,Neuroblastoma,exome,24,8e-07,0.8,2242
+NB-1266,Neuroblastoma,exome,21,7e-07,0.7,2243
+NB-1273,Neuroblastoma,exome,13,4.333333e-07,0.4333333,2244
+NB-1369,Neuroblastoma,exome,40,1.333333e-06,1.333333,2245
+NB-1375,Neuroblastoma,exome,10,3.333333e-07,0.3333333,2246
+NB-1480,Neuroblastoma,exome,12,4e-07,0.4,2247
+NB-1488,Neuroblastoma,exome,19,6.333333e-07,0.6333333,2248
+NB-1501,Neuroblastoma,exome,2,6.666667e-08,0.06666667,2249
+NB-1587,Neuroblastoma,exome,20,6.666667e-07,0.6666667,2250
+NB-1599,Neuroblastoma,exome,22,7.333333e-07,0.7333333,2251
+NB-1613,Neuroblastoma,exome,12,4e-07,0.4,2252
+NB-1659,Neuroblastoma,exome,11,3.666667e-07,0.3666667,2253
+NB-1669,Neuroblastoma,exome,23,7.666667e-07,0.7666667,2254
+NB-1744,Neuroblastoma,exome,47,1.566667e-06,1.566667,2255
+NB-1749,Neuroblastoma,exome,1,3.333333e-08,0.03333333,2256
+NB-1838,Neuroblastoma,exome,17,5.666667e-07,0.5666667,2257
+NB-1881,Neuroblastoma,exome,7,2.333333e-07,0.2333333,2258
+NB-1931,Neuroblastoma,exome,20,6.666667e-07,0.6666667,2259
+NB-1942,Neuroblastoma,exome,20,6.666667e-07,0.6666667,2260
+NB-1953,Neuroblastoma,exome,1,3.333333e-08,0.03333333,2261
+NB-1956,Neuroblastoma,exome,33,1.1e-06,1.1,2262
+NB-1972,Neuroblastoma,exome,24,8e-07,0.8,2263
+NB-1977,Neuroblastoma,exome,55,1.833333e-06,1.833333,2264
+NB-1987,Neuroblastoma,exome,1,3.333333e-08,0.03333333,2265
+NB-2003,Neuroblastoma,exome,2,6.666667e-08,0.06666667,2266
+NB-2023,Neuroblastoma,exome,8,2.666667e-07,0.2666667,2267
+NB-2058,Neuroblastoma,exome,12,4e-07,0.4,2268
+NB-2074,Neuroblastoma,exome,222,7.4e-06,7.4,2269
+NB-2116,Neuroblastoma,exome,25,8.333333e-07,0.8333333,2270
+NB-2144,Neuroblastoma,exome,2,6.666667e-08,0.06666667,2271
+NB-3160,Neuroblastoma,exome,27,9e-07,0.9,2272
+NB-3180,Neuroblastoma,exome,22,7.333333e-07,0.7333333,2273
+NB-3186,Neuroblastoma,exome,39,1.3e-06,1.3,2274
+NB-3204,Neuroblastoma,exome,19,6.333333e-07,0.6333333,2275
+NB-3211,Neuroblastoma,exome,53,1.766667e-06,1.766667,2276
+NB-3254,Neuroblastoma,exome,8,2.666667e-07,0.2666667,2277
+NB-3264,Neuroblastoma,exome,21,7e-07,0.7,2278
+NB-3270,Neuroblastoma,exome,22,7.333333e-07,0.7333333,2279
+NB-3355,Neuroblastoma,exome,0,0.0,0.0,2280
+NB-3382,Neuroblastoma,exome,3,1e-07,0.1,2281
+NB-3440,Neuroblastoma,exome,3,1e-07,0.1,2282
+NB-3508,Neuroblastoma,exome,13,4.333333e-07,0.4333333,2283
+NB-3538,Neuroblastoma,exome,7,2.333333e-07,0.2333333,2284
+NB-3671,Neuroblastoma,exome,10,3.333333e-07,0.3333333,2285
+NB-3728,Neuroblastoma,exome,4,1.333333e-07,0.1333333,2286
+NB-3753,Neuroblastoma,exome,4,1.333333e-07,0.1333333,2287
+NB-3944,Neuroblastoma,exome,8,2.666667e-07,0.2666667,2288
+BCM-OV-09-1668,Ovarian,exome,17,5.666667e-07,0.5666667,2289
+BCM-OV-13-0901,Ovarian,exome,186,6.2e-06,6.2,2290
+BCM-OV-23-1107,Ovarian,exome,774,2.58e-05,25.8,2291
+BCM-OV-23-1109,Ovarian,exome,200,6.666667e-06,6.666667,2292
+BCM-OV-24-1546,Ovarian,exome,730,2.433333e-05,24.33333,2293
+BCM-OV-25-1325,Ovarian,exome,239,7.966667e-06,7.966667,2294
+BCM-OV-36-1581,Ovarian,exome,72,2.4e-06,2.4,2295
+BCM-OV-57-1585,Ovarian,exome,72,2.4e-06,2.4,2296
+OV-04-1331,Ovarian,exome,90,3e-06,3.0,2297
+OV-04-1332,Ovarian,exome,30,1e-06,1.0,2298
+OV-04-1336,Ovarian,exome,57,1.9e-06,1.9,2299
+OV-04-1337,Ovarian,exome,80,2.666667e-06,2.666667,2300
+OV-04-1338,Ovarian,exome,135,4.5e-06,4.5,2301
+OV-04-1342,Ovarian,exome,75,2.5e-06,2.5,2302
+OV-04-1343,Ovarian,exome,58,1.933333e-06,1.933333,2303
+OV-04-1346,Ovarian,exome,45,1.5e-06,1.5,2304
+OV-04-1347,Ovarian,exome,113,3.766667e-06,3.766667,2305
+OV-04-1348,Ovarian,exome,37,1.233333e-06,1.233333,2306
+OV-04-1349,Ovarian,exome,37,1.233333e-06,1.233333,2307
+OV-04-1350,Ovarian,exome,36,1.2e-06,1.2,2308
+OV-04-1356,Ovarian,exome,60,2e-06,2.0,2309
+OV-04-1357,Ovarian,exome,62,2.066667e-06,2.066667,2310
+OV-04-1360,Ovarian,exome,41,1.366667e-06,1.366667,2311
+OV-04-1361,Ovarian,exome,62,2.066667e-06,2.066667,2312
+OV-04-1362,Ovarian,exome,66,2.2e-06,2.2,2313
+OV-04-1364,Ovarian,exome,37,1.233333e-06,1.233333,2314
+OV-04-1365,Ovarian,exome,33,1.1e-06,1.1,2315
+OV-04-1367,Ovarian,exome,89,2.966667e-06,2.966667,2316
+OV-04-1371,Ovarian,genome,22,7.333333e-07,0.7333333,2317
+OV-04-1514,Ovarian,exome,29,9.666667e-07,0.9666667,2318
+OV-04-1517,Ovarian,exome,18,6e-07,0.6,2319
+OV-04-1525,Ovarian,exome,48,1.6e-06,1.6,2320
+OV-04-1530,Ovarian,exome,63,2.1e-06,2.1,2321
+OV-04-1542,Ovarian,exome,66,2.2e-06,2.2,2322
+OV-09-0365,Ovarian,exome,54,1.8e-06,1.8,2323
+OV-09-0366,Ovarian,exome,40,1.333333e-06,1.333333,2324
+OV-09-0367,Ovarian,exome,33,1.1e-06,1.1,2325
+OV-09-0369,Ovarian,exome,62,2.066667e-06,2.066667,2326
+OV-09-1659,Ovarian,exome,19,6.333333e-07,0.6333333,2327
+OV-09-1661,Ovarian,exome,43,1.433333e-06,1.433333,2328
+OV-09-1662,Ovarian,exome,34,1.133333e-06,1.133333,2329
+OV-09-1665,Ovarian,exome,96,3.2e-06,3.2,2330
+OV-09-1666,Ovarian,exome,22,7.333333e-07,0.7333333,2331
+OV-09-1669,Ovarian,exome,49,1.633333e-06,1.633333,2332
+OV-09-2043,Ovarian,exome,83,2.766667e-06,2.766667,2333
+OV-09-2044,Ovarian,exome,87,2.9e-06,2.9,2334
+OV-09-2045,Ovarian,exome,35,1.166667e-06,1.166667,2335
+OV-09-2049,Ovarian,exome,120,4e-06,4.0,2336
+OV-09-2050,Ovarian,exome,108,3.6e-06,3.6,2337
+OV-09-2051,Ovarian,exome,97,3.233333e-06,3.233333,2338
+OV-09-2053,Ovarian,exome,50,1.666667e-06,1.666667,2339
+OV-09-2054,Ovarian,exome,28,9.333333e-07,0.9333333,2340
+OV-09-2055,Ovarian,exome,81,2.7e-06,2.7,2341
+OV-09-2056,Ovarian,exome,73,2.433333e-06,2.433333,2342
+OV-10-0926,Ovarian,exome,43,1.433333e-06,1.433333,2343
+OV-10-0927,Ovarian,exome,25,8.333333e-07,0.8333333,2344
+OV-10-0928,Ovarian,exome,40,1.333333e-06,1.333333,2345
+OV-10-0930,Ovarian,exome,149,4.966667e-06,4.966667,2346
+OV-10-0931,Ovarian,exome,32,1.066667e-06,1.066667,2347
+OV-10-0933,Ovarian,exome,40,1.333333e-06,1.333333,2348
+OV-10-0934,Ovarian,exome,24,8e-07,0.8,2349
+OV-10-0935,Ovarian,exome,48,1.6e-06,1.6,2350
+OV-10-0937,Ovarian,exome,45,1.5e-06,1.5,2351
+OV-10-0938,Ovarian,exome,58,1.933333e-06,1.933333,2352
+OV-13-0714,Ovarian,exome,64,2.133333e-06,2.133333,2353
+OV-13-0717,Ovarian,exome,42,1.4e-06,1.4,2354
+OV-13-0720,Ovarian,genome,185,6.166667e-06,6.166667,2355
+OV-13-0723,Ovarian,genome,104,3.466667e-06,3.466667,2356
+OV-13-0724,Ovarian,exome,43,1.433333e-06,1.433333,2357
+OV-13-0725,Ovarian,genome,53,1.766667e-06,1.766667,2358
+OV-13-0726,Ovarian,exome,68,2.266667e-06,2.266667,2359
+OV-13-0727,Ovarian,exome,31,1.033333e-06,1.033333,2360
+OV-13-0730,Ovarian,exome,39,1.3e-06,1.3,2361
+OV-13-0751,Ovarian,genome,42,1.4e-06,1.4,2362
+OV-13-0755,Ovarian,exome,92,3.066667e-06,3.066667,2363
+OV-13-0760,Ovarian,exome,178,5.933333e-06,5.933333,2364
+OV-13-0761,Ovarian,exome,61,2.033333e-06,2.033333,2365
+OV-13-0762,Ovarian,exome,74,2.466667e-06,2.466667,2366
+OV-13-0764,Ovarian,exome,30,1e-06,1.0,2367
+OV-13-0765,Ovarian,exome,24,8e-07,0.8,2368
+OV-13-0766,Ovarian,exome,0,0.0,0.0,2369
+OV-13-0791,Ovarian,exome,75,2.5e-06,2.5,2370
+OV-13-0792,Ovarian,exome,68,2.266667e-06,2.266667,2371
+OV-13-0793,Ovarian,exome,78,2.6e-06,2.6,2372
+OV-13-0794,Ovarian,exome,21,7e-07,0.7,2373
+OV-13-0795,Ovarian,exome,65,2.166667e-06,2.166667,2374
+OV-13-0797,Ovarian,exome,34,1.133333e-06,1.133333,2375
+OV-13-0799,Ovarian,exome,13,4.333333e-07,0.4333333,2376
+OV-13-0800,Ovarian,exome,49,1.633333e-06,1.633333,2377
+OV-13-0803,Ovarian,exome,7,2.333333e-07,0.2333333,2378
+OV-13-0804,Ovarian,exome,35,1.166667e-06,1.166667,2379
+OV-13-0805,Ovarian,exome,24,8e-07,0.8,2380
+OV-13-0807,Ovarian,exome,58,1.933333e-06,1.933333,2381
+OV-13-0883,Ovarian,exome,63,2.1e-06,2.1,2382
+OV-13-0884,Ovarian,exome,90,3e-06,3.0,2383
+OV-13-0885,Ovarian,exome,167,5.566667e-06,5.566667,2384
+OV-13-0886,Ovarian,exome,67,2.233333e-06,2.233333,2385
+OV-13-0887,Ovarian,exome,105,3.5e-06,3.5,2386
+OV-13-0888,Ovarian,exome,164,5.466667e-06,5.466667,2387
+OV-13-0889,Ovarian,exome,29,9.666667e-07,0.9666667,2388
+OV-13-0890,Ovarian,exome,58,1.933333e-06,1.933333,2389
+OV-13-0891,Ovarian,exome,28,9.333333e-07,0.9333333,2390
+OV-13-0893,Ovarian,exome,78,2.6e-06,2.6,2391
+OV-13-0894,Ovarian,exome,56,1.866667e-06,1.866667,2392
+OV-13-0897,Ovarian,exome,49,1.633333e-06,1.633333,2393
+OV-13-0899,Ovarian,exome,43,1.433333e-06,1.433333,2394
+OV-13-0900,Ovarian,exome,107,3.566667e-06,3.566667,2395
+OV-13-0903,Ovarian,exome,61,2.033333e-06,2.033333,2396
+OV-13-0904,Ovarian,exome,112,3.733333e-06,3.733333,2397
+OV-13-0905,Ovarian,exome,63,2.1e-06,2.1,2398
+OV-13-0906,Ovarian,exome,103,3.433333e-06,3.433333,2399
+OV-13-0908,Ovarian,exome,23,7.666667e-07,0.7666667,2400
+OV-13-0910,Ovarian,exome,27,9e-07,0.9,2401
+OV-13-0911,Ovarian,exome,24,8e-07,0.8,2402
+OV-13-0912,Ovarian,exome,33,1.1e-06,1.1,2403
+OV-13-0913,Ovarian,exome,79,2.633333e-06,2.633333,2404
+OV-13-0916,Ovarian,exome,71,2.366667e-06,2.366667,2405
+OV-13-0919,Ovarian,exome,78,2.6e-06,2.6,2406
+OV-13-0920,Ovarian,exome,122,4.066667e-06,4.066667,2407
+OV-13-0921,Ovarian,exome,46,1.533333e-06,1.533333,2408
+OV-13-0923,Ovarian,exome,135,4.5e-06,4.5,2409
+OV-13-0924,Ovarian,exome,64,2.133333e-06,2.133333,2410
+OV-13-1403,Ovarian,exome,51,1.7e-06,1.7,2411
+OV-13-1404,Ovarian,exome,50,1.666667e-06,1.666667,2412
+OV-13-1405,Ovarian,exome,32,1.066667e-06,1.066667,2413
+OV-13-1407,Ovarian,exome,26,8.666667e-07,0.8666667,2414
+OV-13-1408,Ovarian,exome,108,3.6e-06,3.6,2415
+OV-13-1409,Ovarian,exome,56,1.866667e-06,1.866667,2416
+OV-13-1410,Ovarian,exome,63,2.1e-06,2.1,2417
+OV-13-1411,Ovarian,exome,49,1.633333e-06,1.633333,2418
+OV-13-1412,Ovarian,exome,37,1.233333e-06,1.233333,2419
+OV-13-1477,Ovarian,exome,55,1.833333e-06,1.833333,2420
+OV-13-1481,Ovarian,exome,107,3.566667e-06,3.566667,2421
+OV-13-1482,Ovarian,exome,55,1.833333e-06,1.833333,2422
+OV-13-1483,Ovarian,exome,55,1.833333e-06,1.833333,2423
+OV-13-1484,Ovarian,exome,43,1.433333e-06,1.433333,2424
+OV-13-1487,Ovarian,exome,42,1.4e-06,1.4,2425
+OV-13-1488,Ovarian,exome,113,3.766667e-06,3.766667,2426
+OV-13-1489,Ovarian,exome,51,1.7e-06,1.7,2427
+OV-13-1491,Ovarian,exome,43,1.433333e-06,1.433333,2428
+OV-13-1492,Ovarian,exome,39,1.3e-06,1.3,2429
+OV-13-1494,Ovarian,exome,52,1.733333e-06,1.733333,2430
+OV-13-1495,Ovarian,exome,42,1.4e-06,1.4,2431
+OV-13-1496,Ovarian,exome,63,2.1e-06,2.1,2432
+OV-13-1497,Ovarian,exome,132,4.4e-06,4.4,2433
+OV-13-1498,Ovarian,exome,114,3.8e-06,3.8,2434
+OV-13-1499,Ovarian,exome,66,2.2e-06,2.2,2435
+OV-13-1500,Ovarian,exome,51,1.7e-06,1.7,2436
+OV-13-1501,Ovarian,exome,72,2.4e-06,2.4,2437
+OV-13-1504,Ovarian,exome,37,1.233333e-06,1.233333,2438
+OV-13-1505,Ovarian,exome,56,1.866667e-06,1.866667,2439
+OV-13-1506,Ovarian,exome,25,8.333333e-07,0.8333333,2440
+OV-13-1507,Ovarian,exome,86,2.866667e-06,2.866667,2441
+OV-13-1509,Ovarian,exome,84,2.8e-06,2.8,2442
+OV-13-1510,Ovarian,exome,110,3.666667e-06,3.666667,2443
+OV-13-1512,Ovarian,exome,56,1.866667e-06,1.866667,2444
+OV-13-2060,Ovarian,exome,45,1.5e-06,1.5,2445
+OV-20-0987,Ovarian,exome,23,7.666667e-07,0.7666667,2446
+OV-20-0990,Ovarian,exome,81,2.7e-06,2.7,2447
+OV-20-0991,Ovarian,exome,83,2.766667e-06,2.766667,2448
+OV-20-0996,Ovarian,exome,23,7.666667e-07,0.7666667,2449
+OV-23-1021,Ovarian,exome,80,2.666667e-06,2.666667,2450
+OV-23-1022,Ovarian,exome,183,6.1e-06,6.1,2451
+OV-23-1023,Ovarian,exome,38,1.266667e-06,1.266667,2452
+OV-23-1024,Ovarian,exome,42,1.4e-06,1.4,2453
+OV-23-1026,Ovarian,exome,22,7.333333e-07,0.7333333,2454
+OV-23-1027,Ovarian,exome,41,1.366667e-06,1.366667,2455
+OV-23-1028,Ovarian,exome,45,1.5e-06,1.5,2456
+OV-23-1030,Ovarian,exome,41,1.366667e-06,1.366667,2457
+OV-23-1031,Ovarian,exome,104,3.466667e-06,3.466667,2458
+OV-23-1032,Ovarian,exome,95,3.166667e-06,3.166667,2459
+OV-23-1110,Ovarian,exome,109,3.633333e-06,3.633333,2460
+OV-23-1113,Ovarian,exome,45,1.5e-06,1.5,2461
+OV-23-1116,Ovarian,exome,58,1.933333e-06,1.933333,2462
+OV-23-1117,Ovarian,exome,104,3.466667e-06,3.466667,2463
+OV-23-1118,Ovarian,exome,68,2.266667e-06,2.266667,2464
+OV-23-1120,Ovarian,exome,111,3.7e-06,3.7,2465
+OV-23-1121,Ovarian,exome,217,7.233333e-06,7.233333,2466
+OV-23-1122,Ovarian,exome,116,3.866667e-06,3.866667,2467
+OV-23-1123,Ovarian,exome,83,2.766667e-06,2.766667,2468
+OV-23-1124,Ovarian,exome,144,4.8e-06,4.8,2469
+OV-23-2072,Ovarian,exome,55,1.833333e-06,1.833333,2470
+OV-23-2077,Ovarian,exome,73,2.433333e-06,2.433333,2471
+OV-23-2078,Ovarian,exome,102,3.4e-06,3.4,2472
+OV-23-2079,Ovarian,exome,50,1.666667e-06,1.666667,2473
+OV-23-2081,Ovarian,exome,50,1.666667e-06,1.666667,2474
+OV-23-2084,Ovarian,exome,97,3.233333e-06,3.233333,2475
+OV-24-0966,Ovarian,exome,33,1.1e-06,1.1,2476
+OV-24-0968,Ovarian,exome,17,5.666667e-07,0.5666667,2477
+OV-24-0970,Ovarian,exome,27,9e-07,0.9,2478
+OV-24-0975,Ovarian,exome,56,1.866667e-06,1.866667,2479
+OV-24-0979,Ovarian,exome,94,3.133333e-06,3.133333,2480
+OV-24-0980,Ovarian,exome,34,1.133333e-06,1.133333,2481
+OV-24-0982,Ovarian,genome,46,1.533333e-06,1.533333,2482
+OV-24-1103,Ovarian,exome,71,2.366667e-06,2.366667,2483
+OV-24-1104,Ovarian,exome,59,1.966667e-06,1.966667,2484
+OV-24-1105,Ovarian,exome,17,5.666667e-07,0.5666667,2485
+OV-24-1413,Ovarian,exome,35,1.166667e-06,1.166667,2486
+OV-24-1416,Ovarian,exome,15,5e-07,0.5,2487
+OV-24-1417,Ovarian,exome,73,2.433333e-06,2.433333,2488
+OV-24-1418,Ovarian,exome,45,1.5e-06,1.5,2489
+OV-24-1419,Ovarian,exome,38,1.266667e-06,1.266667,2490
+OV-24-1422,Ovarian,exome,122,4.066667e-06,4.066667,2491
+OV-24-1423,Ovarian,exome,65,2.166667e-06,2.166667,2492
+OV-24-1424,Ovarian,exome,52,1.733333e-06,1.733333,2493
+OV-24-1425,Ovarian,exome,37,1.233333e-06,1.233333,2494
+OV-24-1426,Ovarian,exome,37,1.233333e-06,1.233333,2495
+OV-24-1427,Ovarian,exome,55,1.833333e-06,1.833333,2496
+OV-24-1428,Ovarian,exome,16,5.333333e-07,0.5333333,2497
+OV-24-1430,Ovarian,exome,7,2.333333e-07,0.2333333,2498
+OV-24-1431,Ovarian,exome,52,1.733333e-06,1.733333,2499
+OV-24-1434,Ovarian,exome,49,1.633333e-06,1.633333,2500
+OV-24-1435,Ovarian,exome,76,2.533333e-06,2.533333,2501
+OV-24-1436,Ovarian,exome,46,1.533333e-06,1.533333,2502
+OV-24-1463,Ovarian,exome,65,2.166667e-06,2.166667,2503
+OV-24-1464,Ovarian,exome,49,1.633333e-06,1.633333,2504
+OV-24-1466,Ovarian,exome,50,1.666667e-06,1.666667,2505
+OV-24-1467,Ovarian,exome,0,0.0,0.0,2506
+OV-24-1469,Ovarian,exome,145,4.833333e-06,4.833333,2507
+OV-24-1470,Ovarian,exome,79,2.633333e-06,2.633333,2508
+OV-24-1471,Ovarian,exome,27,9e-07,0.9,2509
+OV-24-1474,Ovarian,exome,60,2e-06,2.0,2510
+OV-24-1544,Ovarian,exome,26,8.666667e-07,0.8666667,2511
+OV-24-1545,Ovarian,exome,20,6.666667e-07,0.6666667,2512
+OV-24-1548,Ovarian,exome,33,1.1e-06,1.1,2513
+OV-24-1549,Ovarian,exome,33,1.1e-06,1.1,2514
+OV-24-1551,Ovarian,exome,36,1.2e-06,1.2,2515
+OV-24-1552,Ovarian,exome,37,1.233333e-06,1.233333,2516
+OV-24-1553,Ovarian,exome,42,1.4e-06,1.4,2517
+OV-24-1555,Ovarian,exome,40,1.333333e-06,1.333333,2518
+OV-24-1556,Ovarian,exome,59,1.966667e-06,1.966667,2519
+OV-24-1557,Ovarian,exome,47,1.566667e-06,1.566667,2520
+OV-24-1558,Ovarian,exome,25,8.333333e-07,0.8333333,2521
+OV-24-1560,Ovarian,exome,28,9.333333e-07,0.9333333,2522
+OV-24-1562,Ovarian,exome,29,9.666667e-07,0.9666667,2523
+OV-24-1563,Ovarian,exome,73,2.433333e-06,2.433333,2524
+OV-24-1564,Ovarian,exome,46,1.533333e-06,1.533333,2525
+OV-24-1565,Ovarian,exome,31,1.033333e-06,1.033333,2526
+OV-24-1567,Ovarian,exome,49,1.633333e-06,1.633333,2527
+OV-24-1603,Ovarian,exome,25,8.333333e-07,0.8333333,2528
+OV-24-1604,Ovarian,exome,65,2.166667e-06,2.166667,2529
+OV-24-1614,Ovarian,exome,34,1.133333e-06,1.133333,2530
+OV-24-1616,Ovarian,exome,59,1.966667e-06,1.966667,2531
+OV-24-1920,Ovarian,exome,72,2.4e-06,2.4,2532
+OV-24-1923,Ovarian,exome,36,1.2e-06,1.2,2533
+OV-24-1924,Ovarian,exome,95,3.166667e-06,3.166667,2534
+OV-24-1927,Ovarian,exome,71,2.366667e-06,2.366667,2535
+OV-24-1928,Ovarian,exome,15,5e-07,0.5,2536
+OV-24-2019,Ovarian,exome,38,1.266667e-06,1.266667,2537
+OV-24-2020,Ovarian,exome,92,3.066667e-06,3.066667,2538
+OV-24-2023,Ovarian,exome,30,1e-06,1.0,2539
+OV-24-2024,Ovarian,exome,80,2.666667e-06,2.666667,2540
+OV-24-2027,Ovarian,exome,67,2.233333e-06,2.233333,2541
+OV-24-2029,Ovarian,exome,50,1.666667e-06,1.666667,2542
+OV-24-2030,Ovarian,exome,55,1.833333e-06,1.833333,2543
+OV-24-2033,Ovarian,exome,100,3.333333e-06,3.333333,2544
+OV-24-2035,Ovarian,exome,80,2.666667e-06,2.666667,2545
+OV-24-2036,Ovarian,exome,0,0.0,0.0,2546
+OV-24-2038,Ovarian,exome,11,3.666667e-07,0.3666667,2547
+OV-24-2254,Ovarian,exome,49,1.633333e-06,1.633333,2548
+OV-24-2260,Ovarian,exome,45,1.5e-06,1.5,2549
+OV-24-2261,Ovarian,exome,39,1.3e-06,1.3,2550
+OV-24-2262,Ovarian,exome,74,2.466667e-06,2.466667,2551
+OV-24-2267,Ovarian,exome,113,3.766667e-06,3.766667,2552
+OV-24-2271,Ovarian,exome,30,1e-06,1.0,2553
+OV-24-2280,Ovarian,exome,146,4.866667e-06,4.866667,2554
+OV-24-2281,Ovarian,exome,52,1.733333e-06,1.733333,2555
+OV-24-2288,Ovarian,exome,108,3.6e-06,3.6,2556
+OV-24-2289,Ovarian,exome,144,4.8e-06,4.8,2557
+OV-24-2290,Ovarian,exome,56,1.866667e-06,1.866667,2558
+OV-24-2293,Ovarian,exome,62,2.066667e-06,2.066667,2559
+OV-24-2295,Ovarian,exome,89,2.966667e-06,2.966667,2560
+OV-24-2298,Ovarian,exome,77,2.566667e-06,2.566667,2561
+OV-25-1313,Ovarian,exome,141,4.7e-06,4.7,2562
+OV-25-1314,Ovarian,exome,69,2.3e-06,2.3,2563
+OV-25-1315,Ovarian,exome,46,1.533333e-06,1.533333,2564
+OV-25-1316,Ovarian,exome,17,5.666667e-07,0.5666667,2565
+OV-25-1317,Ovarian,exome,46,1.533333e-06,1.533333,2566
+OV-25-1318,Ovarian,exome,71,2.366667e-06,2.366667,2567
+OV-25-1319,Ovarian,genome,54,1.8e-06,1.8,2568
+OV-25-1320,Ovarian,exome,50,1.666667e-06,1.666667,2569
+OV-25-1321,Ovarian,exome,38,1.266667e-06,1.266667,2570
+OV-25-1322,Ovarian,exome,39,1.3e-06,1.3,2571
+OV-25-1324,Ovarian,exome,40,1.333333e-06,1.333333,2572
+OV-25-1326,Ovarian,exome,140,4.666667e-06,4.666667,2573
+OV-25-1328,Ovarian,exome,13,4.333333e-07,0.4333333,2574
+OV-25-1329,Ovarian,exome,37,1.233333e-06,1.233333,2575
+OV-25-1623,Ovarian,exome,16,5.333333e-07,0.5333333,2576
+OV-25-1625,Ovarian,exome,32,1.066667e-06,1.066667,2577
+OV-25-1626,Ovarian,exome,11,3.666667e-07,0.3666667,2578
+OV-25-1627,Ovarian,exome,31,1.033333e-06,1.033333,2579
+OV-25-1628,Ovarian,exome,23,7.666667e-07,0.7666667,2580
+OV-25-1630,Ovarian,exome,45,1.5e-06,1.5,2581
+OV-25-1631,Ovarian,exome,29,9.666667e-07,0.9666667,2582
+OV-25-1632,Ovarian,exome,55,1.833333e-06,1.833333,2583
+OV-25-1633,Ovarian,exome,18,6e-07,0.6,2584
+OV-25-1634,Ovarian,exome,26,8.666667e-07,0.8666667,2585
+OV-25-1635,Ovarian,exome,20,6.666667e-07,0.6666667,2586
+OV-25-1871,Ovarian,exome,22,7.333333e-07,0.7333333,2587
+OV-25-1877,Ovarian,exome,0,0.0,0.0,2588
+OV-25-1878,Ovarian,exome,43,1.433333e-06,1.433333,2589
+OV-25-2042,Ovarian,exome,76,2.533333e-06,2.533333,2590
+OV-25-2391,Ovarian,exome,56,1.866667e-06,1.866667,2591
+OV-25-2392,Ovarian,exome,104,3.466667e-06,3.466667,2592
+OV-25-2393,Ovarian,exome,54,1.8e-06,1.8,2593
+OV-25-2396,Ovarian,exome,30,1e-06,1.0,2594
+OV-25-2398,Ovarian,exome,50,1.666667e-06,1.666667,2595
+OV-25-2399,Ovarian,exome,45,1.5e-06,1.5,2596
+OV-25-2400,Ovarian,exome,77,2.566667e-06,2.566667,2597
+OV-25-2401,Ovarian,exome,64,2.133333e-06,2.133333,2598
+OV-25-2404,Ovarian,exome,45,1.5e-06,1.5,2599
+OV-25-2408,Ovarian,exome,17,5.666667e-07,0.5666667,2600
+OV-25-2409,Ovarian,exome,27,9e-07,0.9,2601
+OV-29-2427,Ovarian,exome,63,2.1e-06,2.1,2602
+OV-30-1853,Ovarian,exome,44,1.466667e-06,1.466667,2603
+OV-30-1859,Ovarian,exome,0,0.0,0.0,2604
+OV-30-1861,Ovarian,exome,80,2.666667e-06,2.666667,2605
+OV-30-1862,Ovarian,exome,37,1.233333e-06,1.233333,2606
+OV-30-1866,Ovarian,exome,44,1.466667e-06,1.466667,2607
+OV-30-1867,Ovarian,exome,34,1.133333e-06,1.133333,2608
+OV-30-1869,Ovarian,exome,36,1.2e-06,1.2,2609
+OV-30-1880,Ovarian,exome,24,8e-07,0.8,2610
+OV-30-1887,Ovarian,exome,24,8e-07,0.8,2611
+OV-30-1891,Ovarian,exome,65,2.166667e-06,2.166667,2612
+OV-30-1892,Ovarian,exome,0,0.0,0.0,2613
+OV-31-1944,Ovarian,exome,34,1.133333e-06,1.133333,2614
+OV-31-1946,Ovarian,exome,45,1.5e-06,1.5,2615
+OV-31-1950,Ovarian,exome,46,1.533333e-06,1.533333,2616
+OV-31-1951,Ovarian,exome,38,1.266667e-06,1.266667,2617
+OV-31-1953,Ovarian,exome,36,1.2e-06,1.2,2618
+OV-31-1955,Ovarian,exome,48,1.6e-06,1.6,2619
+OV-31-1956,Ovarian,exome,17,5.666667e-07,0.5666667,2620
+OV-31-1959,Ovarian,exome,52,1.733333e-06,1.733333,2621
+OV-36-1568,Ovarian,exome,40,1.333333e-06,1.333333,2622
+OV-36-1569,Ovarian,exome,9,3e-07,0.3,2623
+OV-36-1570,Ovarian,exome,29,9.666667e-07,0.9666667,2624
+OV-36-1571,Ovarian,exome,16,5.333333e-07,0.5333333,2625
+OV-36-1574,Ovarian,exome,17,5.666667e-07,0.5666667,2626
+OV-36-1575,Ovarian,exome,36,1.2e-06,1.2,2627
+OV-36-1576,Ovarian,exome,14,4.666667e-07,0.4666667,2628
+OV-36-1577,Ovarian,exome,77,2.566667e-06,2.566667,2629
+OV-36-1578,Ovarian,exome,57,1.9e-06,1.9,2630
+OV-36-1580,Ovarian,exome,16,5.333333e-07,0.5333333,2631
+OV-57-1582,Ovarian,exome,68,2.266667e-06,2.266667,2632
+OV-57-1583,Ovarian,exome,6,2e-07,0.2,2633
+OV-57-1584,Ovarian,exome,32,1.066667e-06,1.066667,2634
+OV-57-1992,Ovarian,exome,64,2.133333e-06,2.133333,2635
+OV-57-1993,Ovarian,exome,54,1.8e-06,1.8,2636
+OV-57-1994,Ovarian,exome,0,0.0,0.0,2637
+OV-59-2348,Ovarian,exome,90,3e-06,3.0,2638
+OV-59-2349,Ovarian,exome,868,2.893333e-05,28.93333,2639
+OV-59-2350,Ovarian,exome,31,1.033333e-06,1.033333,2640
+OV-59-2351,Ovarian,exome,90,3e-06,3.0,2641
+OV-59-2352,Ovarian,exome,84,2.8e-06,2.8,2642
+OV-59-2354,Ovarian,exome,62,2.066667e-06,2.066667,2643
+OV-59-2355,Ovarian,exome,25,8.333333e-07,0.8333333,2644
+OV-59-2363,Ovarian,exome,82,2.733333e-06,2.733333,2645
+OV-61-1724,Ovarian,exome,0,0.0,0.0,2646
+OV-61-1728,Ovarian,exome,35,1.166667e-06,1.166667,2647
+OV-61-1734,Ovarian,exome,16,5.333333e-07,0.5333333,2648
+OV-61-1736,Ovarian,exome,37,1.233333e-06,1.233333,2649
+OV-61-1743,Ovarian,exome,38,1.266667e-06,1.266667,2650
+OV-61-1917,Ovarian,exome,107,3.566667e-06,3.566667,2651
+OV-61-1918,Ovarian,exome,22,7.333333e-07,0.7333333,2652
+OV-61-1919,Ovarian,exome,38,1.266667e-06,1.266667,2653
+OV-61-1995,Ovarian,exome,21,7e-07,0.7,2654
+OV-61-1998,Ovarian,exome,96,3.2e-06,3.2,2655
+OV-61-2000,Ovarian,exome,44,1.466667e-06,1.466667,2656
+OV-61-2002,Ovarian,exome,42,1.4e-06,1.4,2657
+OV-61-2003,Ovarian,exome,36,1.2e-06,1.2,2658
+OV-61-2008,Ovarian,exome,59,1.966667e-06,1.966667,2659
+OV-61-2009,Ovarian,exome,64,2.133333e-06,2.133333,2660
+OV-61-2012,Ovarian,exome,110,3.666667e-06,3.666667,2661
+OV-61-2016,Ovarian,exome,21,7e-07,0.7,2662
+OV-61-2017,Ovarian,exome,8,2.666667e-07,0.2666667,2663
+OV-61-2018,Ovarian,exome,78,2.6e-06,2.6,2664
+OV-61-2087,Ovarian,exome,75,2.5e-06,2.5,2665
+OV-61-2088,Ovarian,exome,17,5.666667e-07,0.5666667,2666
+OV-61-2092,Ovarian,exome,32,1.066667e-06,1.066667,2667
+OV-61-2094,Ovarian,exome,55,1.833333e-06,1.833333,2668
+OV-61-2095,Ovarian,exome,91,3.033333e-06,3.033333,2669
+OV-61-2096,Ovarian,exome,99,3.3e-06,3.3,2670
+OV-61-2097,Ovarian,exome,51,1.7e-06,1.7,2671
+OV-61-2098,Ovarian,exome,0,0.0,0.0,2672
+OV-61-2101,Ovarian,exome,36,1.2e-06,1.2,2673
+OV-61-2102,Ovarian,exome,59,1.966667e-06,1.966667,2674
+OV-61-2104,Ovarian,exome,52,1.733333e-06,1.733333,2675
+OV-61-2109,Ovarian,exome,58,1.933333e-06,1.933333,2676
+OV-61-2110,Ovarian,exome,43,1.433333e-06,1.433333,2677
+OV-61-2111,Ovarian,exome,43,1.433333e-06,1.433333,2678
+OV-61-2113,Ovarian,exome,77,2.566667e-06,2.566667,2679
+WU-OV-04-1335,Ovarian,exome,22,7.333333e-07,0.7333333,2680
+WU-OV-24-0981,Ovarian,exome,13,4.333333e-07,0.4333333,2681
+WU-OV-25-1323,Ovarian,exome,69,2.3e-06,2.3,2682
+PAAD-FQ-6552,Pancreas,exome,45,1.5e-06,1.5,2683
+PAAD-FQ-6553,Pancreas,exome,58,1.933333e-06,1.933333,2684
+PAAD-FQ-6554,Pancreas,exome,0,0.0,0.0,2685
+PAAD-FQ-6555,Pancreas,exome,2,6.666667e-08,0.06666667,2686
+PAAD-FQ-6558,Pancreas,exome,51,1.7e-06,1.7,2687
+PAAD-FQ-6559,Pancreas,exome,1,3.333333e-08,0.03333333,2688
+PAAD-FZ-5919,Pancreas,exome,18,6e-07,0.6,2689
+PAAD-FZ-5920,Pancreas,exome,32,1.066667e-06,1.066667,2690
+PAAD-FZ-5921,Pancreas,exome,27,9e-07,0.9,2691
+PAAD-FZ-5922,Pancreas,exome,35,1.166667e-06,1.166667,2692
+PAAD-FZ-5923,Pancreas,exome,34,1.133333e-06,1.133333,2693
+PAAD-FZ-5924,Pancreas,exome,39,1.3e-06,1.3,2694
+PAAD-FZ-5926,Pancreas,exome,3,1e-07,0.1,2695
+P00-000450,Prostate,exome,17,5.666667e-07,0.5666667,2696
+P01-28,Prostate,exome,43,1.433333e-06,1.433333,2697
+P02-1562,Prostate,exome,25,8.333333e-07,0.8333333,2698
+P02-2035,Prostate,exome,25,8.333333e-07,0.8333333,2699
+P03-1334,Prostate,exome,24,8e-07,0.8,2700
+P03-1426,Prostate,exome,27,9e-07,0.9,2701
+P03-1906,Prostate,exome,17,5.666667e-07,0.5666667,2702
+P03-2345,Prostate,exome,16,5.333333e-07,0.5333333,2703
+P03-2620,Prostate,exome,15,5e-07,0.5,2704
+P03-3391,Prostate,exome,7,2.333333e-07,0.2333333,2705
+P03-595,Prostate,exome,16,5.333333e-07,0.5333333,2706
+P03-871,Prostate,exome,16,5.333333e-07,0.5333333,2707
+P04-1084,Prostate,exome,34,1.133333e-06,1.133333,2708
+P04-1243,Prostate,exome,41,1.366667e-06,1.366667,2709
+P04-1421,Prostate,exome,31,1.033333e-06,1.033333,2710
+P04-1790,Prostate,exome,19,6.333333e-07,0.6333333,2711
+P04-2599,Prostate,exome,33,1.1e-06,1.1,2712
+P04-2641,Prostate,exome,19,6.333333e-07,0.6333333,2713
+P04-2740,Prostate,exome,26,8.666667e-07,0.8666667,2714
+P04-47,Prostate,exome,11,3.666667e-07,0.3666667,2715
+P04-594,Prostate,exome,32,1.066667e-06,1.066667,2716
+P05-2212,Prostate,exome,32,1.066667e-06,1.066667,2717
+P05-2594,Prostate,exome,9,3e-07,0.3,2718
+P05-3436,Prostate,exome,19,6.333333e-07,0.6333333,2719
+P05-3829,Prostate,exome,0,0.0,0.0,2720
+P05-3852,Prostate,exome,15,5e-07,0.5,2721
+P05-3859,Prostate,exome,25,8.333333e-07,0.8333333,2722
+P05-620,Prostate,exome,40,1.333333e-06,1.333333,2723
+P06-1125,Prostate,exome,18,6e-07,0.6,2724
+P06-1696,Prostate,exome,0,0.0,0.0,2725
+P06-2325,Prostate,exome,1,3.333333e-08,0.03333333,2726
+P06-3676,Prostate,exome,3,1e-07,0.1,2727
+P06-3939,Prostate,exome,18,6e-07,0.6,2728
+P06-4428,Prostate,exome,21,7e-07,0.7,2729
+P07-144,Prostate,exome,25,8.333333e-07,0.8333333,2730
+P07-360,Prostate,exome,18,6e-07,0.6,2731
+P07-5036,Prostate,exome,10,3.333333e-07,0.3333333,2732
+P07-684,Prostate,exome,31,1.033333e-06,1.033333,2733
+P07-718,Prostate,exome,9,3e-07,0.3,2734
+P07-837,Prostate,exome,25,8.333333e-07,0.8333333,2735
+P08-2516,Prostate,exome,14,4.666667e-07,0.4666667,2736
+P08-590,Prostate,exome,10,3.333333e-07,0.3333333,2737
+P09-120,Prostate,exome,1,3.333333e-08,0.03333333,2738
+P09-1372,Prostate,exome,9,3e-07,0.3,2739
+P09-1580,Prostate,exome,30,1e-06,1.0,2740
+P09-2497,Prostate,exome,14,4.666667e-07,0.4666667,2741
+P09-3315,Prostate,exome,9,3e-07,0.3,2742
+P09-3742,Prostate,exome,24,8e-07,0.8,2743
+P09-3779,Prostate,exome,25,8.333333e-07,0.8333333,2744
+P09-3800,Prostate,exome,10,3.333333e-07,0.3333333,2745
+P09-5447,Prostate,exome,26,8.666667e-07,0.8666667,2746
+P09-649,Prostate,exome,8,2.666667e-07,0.2666667,2747
+PR-00-1165,Prostate,exome,301,1.003333e-05,10.03333,2748
+PR-00-160,Prostate,exome,20,6.666667e-07,0.6666667,2749
+PR-00-1823,Prostate,exome,22,7.333333e-07,0.7333333,2750
+PR-0099,Prostate,exome,19,6.333333e-07,0.6333333,2751
+PR-01-1934,Prostate,exome,27,9e-07,0.9,2752
+PR-01-2382,Prostate,exome,18,6e-07,0.6,2753
+PR-01-2492,Prostate,exome,33,1.1e-06,1.1,2754
+PR-01-2554,Prostate,exome,20,6.666667e-07,0.6666667,2755
+PR-02-1082,Prostate,exome,6,2e-07,0.2,2756
+PR-02-1431,Prostate,genome,16,5.333333e-07,0.5333333,2757
+PR-02-169,Prostate,exome,1,3.333333e-08,0.03333333,2758
+PR-02-1736,Prostate,exome,19,6.333333e-07,0.6333333,2759
+PR-02-1899,Prostate,exome,24,8e-07,0.8,2760
+PR-02-2072,Prostate,exome,20,6.666667e-07,0.6666667,2761
+PR-02-2480,Prostate,exome,3,1e-07,0.1,2762
+PR-02-254,Prostate,exome,30,1e-06,1.0,2763
+PR-02-593,Prostate,exome,25,8.333333e-07,0.8333333,2764
+PR-03-022,Prostate,exome,29,9.666667e-07,0.9666667,2765
+PR-03-1026,Prostate,exome,13,4.333333e-07,0.4333333,2766
+PR-03-3125,Prostate,genome,41,1.366667e-06,1.366667,2767
+PR-03-728,Prostate,genome,5,1.666667e-07,0.1666667,2768
+PR-03-870,Prostate,exome,11,3.666667e-07,0.3666667,2769
+PR-04-1367,Prostate,exome,26,8.666667e-07,0.8666667,2770
+PR-04-194,Prostate,exome,15,5e-07,0.5,2771
+PR-04-3113,Prostate,exome,15,5e-07,0.5,2772
+PR-04-3222,Prostate,exome,26,8.666667e-07,0.8666667,2773
+PR-04-3347,Prostate,exome,18,6e-07,0.6,2774
+PR-04-639,Prostate,exome,21,7e-07,0.7,2775
+PR-04-903,Prostate,exome,30,1e-06,1.0,2776
+PR-0415,Prostate,exome,43,1.433333e-06,1.433333,2777
+PR-0427,Prostate,exome,13,4.333333e-07,0.4333333,2778
+PR-05-3440,Prostate,exome,13,4.333333e-07,0.4333333,2779
+PR-05-3595,Prostate,exome,31,1.033333e-06,1.033333,2780
+PR-05-839,Prostate,exome,20,6.666667e-07,0.6666667,2781
+PR-0581,Prostate,genome,31,1.033333e-06,1.033333,2782
+PR-06-1651,Prostate,exome,25,8.333333e-07,0.8333333,2783
+PR-06-1749,Prostate,exome,27,9e-07,0.9,2784
+PR-06-1999,Prostate,exome,15,5e-07,0.5,2785
+PR-07-3258,Prostate,genome,12,4e-07,0.4,2786
+PR-07-4610,Prostate,genome,34,1.133333e-06,1.133333,2787
+PR-07-4814,Prostate,genome,15,5e-07,0.5,2788
+PR-08-2153,Prostate,genome,16,5.333333e-07,0.5333333,2789
+PR-08-2455,Prostate,genome,27,9e-07,0.9,2790
+PR-08-4154,Prostate,genome,36,1.2e-06,1.2,2791
+PR-08-556,Prostate,genome,37,1.233333e-06,1.233333,2792
+PR-08-784,Prostate,genome,26,8.666667e-07,0.8666667,2793
+PR-09-146,Prostate,genome,18,6e-07,0.6,2794
+PR-09-2517,Prostate,exome,26,8.666667e-07,0.8666667,2795
+PR-09-2744,Prostate,exome,19,6.333333e-07,0.6333333,2796
+PR-09-2767,Prostate,exome,29,9.666667e-07,0.9666667,2797
+PR-09-3421,Prostate,exome,36,1.2e-06,1.2,2798
+PR-09-3566,Prostate,exome,31,1.033333e-06,1.033333,2799
+PR-09-3687,Prostate,exome,33,1.1e-06,1.1,2800
+PR-09-3870,Prostate,exome,0,0.0,0.0,2801
+PR-09-3983,Prostate,genome,25,8.333333e-07,0.8333333,2802
+PR-09-5094,Prostate,exome,24,8e-07,0.8,2803
+PR-09-5245,Prostate,exome,21,7e-07,0.7,2804
+PR-09-5446,Prostate,exome,13,4.333333e-07,0.4333333,2805
+PR-09-5630,Prostate,exome,16,5.333333e-07,0.5333333,2806
+PR-09-5700,Prostate,exome,29,9.666667e-07,0.9666667,2807
+PR-09-5702,Prostate,exome,27,9e-07,0.9,2808
+PR-09-5797,Prostate,exome,3,1e-07,0.1,2809
+PR-09-6004,Prostate,exome,0,0.0,0.0,2810
+PR-09-601,Prostate,genome,25,8.333333e-07,0.8333333,2811
+PR-10-1431,Prostate,exome,0,0.0,0.0,2812
+PR-1024,Prostate,exome,35,1.166667e-06,1.166667,2813
+PR-1043,Prostate,exome,11,3.666667e-07,0.3666667,2814
+PR-1701,Prostate,genome,35,1.166667e-06,1.166667,2815
+PR-18188,Prostate,exome,76,2.533333e-06,2.533333,2816
+PR-18248,Prostate,exome,156,5.2e-06,5.2,2817
+PR-2661,Prostate,exome,1,3.333333e-08,0.03333333,2818
+PR-2682,Prostate,exome,25,8.333333e-07,0.8333333,2819
+PR-2740,Prostate,exome,13,4.333333e-07,0.4333333,2820
+PR-2761,Prostate,exome,24,8e-07,0.8,2821
+PR-2762,Prostate,exome,28,9.333333e-07,0.9333333,2822
+PR-2832,Prostate,genome,16,5.333333e-07,0.5333333,2823
+PR-2858,Prostate,exome,11,3.666667e-07,0.3666667,2824
+PR-2872,Prostate,exome,10,3.333333e-07,0.3333333,2825
+PR-2915,Prostate,exome,29,9.666667e-07,0.9666667,2826
+PR-2916,Prostate,exome,9,3e-07,0.3,2827
+PR-3023,Prostate,exome,11,3.666667e-07,0.3666667,2828
+PR-3026,Prostate,exome,38,1.266667e-06,1.266667,2829
+PR-3027,Prostate,genome,55,1.833333e-06,1.833333,2830
+PR-3034,Prostate,exome,1,3.333333e-08,0.03333333,2831
+PR-3035,Prostate,exome,25,8.333333e-07,0.8333333,2832
+PR-3036,Prostate,exome,14,4.666667e-07,0.4666667,2833
+PR-3043,Prostate,genome,17,5.666667e-07,0.5666667,2834
+PR-3048,Prostate,exome,3,1e-07,0.1,2835
+PR-3051,Prostate,exome,22,7.333333e-07,0.7333333,2836
+PR-3127,Prostate,exome,16,5.333333e-07,0.5333333,2837
+PR-4240,Prostate,exome,122,4.066667e-06,4.066667,2838
+PR-7520,Prostate,exome,129,4.3e-06,4.3,2839
+PR-P508,Prostate,genome,24,8e-07,0.8,2840
+PR-P559,Prostate,genome,43,1.433333e-06,1.433333,2841
+PRAD-CH-5737,Prostate,exome,43,1.433333e-06,1.433333,2842
+PRAD-CH-5738,Prostate,exome,8,2.666667e-07,0.2666667,2843
+PRAD-CH-5739,Prostate,exome,40,1.333333e-06,1.333333,2844
+PRAD-CH-5740,Prostate,exome,14,4.666667e-07,0.4666667,2845
+PRAD-CH-5741,Prostate,exome,19,6.333333e-07,0.6333333,2846
+PRAD-CH-5744,Prostate,exome,27,9e-07,0.9,2847
+PRAD-CH-5745,Prostate,exome,20,6.666667e-07,0.6666667,2848
+PRAD-CH-5746,Prostate,exome,9,3e-07,0.3,2849
+PRAD-CH-5748,Prostate,exome,19,6.333333e-07,0.6333333,2850
+PRAD-CH-5750,Prostate,exome,31,1.033333e-06,1.033333,2851
+PRAD-CH-5751,Prostate,exome,26,8.666667e-07,0.8666667,2852
+PRAD-CH-5752,Prostate,exome,24,8e-07,0.8,2853
+PRAD-CH-5753,Prostate,exome,41,1.366667e-06,1.366667,2854
+PRAD-CH-5754,Prostate,exome,84,2.8e-06,2.8,2855
+PRAD-CH-5761,Prostate,exome,52,1.733333e-06,1.733333,2856
+PRAD-CH-5762,Prostate,exome,49,1.633333e-06,1.633333,2857
+PRAD-CH-5763,Prostate,exome,4,1.333333e-07,0.1333333,2858
+PRAD-CH-5764,Prostate,exome,18,6e-07,0.6,2859
+PRAD-CH-5765,Prostate,exome,34,1.133333e-06,1.133333,2860
+PRAD-CH-5766,Prostate,exome,26,8.666667e-07,0.8666667,2861
+PRAD-CH-5767,Prostate,exome,31,1.033333e-06,1.033333,2862
+PRAD-CH-5768,Prostate,exome,38,1.266667e-06,1.266667,2863
+PRAD-CH-5769,Prostate,exome,37,1.233333e-06,1.233333,2864
+PRAD-CH-5771,Prostate,exome,21,7e-07,0.7,2865
+PRAD-CH-5772,Prostate,exome,27,9e-07,0.9,2866
+PRAD-CH-5788,Prostate,exome,35,1.166667e-06,1.166667,2867
+PRAD-CH-5789,Prostate,exome,6,2e-07,0.2,2868
+PRAD-CH-5790,Prostate,exome,9,3e-07,0.3,2869
+PRAD-CH-5791,Prostate,exome,38,1.266667e-06,1.266667,2870
+PRAD-CH-5792,Prostate,exome,26,8.666667e-07,0.8666667,2871
+PRAD-CH-5794,Prostate,exome,29,9.666667e-07,0.9666667,2872
+PRAD-EJ-5494,Prostate,exome,11,3.666667e-07,0.3666667,2873
+PRAD-EJ-5495,Prostate,exome,64,2.133333e-06,2.133333,2874
+PRAD-EJ-5496,Prostate,exome,33,1.1e-06,1.1,2875
+PRAD-EJ-5497,Prostate,exome,12,4e-07,0.4,2876
+PRAD-EJ-5498,Prostate,exome,32,1.066667e-06,1.066667,2877
+PRAD-EJ-5499,Prostate,exome,33,1.1e-06,1.1,2878
+PRAD-EJ-5501,Prostate,exome,18,6e-07,0.6,2879
+PRAD-EJ-5502,Prostate,exome,1,3.333333e-08,0.03333333,2880
+PRAD-EJ-5503,Prostate,exome,0,0.0,0.0,2881
+PRAD-EJ-5504,Prostate,exome,40,1.333333e-06,1.333333,2882
+PRAD-EJ-5505,Prostate,exome,32,1.066667e-06,1.066667,2883
+PRAD-EJ-5506,Prostate,exome,2,6.666667e-08,0.06666667,2884
+PRAD-EJ-5507,Prostate,exome,32,1.066667e-06,1.066667,2885
+PRAD-EJ-5508,Prostate,exome,18,6e-07,0.6,2886
+PRAD-EJ-5509,Prostate,exome,17,5.666667e-07,0.5666667,2887
+PRAD-EJ-5510,Prostate,exome,23,7.666667e-07,0.7666667,2888
+PRAD-EJ-5511,Prostate,exome,37,1.233333e-06,1.233333,2889
+PRAD-EJ-5512,Prostate,exome,11,3.666667e-07,0.3666667,2890
+PRAD-EJ-5514,Prostate,exome,28,9.333333e-07,0.9333333,2891
+PRAD-EJ-5515,Prostate,exome,5,1.666667e-07,0.1666667,2892
+PRAD-EJ-5516,Prostate,exome,14,4.666667e-07,0.4666667,2893
+PRAD-EJ-5517,Prostate,exome,20,6.666667e-07,0.6666667,2894
+PRAD-EJ-5518,Prostate,exome,30,1e-06,1.0,2895
+PRAD-EJ-5519,Prostate,exome,69,2.3e-06,2.3,2896
+PRAD-EJ-5521,Prostate,exome,27,9e-07,0.9,2897
+PRAD-EJ-5522,Prostate,exome,25,8.333333e-07,0.8333333,2898
+PRAD-EJ-5524,Prostate,exome,24,8e-07,0.8,2899
+PRAD-EJ-5525,Prostate,exome,57,1.9e-06,1.9,2900
+PRAD-EJ-5526,Prostate,exome,25,8.333333e-07,0.8333333,2901
+PRAD-EJ-5527,Prostate,exome,21,7e-07,0.7,2902
+PRAD-EJ-5530,Prostate,exome,22,7.333333e-07,0.7333333,2903
+PRAD-EJ-5531,Prostate,exome,16,5.333333e-07,0.5333333,2904
+PRAD-EJ-5532,Prostate,exome,23,7.666667e-07,0.7666667,2905
+PRAD-EJ-5542,Prostate,exome,18,6e-07,0.6,2906
+PRAD-G9-6332-DN,Prostate,exome,25,8.333333e-07,0.8333333,2907
+PRAD-G9-6336,Prostate,exome,13,4.333333e-07,0.4333333,2908
+PRAD-G9-6348-DN,Prostate,exome,33,1.1e-06,1.1,2909
+PRAD-G9-6356-DN,Prostate,exome,10,3.333333e-07,0.3333333,2910
+PRAD-G9-6362,Prostate,exome,32,1.066667e-06,1.066667,2911
+PRAD-G9-6363-DN,Prostate,exome,4,1.333333e-07,0.1333333,2912
+PRAD-G9-6364-DN,Prostate,exome,14,4.666667e-07,0.4666667,2913
+PRAD-G9-6365-DN,Prostate,exome,14,4.666667e-07,0.4666667,2914
+PRAD-G9-6370,Prostate,exome,1,3.333333e-08,0.03333333,2915
+PRAD-G9-6371,Prostate,exome,15,5e-07,0.5,2916
+PRAD-G9-6373-DN,Prostate,exome,24,8e-07,0.8,2917
+PRAD-G9-6378,Prostate,exome,24,8e-07,0.8,2918
+PRAD-G9-6384-DN,Prostate,exome,22,7.333333e-07,0.7333333,2919
+PRAD-G9-6385-DN,Prostate,exome,5,1.666667e-07,0.1666667,2920
+PRAD-G9-6494-DN,Prostate,exome,25,8.333333e-07,0.8333333,2921
+PRAD-G9-6496-DN,Prostate,exome,35,1.166667e-06,1.166667,2922
+Rhabdoid-07-221,Rhabdoid tumor,exome,1,3.333333e-08,0.03333333,2923
+Rhabdoid-07-295,Rhabdoid tumor,exome,4,1.333333e-07,0.1333333,2924
+Rhabdoid-08-172,Rhabdoid tumor,exome,0,0.0,0.0,2925
+Rhabdoid-08-230,Rhabdoid tumor,exome,4,1.333333e-07,0.1333333,2926
+Rhabdoid-08-237,Rhabdoid tumor,exome,7,2.333333e-07,0.2333333,2927
+Rhabdoid-08-262A,Rhabdoid tumor,exome,3,1e-07,0.1,2928
+Rhabdoid-09-044,Rhabdoid tumor,exome,37,1.233333e-06,1.233333,2929
+Rhabdoid-09-046A,Rhabdoid tumor,exome,30,1e-06,1.0,2930
+Rhabdoid-09-130,Rhabdoid tumor,exome,6,2e-07,0.2,2931
+Rhabdoid-09-131,Rhabdoid tumor,exome,4,1.333333e-07,0.1333333,2932
+Rhabdoid-09-236,Rhabdoid tumor,exome,8,2.666667e-07,0.2666667,2933
+Rhabdoid-10-012,Rhabdoid tumor,exome,4,1.333333e-07,0.1333333,2934
+Rhabdoid-10-016,Rhabdoid tumor,exome,0,0.0,0.0,2935
+Rhabdoid-10-155,Rhabdoid tumor,exome,5,1.666667e-07,0.1666667,2936
+Rhabdoid-10-162,Rhabdoid tumor,exome,8,2.666667e-07,0.2666667,2937
+Rhabdoid-10-201,Rhabdoid tumor,exome,4,1.333333e-07,0.1333333,2938
+Rhabdoid-10-213,Rhabdoid tumor,exome,2,6.666667e-08,0.06666667,2939
+Rhabdoid-10-255,Rhabdoid tumor,exome,2,6.666667e-08,0.06666667,2940
+Rhabdoid-10-305B,Rhabdoid tumor,exome,11,3.666667e-07,0.3666667,2941
+Rhabdoid-10-330,Rhabdoid tumor,exome,5,1.666667e-07,0.1666667,2942
+Rhabdoid-10-355,Rhabdoid tumor,exome,6,2e-07,0.2,2943
+Rhabdoid-10-407,Rhabdoid tumor,exome,5,1.666667e-07,0.1666667,2944
+STAD-BR-4183,Stomach,exome,57,1.9e-06,1.9,2945
+STAD-BR-4184,Stomach,exome,2856,9.52e-05,95.2,2946
+STAD-BR-4186,Stomach,exome,85,2.833333e-06,2.833333,2947
+STAD-BR-4187,Stomach,exome,14,4.666667e-07,0.4666667,2948
+STAD-BR-4188,Stomach,exome,87,2.9e-06,2.9,2949
+STAD-BR-4190,Stomach,exome,1142,3.806667e-05,38.06667,2950
+STAD-BR-4191,Stomach,exome,215,7.166667e-06,7.166667,2951
+STAD-BR-4194,Stomach,exome,108,3.6e-06,3.6,2952
+STAD-BR-4195,Stomach,exome,83,2.766667e-06,2.766667,2953
+STAD-BR-4197,Stomach,exome,91,3.033333e-06,3.033333,2954
+STAD-BR-4199,Stomach,exome,66,2.2e-06,2.2,2955
+STAD-BR-4200,Stomach,exome,2088,6.96e-05,69.6,2956
+STAD-BR-4201,Stomach,exome,1261,4.203333e-05,42.03333,2957
+STAD-BR-4205,Stomach,exome,1319,4.396667e-05,43.96667,2958
+STAD-BR-4253,Stomach,exome,80,2.666667e-06,2.666667,2959
+STAD-BR-4255,Stomach,exome,50,1.666667e-06,1.666667,2960
+STAD-BR-4256,Stomach,exome,911,3.036667e-05,30.36667,2961
+STAD-BR-4257,Stomach,exome,1093,3.643333e-05,36.43333,2962
+STAD-BR-4259,Stomach,exome,72,2.4e-06,2.4,2963
+STAD-BR-4261,Stomach,exome,1512,5.04e-05,50.4,2964
+STAD-BR-4263,Stomach,exome,161,5.366667e-06,5.366667,2965
+STAD-BR-4264,Stomach,exome,130,4.333333e-06,4.333333,2966
+STAD-BR-4265,Stomach,exome,104,3.466667e-06,3.466667,2967
+STAD-BR-4267,Stomach,exome,92,3.066667e-06,3.066667,2968
+STAD-BR-4271,Stomach,exome,93,3.1e-06,3.1,2969
+STAD-BR-4273,Stomach,exome,140,4.666667e-06,4.666667,2970
+STAD-BR-4276,Stomach,exome,93,3.1e-06,3.1,2971
+STAD-BR-4277,Stomach,exome,88,2.933333e-06,2.933333,2972
+STAD-BR-4278,Stomach,exome,82,2.733333e-06,2.733333,2973
+STAD-BR-4279,Stomach,exome,57,1.9e-06,1.9,2974
+STAD-BR-4280,Stomach,exome,647,2.156667e-05,21.56667,2975
+STAD-BR-4281,Stomach,exome,173,5.766667e-06,5.766667,2976
+STAD-BR-4283,Stomach,exome,73,2.433333e-06,2.433333,2977
+STAD-BR-4284,Stomach,exome,197,6.566667e-06,6.566667,2978
+STAD-BR-4286,Stomach,exome,76,2.533333e-06,2.533333,2979
+STAD-BR-4291,Stomach,exome,26,8.666667e-07,0.8666667,2980
+STAD-BR-4292,Stomach,exome,1282,4.273333e-05,42.73333,2981
+STAD-BR-4294,Stomach,exome,26,8.666667e-07,0.8666667,2982
+STAD-BR-4298,Stomach,exome,3598,0.0001199333,119.9333,2983
+STAD-BR-4357,Stomach,exome,212,7.066667e-06,7.066667,2984
+STAD-BR-4361,Stomach,exome,2173,7.243333e-05,72.43333,2985
+STAD-BR-4362,Stomach,exome,1330,4.433333e-05,44.33333,2986
+STAD-BR-4363,Stomach,exome,508,1.693333e-05,16.93333,2987
+STAD-BR-4366,Stomach,exome,137,4.566667e-06,4.566667,2988
+STAD-BR-4367,Stomach,exome,129,4.3e-06,4.3,2989
+STAD-BR-4368,Stomach,exome,1202,4.006667e-05,40.06667,2990
+STAD-BR-4369,Stomach,exome,169,5.633333e-06,5.633333,2991
+STAD-BR-4370,Stomach,exome,1057,3.523333e-05,35.23333,2992
+STAD-BR-4371,Stomach,exome,166,5.533333e-06,5.533333,2993
+STAD-BR-4375,Stomach,exome,76,2.533333e-06,2.533333,2994
+STAD-BR-4376,Stomach,exome,188,6.266667e-06,6.266667,2995
+STAD-CG-4300,Stomach,exome,75,2.5e-06,2.5,2996
+STAD-CG-4301,Stomach,exome,54,1.8e-06,1.8,2997
+STAD-CG-4304,Stomach,exome,75,2.5e-06,2.5,2998
+STAD-CG-4305,Stomach,exome,1157,3.856667e-05,38.56667,2999
+STAD-CG-4306,Stomach,exome,1053,3.51e-05,35.1,3000
+STAD-CG-4436,Stomach,exome,124,4.133333e-06,4.133333,3001
+STAD-CG-4437,Stomach,exome,499,1.663333e-05,16.63333,3002
+STAD-CG-4438,Stomach,exome,135,4.5e-06,4.5,3003
+STAD-CG-4440,Stomach,exome,128,4.266667e-06,4.266667,3004
+STAD-CG-4441,Stomach,exome,116,3.866667e-06,3.866667,3005
+STAD-CG-4442,Stomach,exome,1276,4.253333e-05,42.53333,3006
+STAD-CG-4443,Stomach,exome,96,3.2e-06,3.2,3007
+STAD-CG-4444,Stomach,exome,157,5.233333e-06,5.233333,3008
+STAD-CG-4449,Stomach,exome,88,2.933333e-06,2.933333,3009
+STAD-CG-4455,Stomach,exome,41,1.366667e-06,1.366667,3010
+STAD-CG-4460,Stomach,exome,1988,6.626667e-05,66.26667,3011
+STAD-CG-4462,Stomach,exome,39,1.3e-06,1.3,3012
+STAD-CG-4465,Stomach,exome,563,1.876667e-05,18.76667,3013
+STAD-CG-4466,Stomach,exome,203,6.766667e-06,6.766667,3014
+STAD-CG-4469,Stomach,exome,330,1.1e-05,11.0,3015
+STAD-CG-4472,Stomach,exome,194,6.466667e-06,6.466667,3016
+STAD-CG-4474,Stomach,exome,79,2.633333e-06,2.633333,3017
+STAD-CG-4475,Stomach,exome,51,1.7e-06,1.7,3018
+STAD-CG-4476,Stomach,exome,91,3.033333e-06,3.033333,3019
+STAD-CG-4477,Stomach,exome,50,1.666667e-06,1.666667,3020
+STAD-CG-5716,Stomach,exome,3,1e-07,0.1,3021
+STAD-D7-6518,Stomach,exome,50,1.666667e-06,1.666667,3022
+STAD-D7-6519,Stomach,exome,54,1.8e-06,1.8,3023
+STAD-D7-6520,Stomach,exome,67,2.233333e-06,2.233333,3024
+STAD-D7-6521,Stomach,exome,60,2e-06,2.0,3025
+STAD-D7-6522,Stomach,exome,9,3e-07,0.3,3026
+STAD-D7-6524,Stomach,exome,90,3e-06,3.0,3027
+STAD-D7-6525,Stomach,exome,171,5.7e-06,5.7,3028
+STAD-D7-6526,Stomach,exome,209,6.966667e-06,6.966667,3029
+STAD-D7-6527,Stomach,exome,214,7.133333e-06,7.133333,3030
+STAD-D7-6528,Stomach,exome,289,9.633333e-06,9.633333,3031
+STAD-F1-6177,Stomach,exome,1224,4.08e-05,40.8,3032
+THCA-BJ-A0YZ,Thyroid,exome,18,6e-07,0.6,3033
+THCA-BJ-A0Z0,Thyroid,exome,23,7.666667e-07,0.7666667,3034
+THCA-BJ-A0Z2,Thyroid,exome,14,4.666667e-07,0.4666667,3035
+THCA-BJ-A0Z5,Thyroid,exome,13,4.333333e-07,0.4333333,3036
+THCA-BJ-A0Z9,Thyroid,exome,15,5e-07,0.5,3037
+THCA-BJ-A0ZA,Thyroid,exome,7,2.333333e-07,0.2333333,3038
+THCA-BJ-A0ZB,Thyroid,exome,25,8.333333e-07,0.8333333,3039
+THCA-BJ-A0ZE,Thyroid,exome,11,3.666667e-07,0.3666667,3040
+THCA-BJ-A0ZF,Thyroid,exome,15,5e-07,0.5,3041
+THCA-BJ-A0ZG,Thyroid,exome,3,1e-07,0.1,3042
+THCA-BJ-A0ZH,Thyroid,exome,8,2.666667e-07,0.2666667,3043
+THCA-BJ-A0ZJ,Thyroid,exome,1,3.333333e-08,0.03333333,3044
+THCA-BJ-A28R-DN,Thyroid,exome,4,1.333333e-07,0.1333333,3045
+THCA-BJ-A28Z,Thyroid,exome,24,8e-07,0.8,3046
+THCA-CE-A13K,Thyroid,exome,9,3e-07,0.3,3047
+THCA-DE-A0Y2,Thyroid,exome,18,6e-07,0.6,3048
+THCA-DE-A0Y3,Thyroid,exome,11,3.666667e-07,0.3666667,3049
+THCA-DJ-A13M,Thyroid,exome,6,2e-07,0.2,3050
+THCA-DJ-A13O,Thyroid,exome,5,1.666667e-07,0.1666667,3051
+THCA-DJ-A13P,Thyroid,exome,6,2e-07,0.2,3052
+THCA-DJ-A13R,Thyroid,exome,11,3.666667e-07,0.3666667,3053
+THCA-DJ-A13S,Thyroid,exome,9,3e-07,0.3,3054
+THCA-DJ-A13T,Thyroid,exome,8,2.666667e-07,0.2666667,3055
+THCA-DJ-A13U,Thyroid,exome,9,3e-07,0.3,3056
+THCA-DJ-A13V,Thyroid,exome,7,2.333333e-07,0.2333333,3057
+THCA-DJ-A13W,Thyroid,exome,9,3e-07,0.3,3058
+THCA-DJ-A13X,Thyroid,exome,5,1.666667e-07,0.1666667,3059
+THCA-DJ-A1QD,Thyroid,exome,8,2.666667e-07,0.2666667,3060
+THCA-DJ-A1QE,Thyroid,exome,17,5.666667e-07,0.5666667,3061
+THCA-DJ-A1QF,Thyroid,exome,10,3.333333e-07,0.3333333,3062
+THCA-DJ-A1QG,Thyroid,exome,14,4.666667e-07,0.4666667,3063
+THCA-DJ-A1QH,Thyroid,exome,15,5e-07,0.5,3064
+THCA-DJ-A1QI,Thyroid,exome,6,2e-07,0.2,3065
+THCA-DJ-A1QL,Thyroid,exome,11,3.666667e-07,0.3666667,3066
+THCA-DJ-A1QM,Thyroid,exome,4,1.333333e-07,0.1333333,3067
+THCA-DJ-A1QN,Thyroid,exome,5,1.666667e-07,0.1666667,3068
+THCA-DJ-A1QO,Thyroid,exome,16,5.333333e-07,0.5333333,3069
+THCA-DJ-A1QQ,Thyroid,exome,10,3.333333e-07,0.3333333,3070
+THCA-EM-A1CT_DN,Thyroid,exome,17,5.666667e-07,0.5666667,3071
+THCA-EM-A1CU_DN,Thyroid,exome,14,4.666667e-07,0.4666667,3072
+THCA-EM-A1CV_DN,Thyroid,exome,13,4.333333e-07,0.4333333,3073
+THCA-EM-A1CW_DN,Thyroid,exome,7,2.333333e-07,0.2333333,3074
+THCA-EM-A1YA,Thyroid,exome,4,1.333333e-07,0.1333333,3075
+THCA-EM-A1YB,Thyroid,exome,33,1.1e-06,1.1,3076
+THCA-EM-A1YC,Thyroid,exome,12,4e-07,0.4,3077
+THCA-EM-A1YD,Thyroid,exome,6,2e-07,0.2,3078
+THCA-EM-A1YE,Thyroid,exome,9,3e-07,0.3,3079
+THCA-FE-A230,Thyroid,exome,7,2.333333e-07,0.2333333,3080
+THCA-FE-A231,Thyroid,exome,13,4.333333e-07,0.4333333,3081
+THCA-FE-A232,Thyroid,exome,13,4.333333e-07,0.4333333,3082
+THCA-FE-A233,Thyroid,exome,7,2.333333e-07,0.2333333,3083
+THCA-FE-A234,Thyroid,exome,6,2e-07,0.2,3084

@@ -1,0 +1,197 @@
+{
+  "reference": "PMID:29489754",
+  "source_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fnature25480/MediaObjects/41586_2018_BFnature25480_MOESM3_ESM.xlsx",
+  "sha256": "43473a32fbb74f8915fbeb6cc0e19f9d48566aa4a4ecf071b4ed6177a3d61de5",
+  "source_locator": "MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (n=879)",
+  "method": "Join S_Table2 (Type=Primary, Subgroup, Sequencing Type) to S_Table3 published Total Mutations Per Mb across all 879 unique primary pediatric tumors (excluding 82 relapse samples). Reproduces the article's published primary overall median (0.13/Mb), entity range lower bound (HB 0.02/Mb), and RMS subgroup medians (embryonal 0.27/Mb vs alveolar 0.12/Mb).",
+  "limitations": "Grobner 2018 normalizes somatic coding SNVs and indels by sample-specific >=6x covered bases from MuSiC-bmr (~95-135 Mb WES, ~218 Mb WGS ROI), so values are substantially lower than 30-38 Mb CDS-normalized adult WES rates and must not be compared across assays without accounting for denominator territory. Pleomorphic and spindle/sclerosing RMS are absent from this pediatric cohort.",
+  "results": [
+    {
+      "group": "all_primary",
+      "n": 879,
+      "n_wgs": 540,
+      "n_wes": 339,
+      "median_total_mut_mb": 0.127,
+      "mean_total_mut_mb": 0.6650068259385665,
+      "median_snvs_per_mb": 0.101,
+      "min_total_mut_mb": 0.0,
+      "max_total_mut_mb": 279.567
+    },
+    {
+      "group": "HEPB",
+      "n": 16,
+      "n_wgs": 0,
+      "n_wes": 16,
+      "median_total_mut_mb": 0.0215,
+      "mean_total_mut_mb": 0.1731875,
+      "median_snvs_per_mb": 0.021,
+      "min_total_mut_mb": 0.0,
+      "max_total_mut_mb": 1.131
+    },
+    {
+      "group": "WILMS",
+      "n": 51,
+      "n_wgs": 0,
+      "n_wes": 51,
+      "median_total_mut_mb": 0.082,
+      "mean_total_mut_mb": 0.10488235294117647,
+      "median_snvs_per_mb": 0.061,
+      "min_total_mut_mb": 0.0,
+      "max_total_mut_mb": 0.358
+    },
+    {
+      "group": "ATRT",
+      "n": 18,
+      "n_wgs": 18,
+      "n_wes": 0,
+      "median_total_mut_mb": 0.08199999999999999,
+      "mean_total_mut_mb": 0.18644444444444444,
+      "median_snvs_per_mb": 0.072,
+      "min_total_mut_mb": 0.027,
+      "max_total_mut_mb": 0.809
+    },
+    {
+      "group": "SARC_OS",
+      "n": 38,
+      "n_wgs": 14,
+      "n_wes": 24,
+      "median_total_mut_mb": 0.266,
+      "mean_total_mut_mb": 0.33978947368421053,
+      "median_snvs_per_mb": 0.2505,
+      "min_total_mut_mb": 0.009,
+      "max_total_mut_mb": 2.352
+    },
+    {
+      "group": "SARC_EWS",
+      "n": 14,
+      "n_wgs": 0,
+      "n_wes": 14,
+      "median_total_mut_mb": 0.1365,
+      "mean_total_mut_mb": 0.1682857142857143,
+      "median_snvs_per_mb": 0.1205,
+      "min_total_mut_mb": 0.011,
+      "max_total_mut_mb": 0.505
+    },
+    {
+      "group": "SARC_RMS_ERMS",
+      "n": 13,
+      "n_wgs": 8,
+      "n_wes": 5,
+      "median_total_mut_mb": 0.272,
+      "mean_total_mut_mb": 0.314,
+      "median_snvs_per_mb": 0.242,
+      "min_total_mut_mb": 0.06,
+      "max_total_mut_mb": 0.718
+    },
+    {
+      "group": "SARC_RMS_ARMS",
+      "n": 4,
+      "n_wgs": 4,
+      "n_wes": 0,
+      "median_total_mut_mb": 0.1225,
+      "mean_total_mut_mb": 0.1265,
+      "median_snvs_per_mb": 0.1,
+      "min_total_mut_mb": 0.095,
+      "max_total_mut_mb": 0.166
+    },
+    {
+      "group": "BL",
+      "n": 15,
+      "n_wgs": 15,
+      "n_wes": 0,
+      "median_total_mut_mb": 0.364,
+      "mean_total_mut_mb": 0.3950666666666667,
+      "median_snvs_per_mb": 0.316,
+      "min_total_mut_mb": 0.257,
+      "max_total_mut_mb": 0.66
+    },
+    {
+      "group": "B_ALL",
+      "n": 60,
+      "n_wgs": 38,
+      "n_wes": 22,
+      "median_total_mut_mb": 0.0975,
+      "mean_total_mut_mb": 0.12821666666666667,
+      "median_snvs_per_mb": 0.07150000000000001,
+      "min_total_mut_mb": 0.01,
+      "max_total_mut_mb": 0.595
+    },
+    {
+      "group": "T_ALL",
+      "n": 9,
+      "n_wgs": 0,
+      "n_wes": 9,
+      "median_total_mut_mb": 0.197,
+      "mean_total_mut_mb": 0.25322222222222224,
+      "median_snvs_per_mb": 0.159,
+      "min_total_mut_mb": 0.051,
+      "max_total_mut_mb": 0.571
+    },
+    {
+      "group": "EPN",
+      "n": 56,
+      "n_wgs": 18,
+      "n_wes": 38,
+      "median_total_mut_mb": 0.073,
+      "mean_total_mut_mb": 0.129875,
+      "median_snvs_per_mb": 0.0615,
+      "min_total_mut_mb": 0.005,
+      "max_total_mut_mb": 0.567
+    },
+    {
+      "group": "DIPG",
+      "n": 55,
+      "n_wgs": 18,
+      "n_wes": 37,
+      "median_total_mut_mb": 0.28,
+      "mean_total_mut_mb": 0.3018,
+      "median_snvs_per_mb": 0.271,
+      "min_total_mut_mb": 0.092,
+      "max_total_mut_mb": 0.638
+    },
+    {
+      "group": "MBL_WNT",
+      "n": 21,
+      "n_wgs": 19,
+      "n_wes": 2,
+      "median_total_mut_mb": 0.184,
+      "mean_total_mut_mb": 0.29804761904761906,
+      "median_snvs_per_mb": 0.146,
+      "min_total_mut_mb": 0.097,
+      "max_total_mut_mb": 1.375
+    },
+    {
+      "group": "MBL_SHH",
+      "n": 42,
+      "n_wgs": 40,
+      "n_wes": 2,
+      "median_total_mut_mb": 0.2445,
+      "mean_total_mut_mb": 0.2364047619047619,
+      "median_snvs_per_mb": 0.1655,
+      "min_total_mut_mb": 0.027,
+      "max_total_mut_mb": 0.594
+    },
+    {
+      "group": "MBL_G3",
+      "n": 60,
+      "n_wgs": 56,
+      "n_wes": 4,
+      "median_total_mut_mb": 0.154,
+      "mean_total_mut_mb": 0.245,
+      "median_snvs_per_mb": 0.1235,
+      "min_total_mut_mb": 0.05,
+      "max_total_mut_mb": 1.59
+    },
+    {
+      "group": "MBL_G4",
+      "n": 104,
+      "n_wgs": 95,
+      "n_wes": 9,
+      "median_total_mut_mb": 0.1255,
+      "mean_total_mut_mb": 0.22889423076923077,
+      "median_snvs_per_mb": 0.098,
+      "min_total_mut_mb": 0.022,
+      "max_total_mut_mb": 2.231
+    }
+  ]
+}
