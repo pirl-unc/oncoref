@@ -1,0 +1,25 @@
+{
+  "study": "sarcoma_mskcc_2022",
+  "reference": "PMID:35705560",
+  "pmcid": "PMC9200818",
+  "sources": {
+    "workbook": {
+      "filename": "41467_2022_30453_MOESM3_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-30453-x/MediaObjects/41467_2022_30453_MOESM3_ESM.xlsx",
+      "sha256": "5a52a117e49b948abab5bda98374768079273524829b12fc40dd75cc1f473192"
+    }
+  },
+  "method": "Join Nacev et al. 2022 Supplementary Data 2 (`41467_2022_30453_MOESM3_ESM.xlsx`) sheet `4_Fusion source` (`Curated OncoTree code == 'RCS_Other'` and `CIC` fusion) to `1_Master_Patient_Table` (`Sample type == 'Primary'`). Excludes intragenic CIC rearrangements in DDLS/PLLS and a secondary CIC-ERF fusion in metastatic ULMS. Summarizes MSK-IMPACT `TMB score (mut/Mb)` across the 6 TMB-evaluable primary patients (out of 10 unique primary CIC-rearranged round-cell sarcoma patients; 4 IMPACT410/IMPACT468 samples have `NA` TMB).",
+  "limitations": "Small rare-sarcoma primary sample size (n=6 TMB-evaluable of 10 primary CIC-rearranged RCS_Other patients; fusions: 6 CIC-DUX4/DUX4-CIC, 2 CIC break-apart FISH, 1 CIC-LEUTX, 1 NUTM1-CIC). Targeted clinical panel (MSK-IMPACT410/468 matched tumor-normal coding nonsynonymous mutations per Mb), not whole-exome sequencing. Concordant with Nacev 2022's overall RCS_Other median of 0.9 mut/Mb (n=21).",
+  "results": {
+    "n_primary_cic_patients": 10,
+    "n_tmb_evaluable": 6,
+    "n_tmb_withheld_na": 4,
+    "median_mut_mb": 0.9,
+    "rounded_median_mut_mb": 0.9,
+    "mean_mut_mb": 0.6166666666666667,
+    "rounded_mean_mut_mb": 0.62,
+    "minimum_mut_mb": 0.0,
+    "maximum_mut_mb": 1.0
+  }
+}

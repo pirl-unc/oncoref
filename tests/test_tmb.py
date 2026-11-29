@@ -61,8 +61,10 @@ def test_tmb_df_exposes_evidence_schema():
     assert pd.isna(crc_msi["missing_reason"])
 
     sclc = df.set_index("cancer_code").loc["SCLC"]
-    assert sclc["estimate_type"] == "curated_estimate"
-    assert sclc["source_review_status"] == "needs_source_review"
+    assert sclc["median_tmb_mut_mb"] == 9.9
+    assert int(sclc["n_samples"]) == 913
+    assert sclc["estimate_type"] == "published_median"
+    assert sclc["source_review_status"] == "source_checked"
     assert pd.isna(sclc["missing_reason"])
 
     net_midgut = df.set_index("cancer_code").loc["NET_MIDGUT"]

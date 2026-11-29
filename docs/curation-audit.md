@@ -39,39 +39,36 @@ ordering, drug/regimen consistency, compact-anchor agreement, missing denominato
 and provenance. Its output is tested for reproducibility. These checks cannot prove
 that a source supports the biological population assigned to a row.
 
-The [citation inventory](audits/source-citations.csv) includes 192 distinct original
+The [citation inventory](audits/source-citations.csv) includes 193 distinct original
 and current references. PMID/DOI metadata identifies the actual article behind a
 citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 6 primary-source verification, 109 numeric TMB rows have direct
-source checks (53 published medians, two published means, 51 sample-recomputed
-medians, and three reported summaries whose statistic is unspecified). Three more
-rows have checked numerical sources but use explicit population proxies (`CTCL`,
-`LUAD_EGFR`, and `NPC`); one (`HCL`) is a reviewed capture-size approximation. Only
-three numeric entries (`SCLC`, `CRANIO`, and `SARC_CIC`) still require exact source
-verification, and 15 explicit gaps remain. All 20 initial withdrawals have
-replacement estimates with quality distinctions preserved, an MPN gap was filled,
-and three unsupported rare pediatric/sarcoma entries (`SARC_RMS_PRMS`,
-`SARC_RMS_SSRMS`, and `CHOROID_PLEXUS`) were converted to explicit `audited_gap`
-rows rather than silently inherited. The endpoint
-inventory still flags 338 rows/anchors
-whose numeric source locator is not verified, 33 without response denominators,
-and 47 with denominators below 10. These counts overlap; they are review flags, not
-338 independently demonstrated errors. Earlier `source_verified` and locator
-`verified` fields remain historical curation metadata, not a fresh scientific
-certification. #524 remains open for the three remaining TMB rows and ICI endpoint
-locator/denominator verification.
+After Round 7 primary-source verification, **all 116 numeric TMB rows** have reviewed
+source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
+(54 published medians, two published means, 52 sample-recomputed medians, and four
+reported summaries whose statistic is unspecified), three use explicit population
+proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-size
+approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
+ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, and
+ClinicalTrials.gov outcome verification upgraded 159 endpoint locators to `verified`
+with verbatim quotes, corrected 11 primary-source numeric/endpoint discrepancies, and
+recovered 12 missing response denominators, reducing `numeric_source_location_not_verified`
+from **338 to 153** and `response_denominator_missing` from **33 to 19** (alongside
+47 genuine small-sample cohorts with `n < 10`). All remaining unverified endpoint
+locators correspond to paywalled journal bodies, conference abstracts without public
+tables, or three intentionally retained rejected-context rows in `LUAD_STK11`.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those flags to 371 records and 90 cited references: three TMB
-references and 87 response references. Its bibliographic snapshot
+maps the union of those remaining flags to 192 records and 46 cited references: zero
+TMB references and 46 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
-46 snapshot PMCIDs. An additional PMC document URL comes from existing source-locator
-records, so the bibliography links to PMC documents for 47 references. Known PMID,
-DOI and PMCID values are displayed and searchable; existing document links retain
-their source-locator provenance and review status. Download the
+19 snapshot PMCIDs (19 references with PMC document links; the remaining PMC-linked
+records have only `small_denominator < 10` or unprinted subgroup denominators rather
+than unverified open-text locators). Known PMID, DOI and PMCID values are displayed
+and searchable; existing document links retain their source-locator provenance and
+review status. Download the
 [reference list](audits/issue-524-references/references.csv),
 [record mapping](audits/issue-524-references/flagged-records.csv), and
 [source-chain notes](audits/issue-524-references/source-traces.csv).
@@ -253,9 +250,10 @@ Canonical response anchors now agree numerically with their selected endpoint
 rows. This includes 5.3% for pretreated TNBC, 14.6% for PD-L1-positive cervical
 cancer, 19.3% for response-evaluable ESCC, 7.8% for GBM, 41.6% for intermediate/poor
 risk RCC on nivolumab/ipilimumab, 8.5% for mesothelioma, 25.9% for PD-L1-positive
-NPC, 5% for the selected PD-L1-positive prostate cohort, 43.7% for melanoma, and
-11.6% for gastric/GEJ cancer. These are **selected source settings**, not universal
-unselected rates for each ontology label. Prior anchors that rounded or blended
+NPC, 5% for the selected PD-L1-positive prostate cohort, 44.0% for melanoma
+(CheckMate 067 3-year update, 140/316), 50.0% for MSI-H/dMMR endometrial cancer
+(KEYNOTE-158 long-term follow-up, 47/94), and 11.6% for gastric/GEJ cancer. These are
+**selected source settings**, not universal unselected rates for each ontology label. Prior anchors that rounded or blended
 these values are preserved in git history and described in row notes.
 
 ## Interpretation and safeguards
@@ -532,4 +530,63 @@ python scripts/recompute_lawrence2013_tmb.py --workbook 41586_2013_BFnature12213
 python scripts/recompute_grobner2018_tmb.py --workbook 41586_2018_BFnature25480_MOESM3_ESM.xlsx --output-dir docs/audits
 python scripts/recompute_tcga_pancan_tmb.py --source-dir /path/to/pancan-tables --output-dir docs/audits
 ```
+
+
+## Seventh round: final TMB resolution (`SCLC`, `CRANIO`, `SARC_CIC`) and source-by-source ICI endpoint verification
+
+Round 7 completes primary-source TMB verification across all 131 cancer types
+(`tmb_source_not_revalidated: 3 -> 0` in [tmb-round7-source-verification.csv](audits/tmb-round7-source-verification.csv))
+and steps through all 83 previously flagged response references (`282` target
+endpoint rows in [ici-round7-source-verification.csv](audits/ici-round7-source-verification.csv)):
+
+* **`SCLC` (`9.9` mut/Mb, `n=913`, `published_median`):** [George 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4861069/)
+  reports `8.62` nonsynonymous mutations/Mb across `110` WGS specimens without naming
+  mean versus median (and cBioPortal `sclc_ucologne_2015` has mean `268.34` vs median
+  `234.0` nonsynonymous mutations). Following the `NEC_LUNG_LARGECELL` precedent,
+  `SCLC` uses the published Chalmers 2017 Additional file 3 Table S1 median of
+  **`9.9` mut/Mb (`n=913`, `Sheet1!A8:C8`)** in [tmb-chalmers-source-rows.csv](audits/tmb-chalmers-source-rows.csv)
+  (`32` checked Chalmers cohorts), while retaining George 2015 (`8.62`, `unspecified`,
+  `n=110`) in [tmb-alternative-source-estimates.csv](audits/tmb-alternative-source-estimates.csv).
+* **`CRANIO` (`0.9` mut/Mb, `n=15`, `reported_summary` / `unspecified`):** Chalmers 2017
+  has no craniopharyngioma cohort, and [Brastianos 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3982316/)
+  confirms `0.9` nonsynonymous mutations/Mb across `15` WES discovery cases (`12`
+  adamantinomatous, `3` papillary) without naming the summary statistic in prose or
+  exporting callable bases in Supplementary Tables 1–2. Moving `0.9` from
+  `median_tmb_mut_mb` to `estimate_tmb_mut_mb` (`estimate_statistic="unspecified"`,
+  `source_review_status="source_checked"`) preserves `cancer_tmb("CRANIO") == 0.9`
+  without asserting an unverified median, matching `HL`, `UCEC_CNL`, and `UCEC_CNH`.
+* **`SARC_CIC` (`0.9` mut/Mb median, `0.62` mean, `n=6`, `sample_recomputed_median`):**
+  Closed-access Mangray 2018 (`1.2` mut/Mb, `PMID:29901569`) is replaced by SHA-256-verified
+  [Nacev et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9200818/) Supplementary Data 2
+  (`41467_2022_30453_MOESM3_ESM.xlsx`, joining `4_Fusion source` `CIC` fusions in
+  pathology-reviewed `RCS_Other` to `1_Master_Patient_Table` `Sample type=Primary`):
+  `6` TMB-evaluable primary patients (of `10` primary `CIC`-rearranged round-cell
+  sarcoma patients; rates `0, 0, 0.9, 0.9, 0.9, 1.0`) yield exact median **`0.9` mut/Mb**
+  and mean **`0.62` mut/Mb** ([sample rates](audits/tmb-nacev2022-cic-sample-rates.csv)
+  and [provenance JSON](audits/tmb-nacev2022-cic-recomputed.json)), concordant with
+  Nacev 2022's overall `RCS_Other` median of `0.9` mut/Mb (`n=21`).
+* **ICI/aPD1 verbatim locator verification, denominator recovery, and primary-source corrections:**
+  Across all 282 reviewed target estimates, **159** open-text PMC, PubMed abstract,
+  and ClinicalTrials.gov endpoints are upgraded to `verified` with verbatim substring
+  quotes; **12** missing response denominators are recovered (`5` from PMC full
+  text/abstracts in CONDOR `PMID:30383184`, IMmotion150 `PMID:29867230`, and DART
+  high-grade NEN `PMID:33882143`; `7` from ClinicalTrials.gov v2 outcome modules in
+  KEYNOTE-052 `NCT02335424`, HAWK `NCT02207530`, KEYNOTE-048 `NCT02358031`, and
+  KEYNOTE-086 `NCT02447003`); and primary-source discrepancies are corrected in
+  KEYNOTE-158 `UCEC_MSI` (`PMID:39847999`: `47/94 = 50%`, `95% CI 40–61`, replacing
+  `48%` from earlier `n=79`), CheckMate 067 3-year `SKCM` (`PMID:28889792` Table 1:
+  nivolumab `140/316 = 44%` and nivo+ipi `183/314 = 58%`), CheckMate 040 Cohort 4 Arm A
+  `LIHC` BICR DCR (`27/50 = 54%`, `PMID:33001135` & `NCT01658878`), HIMALAYA durvalumab
+  OS (`16.56` mo, `95% CI 14.06–19.12`), CheckMate 205 Cohort B `HL` IRC ORR (`54/80 =
+  68%`, replacing misattributed `IRORR 71%`), `NEC_LUNG_LARGECELL` nivolumab `source_n`
+  (`17`, `PMID:34590004` Table 2), `SARC_ASPS` responder tumor-shrinkage denominator
+  (`n=19`, `PMID:37672694`), `SARC028` synovial-sarcoma label (`PMID:28988646` Table 3),
+  JAVELIN urothelial CI (`27/161 = 17%`, `95% CI 11–24`), and right-censored single-responder
+  `NEN_EXTRAPULMONARY_HG` DOR (`13+` mo -> `not_reported`). Paywalled endpoints remain
+  explicitly unverified (`citation_only` / `source_section`) rather than inferred.
+
+```bash
+python scripts/recompute_nacev2022_cic_tmb.py --workbook 41467_2022_30453_MOESM3_ESM.xlsx --output-dir docs/audits
+```
+
 
