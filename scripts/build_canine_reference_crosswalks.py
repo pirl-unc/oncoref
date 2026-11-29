@@ -6,7 +6,8 @@ Crosswalks between NCBI RefSeq 106 (GCF_011100685.1, UU_Cfam_GSD_1.0) and Ensemb
 amino-acid translations across the pinned FASTA and annotation tables in
 oncoref/data/species/dog/assets.json. Gene-symbol equality and orthology are never
 used, all paralog/multi-locus alternatives are retained, and unmapped features stay
-unresolved. No network I/O when --offline is used with --cache-root/--local-overrides.
+unresolved. Compact storage keeps symmetric reverse pairs verified by crosswalk_id
+without duplicating 25,540 pair tuples in the wheel.
 """
 
 from __future__ import annotations
@@ -87,7 +88,6 @@ def build_crosswalks(*, cache_root: Path | None = None, offline: bool = True) ->
     ref_seqs, _ = _read_gzip_fasta(paths["refseq106-protein"])
     ens_versioned_seqs, ens_versioned_headers = _read_gzip_fasta(paths["ensembl98-protein"])
 
-    # Ensembl 98 GTF protein_id and gene_id are unversioned; verify 1:1 uniqueness.
     ens_seqs: dict[str, str] = {}
     ens_prot_to_gene: dict[str, str] = {}
     for ver_pid, seq in ens_versioned_seqs.items():
@@ -101,7 +101,6 @@ def build_crosswalks(*, cache_root: Path | None = None, offline: bool = True) ->
             raise ValueError(f"Missing Ensembl gene tag in FASTA header: {header}")
         ens_prot_to_gene[pid] = match.group(1)
 
-    # Verify Ensembl GTF CDS protein_id -> gene_id agrees with FASTA headers.
     gtf_prot_to_gene: dict[str, str] = {}
     with gzip.open(paths["ensembl98-gtf"], "rt", encoding="utf-8") as handle:
         for line in handle:
@@ -154,72 +153,46 @@ def build_crosswalks(*, cache_root: Path | None = None, offline: bool = True) ->
         "refseq106_feature_table": assets["refseq106-feature_table"].sha256,
     }
 
-    records = [
-        (
-            "refseq106-to-ensembl98-protein",
-            "refseq106",
-            "ensembl98",
-            ReferenceCrosswalk(
-                source=refseq,
-                target=ensembl,
-                feature_level="protein",
-                source_namespace="NCBI RefSeq protein",
-                target_namespace="Ensembl protein",
-                version=CROSSWALK_VERSION,
-                evidence=evidence_protein,
-                pairs=tuple(protein_pairs_fwd),
-            ),
-            "Exact full-length amino-acid sequence equality between NCBI RefSeq 106 protein accessions and unversioned Ensembl 98 CanFam3.1 protein IDs; retains all multi-locus paralog alternatives and never uses symbol or orthology heuristics.",
-        ),
-        (
-            "ensembl98-to-refseq106-protein",
-            "ensembl98",
-            "refseq106",
-            ReferenceCrosswalk(
-                source=ensembl,
-                target=refseq,
-                feature_level="protein",
-                source_namespace="Ensembl protein",
-                target_namespace="NCBI RefSeq protein",
-                version=CROSSWALK_VERSION,
-                evidence=evidence_protein,
-                pairs=tuple(protein_pairs_rev),
-            ),
-            "Exact full-length amino-acid sequence equality between unversioned Ensembl 98 CanFam3.1 protein IDs and NCBI RefSeq 106 protein accessions; retains all multi-locus paralog alternatives and never uses symbol or orthology heuristics.",
-        ),
-        (
-            "refseq106-to-ensembl98-gene",
-            "refseq106",
-            "ensembl98",
-            ReferenceCrosswalk(
-                source=refseq,
-                target=ensembl,
-                feature_level="gene",
-                source_namespace="NCBI Gene",
-                target_namespace="Ensembl gene",
-                version=CROSSWALK_VERSION,
-                evidence=evidence_gene,
-                pairs=tuple(gene_pairs_fwd),
-            ),
-            "Directed gene-level annotation crosswalk requiring at least one identical full-length encoded protein sequence between an NCBI GeneID in RefSeq 106 and an Ensembl gene ID in CanFam3.1 release 98; retains all multi-copy alternatives and excludes symbol-only or noncoding matches.",
-        ),
-        (
-            "ensembl98-to-refseq106-gene",
-            "ensembl98",
-            "refseq106",
-            ReferenceCrosswalk(
-                source=ensembl,
-                target=refseq,
-                feature_level="gene",
-                source_namespace="Ensembl gene",
-                target_namespace="NCBI Gene",
-                version=CROSSWALK_VERSION,
-                evidence=evidence_gene,
-                pairs=tuple(gene_pairs_rev),
-            ),
-            "Directed gene-level annotation crosswalk requiring at least one identical full-length encoded protein sequence between an Ensembl gene ID in CanFam3.1 release 98 and an NCBI GeneID in RefSeq 106; retains all multi-copy alternatives and excludes symbol-only or noncoding matches.",
-        ),
-    ]
+    prot_fwd = ReferenceCrosswalk(
+        source=refseq,
+        target=ensembl,
+        feature_level="protein",
+        source_namespace="NCBI RefSeq protein",
+        target_namespace="Ensembl protein",
+        version=CROSSWALK_VERSION,
+        evidence=evidence_protein,
+        pairs=tuple(protein_pairs_fwd),
+    )
+    prot_rev = ReferenceCrosswalk(
+        source=ensembl,
+        target=refseq,
+        feature_level="protein",
+        source_namespace="Ensembl protein",
+        target_namespace="NCBI RefSeq protein",
+        version=CROSSWALK_VERSION,
+        evidence=evidence_protein,
+        pairs=tuple(protein_pairs_rev),
+    )
+    gene_fwd = ReferenceCrosswalk(
+        source=refseq,
+        target=ensembl,
+        feature_level="gene",
+        source_namespace="NCBI Gene",
+        target_namespace="Ensembl gene",
+        version=CROSSWALK_VERSION,
+        evidence=evidence_gene,
+        pairs=tuple(gene_pairs_fwd),
+    )
+    gene_rev = ReferenceCrosswalk(
+        source=ensembl,
+        target=refseq,
+        feature_level="gene",
+        source_namespace="Ensembl gene",
+        target_namespace="NCBI Gene",
+        version=CROSSWALK_VERSION,
+        evidence=evidence_gene,
+        pairs=tuple(gene_pairs_rev),
+    )
 
     return {
         "schema": "oncoref.species-reference-crosswalks",
@@ -236,14 +209,31 @@ def build_crosswalks(*, cache_root: Path | None = None, offline: bool = True) ->
         },
         "crosswalks": [
             {
-                "id": cid,
-                "source_id": src_id,
-                "target_id": dst_id,
+                "id": "refseq106-to-ensembl98-protein",
+                "source_id": "refseq106",
+                "target_id": "ensembl98",
                 "method": "exact_protein_sequence_identity",
-                "notes": notes,
-                "crosswalk": cw.as_dict(),
-            }
-            for cid, src_id, dst_id, cw, notes in records
+                "notes": "Exact full-length amino-acid sequence equality between NCBI RefSeq 106 protein accessions and unversioned Ensembl 98 CanFam3.1 protein IDs; retains all multi-locus paralog alternatives and never uses symbol or orthology heuristics.",
+                "crosswalk": prot_fwd.as_dict(),
+                "reverse": {
+                    "id": "ensembl98-to-refseq106-protein",
+                    "notes": "Exact full-length amino-acid sequence equality between unversioned Ensembl 98 CanFam3.1 protein IDs and NCBI RefSeq 106 protein accessions; retains all multi-locus paralog alternatives and never uses symbol or orthology heuristics.",
+                    "crosswalk_id": prot_rev.as_dict()["crosswalk_id"],
+                },
+            },
+            {
+                "id": "refseq106-to-ensembl98-gene",
+                "source_id": "refseq106",
+                "target_id": "ensembl98",
+                "method": "exact_protein_sequence_identity",
+                "notes": "Directed gene-level annotation crosswalk requiring at least one identical full-length encoded protein sequence between an NCBI GeneID in RefSeq 106 and an Ensembl gene ID in CanFam3.1 release 98; retains all multi-copy alternatives and excludes symbol-only or noncoding matches.",
+                "crosswalk": gene_fwd.as_dict(),
+                "reverse": {
+                    "id": "ensembl98-to-refseq106-gene",
+                    "notes": "Directed gene-level annotation crosswalk requiring at least one identical full-length encoded protein sequence between an Ensembl gene ID in CanFam3.1 release 98 and an NCBI GeneID in RefSeq 106; retains all multi-copy alternatives and excludes symbol-only or noncoding matches.",
+                    "crosswalk_id": gene_rev.as_dict()["crosswalk_id"],
+                },
+            },
         ],
     }
 
@@ -256,8 +246,8 @@ def main() -> None:
     args = parser.parse_args()
     payload = build_crosswalks(cache_root=args.cache_root, offline=args.offline)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    raw = (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    args.output.write_bytes(gzip.compress(raw, mtime=0))
+    raw = (json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
+    args.output.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
     print(json.dumps(payload["summary"], indent=2))
 
 

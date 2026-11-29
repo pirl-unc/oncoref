@@ -196,7 +196,15 @@ def _load_crosswalks(species) -> tuple[tuple[dict, ...], dict[tuple[str, str, st
     by_key: dict[tuple[str, str, str], ReferenceCrosswalk] = {}
     validated_rows: list[dict] = []
     for row in payload["crosswalks"]:
-        if set(row) != {"id", "source_id", "target_id", "method", "notes", "crosswalk"}:
+        if set(row) - {
+            "id",
+            "source_id",
+            "target_id",
+            "method",
+            "notes",
+            "crosswalk",
+            "reverse",
+        } or ({"id", "source_id", "target_id", "method", "notes", "crosswalk"} - set(row)):
             raise ValueError("Invalid registered crosswalk record fields")
         for key in ("id", "source_id", "target_id", "method", "notes"):
             _label(row[key], f"crosswalk {key}")
@@ -214,7 +222,52 @@ def _load_crosswalks(species) -> tuple[tuple[dict, ...], dict[tuple[str, str, st
         if lookup in by_key:
             raise ValueError(f"Duplicate registered crosswalk direction/level {lookup!r}")
         by_key[lookup] = cw
-        validated_rows.append(copy.deepcopy(row))
+        validated_rows.append(
+            {
+                "id": row["id"],
+                "source_id": row["source_id"],
+                "target_id": row["target_id"],
+                "method": row["method"],
+                "notes": row["notes"],
+                "crosswalk": cw.as_dict(),
+            }
+        )
+        rev_spec = row.get("reverse")
+        if rev_spec is not None:
+            if set(rev_spec) != {"id", "notes", "crosswalk_id"}:
+                raise ValueError("Invalid reverse crosswalk specification")
+            _label(rev_spec["id"], "reverse crosswalk id")
+            _label(rev_spec["notes"], "reverse crosswalk notes")
+            if rev_spec["id"] in seen_ids:
+                raise ValueError(f"Duplicate registered crosswalk ID {rev_spec['id']!r}")
+            seen_ids.add(rev_spec["id"])
+            rev_cw = ReferenceCrosswalk(
+                source=cw.target,
+                target=cw.source,
+                feature_level=cw.feature_level,
+                source_namespace=cw.target_namespace,
+                target_namespace=cw.source_namespace,
+                version=cw.version,
+                evidence=dict(cw.evidence),
+                pairs=tuple((b, a) for a, b in cw.pairs),
+            )
+            rev_dict = rev_cw.as_dict()
+            if rev_dict["crosswalk_id"] != rev_spec["crosswalk_id"]:
+                raise ValueError("Reverse crosswalk digest does not match its contents")
+            rev_lookup = (row["target_id"], row["source_id"], cw.feature_level)
+            if rev_lookup in by_key:
+                raise ValueError(f"Duplicate registered crosswalk direction/level {rev_lookup!r}")
+            by_key[rev_lookup] = rev_cw
+            validated_rows.append(
+                {
+                    "id": rev_spec["id"],
+                    "source_id": row["target_id"],
+                    "target_id": row["source_id"],
+                    "method": row["method"],
+                    "notes": rev_spec["notes"],
+                    "crosswalk": rev_dict,
+                }
+            )
 
     frozen_rows = tuple(validated_rows)
     _CROSSWALK_CACHE[cache_key] = (frozen_rows, by_key)

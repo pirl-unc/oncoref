@@ -10,6 +10,7 @@ Use ``series_metadata()`` to parse the SHA-256-pinned GEO series record.
 from __future__ import annotations
 
 import copy
+import gzip
 import json
 from importlib.resources import files
 
@@ -63,11 +64,12 @@ def series_metadata(
 
 def provenance_audit() -> dict:
     """Return the packaged SHA-256-backed RSEM/FPKM provenance and 26-dog audit."""
-    payload = json.loads(
+    raw = (
         files("oncoref")
-        .joinpath("data/species/dog/gse304066-osteosarcoma-audit.json")
-        .read_text(encoding="utf-8")
+        .joinpath("data/species/dog/gse304066-osteosarcoma-audit.json.gz")
+        .read_bytes()
     )
+    payload = json.loads(gzip.decompress(raw).decode("utf-8"))
     return copy.deepcopy(payload)
 
 

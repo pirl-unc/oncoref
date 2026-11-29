@@ -36,7 +36,7 @@ DEFAULT_OUTPUT = (
     / "data"
     / "species"
     / "dog"
-    / "gse304066-osteosarcoma-audit.json"
+    / "gse304066-osteosarcoma-audit.json.gz"
 )
 
 
@@ -202,7 +202,8 @@ def main() -> None:
     args = parser.parse_args()
     audit = build_audit(soft_path=args.soft, matrix_path=args.matrix)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    raw = (json.dumps(audit, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
+    args.output.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
     print(json.dumps(audit["quantification_audit"], indent=2))
 
 
