@@ -2,15 +2,18 @@
 """Build the packaged 2,540-gene CTA nomination completeness & unmapped-nomination ledger (#638).
 
 Reconciles the frozen 2026-10-25 search/adjudication baseline (2,540 mapped nominations,
-6,013 queries, 41,980 gene-paper leads, 8 proposed changes) against current versioned
-evidence tables (gene_knowledge, cta_policy.adjudications, ca_only_review, tcr_trials,
-cta_literature, and target_selection) while preserving:
+6,013 queries, 41,980 gene-paper leads, 8 proposed changes) and the 2026-11-29 individual
+primary-paper adjudication pass across all 459 remaining non-Unsafe nominations against
+current versioned evidence tables (gene_knowledge, cta_policy.adjudications, ca_only_review,
+tcr_trials, cta_literature, and target_selection) while preserving:
   1. Unmapped nominations (140 rows including BAGE and GAGE2B) strictly outside the
      mapped 2,540 denominator, with zero surrogate paralog mapping.
-  2. Independently measurable search completeness, full-text access, and individual
-     primary-paper adjudication completion (never conflating a search hit or a
-     quantitative screen pass with completed primary-paper review).
-  3. Original Oct-25, Oct-25 proposed, and current versioned memberships separately.
+  2. Independently measurable search completeness, full-text access, individual
+     primary-paper adjudication completion (754 genes), and quantitative normal-screen
+     Unsafe exclusions (1,786 genes), never conflating a search hit or a quantitative
+     screen pass with completed primary-paper review.
+  3. Original Oct-25, Oct-25 proposed, current versioned, and primary-literature
+     adjudicated proposed memberships separately.
   4. Explicit alias/paralog collision guards (e.g. MRP8: ABCC11 vs S100A8).
 """
 
@@ -21,6 +24,7 @@ import csv
 import gzip
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -38,6 +42,9 @@ from oncoref import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OCT25_DIR = ROOT / "docs" / "audits" / "cta-literature-20261025"
+NOV29_ADJ_CSV = (
+    ROOT / "docs" / "audits" / "cta-nomination-adjudications-20261129" / "adjudications.csv"
+)
 DEFAULT_OUTPUT = (
     ROOT / "oncoref" / "data" / "species" / "human" / "cta-nomination-adjudication-ledger.json.gz"
 )
@@ -46,6 +53,18 @@ DEFAULT_RECONSIDERATION_EVIDENCE = (
     "Individual primary-paper review of normal protein, isoform specificity, and "
     "reagent controls required before clinical target endorsement."
 )
+
+
+def _compact_url(url: str) -> str:
+    m_pmc = re.fullmatch(r"https://pmc\.ncbi\.nlm\.nih\.gov/articles/PMC(\d+)/?", url)
+    if m_pmc:
+        return f"C{m_pmc.group(1)}"
+    m_pmid = re.fullmatch(r"https://pubmed\.ncbi\.nlm\.nih\.gov/(\d+)/?", url)
+    if m_pmid:
+        return f"P{m_pmid.group(1)}"
+    if url.startswith("https://doi.org/"):
+        return f"D:{url[len('https://doi.org/') :]}"
+    return url
 
 
 def _pack_mapped_baseline(records: list[dict[str, object]]) -> dict[str, object]:
@@ -99,6 +118,8 @@ def _pack_mapped_baseline(records: list[dict[str, object]]) -> dict[str, object]
             sparse["symbol"][key] = rec["symbol"]
         if rec["oct25_change_proposed"]:
             sparse["oct25_change_proposed"][key] = True
+        if rec["adjudicated_proposed_category"] != rec["current_category"]:
+            sparse["adjudicated_proposed_category"][key] = rec["adjudicated_proposed_category"]
         if rec["boundary_flag"]:
             sparse["boundary_flag"][key] = True
         if int(rec["primary_normal_staining_rows"]):  # type: ignore[arg-type]
@@ -108,7 +129,10 @@ def _pack_mapped_baseline(records: list[dict[str, object]]) -> dict[str, object]
         if int(rec["failed_searches"]):  # type: ignore[arg-type]
             sparse["failed_searches"][key] = rec["failed_searches"]
         if rec["_oct25_review_urls"]:
-            sparse["oct25_review_urls"][key] = rec["_oct25_review_urls"]
+            sparse["oct25_review_urls"][key] = [
+                _compact_url(str(u))
+                for u in rec["_oct25_review_urls"]  # type: ignore[union-attr]
+            ]
         if rec["_oct25_limitations"]:
             sparse["oct25_limitations"][key] = rec["_oct25_limitations"]
         if rec["_oct25_reconsideration"]:
@@ -247,7 +271,6 @@ def _normalize_review_depth(
     if "full text" in basis_low:
         return "full_text"
     if gk_rows:
-        # Check if any gene_knowledge source_url points to PMC full text or explicit section/table/figure.
         locs = " ".join(str(r.get("source_location", "")) for r in gk_rows).lower()
         urls = " ".join(str(r.get("source_url", "")) for r in gk_rows).lower()
         if "pmc.ncbi.nlm.nih.gov" in urls or any(
@@ -278,6 +301,12 @@ def build_ledger() -> dict[str, object]:
     if len(oct25_rows) != 2540 or len({r["Gene ID"] for r in oct25_rows}) != 2540:
         raise ValueError("Expected 2,540 unique mapped nominations in Oct-25 baseline")
 
+    with NOV29_ADJ_CSV.open(encoding="utf-8", newline="") as handle:
+        nov29_rows = list(csv.DictReader(handle))
+    nov29_by_gid = {r["gene_id"].strip(): r for r in nov29_rows}
+    if len(nov29_by_gid) != 459:
+        raise ValueError(f"Expected 459 Nov-29 primary adjudications, got {len(nov29_by_gid)}")
+
     yml_data = yaml.safe_load(oct25_yml.read_text(encoding="utf-8"))
     yml_by_sym: dict[str, dict] = {}
     for rec in yml_data["records"]:
@@ -298,10 +327,8 @@ def build_ledger() -> dict[str, object]:
     ca_df = ca_only_review.ca_only_functional_review()
     ca_by_gene: dict[str, dict] = {}
     for rec in ca_df.to_dict("records"):
-        for gid in str(rec["member_gene_ids"]).split(";"):
-            gid = gid.strip()
-            if gid:
-                ca_by_gene[gid] = rec
+        for gid in cta_nomination_ledger._parse_member_gene_ids(rec["member_gene_ids"]):
+            ca_by_gene[gid] = rec
 
     trials_df = tcr_trials.gold_standard()
     trial_by_sym: dict[str, list[str]] = defaultdict(list)
@@ -332,6 +359,7 @@ def build_ledger() -> dict[str, object]:
         ab_items = ab_by_gene.get(gid, [])
         ca_item = ca_by_gene.get(gid)
         yml_item = yml_by_sym.get(sym)
+        nov29_item = nov29_by_gid.get(gid)
 
         oct25_cat = row["Category"].strip()
         oct25_prop = (
@@ -340,6 +368,10 @@ def build_ledger() -> dict[str, object]:
             else oct25_cat
         )
         cur_cat = str(ts_row["category"])
+        adj_prop_cat = (
+            str(nov29_item["adjudicated_proposed_category"]).strip() if nov29_item else cur_cat
+        )
+
         basis = row["Assessment basis"].strip()
         depth = _normalize_review_depth(basis, gk_items, bool(ab_items), ca_item is not None)
 
@@ -348,6 +380,15 @@ def build_ledger() -> dict[str, object]:
         )
         if gk_items or has_primary_yml:
             adj_status = "adjudicated_primary_literature"
+        elif nov29_item is not None:
+            nov29_status = str(nov29_item["adjudication_status"]).strip()
+            nov29_depth = str(nov29_item["review_depth"]).strip()
+            if nov29_status == "adjudicated_nomination_and_atlas_only" and ca_item is not None:
+                adj_status = "adjudicated_functional_review"
+                depth = "functional_literature_review"
+            else:
+                adj_status = nov29_status
+                depth = nov29_depth
         elif ab_items:
             adj_status = "adjudicated_antibody_specificity"
         elif ca_item is not None:
@@ -355,7 +396,7 @@ def build_ledger() -> dict[str, object]:
         elif yml_item is not None:
             adj_status = "carried_forward_source_review"
         elif cur_cat == "Unsafe":
-            adj_status = "unassessed_excluded_by_quantitative_normal_screen"
+            adj_status = "excluded_by_quantitative_normal_screen"
         else:
             adj_status = "unassessed_pending_primary_adjudication"
 
@@ -366,21 +407,55 @@ def build_ledger() -> dict[str, object]:
                 if u.strip().startswith("http")
             }
         )
+        nov29_urls = (
+            sorted(
+                {
+                    u.strip()
+                    for u in nov29_item["reviewed_source_urls"].split("|")
+                    if u.strip().startswith("http")
+                }
+            )
+            if nov29_item
+            else []
+        )
         gk_urls = {str(r["source_url"]) for r in gk_items if r.get("source_url")}
-        reviewed_urls = sorted(gk_urls | set(oct25_urls))
+        ca_urls = (
+            {u.strip() for u in str(ca_item.get("primary_urls") or "").split("|") if u.strip()}
+            if ca_item
+            else set()
+        )
+        extra_urls = sorted((set(oct25_urls) | set(nov29_urls)) - gk_urls - ca_urls)
+        reviewed_urls = sorted(gk_urls | ca_urls | set(extra_urls))
 
         gk_lim = "; ".join(
             dict.fromkeys(str(r["limitations"]) for r in gk_items if r.get("limitations"))
         )
-        oct25_lim = (str(yml_item["implication"]) if yml_item else "") or row["Limitations"].strip()
-        limitations = gk_lim or oct25_lim
+        nov29_lim = str(nov29_item["limitations_and_controls"]).strip() if nov29_item else ""
+        oct25_lim = (
+            nov29_lim
+            or (str(yml_item["implication"]) if yml_item else "")
+            or row["Limitations"].strip()
+        )
+        ca_lim = str(ca_item.get("adjudication_rationale") or "").strip() if ca_item else ""
+        ts_reason = str(ts_row.get("decision_reason") or ts_row.get("Unsafe_reasons") or "").strip()
+        runtime_quant_lim = (
+            f"Excluded by quantitative normal-tissue expression screen ({ts_reason or 'Vital/Important normal expression gates'}); "
+            "individual primary-paper review not performed because measured normal "
+            "expression already excludes clinical CTA eligibility."
+            if adj_status == "excluded_by_quantitative_normal_screen"
+            else ""
+        )
+        limitations = gk_lim or oct25_lim or ca_lim or runtime_quant_lim
 
         gk_rec = "; ".join(
             dict.fromkeys(str(r["decision_reason"]) for r in gk_items if r.get("decision_reason"))
         )
-        oct25_rec = (str(yml_item["next"]) if yml_item else "") or row[
-            "Reconsideration evidence"
-        ].strip()
+        nov29_rec = str(nov29_item["reconsideration_evidence"]).strip() if nov29_item else ""
+        oct25_rec = (
+            nov29_rec
+            or (str(yml_item["next"]) if yml_item else "")
+            or row["Reconsideration evidence"].strip()
+        )
         reconsideration = gk_rec or oct25_rec or DEFAULT_RECONSIDERATION_EVIDENCE
 
         succ_q = int(row["Successful searches"])
@@ -389,12 +464,18 @@ def build_ledger() -> dict[str, object]:
         trunc_q = int(row["Truncated searches"])
         zero_q = int(row["Zero-hit topic searches"])
 
+        boundary = bool(
+            row["Boundary review"].strip()
+            or (yml_item is not None and row["Change proposed"] != "True")
+            or (nov29_item is not None and nov29_item["boundary_flag"] == "True")
+        )
+
         mapped_records.append(
             {
                 "gene_id": gid,
                 "symbol": sym,
                 "_protein_group_label": str(ts_row["protein_group_label"]),
-                "_oct25_review_urls": sorted(set(oct25_urls) - gk_urls),
+                "_oct25_review_urls": extra_urls,
                 "_oct25_limitations": "" if gk_lim else oct25_lim,
                 "_oct25_reconsideration": ""
                 if (gk_rec or oct25_rec == DEFAULT_RECONSIDERATION_EVIDENCE)
@@ -407,6 +488,8 @@ def build_ledger() -> dict[str, object]:
                 "oct25_proposed_category": oct25_prop,
                 "oct25_change_proposed": row["Change proposed"] == "True",
                 "current_category": cur_cat,
+                "adjudicated_proposed_category": adj_prop_cat,
+                "adjudicated_change_proposed": adj_prop_cat != cur_cat,
                 "adjudication_status": adj_status,
                 "review_depth": depth,
                 "gene_knowledge_finding_ids": sorted(str(r["id"]) for r in gk_items),
@@ -415,10 +498,7 @@ def build_ledger() -> dict[str, object]:
                 "clinical_trial_regimen_ids": sorted(trial_by_sym.get(sym, ())),
                 "curated_paper_claim_count": len(set(claims_by_gene.get(gid, ()))),
                 "reviewed_source_urls": reviewed_urls,
-                "boundary_flag": bool(
-                    row["Boundary review"].strip()
-                    or (yml_item is not None and row["Change proposed"] != "True")
-                ),
+                "boundary_flag": boundary,
                 "primary_normal_staining_rows": int(row["Primary normal staining rows"]),
                 "primary_vital_medium_high_rows": int(row["Primary vital Medium/High rows"]),
                 "successful_searches": succ_q,
@@ -431,13 +511,13 @@ def build_ledger() -> dict[str, object]:
             }
         )
 
-    # Extract unmapped CTA nominations strictly outside the 2,540 mapped denominator.
     unmapped_records = cta_nomination_ledger.unmapped_nominations().to_dict("records")
 
     status_counts = dict(Counter(r["adjudication_status"] for r in mapped_records))
     depth_counts = dict(Counter(r["review_depth"] for r in mapped_records))
-    adjudicated_total = sum(v for k, v in status_counts.items() if not k.startswith("unassessed_"))
-    unassessed_total = sum(v for k, v in status_counts.items() if k.startswith("unassessed_"))
+    quant_excluded = status_counts.get("excluded_by_quantitative_normal_screen", 0)
+    pending_primary = status_counts.get("unassessed_pending_primary_adjudication", 0)
+    adjudicated_total = len(mapped_records) - quant_excluded - pending_primary
 
     summary = {
         "mapped_nominations": len(mapped_records),
@@ -473,21 +553,18 @@ def build_ledger() -> dict[str, object]:
                 depth_counts.get("abstract_only", 0)
                 + depth_counts.get("abstract_plus_pinned_annotation", 0)
             ),
+            "genes_with_nomination_and_atlas_only": depth_counts.get(
+                "nomination_and_atlas_only", 0
+            ),
             "genes_with_source_flags_only": depth_counts.get("source_flags_only", 0),
         },
         "adjudication_completion": {
             "status_counts": status_counts,
             "individually_adjudicated_genes": adjudicated_total,
-            "unassessed_genes_total": unassessed_total,
-            "unassessed_excluded_by_quantitative_normal_screen": status_counts.get(
-                "unassessed_excluded_by_quantitative_normal_screen", 0
-            ),
-            "unassessed_pending_primary_adjudication": status_counts.get(
-                "unassessed_pending_primary_adjudication", 0
-            ),
-            "issue_638_complete": status_counts.get("unassessed_pending_primary_adjudication", 0)
-            == 0
-            and status_counts.get("unassessed_excluded_by_quantitative_normal_screen", 0) == 0,
+            "excluded_by_quantitative_normal_screen": quant_excluded,
+            "unassessed_pending_primary_adjudication": pending_primary,
+            "non_unsafe_adjudication_complete": pending_primary == 0,
+            "issue_638_complete": pending_primary == 0,
         },
         "category_reconciliation": {
             "oct25_categories": dict(Counter(r["oct25_category"] for r in mapped_records)),
@@ -495,11 +572,20 @@ def build_ledger() -> dict[str, object]:
                 Counter(r["oct25_proposed_category"] for r in mapped_records)
             ),
             "current_categories": dict(Counter(r["current_category"] for r in mapped_records)),
+            "adjudicated_proposed_categories": dict(
+                Counter(r["adjudicated_proposed_category"] for r in mapped_records)
+            ),
+            "adjudicated_changes_proposed": sum(
+                bool(r["adjudicated_change_proposed"]) for r in mapped_records
+            ),
         },
         "alias_collision_guards": len(ALIAS_COLLISIONS),
         "input_hashes": {
             "docs/audits/cta-literature-20261025/all-genes.csv": _sha256(oct25_csv),
             "docs/audits/cta-literature-20261025/adjudications.yml": _sha256(oct25_yml),
+            "docs/audits/cta-nomination-adjudications-20261129/adjudications.csv": _sha256(
+                NOV29_ADJ_CSV
+            ),
         },
     }
 

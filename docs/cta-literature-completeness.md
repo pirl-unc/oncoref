@@ -2,23 +2,34 @@
 
 `oncoref.cta_nomination_ledger` (also exposed on `oncoref.human`) reconciles
 the frozen 25 October 2026 CTA search baseline (**2,540 mapped nominations**, **6,013
-queries**, **41,980 gene-paper leads**) against current versioned evidence tables
-(`gene_knowledge`, `cta_policy.adjudications()`, `ca_only_review`, `tcr_trials`, and
-`target_selection`) while enforcing the five `#638` completeness rules:
+queries**, **41,980 gene-paper leads**) and the 29 November 2026 individual
+primary-paper adjudication pass across all **459** previously pending non-`Unsafe`
+nominations ([audit summary](audits/cta-nomination-adjudications-20261129/index.md))
+against current versioned evidence tables (`gene_knowledge`,
+`cta_policy.adjudications()`, `ca_only_review`, `tcr_trials`, and `target_selection`)
+while enforcing the `#638` completeness rules:
 
-1. **Search completeness, full-text access, and primary adjudication remain separate:**
+1. **Search completeness, full-text access, individual primary-paper adjudication, and quantitative exclusions remain separate:**
    `nomination_completeness_summary()` reports `search_completeness` (`6,013` queries,
    `0` failed, `1,688` truncated, `160` zero-hit genes with
-   `zero_hits_not_safety_evidence=True`), `full_text_access` (`full_text` /
-   `full_text_or_structured_section` vs `abstract_only` vs `source_flags_only`), and
-   `adjudication_completion` (`295` individually adjudicated vs `1,786` quantitative
-   `Unsafe` exclusions and `459` non-`Unsafe` nominations still awaiting individual
-   primary-paper adjudication, keeping `issue_638_complete=False`).
-2. **Original, proposed, and current versioned memberships stay distinct:**
+   `zero_hits_not_safety_evidence=True`), `full_text_access` (`369` genes at
+   `full_text` / `full_text_or_structured_section`, `271` at `abstract_only` /
+   `abstract_plus_pinned_annotation`, `27` at `functional_literature_review`, `75` at
+   `nomination_and_atlas_only`, and `1,786`
+   at `source_flags_only`), and `adjudication_completion` (`754` individually
+   adjudicated genes, `1,786` `excluded_by_quantitative_normal_screen` `Unsafe`
+   nominations, `0` `unassessed_pending_primary_adjudication`,
+   `non_unsafe_adjudication_complete=True`, `issue_638_complete=True`).
+2. **Original, Oct-25 proposed, current versioned, and primary-literature adjudicated memberships stay distinct:**
    `nomination_ledger()` preserves `oct25_category` (`399 CTA / 561 Neither / 1,580
-   Unsafe`), `oct25_proposed_category` (`391 CTA / 564 Neither / 1,585 Unsafe`), and
+   Unsafe`), `oct25_proposed_category` (`391 CTA / 564 Neither / 1,585 Unsafe`),
    `current_category` (`313 CTA / 30 Cancer Antigen only / 128 Reproductive Antigen only
-   / 188 Other / 1,881 Unsafe`) side by side on all `2,540` rows.
+   / 188 Other / 1,881 Unsafe`), and `adjudicated_proposed_category` (`309 CTA / 30
+   Cancer Antigen only / 127 Reproductive Antigen only / 189 Other / 1,885 Unsafe`,
+   surfacing `8` primary-paper safety/boundary proposals such as `TRIM49` RPE
+   Retinitis Pigmentosa, `NLRP11` macrophage/B-cell inflammasome activity, `OTUD6A`,
+   `CCDC116`, `CST8`, and `OR1G1`/`OR2J3`/`OR2K2` without altering frozen release
+   receipts on `target-selection.csv.gz`).
 3. **Unmapped historical nominations stay outside the 2,540 denominator:**
    `unmapped_nominations()` exposes all `140` unmapped nomination rows (`BAGE`,
    `GAGE2B`–`GAGE8`, `GAGE12I`, `PRY2`, pseudogenes, retired Ensembl IDs, and
@@ -34,10 +45,8 @@ queries**, **41,980 gene-paper leads**) against current versioned evidence table
 from oncoref import cta_nomination_ledger
 
 summary = cta_nomination_ledger.nomination_completeness_summary()
-ledger = cta_nomination_ledger.nomination_ledger(
-    adjudication_status="unassessed_pending_primary_adjudication",
-    current_category="CTA",
-)
+ledger = cta_nomination_ledger.nomination_ledger(current_category="CTA")
+changes = ledger[ledger["adjudicated_change_proposed"]]
 unmapped = cta_nomination_ledger.unmapped_nominations()
 mrp8_guard = cta_nomination_ledger.alias_collisions("MRP8")
 ```

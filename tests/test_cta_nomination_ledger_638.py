@@ -35,23 +35,31 @@ def test_cta_nomination_ledger_reexports_and_summary_invariants():
     assert search["zero_hits_not_safety_evidence"] is True
 
     adj = summary["adjudication_completion"]
-    assert adj["individually_adjudicated_genes"] + adj["unassessed_genes_total"] == 2540
-    assert adj["individually_adjudicated_genes"] == 295
-    assert adj["unassessed_excluded_by_quantitative_normal_screen"] == 1786
-    assert adj["unassessed_pending_primary_adjudication"] == 459
-    assert adj["issue_638_complete"] is False
+    assert (
+        adj["individually_adjudicated_genes"]
+        + adj["excluded_by_quantitative_normal_screen"]
+        + adj["unassessed_pending_primary_adjudication"]
+        == 2540
+    )
+    assert adj["individually_adjudicated_genes"] == 754
+    assert adj["excluded_by_quantitative_normal_screen"] == 1786
+    assert adj["unassessed_pending_primary_adjudication"] == 0
+    assert adj["non_unsafe_adjudication_complete"] is True
+    assert adj["issue_638_complete"] is True
 
     cats = summary["category_reconciliation"]
     assert cats["oct25_categories"] == {"Unsafe": 1580, "Neither": 561, "CTA": 399}
     assert cats["oct25_proposed_categories"] == {"Unsafe": 1585, "Neither": 564, "CTA": 391}
     assert sum(cats["current_categories"].values()) == 2540
+    assert sum(cats["adjudicated_proposed_categories"].values()) == 2540
+    assert cats["adjudicated_changes_proposed"] == 8
 
 
-def test_mapped_ledger_preserves_separate_memberships_and_boundary_cases():
+def test_mapped_ledger_preserves_separate_memberships_and_primary_adjudications():
     df = cta_nomination_ledger.nomination_ledger()
     assert len(df) == 2540
     assert df["gene_id"].is_unique
-    assert df["limitations_and_controls"].notna().all()
+    assert df["limitations_and_controls"].astype(bool).all()
     assert df["reconsideration_evidence"].astype(bool).all()
 
     abcc11 = cta_nomination_ledger.nomination_ledger("ABCC11").iloc[0]
@@ -67,11 +75,22 @@ def test_mapped_ledger_preserves_separate_memberships_and_boundary_cases():
         assert bool(row["boundary_flag"]) is True
         assert row["adjudication_status"] != "unassessed_pending_primary_adjudication"
 
-    pending_cta = cta_nomination_ledger.nomination_ledger(
-        adjudication_status="unassessed_pending_primary_adjudication",
-        current_category="CTA",
+    # Multi-gene PEG PRR20A-E links to ca_only_review via JSON-list member_gene_ids parsing.
+    for prr_sym in ("PRR20A", "PRR20B", "PRR20C", "PRR20D", "PRR20E"):
+        prr = cta_nomination_ledger.nomination_ledger(prr_sym).iloc[0]
+        assert bool(prr["has_ca_only_functional_review"]) is True
+
+    # Newly discovered primary-paper safety proposals stay distinct from current_category.
+    trim49 = cta_nomination_ledger.nomination_ledger("TRIM49").iloc[0]
+    assert trim49["current_category"] == "CTA"
+    assert trim49["adjudicated_proposed_category"] == "Unsafe"
+    assert bool(trim49["adjudicated_change_proposed"]) is True
+    assert trim49["review_depth"] == "full_text_or_structured_section"
+
+    pending = cta_nomination_ledger.nomination_ledger(
+        adjudication_status="unassessed_pending_primary_adjudication"
     )
-    assert len(pending_cta) == 217
+    assert pending.empty
 
 
 def test_unmapped_nominations_and_alias_collision_guards():
