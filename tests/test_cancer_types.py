@@ -1124,7 +1124,7 @@ def test_cancer_type_reference_data_joins_scalar_oncoref_metrics():
     assert refs.loc["COAD_MSI", "evidence_source_code"] == "CRC_MSI"
     assert refs.loc["COAD_MSI", "ici_response_source_code"] == "CRC_MSI"
     assert refs.loc["COAD_MSI", "ici_inheritance_kind"] == "source_scope"
-    assert refs.loc["COAD_MSI", "tmb"] == 46.0
+    assert refs.loc["COAD_MSI", "tmb"] == 46.8
     assert refs.loc["READ_MSI", "normal_tissue_code"] == "rectum"
     assert bool(refs.loc["READ_MSI", "has_expression_matrix"]) is True
     assert refs.loc["READ_MSI", "us_incidence_pct"] is not None

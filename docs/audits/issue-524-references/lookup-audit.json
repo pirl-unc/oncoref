@@ -2,28 +2,28 @@
   "retrieved_on": "2026-10-05T17:09:06.479070+00:00",
   "issue": "https://github.com/pirl-unc/oncoref/issues/524",
   "selection": "Union of tmb_source_not_revalidated, numeric_source_location_not_verified, response_denominator_missing and small_denominator",
-  "flagged_records": 435,
-  "cited_reference_identifiers": 106,
-  "distinct_canonical_references": 106,
-  "tmb_references": 19,
+  "flagged_records": 371,
+  "cited_reference_identifiers": 90,
+  "distinct_canonical_references": 90,
+  "tmb_references": 3,
   "response_references": 87,
   "uncited_records": 3,
   "flags": {
-    "tmb_source_not_revalidated": 67,
+    "tmb_source_not_revalidated": 3,
     "numeric_source_location_not_verified": 338,
     "response_denominator_missing": 33,
     "small_denominator": 47
   },
   "metadata_statuses": {
-    "retrieved_live": 106
+    "retrieved_live": 90
   },
-  "references_with_pmc": 61,
+  "references_with_pmc": 46,
   "lookup_errors": [],
   "source_files": {
-    "docs/audits/tmb-ici-apd1.csv": "c19f00ded513af6d0c2df43dc4af393837634a7fee368ea4cf90124d9b8f1864",
-    "docs/audits/source-citations.csv": "8b6b0252d3f6d167f15e66f69be2969bdb61fba5ce5c1192b3309a56f558ae02",
-    "oncoref/data/cancer-tmb.csv": "22ebd943c8845ce170d3d59cc52c0118e2697bf99809a739499b07ec07d00131",
-    "oncoref/data/cancer-tmb-source-audit.csv": "669391e352e0596d45f7df516337bca5db0dca4db06e28f3870e57a4ae723677",
+    "docs/audits/tmb-ici-apd1.csv": "3cd6bdd60669e8eb62b7465334c36412306a972b87d28b70cfbd81bddcbff308",
+    "docs/audits/source-citations.csv": "310d05a684ccbf52277d41580f34d071e478a8770b252e3fed87861c4a69d37b",
+    "oncoref/data/cancer-tmb.csv": "6cff83f694060afbdffbadff7621a2a1b38ba52ea87a414024806f627948e00b",
+    "oncoref/data/cancer-tmb-source-audit.csv": "52c6db4ce6d1fb0f5229901c61b763363facfdeb14856a0e7a4407b577548eef",
     "oncoref/data/cancer-ici-response-estimates.csv": "1c83b463bb4da952f0d54131ec715d493d61b3c4caff399f2c7732cfb1355589",
     "oncoref/data/cancer-ici-source-locator-audit.csv": "cbe4912822df52ffa89700ee20f48a2fcbc3b33261430dee2bbd0b42a1ae8977"
   },
@@ -88,9 +88,9 @@
   "raw_document_retention": "Raw response hashes identify the acquisition. Raw articles are not bundled; the normalized bibliographic snapshot and source-chain notes are checked in.",
   "snapshot_inputs": {
     "bibliographic-metadata.json": "5bdd129e2168d3a860aa4fde44e101e5cc936170adb59d9078fabe8698d6727c",
-    "source-traces.csv": "c728d83366db31f29cf14ec440a563fb6293e4d78cb1f99765cc09b2a3b3a287",
+    "source-traces.csv": "291d049642971989e99354d08d5a1b37b59187f0d6832696a00b155b65900fb5",
     "additional-primary-reference.csv": "c196e7358a4e001c5c5fc6aa2b9401a803c2e07e3b3bc2855439b0298b20ebe4"
   },
-  "references_with_pmc_document_links": 62,
+  "references_with_pmc_document_links": 47,
   "pmc_count_basis": "references_with_pmc counts PMCIDs in the frozen bibliographic snapshot; references_with_pmc_document_links also includes existing source-locator URLs."
 }

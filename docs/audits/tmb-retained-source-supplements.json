@@ -12,5 +12,19 @@
     "sha256": "817f541c60f456274ec35b690d0383e8f01da4a5a764e20f96901f4540e8ea5d",
     "reviewed_on": "2026-09-16",
     "review_locator": "Supplementary Table 1 discovery cohort and Table 2 MAF; no sample callable-region denominator validated"
+  },
+  {
+    "reference": "PMID:28726821",
+    "source_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fnature22973/MediaObjects/41586_2017_BFnature22973_MOESM1_ESM.xlsx",
+    "sha256": "0981b47e1b97e55f746292ef6de0c541f094c89bb7dda477d911f061ee75cd99",
+    "reviewed_on": "2026-11-29",
+    "review_locator": "Seqencing cohort (n=491): raw genome-wide NR_SNVs and NR_INDEL without callable Mb denominators; MBL subgroups moved to Grobner 2018 S_Table3"
+  },
+  {
+    "reference": "PMID:28966033",
+    "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5637314/supplementaryFiles",
+    "sha256": "e3be5ca3443ab26dbc21e9cb2be857aa03b75b569fca467a565105546baeefb4",
+    "reviewed_on": "2026-11-29",
+    "review_locator": "mmc2.xlsx Table.S1 (n=1067) and mmc7.xlsx Table.S6 binary gene matrix: no per-sample TMB rates or callable coding denominators; DIPG moved to Grobner 2018 HGG_K27M"
   }
 ]

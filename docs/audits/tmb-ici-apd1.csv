@@ -1,67 +1,67 @@
 dataset,row_key,cancer_code,regimen,metric,value,reference,source_review_status,source_locator,findings
 cancer-tmb,ACC,ACC,,TMB,2.7,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A88:C88; adrenal gland cortical carcinoma,
-cancer-tmb,BLCA,BLCA,,TMB,7.1,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,BRCA,BRCA,,TMB,1.2,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,CESC,CESC,,TMB,5.0,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,BLCA,BLCA,,TMB,5.17,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A136:E170; Bladder,
+cancer-tmb,BRCA,BRCA,,TMB,0.93,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A171:E291; Breast,
+cancer-tmb,CESC,CESC,,TMB,2.85,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A315:E334; Cervical,
 cancer-tmb,BTC,BTC,,TMB,1.23,PMID:33754015,source_checked,Abstract Results; Figure 1B; Methods,
 cancer-tmb,CHOL,CHOL,,TMB,2.5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A103:C103; liver cholangiocarcinoma,
-cancer-tmb,COAD,COAD,,TMB,3.1,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,DLBC,DLBC,,TMB,3.3,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,ESCA,ESCA,,TMB,4.0,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,GBM,GBM,,TMB,2.2,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,HNSC,HNSC,,TMB,3.9,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,COAD,COAD,,TMB,4.5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A38:C38; colon adenocarcinoma (crc),
+cancer-tmb,DLBC,DLBC,,TMB,3.13,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A657:E705; Diffuse large B-cell lymphoma,
+cancer-tmb,ESCA,ESCA,,TMB,3.9,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A706:E781; Esophageal adenocarcinoma,
+cancer-tmb,GBM,GBM,,TMB,2.03,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A802:E1020; Glioblastoma multiforme,
+cancer-tmb,HNSC,HNSC,,TMB,3.17,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A1021:E1201; Head and neck,
 cancer-tmb,RCC,RCC,,TMB,,,audited_gap,,
-cancer-tmb,KICH,KICH,,TMB,0.7,PMID:28420421,needs_source_review,"Figure 2 / Additional file 3, Table S1; exact row not revalidated",sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,KIRC,KIRC,,TMB,1.9,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,KICH,KICH,,TMB,0.67,PMID:29625048,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; kich_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=KICH; cases_sequenced Primary eligibility,
+cancer-tmb,KIRC,KIRC,,TMB,1.53,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A1202:E1415; Kidney clear cell,
 cancer-tmb,KIRP,KIRP,,TMB,2.7,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A83:C83; kidney renal papillary carcinoma,
-cancer-tmb,LAML,LAML,,TMB,0.4,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,LGG,LGG,,TMB,1.0,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,LAML,LAML,,TMB,0.33,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A2:E135; Acute myeloid leukemia,
+cancer-tmb,LGG,LGG,,TMB,0.87,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A1427:E1483; Low-grade glioma,
 cancer-tmb,LIHC,LIHC,,TMB,3.6,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A57:C57; liver hepatocellular carcinoma (hcc),
 cancer-tmb,NSCLC,NSCLC,,TMB,8.0,PMID:33889505,source_checked,"Results, TMB comparison across cohorts",
-cancer-tmb,LUAD,LUAD,,TMB,8.1,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,LUSC,LUSC,,TMB,9.9,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,LUAD,LUAD,,TMB,6.43,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A1484:E1818; Lung adenocarcinoma,
+cancer-tmb,LUSC,LUSC,,TMB,8.17,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A1819:E1997; Lung squamous cell carcinoma,
 cancer-tmb,MESO,MESO,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A136:C136; pleura mesothelioma,
-cancer-tmb,OV,OV,,TMB,1.7,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,OV,OV,,TMB,1.65,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A2289:E2682; Ovarian,
 cancer-tmb,PAAD,PAAD,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A129:C129; pancreas ductal adenocarcinoma,
-cancer-tmb,PCPG,PCPG,,TMB,0.5,PMID:28420421,needs_source_review,"Figure 2 / Additional file 3, Table S1; exact row not revalidated",sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,PRAD,PRAD,,TMB,0.7,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,READ,READ,,TMB,3.1,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SKCM,SKCM,,TMB,12.9,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,PCPG,PCPG,,TMB,0.3,PMID:29625048,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; pcpg_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=PCPG; cases_sequenced Primary eligibility,
+cancer-tmb,PRAD,PRAD,,TMB,0.73,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A2696:E2922; Prostate,
+cancer-tmb,READ,READ,,TMB,3.6,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A64:C64; rectum adenocarcinoma (crc),
+cancer-tmb,SKCM,SKCM,,TMB,13.2,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A2024:E2144; Melanoma,
 cancer-tmb,STAD,STAD,,TMB,5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A30:C30; stomach adenocarcinoma intestinal type,
-cancer-tmb,TGCT,TGCT,,TMB,0.5,PMID:28420421,needs_source_review,"Figure 2 / Additional file 3, Table S1; exact row not revalidated",sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,TGCT,TGCT,,TMB,0.4,PMID:29625048,source_checked,"cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; tgct_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE in {TGCT_seminoma, TGCT_non-seminoma}; cases_sequenced Primary eligibility",
 cancer-tmb,THCA,THCA,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A132:C132; thyroid papillary carcinoma,
 cancer-tmb,THYM_EPITHELIAL,THYM_EPITHELIAL,,TMB,,PMID:35749302,audited_gap,,
 cancer-tmb,THYM,THYM,,TMB,1.3,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A160:C160; thymus thymoma (nos),
-cancer-tmb,UCEC,UCEC,,TMB,2.5,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,UCEC,UCEC,,TMB,2.63,PMID:31930041,source_checked,"Table 1, UCEC; Methods, TMB and indel burden",
 cancer-tmb,UCS,UCS,,TMB,3.6,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A48:C48; uterus carcinosarcoma,
 cancer-tmb,UVM,UVM,,TMB,0.34,PMID:31930041,source_checked,"Table 1, UVM; Methods, TMB and indel burden",
-cancer-tmb,SARC_LMS,SARC_LMS,,TMB,2.2,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_DDLPS,SARC_DDLPS,,TMB,1.5,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_UPS,SARC_UPS,,TMB,2.2,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_MYXFIB,SARC_MYXFIB,,TMB,2.2,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_SYN,SARC_SYN,,TMB,1.7,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,SARC_LMS,SARC_LMS,,TMB,1.4,PMID:29625048;DOI:10.1016/j.cell.2017.10.014,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; sarc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=SARC_LMS; cases_sequenced Primary eligibility,
+cancer-tmb,SARC_DDLPS,SARC_DDLPS,,TMB,1.25,PMID:29625048;DOI:10.1016/j.cell.2017.10.014,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; sarc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=SARC_DDLPS; cases_sequenced Primary eligibility,
+cancer-tmb,SARC_UPS,SARC_UPS,,TMB,1.52,PMID:29625048;DOI:10.1016/j.cell.2017.10.014,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; sarc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=SARC_MFS/UPS and ONCOTREE_CODE=MFH; cases_sequenced Primary eligibility,
+cancer-tmb,SARC_MYXFIB,SARC_MYXFIB,,TMB,1.93,PMID:29625048;DOI:10.1016/j.cell.2017.10.014,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; sarc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=SARC_MFS/UPS and ONCOTREE_CODE=MFS; cases_sequenced Primary eligibility,
+cancer-tmb,SARC_SYN,SARC_SYN,,TMB,0.82,PMID:29625048;DOI:10.1016/j.cell.2017.10.014,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; sarc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=SARC_Other and ONCOTREE_CODE=SYNS; cases_sequenced Primary eligibility,
 cancer-tmb,SARC_MPNST,SARC_MPNST,,TMB,2.5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A109:C109; soft tissue malignant peripheral nerve sheath tumor (mpnst),
-cancer-tmb,SARC_OS,SARC_OS,,TMB,1.2,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_EWS,SARC_EWS,,TMB,0.6,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_RMS_ERMS,SARC_RMS_ERMS,,TMB,0.8,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated;tmb_statistic_or_derivation_requires_review
-cancer-tmb,SARC_RMS_ARMS,SARC_RMS_ARMS,,TMB,0.4,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated;tmb_statistic_or_derivation_requires_review
+cancer-tmb,SARC_OS,SARC_OS,,TMB,0.27,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (OS),
+cancer-tmb,SARC_EWS,SARC_EWS,,TMB,0.14,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (EWS),
+cancer-tmb,SARC_RMS_ERMS,SARC_RMS_ERMS,,TMB,0.27,PMID:29489754,source_checked,"Results (Mutation frequencies across cancer types); MOESM3_ESM.xlsx S_Table2+S_Table3 (RMS/EMB, Type=Primary)",
+cancer-tmb,SARC_RMS_ARMS,SARC_RMS_ARMS,,TMB,0.12,PMID:29489754,source_checked,"Results (Mutation frequencies across cancer types); MOESM3_ESM.xlsx S_Table2+S_Table3 (RMS/ALV, Type=Primary)",
 cancer-tmb,SARC_CHON,SARC_CHON,,TMB,1.7,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A146:C146; bone chondrosarcoma,
-cancer-tmb,SARC_CHOR,SARC_CHOR,,TMB,0.53,PMID:38892063,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,SARC_CHOR,SARC_CHOR,,TMB,0.53,PMID:33536423,source_checked,"Results, Somatic genomic landscape (first paragraph); Methods, Somatic variant calling",
 cancer-tmb,NBL,NBL,,TMB,0.6,PMID:23334666,source_checked,Abstract; Results; Supplementary Table 1,
-cancer-tmb,WILMS,WILMS,,TMB,0.2,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated;tmb_statistic_or_derivation_requires_review
-cancer-tmb,RT,RT,,TMB,0.1,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,ATRT,ATRT,,TMB,0.2,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,MBL,MBL,,TMB,0.3,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,WILMS,WILMS,,TMB,0.082,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (WT),
+cancer-tmb,RT,RT,,TMB,0.15,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A2923:E2944; Rhabdoid tumor,
+cancer-tmb,ATRT,ATRT,,TMB,0.082,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (ATRT),
+cancer-tmb,MBL,MBL,,TMB,0.35,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A1998:E2023; Medulloblastoma,
 cancer-tmb,RB,RB,,TMB_MEAN,0.085,PMID:33670346,source_checked,Results 2.2 Somatic Mutational Burden and Mutational Signatures; Figure 1,
-cancer-tmb,HEPB,HEPB,,TMB,0.02,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,MM,MM,,TMB,1.6,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,CLL,CLL,,TMB,0.6,PMID:23770567,needs_source_review,Figure 1; supplementary per-sample data needed for exact subgroup medians,sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,HEPB,HEPB,,TMB,0.02,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (HB),
+cancer-tmb,MM,MM,,TMB,1.4,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A2145:E2207; Multiple myeloma,
+cancer-tmb,CLL,CLL,,TMB,0.77,PMID:23770567,source_checked,Supplementary Tables (MOESM256_ESM.xls); Table S2!A335:E425; Chronic lymphocytic leukemia,
 cancer-tmb,MCL,MCL,,TMB,3.3,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A68:C68; lymph node lymphoma mantle cell,
 cancer-tmb,FL,FL,,TMB,5.05,DOI:10.3390/cancers18050737,source_checked,"Results 3.2, TMB and clinical characteristics",
 cancer-tmb,HL,HL,,TMB_UNSPECIFIED,7.66,PMID:31816062,source_checked,"Results, comparison with other cancers; Figure 7B; Methods, cHL cohort",summary_statistic_unspecified
-cancer-tmb,BL,BL,,TMB,2.0,PMID:23143597,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated;tmb_statistic_or_derivation_requires_review
-cancer-tmb,B_ALL,B_ALL,,TMB,0.3,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,T_ALL,T_ALL,,TMB,0.5,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated;tmb_statistic_or_derivation_requires_review
+cancer-tmb,BL,BL,,TMB,0.36,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (BL),
+cancer-tmb,B_ALL,B_ALL,,TMB,0.098,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (B-ALL-HYPO+B-ALLother),
+cancer-tmb,T_ALL,T_ALL,,TMB,0.197,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (T-ALL),
 cancer-tmb,MDS,MDS,,TMB,0.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A168:C168; bone marrow myelodysplastic syndrome (mds),
 cancer-tmb,MPN,MPN,,TMB,0.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A166:C166; bone marrow myeloproliferative neoplasm (mpn),
 cancer-tmb,CML,CML,,TMB,,,audited_gap,,
@@ -72,26 +72,26 @@ cancer-tmb,NET,NET,,TMB,,PMID:34326338,audited_gap,"Results, mutational landscap
 cancer-tmb,NEC,NEC,,TMB,,PMID:34326338,audited_gap,"Results, mutational landscape",
 cancer-tmb,NEC_LUNG,NEC_LUNG,,TMB,,PMID:26168399;PMID:29535388,audited_gap,,
 cancer-tmb,SCLC,SCLC,,TMB,8.6,PMID:26168399,needs_source_review,Results: Recurrent somatic alterations in SCLC; Supplementary Tables 1-3; https://pmc.ncbi.nlm.nih.gov/articles/PMC4861069/,tmb_source_not_revalidated;tmb_statistic_or_derivation_requires_review
-cancer-tmb,NEC_MERKEL,NEC_MERKEL,,TMB,5.3,PMID:31399473,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,NEC_MERKEL,NEC_MERKEL,,TMB,4.3,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A43:C43; skin merkel cell carcinoma,
 cancer-tmb,MTC,MTC,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A124:C124; thyroid medullary carcinoma,
 cancer-tmb,ADCC,ADCC,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A128:C128; salivary gland adenoid cystic carcinoma,
-cancer-tmb,NPC,NPC,,TMB,0.95,PMID:36135044,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,NPC,NPC,,TMB,2.7,PMID:28420421,source_checked_proxy,Additional file 3 Table S1; Sheet1!A91:C91; nasopharynx and paranasal sinuses undifferentiated carcinoma,population_proxy
 cancer-tmb,NUTM,NUTM,,TMB,1.0,PMID:40704901,source_checked,Abstract Results; molecular characterization of the registry cohort,
-cancer-tmb,BRCA_Basal,BRCA_Basal,,TMB,1.8,PMID:23000897,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,BRCA_HER2,BRCA_HER2,,TMB,1.6,PMID:23000897,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,BRCA_LumB,BRCA_LumB,,TMB,1.2,PMID:23000897,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,BRCA_LumA,BRCA_LumA,,TMB,0.9,PMID:23000897,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,BRCA_Basal,BRCA_Basal,,TMB,2.37,PMID:29625048;PMID:23000897,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; brca_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=BRCA_Basal; cases_sequenced Primary eligibility,
+cancer-tmb,BRCA_HER2,BRCA_HER2,,TMB,2.42,PMID:29625048;PMID:23000897,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; brca_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=BRCA_Her2; cases_sequenced Primary eligibility,
+cancer-tmb,BRCA_LumB,BRCA_LumB,,TMB,1.67,PMID:29625048;PMID:23000897,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; brca_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=BRCA_LumB; cases_sequenced Primary eligibility,
+cancer-tmb,BRCA_LumA,BRCA_LumA,,TMB,1.03,PMID:29625048;PMID:23000897,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; brca_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=BRCA_LumA; cases_sequenced Primary eligibility,
 cancer-tmb,BRCA_Normal,BRCA_Normal,,TMB,1.28,PMID:29625048,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; brca_tcga_pan_can_atlas_2018; clinical sample TMB_NONSYNONYMOUS joined to patient SUBTYPE; cases_sequenced eligibility,
-cancer-tmb,HNSC_HPVneg,HNSC_HPVneg,,TMB,4.6,PMID:25631445,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,HNSC_HPVpos,HNSC_HPVpos,,TMB,2.8,PMID:25631445,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC,SARC,,TMB,1.8,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_LPS_UNSPEC,SARC_LPS_UNSPEC,,TMB,1.5,DOI:10.1016/j.cell.2017.10.014,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_RMS_PRMS,SARC_RMS_PRMS,,TMB,1.2,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,SARC_RMS_SSRMS,SARC_RMS_SSRMS,,TMB,0.6,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,HNSC_HPVneg,HNSC_HPVneg,,TMB,3.97,PMID:29625048;PMID:25631445,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; hnsc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=HNSC_HPV-; cases_sequenced Primary eligibility,
+cancer-tmb,HNSC_HPVpos,HNSC_HPVpos,,TMB,2.1,PMID:29625048;PMID:25631445,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; hnsc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient SUBTYPE=HNSC_HPV+; cases_sequenced Primary eligibility,
+cancer-tmb,SARC,SARC,,TMB,1.4,PMID:29625048;DOI:10.1016/j.cell.2017.10.014,source_checked,cBioPortal datahub revision 0cc9138746c08b304f8dac92c31983e0ef44af1d; sarc_tcga_pan_can_atlas_2018; TMB_NONSYNONYMOUS joined to patient AWG SUBTYPE non-empty excluding ONCOTREE_CODE=DES; cases_sequenced Primary eligibility,
+cancer-tmb,SARC_LPS_UNSPEC,SARC_LPS_UNSPEC,,TMB,1.7,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A150:C150; soft tissue liposarcoma,
+cancer-tmb,SARC_RMS_PRMS,SARC_RMS_PRMS,,TMB,,PMID:29489754,audited_gap,Cohort/methods audited; no defensible per-Mb TMB median established,
+cancer-tmb,SARC_RMS_SSRMS,SARC_RMS_SSRMS,,TMB,,PMID:29489754,audited_gap,Cohort/methods audited; no defensible per-Mb TMB median established,
 cancer-tmb,BCC,BCC,,TMB,47.3,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A2:C2; skin basal cell carcinoma,
 cancer-tmb,cSCC,cSCC,,TMB,45.2,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A3:C3; skin squamous cell carcinoma (scc),
-cancer-tmb,EPN,EPN,,TMB,0.5,PMID:29489754,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,DIPG,DIPG,,TMB,1.0,PMID:28966033,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,EPN,EPN,,TMB,0.07,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (EPD_IT+EPD_ST),
+cancer-tmb,DIPG,DIPG,,TMB,0.28,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (HGG_K27M),
 cancer-tmb,VSCC,VSCC,,TMB,5.2,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A29:C29; vulva squamous cell carcinoma (scc),
 cancer-tmb,VAGC,VAGC,,TMB,,,audited_gap,,
 cancer-tmb,PENSCC,PENSCC,,TMB,4.5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A39:C39; penis squamous cell carcinoma (scc),
@@ -106,13 +106,13 @@ cancer-tmb,SARC_SMARCA4,SARC_SMARCA4,,TMB,10.6,PMID:39802817,source_checked,"Tab
 cancer-tmb,NET_MIDGUT,NET_MIDGUT,,TMB,1.05,PMID:34326338,source_checked,"Results, primary-localization comparison",sample_size_not_curated
 cancer-tmb,NET_RECTAL,NET_RECTAL,,TMB,1.15,PMID:36645718,source_checked,"Abstract; Methods, Whole-exome sequencing",
 cancer-tmb,NET_LUNG,NET_LUNG,,TMB_MEAN,0.4,PMID:24670920,source_checked,Results first paragraph; Figure 1c; https://pmc.ncbi.nlm.nih.gov/articles/PMC4132974/,
-cancer-tmb,SARC_CIC,SARC_CIC,,TMB,1.2,PMID:29901569,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,SARC_CIC,SARC_CIC,,TMB,1.2,PMID:29901569,needs_source_review,Closed-access full text (Am J Surg Pathol 2018); exact table/prose locator pending,sample_size_not_curated;tmb_source_not_revalidated
 cancer-tmb,NBL_MYCNamp,NBL_MYCNamp,,TMB,0.43,PMID:23334666,source_checked,"Supplementary Table 1, Master_Table; MYCNamp column J and Nonsilent per Mb column BB; rows 3-242",
 cancer-tmb,NBL_MYCNnonamp,NBL_MYCNnonamp,,TMB,0.66,PMID:33172452,source_checked,"Results, TMB and mutational signature; Figure 3c; Methods, Sequence analysis",
-cancer-tmb,MBL_WNT,MBL_WNT,,TMB,0.6,PMID:28726821,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,MBL_SHH,MBL_SHH,,TMB,0.8,PMID:28726821,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,MBL_G3,MBL_G3,,TMB,0.5,PMID:28726821,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,MBL_G4,MBL_G4,,TMB,0.5,PMID:28726821,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
+cancer-tmb,MBL_WNT,MBL_WNT,,TMB,0.184,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (MB_WNT),
+cancer-tmb,MBL_SHH,MBL_SHH,,TMB,0.244,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (MB_SHH),
+cancer-tmb,MBL_G3,MBL_G3,,TMB,0.154,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (MB_Group3),
+cancer-tmb,MBL_G4,MBL_G4,,TMB,0.126,PMID:29489754,source_checked,MOESM3_ESM.xlsx; S_Table2 Type=Primary joined to S_Table3 Total Mutations Per Mb (MB_Group4),
 cancer-tmb,LUAD_EGFR,LUAD_EGFR,,TMB,3.8,PMID:31086949,source_checked_proxy,"Results, TMB across EGFR mutation subtypes; Table 2; Methods, study cohorts",population_proxy
 cancer-tmb,HCL,HCL,,TMB_APPROXIMATE,0.2,PMID:26871591,approximation_reviewed,"Table 2, Unflagged column; Table 3; Methods, Whole Exome Sequencing and Bioinformatics",approximate_tmb_estimate
 cancer-tmb,ACINIC,ACINIC,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A122:C122; salivary gland acinic cell tumor,
@@ -122,11 +122,11 @@ cancer-tmb,UCEC_POLE,UCEC_POLE,,TMB,150.8,PMID:39865420,source_checked,"Results,
 cancer-tmb,UCEC_MSI,UCEC_MSI,,TMB,21.5,PMID:31829442,source_checked,"Table 2; Results, Association between POLE mutations and MSI; Methods, Analysis of mutation frequency",
 cancer-tmb,UCEC_CNL,UCEC_CNL,,TMB_UNSPECIFIED,2.9,PMID:23636398,source_checked,"Results, Somatic mutations; Figure 2a/b, copy-number-low n=90",summary_statistic_unspecified
 cancer-tmb,UCEC_CNH,UCEC_CNH,,TMB_UNSPECIFIED,2.3,PMID:23636398,source_checked,"Results, Somatic mutations; Figure 2a/b, copy-number-high n=60",summary_statistic_unspecified
-cancer-tmb,CRC_MSI,CRC_MSI,,TMB,46,PMID:28420421,needs_source_review,"Figure 2 / Additional file 3, Table S1; exact row not revalidated",sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,CRC,CRC,,TMB,4.5,PMID:30151257,needs_source_review,,assay_not_structured;tmb_source_not_revalidated
-cancer-tmb,MENINGIOMA,MENINGIOMA,,TMB,0.5,DOI:10.1038/s41598-018-31659-0,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,CHOROID_PLEXUS,CHOROID_PLEXUS,,TMB,0.5,PMID:33249490,needs_source_review,,assay_not_structured;sample_size_not_curated;tmb_source_not_revalidated
-cancer-tmb,ATC,ATC,,TMB,3.8,DOI:10.1016/j.celrep.2024.113826,needs_source_review,,assay_not_structured;tmb_source_not_revalidated
+cancer-tmb,CRC_MSI,CRC_MSI,,TMB,46.8,PMID:30151257,source_checked,"Results, MSI status and tumor mutational burden; Figure 1; Table 1 (MSI-H n=302)",
+cancer-tmb,CRC,CRC,,TMB,4.5,PMID:30151257,source_checked,"Results, MSI status and tumor mutational burden; Figure 1; Table 1",
+cancer-tmb,MENINGIOMA,MENINGIOMA,,TMB,1.8,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A121:C121; brain meningioma,
+cancer-tmb,CHOROID_PLEXUS,CHOROID_PLEXUS,,TMB,,PMID:33249490,audited_gap,Cohort/methods audited; no defensible per-Mb TMB median established,
+cancer-tmb,ATC,ATC,,TMB,2.5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A105:C105; thyroid anaplastic carcinoma,
 cancer-tmb,THYMCA,THYMCA,,TMB,2.5,PMID:28420421,source_checked,Additional file 3 Table S1; Sheet1!A100:C100; thymus carcinoma (nos),
 cancer-tmb,STAD_MSI,STAD_MSI,,TMB,,PMID:28420421;PMID:25079317,audited_gap,,
 cancer-tmb,BRCA_TNBC,BRCA_TNBC,,TMB,2.12,PMID:29625048;PMID:23000897,source_checked,cBioPortal datahub 0cc9138746c08b304f8dac92c31983e0ef44af1d; brca_tcga receptor metadata; brca_tcga_pan_can_atlas_2018 TMB_NONSYNONYMOUS and cases_sequenced; exact primary RNA sample intersection,

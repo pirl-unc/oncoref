@@ -1,0 +1,260 @@
+{
+  "revision": "0cc9138746c08b304f8dac92c31983e0ef44af1d",
+  "reference": "PMID:29625048",
+  "sources": {
+    "brca": {
+      "study_id": "brca_tcga_pan_can_atlas_2018",
+      "sample": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/brca_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "sha256": "e96e6e4895a6ddcdb31d508a9e8f5676ca78ce396d2f82cd111a286a17e75ca6"
+      },
+      "patient": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/brca_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sha256": "13c939025794ce21905ccb3409865fa08506b2283b432f8e3a3022f60a4c7682"
+      },
+      "sequenced": {
+        "url": "https://raw.githubusercontent.com/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/brca_tcga_pan_can_atlas_2018/case_lists/cases_sequenced.txt",
+        "sha256": "ae464df8154970f13b1cfe34e5538f9286abbe8bd13e1105474638ff2b45c19a"
+      }
+    },
+    "hnsc": {
+      "study_id": "hnsc_tcga_pan_can_atlas_2018",
+      "sample": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/hnsc_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "sha256": "cb7beef2111e56636674f50af28d5653f416ea2ca5ccaa2704448c3e13864fcb"
+      },
+      "patient": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/hnsc_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sha256": "bb4a5e490d1b51a532c806d81f55fde447476e59e094bedf9602ac708290b46d"
+      },
+      "sequenced": {
+        "url": "https://raw.githubusercontent.com/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/hnsc_tcga_pan_can_atlas_2018/case_lists/cases_sequenced.txt",
+        "sha256": "831603548eb6bc6cac9688db2df021f653c20f69d2f2887e1867032da32e94bc"
+      }
+    },
+    "sarc": {
+      "study_id": "sarc_tcga_pan_can_atlas_2018",
+      "sample": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/sarc_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "sha256": "ef919038bd6bd6803fe84e67b4a966e60301e7fd421ed10e3ea767245cce6c44"
+      },
+      "patient": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/sarc_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sha256": "356d91b96b2a95319135d489738b902829b9eb9e04db76adc247915e12366da4"
+      },
+      "sequenced": {
+        "url": "https://raw.githubusercontent.com/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/sarc_tcga_pan_can_atlas_2018/case_lists/cases_sequenced.txt",
+        "sha256": "3c8cabefe19bfaabf7a6065c16d98ce5a8e00240c4374a55982e1b9733b95c60"
+      }
+    },
+    "kich": {
+      "study_id": "kich_tcga_pan_can_atlas_2018",
+      "sample": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/kich_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "sha256": "710f1e87d0cbed4f23f58fd623ecba66dfbb4e6b8fe57ddf95ffa96dfc87e8a3"
+      },
+      "patient": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/kich_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sha256": "7065a0f7cbae15470c464576b372e8e1fae2796af18fa38960945d6924a77eff"
+      },
+      "sequenced": {
+        "url": "https://raw.githubusercontent.com/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/kich_tcga_pan_can_atlas_2018/case_lists/cases_sequenced.txt",
+        "sha256": "0740f16dd12198c1eff2b27862c80d0c16764874cd0245ee195d791d3797aa20"
+      }
+    },
+    "pcpg": {
+      "study_id": "pcpg_tcga_pan_can_atlas_2018",
+      "sample": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/pcpg_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "sha256": "9f8752b15f36c94452849f88d5f22651fff38ebdb398f7ab4f556fd9f96e1e0c"
+      },
+      "patient": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/pcpg_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sha256": "131080814b9d14bb25ff1d424b6aed925d8313559b2c99143c42594af11cc124"
+      },
+      "sequenced": {
+        "url": "https://raw.githubusercontent.com/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/pcpg_tcga_pan_can_atlas_2018/case_lists/cases_sequenced.txt",
+        "sha256": "9d7b6d0f9d4277bb9973d11597468d80300dc38d82b898b820c1461e27cdc946"
+      }
+    },
+    "tgct": {
+      "study_id": "tgct_tcga_pan_can_atlas_2018",
+      "sample": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/tgct_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "sha256": "a1f9831e0806ddf4672928037c215032b6ac6461ff34fd445c2e4c9ce387627a"
+      },
+      "patient": {
+        "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/tgct_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sha256": "3a5ffc4207f911deb7dff7d1d62ebb4014c202ae35a82cfc9e383c9663190de3"
+      },
+      "sequenced": {
+        "url": "https://raw.githubusercontent.com/cBioPortal/datahub/0cc9138746c08b304f8dac92c31983e0ef44af1d/public/tgct_tcga_pan_can_atlas_2018/case_lists/cases_sequenced.txt",
+        "sha256": "85f670c9f903b398bd5a77173b014ddb5229f19d7085699fd7367e5c6900bd12"
+      }
+    }
+  },
+  "method": "Join sample PATIENT_ID to patient SUBTYPE across pinned TCGA PanCancer Atlas studies; require non-empty SUBTYPE, SAMPLE_TYPE=Primary, and mutation-profile eligibility in cases_sequenced; verify one sample per unique patient; summarize portal TMB_NONSYNONYMOUS. For SARC, exclude the two benign desmoid fibromatosis (DES) cases per TCGA-SARC pathology criteria and disambiguate UPS (MFH), MFS, and SYNS via concordant ONCOTREE_CODE within AWG SUBTYPE.",
+  "limitations": "Derived sample statistics from portal-provided nonsynonymous TMB rates without independent callable-base reconstruction; not medians printed in the cited papers.",
+  "results": [
+    {
+      "cancer_code": "BRCA_Basal",
+      "n": 171,
+      "median": 2.366666667,
+      "mean": 3.3504873294502926,
+      "rounded_median": 2.37,
+      "rounded_mean": 3.35,
+      "minimum": 0.166666667,
+      "maximum": 41.83333333
+    },
+    {
+      "cancer_code": "BRCA_HER2",
+      "n": 78,
+      "median": 2.4166666665000003,
+      "mean": 5.4995726500769235,
+      "rounded_median": 2.42,
+      "rounded_mean": 5.5,
+      "minimum": 0.8,
+      "maximum": 142.6666667
+    },
+    {
+      "cancer_code": "BRCA_LumB",
+      "n": 197,
+      "median": 1.666666667,
+      "mean": 2.5411167512538073,
+      "rounded_median": 1.67,
+      "rounded_mean": 2.54,
+      "minimum": 0.366666667,
+      "maximum": 37.36666667
+    },
+    {
+      "cancer_code": "BRCA_LumA",
+      "n": 499,
+      "median": 1.033333333,
+      "mean": 2.538543754188377,
+      "rounded_median": 1.03,
+      "rounded_mean": 2.54,
+      "minimum": 0.1,
+      "maximum": 180.8333333
+    },
+    {
+      "cancer_code": "BRCA_Normal",
+      "n": 36,
+      "median": 1.2833333329999999,
+      "mean": 1.9259259259166666,
+      "rounded_median": 1.28,
+      "rounded_mean": 1.93,
+      "minimum": 0.033333333,
+      "maximum": 10.6
+    },
+    {
+      "cancer_code": "HNSC_HPVneg",
+      "n": 415,
+      "median": 3.966666667,
+      "mean": 5.742811244985542,
+      "rounded_median": 3.97,
+      "rounded_mean": 5.74,
+      "minimum": 0.066666667,
+      "maximum": 91.66666667
+    },
+    {
+      "cancer_code": "HNSC_HPVpos",
+      "n": 72,
+      "median": 2.0999999999999996,
+      "mean": 4.140740740527778,
+      "rounded_median": 2.1,
+      "rounded_mean": 4.14,
+      "minimum": 0.5,
+      "maximum": 33.33333333
+    },
+    {
+      "cancer_code": "SARC",
+      "n": 227,
+      "median": 1.4,
+      "mean": 2.5591776797797356,
+      "rounded_median": 1.4,
+      "rounded_mean": 2.56,
+      "minimum": 0.066666667,
+      "maximum": 58.93333333
+    },
+    {
+      "cancer_code": "SARC_DDLPS",
+      "n": 46,
+      "median": 1.25,
+      "mean": 1.3318840579347826,
+      "rounded_median": 1.25,
+      "rounded_mean": 1.33,
+      "minimum": 0.066666667,
+      "maximum": 3.9
+    },
+    {
+      "cancer_code": "SARC_LMS",
+      "n": 83,
+      "median": 1.4,
+      "mean": 2.228514056048193,
+      "rounded_median": 1.4,
+      "rounded_mean": 2.23,
+      "minimum": 0.366666667,
+      "maximum": 25.13333333
+    },
+    {
+      "cancer_code": "SARC_UPS",
+      "n": 48,
+      "median": 1.5166666665,
+      "mean": 3.2749999999583332,
+      "rounded_median": 1.52,
+      "rounded_mean": 3.27,
+      "minimum": 0.466666667,
+      "maximum": 58.93333333
+    },
+    {
+      "cancer_code": "SARC_MYXFIB",
+      "n": 23,
+      "median": 1.933333333,
+      "mean": 5.849275362347826,
+      "rounded_median": 1.93,
+      "rounded_mean": 5.85,
+      "minimum": 0.3,
+      "maximum": 39.1
+    },
+    {
+      "cancer_code": "SARC_SYN",
+      "n": 10,
+      "median": 0.8166666665,
+      "mean": 0.8566666665,
+      "rounded_median": 0.82,
+      "rounded_mean": 0.86,
+      "minimum": 0.5,
+      "maximum": 1.533333333
+    },
+    {
+      "cancer_code": "KICH",
+      "n": 65,
+      "median": 0.666666667,
+      "mean": 1.0861538461076923,
+      "rounded_median": 0.67,
+      "rounded_mean": 1.09,
+      "minimum": 0.166666667,
+      "maximum": 22.43333333
+    },
+    {
+      "cancer_code": "PCPG",
+      "n": 161,
+      "median": 0.3,
+      "mean": 0.33685300204968943,
+      "rounded_median": 0.3,
+      "rounded_mean": 0.34,
+      "minimum": 0.033333333,
+      "maximum": 1.2
+    },
+    {
+      "cancer_code": "TGCT",
+      "n": 144,
+      "median": 0.4,
+      "mean": 0.5025462962916667,
+      "rounded_median": 0.4,
+      "rounded_mean": 0.5,
+      "minimum": 0.0,
+      "maximum": 1.933333333
+    }
+  ]
+}
