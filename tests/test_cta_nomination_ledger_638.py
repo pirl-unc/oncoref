@@ -100,3 +100,4 @@ def test_unmapped_nominations_and_alias_collision_guards():
 def test_checked_in_cta_nomination_ledger_reproduces():
     built = builder.build_ledger()
     assert built["summary"] == cta_nomination_ledger.nomination_completeness_summary()
+    assert builder.serialize_ledger(built) == builder.DEFAULT_OUTPUT.read_bytes()

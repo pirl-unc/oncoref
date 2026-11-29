@@ -29,8 +29,8 @@ import yaml
 from oncoref import (
     ca_only_review,
     cta_literature,
+    cta_nomination_ledger,
     cta_policy,
-    cta_provenance,
     gene_knowledge,
     target_selection,
     tcr_trials,
@@ -41,6 +41,90 @@ OCT25_DIR = ROOT / "docs" / "audits" / "cta-literature-20261025"
 DEFAULT_OUTPUT = (
     ROOT / "oncoref" / "data" / "species" / "human" / "cta-nomination-adjudication-ledger.json.gz"
 )
+
+DEFAULT_RECONSIDERATION_EVIDENCE = (
+    "Individual primary-paper review of normal protein, isoform specificity, and "
+    "reagent controls required before clinical target endorsement."
+)
+
+
+def _pack_mapped_baseline(records: list[dict[str, object]]) -> dict[str, object]:
+    sorted_records = sorted(records, key=lambda r: int(str(r["gene_id"])[4:]))
+    source_vocab = sorted(
+        {str(tag) for rec in sorted_records for tag in rec["nomination_sources"]}  # type: ignore[union-attr]
+    )
+    source_idx = {tag: bit for bit, tag in enumerate(source_vocab)}
+    state_vocab: list[list[str]] = []
+    state_idx: dict[tuple[str, str, str, str], int] = {}
+
+    gene_deltas: list[int] = []
+    source_masks: list[int] = []
+    packed_codes: list[int] = []
+    hit_counts: list[int] = []
+    sparse: dict[str, dict[str, object]] = defaultdict(dict)
+
+    prev_gid = 0
+    for i, rec in enumerate(sorted_records):
+        key = str(i)
+        gid_num = int(str(rec["gene_id"])[4:])
+        gene_deltas.append(gid_num - prev_gid)
+        prev_gid = gid_num
+
+        mask = 0
+        for tag in rec["nomination_sources"]:  # type: ignore[union-attr]
+            mask |= 1 << source_idx[str(tag)]
+        source_masks.append(mask)
+
+        st = (
+            str(rec["oct25_category"]),
+            str(rec["oct25_proposed_category"]),
+            str(rec["adjudication_status"]),
+            str(rec["review_depth"]),
+        )
+        sc = state_idx.get(st)
+        if sc is None:
+            sc = len(state_vocab)
+            state_vocab.append(list(st))
+            state_idx[st] = sc
+
+        succ_q = int(rec["successful_searches"])  # type: ignore[arg-type]
+        trunc_q = int(rec["truncated_searches"])  # type: ignore[arg-type]
+        zero_q = int(rec["zero_hit_topic_searches"])  # type: ignore[arg-type]
+        if not (0 <= succ_q < 16 and 0 <= trunc_q < 16 and 0 <= zero_q < 16):
+            raise ValueError(f"Query count out of nibble range on {rec['gene_id']}")
+        packed_codes.append((sc << 12) | (succ_q << 8) | (trunc_q << 4) | zero_q)
+        hit_counts.append(int(rec["search_result_count"]))  # type: ignore[arg-type]
+
+        if rec["symbol"] != rec["_protein_group_label"]:
+            sparse["symbol"][key] = rec["symbol"]
+        if rec["oct25_change_proposed"]:
+            sparse["oct25_change_proposed"][key] = True
+        if rec["boundary_flag"]:
+            sparse["boundary_flag"][key] = True
+        if int(rec["primary_normal_staining_rows"]):  # type: ignore[arg-type]
+            sparse["primary_normal_staining_rows"][key] = rec["primary_normal_staining_rows"]
+        if int(rec["primary_vital_medium_high_rows"]):  # type: ignore[arg-type]
+            sparse["primary_vital_medium_high_rows"][key] = rec["primary_vital_medium_high_rows"]
+        if int(rec["failed_searches"]):  # type: ignore[arg-type]
+            sparse["failed_searches"][key] = rec["failed_searches"]
+        if rec["_oct25_review_urls"]:
+            sparse["oct25_review_urls"][key] = rec["_oct25_review_urls"]
+        if rec["_oct25_limitations"]:
+            sparse["oct25_limitations"][key] = rec["_oct25_limitations"]
+        if rec["_oct25_reconsideration"]:
+            sparse["oct25_reconsideration"][key] = rec["_oct25_reconsideration"]
+
+    return {
+        "n": len(sorted_records),
+        "gene_id_deltas": gene_deltas,
+        "source_vocab": source_vocab,
+        "nomination_source_masks": source_masks,
+        "state_vocab": state_vocab,
+        "packed_codes": packed_codes,
+        "search_result_count": hit_counts,
+        "sparse": dict(sparse),
+    }
+
 
 ALIAS_COLLISIONS = [
     {
@@ -154,38 +238,6 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def _classify_unmapped_reason(source_gene_id: str, source_symbol: str) -> str:
-    sym = source_symbol.strip()
-    gid = source_gene_id.strip()
-    if sym.startswith("unannotated:") or gid.endswith("_at"):
-        return "unannotated_microarray_probeset"
-    if sym in {
-        "BAGE",
-        "GAGE2",
-        "GAGE2B",
-        "GAGE2C",
-        "GAGE2D",
-        "GAGE3",
-        "GAGE4",
-        "GAGE5",
-        "GAGE6",
-        "GAGE7",
-        "GAGE8",
-        "GAGE12I",
-        "PRY2",
-    }:
-        return "multi_copy_family_locus_unresolved"
-    if gid.startswith("ENSG"):
-        return "retired_or_non_protein_coding_ensembl_id"
-    if (
-        any(tag in sym for tag in ("pseudogene", "AS1", "LINC"))
-        or sym.endswith("P")
-        or sym[-2:-1] == "P"
-    ):
-        return "pseudogene_or_noncoding_locus"
-    return "unreconciled_historical_symbol"
 
 
 def _normalize_review_depth(
@@ -307,31 +359,29 @@ def build_ledger() -> dict[str, object]:
         else:
             adj_status = "unassessed_pending_primary_adjudication"
 
-        reviewed_urls = sorted(
-            {str(r["source_url"]) for r in gk_items if r.get("source_url")}
-            | {
+        oct25_urls = sorted(
+            {
                 u.strip()
                 for u in row["New review sources"].split("|")
                 if u.strip().startswith("http")
             }
         )
-        limitations = (
-            "; ".join(
-                dict.fromkeys(str(r["limitations"]) for r in gk_items if r.get("limitations"))
-            )
-            or (str(yml_item["implication"]) if yml_item else "")
-            or row["Limitations"].strip()
+        gk_urls = {str(r["source_url"]) for r in gk_items if r.get("source_url")}
+        reviewed_urls = sorted(gk_urls | set(oct25_urls))
+
+        gk_lim = "; ".join(
+            dict.fromkeys(str(r["limitations"]) for r in gk_items if r.get("limitations"))
         )
-        reconsideration = (
-            "; ".join(
-                dict.fromkeys(
-                    str(r["decision_reason"]) for r in gk_items if r.get("decision_reason")
-                )
-            )
-            or (str(yml_item["next"]) if yml_item else "")
-            or row["Reconsideration evidence"].strip()
-            or "Individual primary-paper review of normal protein, isoform specificity, and reagent controls required before clinical target endorsement."
+        oct25_lim = (str(yml_item["implication"]) if yml_item else "") or row["Limitations"].strip()
+        limitations = gk_lim or oct25_lim
+
+        gk_rec = "; ".join(
+            dict.fromkeys(str(r["decision_reason"]) for r in gk_items if r.get("decision_reason"))
         )
+        oct25_rec = (str(yml_item["next"]) if yml_item else "") or row[
+            "Reconsideration evidence"
+        ].strip()
+        reconsideration = gk_rec or oct25_rec or DEFAULT_RECONSIDERATION_EVIDENCE
 
         succ_q = int(row["Successful searches"])
         fail_q = int(row["Failed searches"])
@@ -343,10 +393,16 @@ def build_ledger() -> dict[str, object]:
             {
                 "gene_id": gid,
                 "symbol": sym,
+                "_protein_group_label": str(ts_row["protein_group_label"]),
+                "_oct25_review_urls": sorted(set(oct25_urls) - gk_urls),
+                "_oct25_limitations": "" if gk_lim else oct25_lim,
+                "_oct25_reconsideration": ""
+                if (gk_rec or oct25_rec == DEFAULT_RECONSIDERATION_EVIDENCE)
+                else oct25_rec,
                 "entity_id": str(ts_row["entity_id"]),
-                "nomination_sources": [
-                    s.strip() for s in row["Nomination sources"].split("|") if s.strip()
-                ],
+                "nomination_sources": sorted(
+                    {s.strip() for s in row["Nomination sources"].split("|") if s.strip()}
+                ),
                 "oct25_category": oct25_cat,
                 "oct25_proposed_category": oct25_prop,
                 "oct25_change_proposed": row["Change proposed"] == "True",
@@ -376,39 +432,7 @@ def build_ledger() -> dict[str, object]:
         )
 
     # Extract unmapped CTA nominations strictly outside the 2,540 mapped denominator.
-    pm = cta_provenance.paper_membership()
-    unm = pm[
-        pm["source_tag"].isin(cta_literature.NOMINATION_SOURCE_TAGS)
-        & (pm["Ensembl_Gene_ID"].isna() | (pm["Ensembl_Gene_ID"].astype(str).str.strip() == ""))
-    ]
-    unmapped_records = []
-    for rec in unm.to_dict("records"):
-        src_gid = (
-            ""
-            if rec["source_gene_id"] != rec["source_gene_id"]
-            else str(rec["source_gene_id"]).strip()
-        )
-        src_sym = (
-            ""
-            if rec["source_symbol"] != rec["source_symbol"]
-            else str(rec["source_symbol"]).strip()
-        )
-        unmapped_records.append(
-            {
-                "source_tag": str(rec["source_tag"]),
-                "source_gene_id": src_gid or None,
-                "source_symbol": src_sym or None,
-                "source_biotype": None
-                if rec["source_biotype"] != rec["source_biotype"]
-                else str(rec["source_biotype"]),
-                "mapping_status": str(rec["mapping_status"]),
-                "unmapped_reason": _classify_unmapped_reason(src_gid, src_sym),
-                "surrogate_paralog_mapping": False,
-                "included_in_mapped_2540": False,
-                "citation": str(rec["citation"]),
-                "doi": str(rec["doi"]),
-            }
-        )
+    unmapped_records = cta_nomination_ledger.unmapped_nominations().to_dict("records")
 
     status_counts = dict(Counter(r["adjudication_status"] for r in mapped_records))
     depth_counts = dict(Counter(r["review_depth"] for r in mapped_records))
@@ -483,11 +507,16 @@ def build_ledger() -> dict[str, object]:
         "schema": "oncoref.cta-nomination-adjudication-ledger",
         "schema_version": 1,
         "issue": "https://github.com/pirl-unc/oncoref/issues/638",
+        "default_reconsideration_evidence": DEFAULT_RECONSIDERATION_EVIDENCE,
         "summary": summary,
         "alias_collisions": ALIAS_COLLISIONS,
-        "unmapped_nominations": unmapped_records,
-        "mapped_nominations": mapped_records,
+        "mapped_nominations": _pack_mapped_baseline(mapped_records),
     }
+
+
+def serialize_ledger(ledger: dict[str, object]) -> bytes:
+    raw = json.dumps(ledger, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return gzip.compress(raw, compresslevel=9, mtime=0)
 
 
 def main() -> None:
@@ -496,8 +525,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     ledger = build_ledger()
-    raw = (json.dumps(ledger, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    compressed = gzip.compress(raw, mtime=0)
+    compressed = serialize_ledger(ledger)
     if args.check:
         if not args.output.is_file() or args.output.read_bytes() != compressed:
             raise SystemExit(f"Out-of-date ledger: {args.output}")
