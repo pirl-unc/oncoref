@@ -313,6 +313,24 @@ class SpeciesDataGroup:
 
         return registered_references(self.species)
 
+    def registered_crosswalks(self):
+        """Provenance-bearing directed annotation crosswalks registered for this species."""
+        if self.name != "references":
+            raise ValueError("registered_crosswalks() requires the references group")
+        from .species_assets import registered_crosswalks
+
+        return registered_crosswalks(self.species)
+
+    def crosswalk(self, source_id: str, target_id: str, *, feature_level: str = "gene"):
+        """Return a directed ReferenceCrosswalk between two registered references."""
+        if self.name != "references":
+            raise ValueError("crosswalk() requires the references group")
+        from .species_assets import reference_crosswalk
+
+        return reference_crosswalk(
+            source_id, target_id, species=self.species, feature_level=feature_level
+        )
+
     def ensure_reference(self, reference_id, **options):
         if self.name != "references":
             raise ValueError("ensure_reference() requires the references group")

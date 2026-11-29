@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import copy
+import gzip
 import json
 import os
 import re
@@ -146,6 +148,101 @@ def species_asset(asset_id: str, *, species, version: str | None = None) -> Spec
 def registered_references(species) -> tuple[dict, ...]:
     """Independent records; two registrations are never implicit assembly aliases."""
     return tuple(_manifest(species)["references"])
+
+
+_CROSSWALK_CACHE: dict[tuple[str, int, int], tuple[tuple[dict, ...], tuple[object, ...]]] = {}
+
+
+def _load_crosswalks(species) -> tuple[tuple[dict, ...], dict[tuple[str, str, str], object]]:
+    from .expression_contract import ReferenceCrosswalk
+
+    selected = resolve_species(species)
+    refs_by_id = {
+        row["id"]: ReferenceIdentity.from_dict(row["identity"])
+        for row in registered_references(selected)
+    }
+    path = _MANIFEST_ROOT / selected.name / "reference-crosswalks.json.gz"
+    if not path.exists():
+        return (), {}
+    stat = path.stat()
+    cache_key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    cached = _CROSSWALK_CACHE.get(cache_key)
+    if cached is not None:
+        raw_rows, by_key = cached
+        # Re-verify against current registered_references in case assets.json changed.
+        if all(
+            refs_by_id.get(r["source_id"])
+            == by_key[(r["source_id"], r["target_id"], r["crosswalk"]["feature_level"])].source
+            and refs_by_id.get(r["target_id"])
+            == by_key[(r["source_id"], r["target_id"], r["crosswalk"]["feature_level"])].target
+            for r in raw_rows
+        ):
+            return copy.deepcopy(raw_rows), dict(by_key)
+
+    payload = json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
+    if (
+        not isinstance(payload, dict)
+        or set(payload) - {"schema", "schema_version", "taxon_id", "summary", "crosswalks"}
+        or {"schema", "schema_version", "taxon_id", "crosswalks"} - set(payload)
+        or payload["schema"] != "oncoref.species-reference-crosswalks"
+        or type(payload["schema_version"]) is not int
+        or payload["schema_version"] != 1
+        or type(payload["taxon_id"]) is not int
+        or payload["taxon_id"] != selected.taxon_id
+    ):
+        raise ValueError("Invalid species reference-crosswalk manifest schema or taxon")
+
+    seen_ids: set[str] = set()
+    by_key: dict[tuple[str, str, str], ReferenceCrosswalk] = {}
+    validated_rows: list[dict] = []
+    for row in payload["crosswalks"]:
+        if set(row) != {"id", "source_id", "target_id", "method", "notes", "crosswalk"}:
+            raise ValueError("Invalid registered crosswalk record fields")
+        for key in ("id", "source_id", "target_id", "method", "notes"):
+            _label(row[key], f"crosswalk {key}")
+        if row["id"] in seen_ids:
+            raise ValueError(f"Duplicate registered crosswalk ID {row['id']!r}")
+        seen_ids.add(row["id"])
+        cw = ReferenceCrosswalk.from_dict(row["crosswalk"])
+        src_ref = refs_by_id.get(row["source_id"])
+        dst_ref = refs_by_id.get(row["target_id"])
+        if src_ref is None or dst_ref is None or cw.source != src_ref or cw.target != dst_ref:
+            raise ValueError(
+                "Registered crosswalk source/target disagrees with registered references"
+            )
+        lookup = (row["source_id"], row["target_id"], cw.feature_level)
+        if lookup in by_key:
+            raise ValueError(f"Duplicate registered crosswalk direction/level {lookup!r}")
+        by_key[lookup] = cw
+        validated_rows.append(copy.deepcopy(row))
+
+    frozen_rows = tuple(validated_rows)
+    _CROSSWALK_CACHE[cache_key] = (frozen_rows, by_key)
+    return copy.deepcopy(frozen_rows), dict(by_key)
+
+
+def registered_crosswalks(species) -> tuple[dict, ...]:
+    """Provenance-bearing directed ReferenceCrosswalk registrations for a species."""
+    rows, _ = _load_crosswalks(species)
+    return rows
+
+
+def reference_crosswalk(
+    source_id: str,
+    target_id: str,
+    *,
+    species,
+    feature_level: str = "gene",
+):
+    """Resolve one directed ReferenceCrosswalk between registered species references."""
+    selected = resolve_species(species)
+    _, by_key = _load_crosswalks(selected)
+    cw = by_key.get((source_id, target_id, feature_level))
+    if cw is None:
+        raise KeyError(
+            f"No registered {selected.name} {feature_level!r} crosswalk from {source_id!r} to {target_id!r}"
+        )
+    return cw
 
 
 def asset_cache_dir(*, cache_root=None) -> Path:
