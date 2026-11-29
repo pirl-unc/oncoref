@@ -152,7 +152,16 @@ annotation 106** and Ensembl **CanFam3.1 / release 98 (GCA_000002285.2)**. The
 former pins genome, GTF, CDS, RNA, complete annotated protein FASTA and feature
 table; the latter pins GTF and peptide FASTA. Different assemblies/annotations
 remain different reference identities. Registration does not claim a complete
-validated translation subset or establish an expression-reference crosswalk.
+validated translation subset or establish quantification-reference equivalence.
+
+`dog.references.registered_crosswalks()` and `dog.references.crosswalk(source_id,
+target_id, feature_level=...)` expose four directed, SHA-256-backed
+`ReferenceCrosswalk` records (`refseq106` ↔ `ensembl98` at `protein` and `gene`
+feature levels: `16,445` exact full-length amino-acid protein pairs across `10,230`
+shared sequences and `9,095` exact-protein-backed gene pairs). Paralog/multi-locus
+alternatives remain intact, unmapped IDs stay unresolved, symbol/orthology matches
+are excluded, and `ExpressionDataset.join_annotations(other, crosswalk=...)`
+performs directed annotation joins without allocating or summing abundance.
 
 ```python
 reference, paths = dog.references.ensure_reference(
@@ -381,12 +390,26 @@ The expression source catalog also exposes these explicit gaps:
 | `gse304066-osteosarcoma` | tumor, blocked provenance | Resolve raw-count versus FPKM descriptions and exact annotation |
 
 Their pinned metadata/supplement files remain inspectable/fetchable, while native
-matrix reads fail with the recorded reason before attempting any download. Native
-units remain unknown for these registrations; no TPM normalization is fabricated.
-The Pfizer publication specifies Ensembl v110/Salmon, but its exact quantification
-assets still need verification. DoGA's ERCC-normalized gene/promoter signals must
-remain distinct from transcript TPM. The osteosarcoma pseudo-TPM scenarios remain
-sensitivity analyses, outside admitted normalized expression cohorts.
+matrix reads fail with the recorded reason before attempting any download:
+
+- `dog.doga.metadata_samples(...)`, `tissue_enriched_genes(...)`, and
+  `tissue_enriched_promoters(...)` parse the SHA-256-pinned DoGA supplement archive
+  (`463` STRT2 canine libraries, `22,758` categorical gene calls, and `17,841`
+  categorical promoter calls) while keeping promoter and gene scopes separate and
+  ERCC-normalized signals distinct from transcript TPM.
+- `dog.pfizer_canine_rna.series_metadata(...)` parses the pinned GEO `GSE325523`
+  series record documenting the multi-species batch design (`9541`, `9615`, `10090`,
+  `10116`) and humanized-Entrez supplementary matrices.
+- `dog.gse304066.reconciled_samples()` and `dog.gse304066.provenance_audit()` return
+  the packaged offline audit of all `26` independent `COTC-030` primary osteosarcoma
+  dogs (`GSM9142582`–`GSM9142607`) and document why `GSE304066_all_sample_raw_count.txt.gz`
+  contains RSEM v1.3.1 two-decimal `expected_count` values (`30,186` fractional cells,
+  library sums `17.94M`–`27.50M`) rather than integer raw counts or FPKM, with
+  `CanFam4` `_4`/`_3`/`_2` symbol suffixes kept outside admitted `ReferenceCrosswalk`s.
+
+Native units remain unknown for these expression registrations; no TPM normalization
+is fabricated. The osteosarcoma pseudo-TPM scenarios remain sensitivity analyses,
+outside admitted normalized expression cohorts.
 
 ## Cross-species target selection and comparative host contexts
 

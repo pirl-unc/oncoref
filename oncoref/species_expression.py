@@ -631,6 +631,71 @@ class ExpressionDataset:
         result.attrs["expression_contract"] = self.contract.as_dict()
         return result
 
+    def join_annotations(self, other: ExpressionDataset, *, crosswalk) -> pd.DataFrame:
+        """Directed feature-annotation join across references using a verified ReferenceCrosswalk.
+
+        Validates species, verified reference identities, namespaces, and measured feature
+        levels via ``validate_expression_join(..., combine_values=False)``. Preserves every
+        source feature (marking unmapped IDs ``unmapped``), retains all 1:N / M:N paralog
+        alternatives without collapsing identical sequences, and never copies, sums, or
+        reallocates abundance measurements.
+        """
+        if not isinstance(other, ExpressionDataset):
+            raise TypeError("other must be an ExpressionDataset")
+        validate_expression_join(
+            self.contract, other.contract, crosswalk=crosswalk, combine_values=False
+        )
+        other_present = set(other._values.index)
+        src_cols = [c for c in self._features.columns if c != "source_feature_id"]
+        dst_cols = [c for c in other._features.columns if c != "source_feature_id"]
+        rows: list[dict[str, object]] = []
+        for src_id in self._values.index:
+            src_meta = {f"source_{c}": self._features.at[src_id, c] for c in src_cols}
+            targets = (
+                crosswalk.targets(src_id)
+                if crosswalk is not None
+                else ((src_id,) if src_id in other_present else ())
+            )
+            if not targets:
+                rows.append(
+                    {
+                        "source_feature_id": src_id,
+                        "target_feature_id": None,
+                        "mapping_status": "unmapped",
+                        "target_count": 0,
+                        "in_target_dataset": False,
+                        **src_meta,
+                        **{f"target_{c}": None for c in dst_cols},
+                    }
+                )
+                continue
+            status = "unique" if len(targets) == 1 else "ambiguous"
+            for dst_id in targets:
+                in_other = dst_id in other_present
+                dst_meta = (
+                    {f"target_{c}": other._features.at[dst_id, c] for c in dst_cols}
+                    if in_other
+                    else {f"target_{c}": None for c in dst_cols}
+                )
+                rows.append(
+                    {
+                        "source_feature_id": src_id,
+                        "target_feature_id": dst_id,
+                        "mapping_status": status,
+                        "target_count": len(targets),
+                        "in_target_dataset": in_other,
+                        **src_meta,
+                        **dst_meta,
+                    }
+                )
+        result = pd.DataFrame(rows)
+        result.attrs["source_contract"] = self.contract.as_dict()
+        result.attrs["target_contract"] = other.contract.as_dict()
+        result.attrs["crosswalk_id"] = (
+            crosswalk.as_dict()["crosswalk_id"] if crosswalk is not None else None
+        )
+        return result
+
     def save(self, destination):
         """Write a new portable artifact atomically; refuse to replace existing results."""
         destination = Path(destination)
@@ -924,3 +989,49 @@ def expression_lineage_overlaps(species):
     """Source inventory overlap evidence; independent-donor counts remain unresolved."""
     path = expression_source_registry_path(species=species).parent / "lineage_overlaps.json"
     return json.loads(path.read_text()) if path.exists() else None
+
+
+def parse_geo_series_metadata(path: Path, *, expected_sha256: str | None = None) -> dict:
+    """Parse a pinned NCBI GEO SOFT series record without inferring measurement units."""
+    actual_sha = _sha256(path)
+    if expected_sha256 is not None and actual_sha != expected_sha256:
+        raise ValueError("GEO series metadata SHA-256 disagrees with source contract")
+    raw_fields: dict[str, list[str]] = {}
+    series_id: str | None = None
+    for raw in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if line.startswith("^SERIES = "):
+            series_id = line.split("=", 1)[1].strip()
+        elif line.startswith("!Series_") and " = " in line:
+            key, value = line[1:].split(" = ", 1)
+            raw_fields.setdefault(key.strip(), []).append(value.strip())
+    if not series_id:
+        raise ValueError(f"Not a GEO series SOFT document: {path}")
+    relations = raw_fields.get("Series_relation", [])
+    bioproject = next(
+        (r.rsplit("/", 1)[-1] for r in relations if "bioproject/" in r),
+        None,
+    )
+    superseries = [
+        r.split(":", 1)[1].strip() for r in relations if r.lower().startswith("subseries of:")
+    ]
+    sample_ids = tuple(raw_fields.get("Series_sample_id", ()))
+    return {
+        "geo_accession": raw_fields.get("Series_geo_accession", [series_id])[0],
+        "title": raw_fields.get("Series_title", [None])[0],
+        "status": raw_fields.get("Series_status", [None])[0],
+        "pubmed_id": raw_fields.get("Series_pubmed_id", [None])[0],
+        "summary": " ".join(raw_fields.get("Series_summary", ())) or None,
+        "overall_design": " ".join(raw_fields.get("Series_overall_design", ())) or None,
+        "bioproject": bioproject,
+        "superseries": tuple(superseries),
+        "platform_ids": tuple(raw_fields.get("Series_platform_id", ())),
+        "platform_organisms": tuple(raw_fields.get("Series_platform_organism", ())),
+        "platform_taxids": tuple(int(x) for x in raw_fields.get("Series_platform_taxid", ())),
+        "sample_organisms": tuple(raw_fields.get("Series_sample_organism", ())),
+        "sample_taxids": tuple(int(x) for x in raw_fields.get("Series_sample_taxid", ())),
+        "sample_ids": sample_ids,
+        "sample_count": len(sample_ids),
+        "supplementary_files": tuple(raw_fields.get("Series_supplementary_file", ())),
+        "asset_sha256": actual_sha,
+    }
