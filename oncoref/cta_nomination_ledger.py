@@ -3,9 +3,10 @@
 
 Preserves search completeness, full-text review depth, and individual primary-paper
 adjudication completion as separate, independently measurable quantities; retains
-original Oct-25, Oct-25 proposed, and current versioned memberships side by side;
-and keeps unmapped historical nominations (such as BAGE and GAGE2B) strictly outside
-the 2,540 mapped-gene denominator without surrogate paralog mapping.
+original Oct-25, Oct-25 proposed, current versioned, and primary-literature adjudicated
+proposed memberships side by side; and keeps unmapped historical nominations (such as
+BAGE and GAGE2B) strictly outside the 2,540 mapped-gene denominator without surrogate
+paralog mapping.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import functools
 import gzip
 import io
 import json
+import re
 from collections import defaultdict
 from importlib.resources import files
 
@@ -46,6 +48,8 @@ _MAPPED_COLUMN_ORDER = [
     "oct25_proposed_category",
     "oct25_change_proposed",
     "current_category",
+    "adjudicated_proposed_category",
+    "adjudicated_change_proposed",
     "adjudication_status",
     "review_depth",
     "gene_knowledge_finding_ids",
@@ -65,6 +69,24 @@ _MAPPED_COLUMN_ORDER = [
     "limitations_and_controls",
     "reconsideration_evidence",
 ]
+
+
+def _parse_member_gene_ids(raw: object) -> list[str]:
+    text = str(raw or "").strip()
+    if not text:
+        return []
+    items = json.loads(text) if text.startswith("[") else re.split(r"[;|]", text)
+    return [str(item).strip() for item in items if str(item).strip()]
+
+
+def _expand_compact_url(token: str) -> str:
+    if token.startswith("C") and token[1:].isdigit():
+        return f"https://pmc.ncbi.nlm.nih.gov/articles/PMC{token[1:]}/"
+    if token.startswith("P") and token[1:].isdigit():
+        return f"https://pubmed.ncbi.nlm.nih.gov/{token[1:]}/"
+    if token.startswith("D:"):
+        return f"https://doi.org/{token[2:]}"
+    return token
 
 
 def _classify_unmapped_reason(source_gene_id: str, source_symbol: str) -> str:
@@ -137,16 +159,17 @@ def _build_unmapped_records() -> list[dict]:
     return unmapped_records
 
 
-def _load_target_selection_gene_index() -> dict[str, tuple[str, str, str]]:
+def _load_target_selection_gene_index() -> dict[str, tuple[str, str, str, str]]:
     raw = files("oncoref").joinpath("data/target-selection.csv.gz").read_bytes()
     text = gzip.decompress(raw).decode("utf-8")
-    index: dict[str, tuple[str, str, str]] = {}
+    index: dict[str, tuple[str, str, str, str]] = {}
     for row in csv.DictReader(io.StringIO(text)):
         entity_id = row["entity_id"]
         category = row["category"]
         label = row["protein_group_label"]
+        reason = (row.get("decision_reason") or row.get("Unsafe_reasons") or "").strip()
         for gid in json.loads(row["member_gene_ids"]):
-            index[str(gid)] = (entity_id, category, label)
+            index[str(gid)] = (entity_id, category, label, reason)
     return index
 
 
@@ -175,12 +198,10 @@ def _unpack_mapped_baseline(
     for rec in cta_policy.adjudications().to_dict("records"):
         ab_by_gene[str(rec["Gene ID"])].append(rec)
 
-    ca_genes: set[str] = set()
+    ca_by_gene: dict[str, dict] = {}
     for rec in ca_only_review.ca_only_functional_review().to_dict("records"):
-        for gid in str(rec["member_gene_ids"]).split(";"):
-            gid = gid.strip()
-            if gid:
-                ca_genes.add(gid)
+        for gid in _parse_member_gene_ids(rec["member_gene_ids"]):
+            ca_by_gene[gid] = rec
 
     trials_df = tcr_trials.gold_standard()
     trial_by_sym: dict[str, list[str]] = defaultdict(list)
@@ -194,6 +215,7 @@ def _unpack_mapped_baseline(
 
     sym_overrides = sparse.get("symbol", {})
     change_overrides = sparse.get("oct25_change_proposed", {})
+    adj_prop_overrides = sparse.get("adjudicated_proposed_category", {})
     boundary_overrides = sparse.get("boundary_flag", {})
     norm_stain_overrides = sparse.get("primary_normal_staining_rows", {})
     vital_mh_overrides = sparse.get("primary_vital_medium_high_rows", {})
@@ -208,8 +230,9 @@ def _unpack_mapped_baseline(
         key = str(i)
         gid_acc += deltas[i]
         gid = f"ENSG{gid_acc:011d}"
-        entity_id, cur_cat, label = ts_index[gid]
+        entity_id, cur_cat, label, ts_reason = ts_index[gid]
         sym = str(sym_overrides.get(key, label))
+        adj_prop_cat = str(adj_prop_overrides.get(key, cur_cat))
         mask = source_masks[i]
         nom_sources = [s for bit, s in enumerate(source_vocab) if mask & (1 << bit)]
         pcode = packed_codes[i]
@@ -220,14 +243,34 @@ def _unpack_mapped_baseline(
 
         gk_items = gk_by_gene.get(gid, [])
         ab_items = ab_by_gene.get(gid, [])
-
-        extra_urls: list[str] = oct25_url_overrides.get(key, [])  # type: ignore[assignment]
-        reviewed_urls = sorted(
-            {str(r["source_url"]) for r in gk_items if r.get("source_url")} | set(extra_urls)
+        ca_item = ca_by_gene.get(gid)
+        ca_urls = (
+            [u.strip() for u in str(ca_item.get("primary_urls") or "").split("|") if u.strip()]
+            if ca_item
+            else []
         )
-        limitations = "; ".join(
-            dict.fromkeys(str(r["limitations"]) for r in gk_items if r.get("limitations"))
-        ) or str(oct25_lim_overrides.get(key, ""))
+
+        extra_urls = [_expand_compact_url(str(u)) for u in oct25_url_overrides.get(key, [])]  # type: ignore[union-attr]
+        reviewed_urls = sorted(
+            {str(r["source_url"]) for r in gk_items if r.get("source_url")}
+            | set(ca_urls)
+            | set(extra_urls)
+        )
+        limitations = (
+            "; ".join(
+                dict.fromkeys(str(r["limitations"]) for r in gk_items if r.get("limitations"))
+            )
+            or str(oct25_lim_overrides.get(key, ""))
+            or (str(ca_item.get("adjudication_rationale") or "").strip() if ca_item else "")
+        )
+        if not limitations and adj_status == "excluded_by_quantitative_normal_screen":
+            basis = ts_reason or "Vital/Important normal expression gates"
+            limitations = (
+                f"Excluded by quantitative normal-tissue expression screen ({basis}); "
+                "individual primary-paper review not performed because measured normal "
+                "expression already excludes clinical CTA eligibility."
+            )
+
         reconsideration = (
             "; ".join(
                 dict.fromkeys(
@@ -247,11 +290,13 @@ def _unpack_mapped_baseline(
             "oct25_proposed_category": oct25_prop,
             "oct25_change_proposed": bool(change_overrides.get(key, False)),
             "current_category": cur_cat,
+            "adjudicated_proposed_category": adj_prop_cat,
+            "adjudicated_change_proposed": adj_prop_cat != cur_cat,
             "adjudication_status": adj_status,
             "review_depth": depth,
             "gene_knowledge_finding_ids": sorted(str(r["id"]) for r in gk_items),
             "antibody_adjudication_ids": sorted(str(r["Review ID"]) for r in ab_items),
-            "has_ca_only_functional_review": gid in ca_genes,
+            "has_ca_only_functional_review": ca_item is not None,
             "clinical_trial_regimen_ids": sorted(trial_by_sym.get(sym, ())),
             "curated_paper_claim_count": len(claims_by_gene.get(gid, ())),
             "reviewed_source_urls": reviewed_urls,
@@ -321,7 +366,7 @@ def nomination_ledger(
         rows = [r for r in rows if r["adjudication_status"] == adjudication_status]
     if current_category is not None:
         rows = [r for r in rows if r["current_category"] == current_category]
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=_MAPPED_COLUMN_ORDER if not rows else None)
 
 
 def unmapped_nominations(source_tag: str | None = None) -> pd.DataFrame:
