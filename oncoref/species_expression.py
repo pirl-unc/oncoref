@@ -715,8 +715,10 @@ class ExpressionDataset:
             else:
                 feature_file = "features.json"
                 # Keep the index separate from arbitrary native feature columns.
-                features = self._features.to_dict("tight")
-                (staged / feature_file).write_text(json.dumps(features, allow_nan=False) + "\n")
+                features = self._features.astype(object).where(self._features.notna(), None)
+                (staged / feature_file).write_text(
+                    json.dumps(features.to_dict("tight"), allow_nan=False) + "\n"
+                )
             # JSON retains nested original sample facts and provenance without stringifying them.
             records = copy.deepcopy(
                 self._samples.astype(object).where(self._samples.notna(), None).to_dict("records")

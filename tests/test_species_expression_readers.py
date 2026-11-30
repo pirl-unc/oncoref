@@ -424,6 +424,7 @@ def test_native_records_portable_and_defensive_without_optional_dependencies(dat
     )
     features = dataset.features
     features["feature_id"] = ["original-label-1", "original-label-2"]
+    features["score"] = [0.5, np.nan]
     with_records = ExpressionDataset(
         dataset.values, features, dataset.samples, dataset.contract, records=records
     )
@@ -431,6 +432,9 @@ def test_native_records_portable_and_defensive_without_optional_dependencies(dat
     one["provenance"]["line"] = 999
     assert next(with_records.native_records("measurements"))["provenance"]["line"] == 7
     a = with_records.save(tmp_path / "a")
+    serialized = json.loads((a / "features.json").read_text())
+    score_col = serialized["columns"].index("score")
+    assert [row[score_col] for row in serialized["data"]] == [0.5, None]
     b = with_records.save(tmp_path / "b")
     assert (
         json.loads((a / "metadata.json").read_text())["artifact_id"]
