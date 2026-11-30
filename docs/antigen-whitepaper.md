@@ -22,9 +22,9 @@ In a retrospective comparison, OncoRef flagged the primary targets in **6 of 6**
 
 | Evidence | What it tells us | Sources |
 |---|---|---|
-| Healthy tissue and immune-cell RNA | How much RNA is usual for this protein across adult organs and immune populations? | [GTEx v11][gtex], [Human Protein Atlas (HPA) v23][hpa], [DICE][dice], [Monaco et al.][monaco] |
+| Healthy tissue and immune-cell RNA | For each protein group, OncoRef uses the highest supported RNA level across non-reproductive adult tissues and immune cells. It excludes thymus and uses a minimum of 1 TPM. [How tissue levels are calculated](#categories) | [GTEx v11][gtex], [Human Protein Atlas (HPA) v23][hpa], [DICE][dice], [Monaco et al.][monaco] |
 | Normal cell and tissue panels | Which cell types express the protein at levels that bulk tissue can obscure? | [HPA single-cell clusters][hpa], [CELLxGENE Census][census], [Siletti brain atlas][siletti], [Collin cornea atlas][collin], [specialized adult tissue panels][home] |
-| Tumor RNA | Does a tumor exceed the healthy reference? Specimens include resections, biopsies, blood and marrow. | [TCGA][tcga] and other tumors in [Treehouse][treehouse], [TARGET][target], [Beat AML][beat], [OpenPBTA][pbta], [CoMMpass][mmrf], [CGCI Burkitt lymphoma][cgci], [CLLmap][cll]. [All 135 cohorts and their sources](#human-tumor-rna-sources) |
+| Tumor RNA | Does any tumor specimen reach 10 times that healthy RNA level? Specimens include resections, biopsies, blood and marrow. | [TCGA][tcga] and other tumors in [Treehouse][treehouse], [TARGET][target], [Beat AML][beat], [OpenPBTA][pbta], [CoMMpass][mmrf], [CGCI Burkitt lymphoma][cgci], [CLLmap][cll]. [All 135 cohorts and their sources](#human-tumor-rna-sources) |
 | Reproductive and embryo RNA | How much RNA is present in gonads, placenta and embryonic lineages? | [GTEx][gtex], [HPA][hpa], [ovarian follicles][follicles], [Petropoulos][petropoulos] and [Tyser][tyser] embryo atlases. [Molè et al.][mole] provide additional developmental context. |
 | Protein staining | Which healthy cells stain? Among tumor patients assessed, how many stain positive? | [HPA normal tissue and pathology assays][hpa]. [Scoring and patient counts](hpa-cancer-reference.md) |
 

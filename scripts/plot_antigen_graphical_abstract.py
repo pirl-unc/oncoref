@@ -106,14 +106,14 @@ def assay_cards(ax, label):
         (
             13.43,
             "Normal",
-            "Set the reference.\nFlag high expression.",
+            "Which healthy tissues\nexpress this gene most?",
             "Locate protein\nin healthy cells.",
             "#EAF3F2",
         ),
         (
             12.09,
             "Tumor",
-            "Measure tumor\nenrichment.",
+            f"Is tumor RNA at least\n{target_selection.ENRICHMENT_FOLD:g}× the healthy level?",
             "Count patients with\npositive staining.",
             "#F7EEE5",
         ),
