@@ -8,9 +8,13 @@
 
 ## How OncoRef assigns antigen labels in humans, dogs, and mice
 
-![Human tissue and tumor data sources, Unsafe exclusions, three protein examples per enrichment quadrant, and final human, dog and mouse category counts.](antigen-whitepaper/graphical-abstract.png)
+[![RNA sequencing and protein staining in human specimens, the normal-tissue and sequence screens, twelve measured human examples, and protein-group counts for humans, dogs and mice.](antigen-whitepaper/graphical-abstract.png)](antigen-whitepaper/graphical-abstract.png)
 
-Unsafe proteins exit before the enrichment plot. A second check assigns **Other** when at least 95% of a protein’s nine-amino-acid fragments also occur in Unsafe proteins. The plot shows twelve human proteins that passed both screens. Dashed lines mark 10× the healthy reference. CTAG2 also requires two adjudicated evidence records. [CTAG2 case study](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [CA, RA and literature overlap](#human-cta-literature-overlap).
+**RNA sequencing** measures transcripts in individual specimens, including solid tumor biopsies and blood or bone marrow from people with leukemia. A bulk RNA measurement can include immune and stromal cells in the specimen. TCGA, TARGET and Beat AML supply tumor measurements. GTEx, HPA, cell atlases and embryo studies supply normal and reproductive comparisons.
+
+**Immunohistochemistry (IHC)** uses antibodies to show where a protein is present in a tissue section. HPA normal-tissue staining contributes to the safety screen. The HPA cancer reference separately reports the fraction of scored patients with detectable staining in each cancer group. [HPA cancer staining and denominators](hpa-cancer-reference.md).
+
+Of **18,256** human groups classified Unsafe, bulk RNA flagged **17,507** and other evidence flagged **749** more. The sequence screen assigns Other when at least 95% of a protein’s nine-amino-acid fragments also occur in Unsafe proteins. Each dashed line marks 10× the healthy reference. [CTAG2 case study](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [CA, RA and literature overlap](#human-cta-literature-overlap).
 
 ## Abstract
 
