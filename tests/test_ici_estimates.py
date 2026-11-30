@@ -110,6 +110,18 @@ def test_pooled_proportion_responder_weighted():
     assert all(ref.startswith(("PMID:", "DOI:")) for ref in r["refs"])
 
 
+@pytest.mark.parametrize(
+    "code, metric, regimen",
+    [("BLCA", "PFS", "PD-L1"), ("LIHC", "OS", "PD-L1"), ("CRC_MSI", "PFS_RATE", "PD-1+CTLA-4")],
+)
+def test_unpinned_regimen_selects_eligible_primary_studies(code, metric, regimen):
+    result = ici.pooled_ici_response(code, metric=metric)
+    pinned = ici.pooled_ici_response(code, metric=metric, regimen=regimen)
+    assert result["selected_regimen"] == regimen
+    assert result["n_studies"] == pinned["n_studies"] > 0
+    assert result["sources"] == pinned["sources"]
+
+
 def test_pooled_time_to_event_not_poolable():
     # OS is a median in months -> not responder-poolable.
     r = ici.pooled_ici_response("LIHC", regimen="PD-1+CTLA-4", metric="OS")

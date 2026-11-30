@@ -1007,7 +1007,7 @@ def pooled_ici_response(
     Parent-tree inheritance is not applied.
 
     With no explicit ``regimen``, select one using ``REGIMEN_FALLBACK`` within
-    the resolved source population. ``selected_regimen`` records that choice.
+    the eligible studies of the resolved source population. ``selected_regimen`` records that choice.
     Control arms and mixed-agent contextual cohorts never enter the pool.
     """
     requested_code = resolve_cancer_type(cancer_type)
@@ -1028,6 +1028,10 @@ def pooled_ici_response(
         code = cancer_evidence_source_code(requested_code)
         if code != requested_code:
             sub = candidates[candidates["cancer_code"] == code]
+    if verified_only:
+        sub = sub.loc[sub["source_verified"].map(_truthy).astype(bool)]
+    if not include_alternates:
+        sub = sub[sub["role"] == "primary"]
     # Choose a single regimen within the resolved source population. An omitted
     # regimen must never combine monotherapy with combinations or control arms.
     selected_regimen = regimen
@@ -1039,10 +1043,6 @@ def pooled_ici_response(
         if selected_regimen is None:
             raise ValueError("multiple nonstandard regimens; select regimen explicitly")
         sub = sub[sub["regimen"] == selected_regimen]
-    if verified_only:
-        sub = sub[sub["source_verified"].map(_truthy)]
-    if not include_alternates:
-        sub = sub[sub["role"] == "primary"]
 
     def _num(v):
         try:
