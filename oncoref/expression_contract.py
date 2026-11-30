@@ -333,19 +333,19 @@ def validate_expression_join(left, right, *, crosswalk=None, combine_values=Fals
     ):
         raise ValueError("Expression measured feature levels must be known and equal")
     matches = a == b and left.feature_namespace == right.feature_namespace
-    if not matches:
-        if crosswalk is None or combine_values:
-            raise ValueError(
-                "Expression reference/namespace mismatch; explicit crosswalk required for annotation joins; abundance allocation is unsupported"
-            )
-        if not isinstance(crosswalk, ReferenceCrosswalk) or (
-            crosswalk.source != a
-            or crosswalk.target != b
-            or crosswalk.feature_level != left.measurement.feature_level
-            or crosswalk.source_namespace != left.feature_namespace
-            or crosswalk.target_namespace != right.feature_namespace
-        ):
-            raise ValueError("Crosswalk does not support this directed expression join")
+    if not matches and (crosswalk is None or combine_values):
+        raise ValueError(
+            "Expression reference/namespace mismatch; explicit crosswalk required for annotation joins; abundance allocation is unsupported"
+        )
+    if crosswalk is not None and (
+        not isinstance(crosswalk, ReferenceCrosswalk)
+        or crosswalk.source != a
+        or crosswalk.target != b
+        or crosswalk.feature_level != left.measurement.feature_level
+        or crosswalk.source_namespace != left.feature_namespace
+        or crosswalk.target_namespace != right.feature_namespace
+    ):
+        raise ValueError("Crosswalk does not support this directed expression join")
     if combine_values:
         measurement = left.measurement
         if (
