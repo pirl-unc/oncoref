@@ -58,7 +58,7 @@ def main():
             )
         )
 
-    label(0.48, 7.50, "How a protein group receives its antigen label", 24, bold=True)
+    label(0.48, 7.50, "How OncoRef assigns antigen labels in humans, dogs, and mice", 20, bold=True)
     label(
         0.48,
         7.04,
@@ -104,7 +104,7 @@ def main():
         color=muted,
     )
     ax.plot([0.5, 11.5], [3.56, 3.56], color="#bac5c4", lw=1)
-    label(0.50, 3.17, "Final composition", 17, bold=True)
+    label(0.50, 3.17, "Protein groups by antigen category", 17, bold=True)
     label(11.51, 3.17, "Protein groups", 11, color=muted, align="right")
     cols = [3.0, 4.67, 6.32, 8.0, 9.50]
     for x, (name, color) in zip(cols, CLASSES.values()):
