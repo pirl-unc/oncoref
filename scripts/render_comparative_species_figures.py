@@ -323,13 +323,18 @@ def draw_conceptual_pipeline_architecture(
 
 
 def draw_ectopic_vs_lineage_and_cell_lines(
-    h_cat: pd.DataFrame, d_cat: pd.DataFrame, m_cat: pd.DataFrame
-) -> Path:
+    h_cat: pd.DataFrame, d_cat: pd.DataFrame, m_cat: pd.DataFrame, *, standalone=False
+) -> Path | tuple[Path, ...]:
     """Render Panel A (ectopic vs lineage), Panel B (in-vivo vs cell-line purity), Panel C (GPCRs)."""
-    fig, (ax_a, ax_b, ax_c) = plt.subplots(
-        1, 3, figsize=(16.5, 5.6), gridspec_kw={"width_ratios": [1.05, 1.22, 1.05]}
-    )
-    fig.patch.set_facecolor("white")
+    if standalone:
+        _, ax_a = plt.subplots(figsize=(7.5, 4.9))
+        _, ax_b = plt.subplots(figsize=(7.4, 5.7))
+        _, ax_c = plt.subplots(figsize=(7.5, 4.9))
+    else:
+        fig, (ax_a, ax_b, ax_c) = plt.subplots(
+            1, 3, figsize=(16.5, 5.6), gridspec_kw={"width_ratios": [1.05, 1.22, 1.05]}
+        )
+        fig.patch.set_facecolor("white")
 
     # --- Panel A: Ectopic vs. Lineage-Retained CTA Activation Across Species ---
     sp_rows = [
@@ -699,6 +704,21 @@ def draw_ectopic_vs_lineage_and_cell_lines(
         fontsize=7.3,
     )
 
+    if standalone:
+        paths = []
+        for axis, title, stem in [
+            (ax_a, "Ectopic and lineage-retained expression", "tumor-lineage-activation"),
+            (ax_b, "Mouse tumors and cultured cancer cell lines", "mouse-tumors-and-cell-lines"),
+            (ax_c, "Chemosensory receptor classifications", "chemosensory-receptor-calls"),
+        ]:
+            axis.set_title(title, loc="left", fontsize=13, weight="bold")
+            path = OUT_DIR / f"{stem}.png"
+            axis.figure.savefig(
+                path, dpi=190, bbox_inches="tight", pad_inches=0.18, facecolor="white"
+            )
+            plt.close(axis.figure)
+            paths.append(path)
+        return tuple(paths)
     fig.tight_layout()
     out_path = OUT_DIR / "ectopic-vs-lineage-and-cell-lines.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -949,4 +969,18 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--standalone", action="store_true", help="Render the separate whitepaper figures"
+    )
+    if parser.parse_args().standalone:
+        draw_ectopic_vs_lineage_and_cell_lines(
+            human.target_selection(),
+            canine.target_selection(),
+            mouse.target_selection(),
+            standalone=True,
+        )
+    else:
+        main()

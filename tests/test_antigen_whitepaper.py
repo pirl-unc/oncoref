@@ -71,7 +71,6 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         "summary/reproductive-enrichment.png",
         "summary/host-profiles-matrix.png",
         "summary/host-profiles-outcomes.png",
-        "summary/venn.png",
         "summary/literature-sources-retention.png",
         "normal-rna/tpm-coverage-somatic.png",
         "normal-rna/tpm-coverage-neural-repro.png",
@@ -80,9 +79,17 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         assert f"]({path})" in paper and (DOCS / path).is_file()
     for wp_asset in [
         "antigen-whitepaper/conceptual-pipeline-architecture.png",
-        "antigen-whitepaper/ectopic-vs-lineage-and-cell-lines.png",
+        "antigen-whitepaper/literature-cta-overlap.png",
+        "antigen-whitepaper/literature-cta-overlap.csv",
+        "antigen-whitepaper/tumor-sample-support.png",
+        "antigen-whitepaper/reproductive-fold-distribution.png",
+        "antigen-whitepaper/joint-enrichment.png",
+        "antigen-whitepaper/tumor-lineage-activation.png",
+        "antigen-whitepaper/mouse-tumors-and-cell-lines.png",
+        "antigen-whitepaper/chemosensory-receptor-calls.png",
         "antigen-whitepaper/comparative-species-funnel-and-cohorts.png",
-        "antigen-whitepaper/clinical-tcr-gold-standard.png",
+        "antigen-whitepaper/clinical-response-vs-normal-expression.png",
+        "antigen-whitepaper/clinical-assay-attribution.png",
         "antigen-whitepaper/clinical-tcr-gold-standard.csv",
         "antigen-whitepaper/sex-restriction-funnel-and-landscape.png",
         "antigen-whitepaper/lalba-csn2-mammary-testis-interrogation.png",
@@ -136,6 +143,28 @@ def test_graphical_abstract_and_ctag2_appendix_reconcile_with_release():
     assert (
         f"**{int(released.independent_patients_at_tenfold)} known independent patients**"
         in appendices
+    )
+
+
+def test_literature_venn_counts_each_group_once_and_preserves_released_ctas():
+    import json
+
+    groups = target_selection.results().set_index("entity_id")
+    sources = pd.read_csv(
+        DOCS / "audits/target-selection-20261110/rebuild/summary/literature-sources.csv"
+    )
+    cta_sources = set(sources.loc[sources.antigen_class.eq("CTA / cancer-germline"), "source_id"])
+    nominated = groups.nomination_source_ids.map(
+        lambda v: bool(cta_sources.intersection(json.loads(v)))
+    )
+    expected = groups.loc[groups.is_cancer_antigen | groups.is_reproductive_antigen | nominated]
+    overlap = pd.read_csv(ASSETS / "literature-cta-overlap.csv").set_index("entity_id")
+    assert overlap.index.is_unique and set(overlap.index) == set(expected.index)
+    assert overlap.literature_cta_nomination.equals(
+        nominated.loc[overlap.index].rename("literature_cta_nomination")
+    )
+    assert (overlap.is_cancer_antigen & overlap.is_reproductive_antigen).equals(
+        expected.loc[overlap.index, "classification"].eq("CTA")
     )
 
 

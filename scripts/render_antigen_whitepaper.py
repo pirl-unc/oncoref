@@ -1838,6 +1838,8 @@ def build():
     context_path = BUILD / "normal-rna/source-tissues.csv"
     source_coverage = pd.read_csv(context_path)
     lit_sources = pd.read_csv(BUILD / "summary/literature-sources.csv")
+    overlap = pd.read_csv(DOCS / ASSETS / "literature-cta-overlap.csv")
+    cta_nominations = overlap.loc[overlap.category.eq("CTA"), "literature_cta_nomination"]
     published = data.published_nomination.fillna(False).astype(bool)
     shared_ok_mask = ~data.category.eq("Unsafe") & data[
         list(target_selection.SHARED_CHECKS)
@@ -1866,6 +1868,8 @@ def build():
         "ra": f"{int(ra.sum()):,}",
         "ra_only": f"{int((ra & ~ca).sum()):,}",
         "cta": f"{int((ca & ra).sum()):,}",
+        "cta_in_literature": f"{cta_nominations.sum():,}",
+        "cta_outside_literature": f"{(~cta_nominations).sum():,}",
         "cta_published": f"{int((ca & ra & published).sum()):,}",
         "cta_new": f"{int((ca & ra & ~published).sum()):,}",
         "published_noms": f"{int(published.sum()):,}",

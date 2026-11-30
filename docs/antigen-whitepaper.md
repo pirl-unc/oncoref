@@ -8,9 +8,9 @@
 
 ## How OncoRef assigns antigen labels in humans, dogs, and mice
 
-![Screening decisions, a plot of tumor and testis enrichment for three human proteins, and counts for each released category in humans, dogs, and mice.](antigen-whitepaper/graphical-abstract.png)
+![Human tissue and tumor data sources, Unsafe exclusions, three protein examples per enrichment quadrant, and final human, dog and mouse category counts.](antigen-whitepaper/graphical-abstract.png)
 
-LIPJ falls just below the 10× testis cutoff. CTAG2 clears both cutoffs and requires two additional evidence records. Bars show protein-group counts on a common scale. [CTAG2 case study](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [Category definitions](#categories).
+Unsafe proteins exit before the enrichment plot. A second check assigns **Other** when at least 95% of a protein’s nine-amino-acid fragments also occur in Unsafe proteins. The plot shows twelve human proteins that passed both screens. Dashed lines mark 10× the healthy reference. CTAG2 also requires two adjudicated evidence records. [CTAG2 case study](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [CA, RA and literature overlap](#human-cta-literature-overlap).
 
 ## Abstract
 
@@ -69,37 +69,49 @@ The baseline replay reproduced all 19,893 released classifications. Disabling th
 
 [Appendix A. CTAG2 and the rare-cell review gate](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [Appendix C. Clinical regimens and receptor-specific outcomes](#appendix-c-clinical-regimens-and-receptor-specific-outcomes).
 
-![Potency-proven clinical TCR-T and ImmTAC gold standard versus OncoRef normal-tissue safety proxies](antigen-whitepaper/clinical-tcr-gold-standard.png)
+![Clinical response or relapse-free survival versus normal-tissue signal](antigen-whitepaper/clinical-response-vs-normal-expression.png)
 
-*Figure 4.* **(A)** Observed clinical objective response rate (or post-HCT AML relapse-free protection) versus strongest somatic or cross-reactive normal proxy signal (in multiples of OncoRef's `Vital`/`Protected` gate ceiling) across all **16** curated endogenous-protein `TCR-T` and `ImmTAC` regimens (`1.0×` vertical dashed line = OncoRef `Unsafe` boundary; gray band below `3.5%` = `0% ORR` / unreadout trials excluded from safety calibration). **(B)** Multi-assay proxy attribution matrix showing which screening layer catches each toxic target (`×`) or calibrates each clinically validated CTA (`✓`).
+*Figure 4.* Clinical response across 16 retrospective regimens, with post-transplant relapse-free survival shown for the AML study. The dashed line marks the normal-tissue expression ceiling. The gray band identifies regimens with zero reported response or pending results.
+
+![Normal-tissue assays and clinical clearance for each regimen](antigen-whitepaper/clinical-assay-attribution.png)
+
+*Figure 5.* Each row is one regimen. Crosses mark an Unsafe finding, checkmarks identify staining or clinical evidence used in curation, and exclamation marks flag sequence similarity. The right column gives the observed clinical outcome.
 
 ## Decision tree, attrition, and the 10× enrichment rule
 
 Every protein group traverses a deterministic decision tree with strict precedence—normal-tissue safety first (`Stage 1`), then coverage, sequence, and home-niche eligibility (`Stage 2`), and finally symmetric **10×** enrichment in *in vivo* tumors and reproductive/embryonic compartments (`Stage 3`)—narrowing **19,893** protein groups to **833** safety- and coverage-eligible proteins and **521** retained candidates (`CA ∪ RA`).
 
-![Distributions of tumor support and reproductive enrichment with both tenfold thresholds](antigen-whitepaper/decision-features.png)
+![Qualifying tumor samples per human CA-only or CTA protein group](antigen-whitepaper/tumor-sample-support.png)
 
-Each observation is one released human protein-equivalence group. Panel A counts qualifying tumor samples per CA. A single sample supports 74 of 322 CTAs and 20 of 53 CA-only groups. Panels B and C show all 908 groups with measured folds on both axes. The remaining 18,985 have missing fold measurements, including all 18,256 Unsafe groups. Dashed lines mark the standard 10× thresholds. LIPJ reaches 17.43× in tumor and 9.64× in testis. Three CTAs below the bulk reproductive threshold qualify through a documented germ-cell assay rule (FOXR2, PPP4R3C and SPATA31A3). Four RA-only olfactory receptors above the tumor threshold lack coverage of normal olfactory epithelium. [Tumor ranking table](antigen-whitepaper/tumor-ranks.csv) · [Assay adjudications](audits/assay-boundary-near-self-20261123/index.md).
+*Figure 6.* One qualifying tumor sample supports 74 of 322 CTAs and 20 of 53 CA-only groups. The remaining groups have support from two or more samples. [Tumor ranking table](antigen-whitepaper/tumor-ranks.csv).
+
+![Cumulative distribution of reproductive enrichment by released category](antigen-whitepaper/reproductive-fold-distribution.png)
+
+*Figure 7.* The curves show the fraction of protein groups at or below each reproductive fold value among the 908 groups measured on both axes. The dashed line marks 10×. The other 18,985 groups have at least one missing fold measurement, including all 18,256 Unsafe groups.
+
+![Tumor and reproductive enrichment for 908 measured human protein groups](antigen-whitepaper/joint-enrichment.png)
+
+*Figure 8.* Each point is one group. LIPJ reaches 17.43× in tumor and 9.64× in testis. Three CTAs below the bulk reproductive threshold qualify through a germ-cell assay rule. Four RA-only olfactory receptors above the tumor threshold lack coverage of normal olfactory epithelium. [Assay adjudications](audits/assay-boundary-near-self-20261123/index.md).
 
 Each protein group carries one released category. Unresolved proposals appear alongside it with a reason, date and sources. [Appendix B. TRIM49 and a pending retinal adjudication](#appendix-b-trim49-and-a-pending-retinal-adjudication) · [Pending reviews](antigen-explorer.html#pending).
 
 ![OncoRef classification decision tree](audits/target-selection-20261110/rebuild/summary/decision-tree.png)
 
-*Figure 5.* Exact classification decision tree showing every binary gate, precedence order, and historical baseline leaf count across the coding proteome.
+*Figure 9.* Exact classification decision tree showing every binary gate, precedence order, and historical baseline leaf count across the coding proteome.
 
 ![Proteome-wide attrition across screening gates](audits/target-selection-20261110/rebuild/summary/funnel-all.png)
 
-*Figure 6.* Sequential attrition across screening gates, assigning each excluded protein once at its first failing gate. The broken x-axis above 3,000 keeps post-bulk filters readable. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-all.csv).
+*Figure 10.* Sequential attrition across screening gates, assigning each excluded protein once at its first failing gate. The broken x-axis above 3,000 keeps post-bulk filters readable. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-all.csv).
 
 Both enrichment routes apply the identical threshold—**≥10×** above **H₀ = max(Normal N, Disposable D, 1 TPM)**—across **908** protein groups with complete healthy-panel TPM (**833** shared-eligible groups plus **75** ineligible `Other` groups with complete bulk panels). Points above the dotted line in `Other` clear the fold cutoff numerically while remaining held for locus-specific single-cell attribution or unscreened anatomical sub-niches (`TBATA`, `DSPP`, `CAGE1`, `OR8K5`).
 
 ![Cancer enrichment relative to the healthy adult baseline](audits/target-selection-20261110/rebuild/summary/cancer-enrichment.png)
 
-*Figure 7.* Cancer enrichment (<span class="cat cat-ca">CA</span>) across compared protein groups (values below 0.05 TPM clipped to the axis floor).
+*Figure 11.* Cancer enrichment (<span class="cat cat-ca">CA</span>) across compared protein groups (values below 0.05 TPM clipped to the axis floor).
 
 ![Reproductive and developmental enrichment relative to the healthy adult baseline](audits/target-selection-20261110/rebuild/summary/reproductive-enrichment.png)
 
-*Figure 8.* Reproductive and developmental enrichment (<span class="cat cat-ra">RA</span>) against the identical healthy adult baseline (values below 0.05 TPM clipped to the axis floor).
+*Figure 12.* Reproductive and developmental enrichment (<span class="cat cat-ra">RA</span>) against the identical healthy adult baseline (values below 0.05 TPM clipped to the axis floor).
 
 Exclusive category and locus counts across the current `oncoref.target-selection.2026-11-27.1` catalog:
 
@@ -116,9 +128,17 @@ Exclusive category and locus counts across the current `oncoref.target-selection
 
 The catalog records whether tumor expression arises outside the normal reproductive tissue of origin. Cultured cell lines can help interpret a tumor signal. Cancer membership requires a qualifying *in vivo* witness. [Appendix D. Tumor lineage, assay attribution and anatomical coverage](#appendix-d-tumor-lineage-assay-attribution-and-anatomical-coverage).
 
-![Ectopic versus homologous lineage activation, in-vivo versus pure cell-line TIL separation, and chemosensory GPCR guard](antigen-whitepaper/ectopic-vs-lineage-and-cell-lines.png)
+![Ectopic and lineage-retained tumor expression by species](antigen-whitepaper/tumor-lineage-activation.png)
 
-*Figure 9.* **(A)** Breakdown of `CTA` and `CA only` candidates across human, dog, and mouse by `tumor_activation_mode` (`ectopic`, `ectopic_and_lineage_retained`, `lineage_retained`), showing `75%–97%` ectopic activation across CTAs in all three mammals. **(B)** Peak *in vivo* murine graft/GEMM TPM versus pure *in vitro* cancer cell-line TPM (`9` murine lines), separating cancer-cell-intrinsic CTAs from excluded host `LAK`/`NK` `TIL` granzymes (`Gzmd–g`, red triangles). **(C)** Uniform disposition of monogenic chemosensory GPCRs across human, dog, and mouse, leaving `0` `CA`/`CTA` chemosensory GPCRs in every species.
+*Figure 13.* Tumor expression can occur outside the source organ, in the corresponding lineage, or in both. Counts are protein groups.
+
+![Mouse expression in tumors compared with pure cancer cell lines](antigen-whitepaper/mouse-tumors-and-cell-lines.png)
+
+*Figure 14.* High expression in a graft paired with low expression in cultured cancer cells can reflect infiltrating immune cells. The comparison includes nine pure mouse cancer cell lines.
+
+![Chemosensory receptor classifications in three species](antigen-whitepaper/chemosensory-receptor-calls.png)
+
+*Figure 15.* No chemosensory receptor group receives CA-only or CTA status in any of the three species. Colors show how the remaining groups were classified.
 
 ## Published CTA, oncofetal, and placental lists
 
@@ -128,17 +148,19 @@ Retention tracks how strictly each paper screened healthy tissues. Focused moder
 
 ![Published CTA, oncofetal, and placental lists under OncoRef screening](audits/target-selection-20261110/rebuild/summary/literature-sources-retention.png)
 
-*Figure 10.* Share of mapped protein groups (`n` shown per study) retained as <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA only</span>, or <span class="cat cat-ra">RA only</span> versus assigned to <span class="cat cat-other">Other</span> or <span class="cat cat-unsafe">Unsafe</span>. [Full 149-source table (CSV)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+*Figure 16.* Share of mapped protein groups (`n` shown per study) retained as <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA only</span>, or <span class="cat cat-ra">RA only</span> versus assigned to <span class="cat cat-other">Other</span> or <span class="cat cat-unsafe">Unsafe</span>. [Full 149-source table (CSV)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
 
-Of **2,233** published CTA or oncofetal nominations, **360** survive into the candidate union (`CA ∪ RA`)—including **245** of our **322** CTAs—while **77** CTAs are newly identified by the expression rules and **1,873** nominations fail normal-tissue, eligibility, or enrichment screens.
+### Human CTA literature overlap
 
-![Overlap between rule-derived sets and published nominations](audits/target-selection-20261110/rebuild/summary/venn.png)
+![Three-way Venn diagram of human CA, RA and published CTA or cancer-germline nominations. The entire CA and RA intersection is OncoRef CTA.](antigen-whitepaper/literature-cta-overlap.png)
 
-*Figure 11.* Overlap between rule-derived Cancer Antigens (**375**), Reproductive Antigens (**468**), and published CTA/oncofetal nominations (**2,233**).
+*Figure 17.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes 245 groups nominated in the curated CTA or cancer-germline sources and 77 without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+
+The broader analysis below also includes placental and oncofetal nominations. Across those sources, **360** of **2,233** published nominations meet CA or RA criteria and **1,873** fall outside both sets.
 
 ![Attrition of published CTA and oncofetal nominations](audits/target-selection-20261110/rebuild/summary/funnel-published.png)
 
-*Figure 12.* Sequential attrition of **2,233** published CTA/oncofetal nominations through the same gates, leaving **360** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
+*Figure 18.* Sequential attrition of **2,233** published CTA/oncofetal nominations through the same gates, leaving **360** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
 
 ## Peak tumor expression and edge cases
 
@@ -165,11 +187,11 @@ Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</sp
 
 ![Patient anatomy and organ-loss choices across profiles](audits/target-selection-20261110/rebuild/summary/host-profiles-matrix.png)
 
-*Figure 13.* Compartment choices (<span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, <span class="cat cat-absent">Absent</span>, or unprotected) across standard patient profiles.
+*Figure 19.* Compartment choices (<span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, <span class="cat cat-absent">Absent</span>, or unprotected) across standard patient profiles.
 
 ![Patient-profile screening outcomes for biological CTAs](audits/target-selection-20261110/rebuild/summary/host-profiles-outcomes.png)
 
-*Figure 14.* Downstream screening outcomes across biological CTAs under each patient profile. Filtering a candidate out for one patient narrows the target list and expands the peptide-subtraction background without relabeling its biological <span class="cat cat-cta">CTA</span> identity.
+*Figure 20.* Downstream screening outcomes across biological CTAs under each patient profile. Filtering a candidate out for one patient narrows the target list and expands the peptide-subtraction background without relabeling its biological <span class="cat cat-cta">CTA</span> identity.
 
 ### Sex-restricted reproductive antigens and cross-sex CTAs
 
@@ -186,7 +208,7 @@ The cross-sex asymmetry remains stark even after rescuing adult female oocyte ex
 
 ![Why female-lineage genes rarely become CTA-F and live cross-sex CTA exposure landscape](antigen-whitepaper/sex-restriction-funnel-and-landscape.png)
 
-*Figure 15.* **(A)** Fate of **159** canonical mammary, oocyte/follicular, meiotic, Müllerian/endometrial, and placental protein groups across OncoRef's safety, enrichment, and sex-restriction gates ([full `159`-gene audit CSV](antigen-whitepaper/female-lineage-audit.csv)). **(B)** Live deconvolved adult male versus non-pregnant, non-lactating adult female exposure across all **322** human CTAs (`8 TPM / 8 nTPM` `Protected` base dashed lines; `16 TPM / 16 nTPM` `IHC−` ceiling dotted lines).
+*Figure 21.* **(A)** Fate of **159** canonical mammary, oocyte/follicular, meiotic, Müllerian/endometrial, and placental protein groups across OncoRef's safety, enrichment, and sex-restriction gates ([full `159`-gene audit CSV](antigen-whitepaper/female-lineage-audit.csv)). **(B)** Live deconvolved adult male versus non-pregnant, non-lactating adult female exposure across all **322** human CTAs (`8 TPM / 8 nTPM` `Protected` base dashed lines; `16 TPM / 16 nTPM` `IHC−` ceiling dotted lines).
 
 [Appendix E. Mammary, ovarian and placental lineages](#appendix-e-mammary-ovarian-and-placental-lineages).
 
@@ -202,7 +224,7 @@ OncoRef applies one mathematical definition of <span class="cat cat-ca">CA</span
 
 ![Comparative canine and murine in-vivo cohorts, cell lines, and four-way sex restriction across species](antigen-whitepaper/comparative-species-funnel-and-cohorts.png)
 
-*Figure 16.* **(A)** Spontaneous companion-dog *in vivo* patient tumor cohorts (**19** cohorts across **935** QC-passing primary patient tumors, paired with **12** canine cancer cell lines) and per-cohort peak `CTA` contributions. **(B)** Murine *in vivo* syngeneic, orthotopic, primary `GEMM`, and carcinogen-induced cohorts (**14** cohorts across **57** *in vivo* tumors spanning `H-2b`, `H-2d`, and `H-2q`, paired with **9** pure *in vitro* murine cancer cell lines). **(C)** Consistent male-germline dominance (`CTA-M`) across the 4-way `HostContext` physiological partition in human (`322` CTAs), dog (`118` CTAs), and mouse (`8` CTAs), alongside mammalian `CTA` orthology conservation.
+*Figure 22.* **(A)** Spontaneous companion-dog *in vivo* patient tumor cohorts (**19** cohorts across **935** QC-passing primary patient tumors, paired with **12** canine cancer cell lines) and per-cohort peak `CTA` contributions. **(B)** Murine *in vivo* syngeneic, orthotopic, primary `GEMM`, and carcinogen-induced cohorts (**14** cohorts across **57** *in vivo* tumors spanning `H-2b`, `H-2d`, and `H-2q`, paired with **9** pure *in vitro* murine cancer cell lines). **(C)** Consistent male-germline dominance (`CTA-M`) across the 4-way `HostContext` physiological partition in human (`322` CTAs), dog (`118` CTAs), and mouse (`8` CTAs), alongside mammalian `CTA` orthology conservation.
 
 ### *Homo sapiens* (taxon 9606)
 
@@ -237,11 +259,11 @@ OncoRef pins **324** SHA-256-verified files across **1,221** source/context rows
 
 ![Native-TPM coverage across somatic, immune, disposable, and thymic tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-somatic.png)
 
-*Figure 17.* Native-TPM tissue coverage across somatic organs, immune subsets, disposable tissues, and thymus (empty out-of-panel columns omitted). Colored cells mark qualifying coverage for at least one assessed protein group; gray marks no qualifying coverage.
+*Figure 23.* Native-TPM tissue coverage across somatic organs, immune subsets, disposable tissues, and thymus (empty out-of-panel columns omitted). Colored cells mark qualifying coverage for at least one assessed protein group; gray marks no qualifying coverage.
 
 ![Native-TPM coverage across neural, ocular, reproductive, and developmental tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-neural-repro.png)
 
-*Figure 18.* Native-TPM coverage across brain, eye, nerve, reproductive, and embryonic tissues. **Qualifies RA** marks individual reproductive samples or supported embryo-lineage means capable of qualifying `RA`; **Context only** marks tissue summaries retained for display.
+*Figure 24.* Native-TPM coverage across brain, eye, nerve, reproductive, and embryonic tissues. **Qualifies RA** marks individual reproductive samples or supported embryo-lineage means capable of qualifying `RA`; **Context only** marks tissue summaries retained for display.
 
 <details markdown="1">
 <summary>Exact quantitative gate thresholds and rare-cell provenance rules</summary>
