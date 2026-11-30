@@ -19,7 +19,7 @@ A protein that qualifies on both grounds is a cancer–testis antigen in OncoRef
 
 > **CTA = CA ∩ RA**
 
-A protein can qualify whether or not it appeared on a published list. OncoRef brings together tumor and healthy-tissue RNA, reproductive and embryo atlases, immune-cell measurements, and protein staining to answer the two questions. [Overlap with published CTA lists](#human-cta-literature-overlap).
+A protein can qualify whether or not it appeared on a published list. OncoRef brings together tumor and healthy-tissue RNA, reproductive and embryo atlases, immune-cell measurements, and protein staining to answer the two questions. [Three published gene lists](#three-published-cta-gene-lists) · [OncoRef overlap with the broader literature](#human-cta-literature-overlap).
 
 [![Normal and tumor RNA and protein staining, the human Unsafe screen, twelve human examples plotted against the enrichment cutoffs, and released counts by species.](antigen-whitepaper/graphical-abstract.png)](antigen-whitepaper/graphical-abstract.png)
 
@@ -160,25 +160,43 @@ The catalog records whether tumor expression arises outside the normal reproduct
 
 ## Published CTA, oncofetal, and placental lists
 
+### Three published CTA gene lists
+
+How much do large expression surveys agree on *which* genes to call? Wang and da Silva started with expression in whole testis. Bruggeman started with individual germ-cell populations. All three examined human tumors. Their supplementary tables make it possible to compare their nominations gene by gene.
+
+| Study | How a gene entered the published list | Genes in source list | Mapped protein groups |
+| --- | --- | ---: | ---: |
+| [Wang et al. (2016)](https://doi.org/10.1038/ncomms10499) | Testis-specific expression and activation across a survey of 19 cancer types. Supplementary Data 3A contains the broad protein-coding CT list. | 1,019 | $wang_groups |
+| [da Silva et al. (2017)](https://doi.org/10.18632/oncotarget.21715) | Of 1,103 testis-enriched genes, 745 met the tumor-expression criterion in at least 10% of samples from at least one of 15 cancer types (Supplementary Table 2). | 745 | $dasilva_groups |
+| [Bruggeman et al. (2018)](https://doi.org/10.1038/s41388-018-0357-2) | Expression in microdissected male germ cells, low expression in healthy somatic tissues and high expression in tumors. The authors called these germ cell–cancer genes (Supplementary Dataset 1D). | 756 | $bruggeman_groups |
+
+![Venn diagram comparing the protein groups nominated by Wang, da Silva and Bruggeman.](antigen-whitepaper/three-paper-cta-overlap.png)
+
+*Figure 17.* **$three_paper_shared of $three_paper_union distinct protein groups appear in all three lists.** Each number counts the groups in that region alone. *LIN28B* and *TTK* are examples in the three-way intersection. We mapped the source genes to the human coding catalog, counting loci that encode identical proteins once per study. The comparison includes every mapped nomination regardless of its OncoRef label. [Download membership by protein group](antigen-whitepaper/three-paper-cta-membership.csv) · [Source tables and mapping](cta-landscape-sources.md#complete-source-sets).
+
+These three papers illustrate how the choice of normal tissue and tumor evidence affects a list. Other studies asked different questions. For example, Chang and colleagues reported 1,036 testis-specific protein-coding genes expressed in **testicular germ cell tumors**. Their list falls outside this three-paper diagram. [Chang et al. (2019)](https://doi.org/10.1002/cam4.2223).
+
+### The broader literature curation
+
 OncoRef maps **$lit_sources** curated papers across four antigen families: classical CTA / cancer–germline catalogs, oncofetal / DUX4 / early-embryo programs, placental and reproductive catalogs, and focused single-gene or tumor-vasculature studies. Literature citations are provenance metadata; a published nomination never overrides normal-tissue expression.
 
 Retention tracks how strictly each paper screened healthy tissues. Focused modern CTA and DUX4 studies (`Seager et al. 2024`, `Chew et al. 2019`, `Carter et al. 2023`, `Loriot et al. 2025`) retain **34%–67% CTAs**, whereas broad germ-cell, microarray, ZGA, and cancer–placenta lists (`Bruggeman et al. 2018`, `Smith et al. 2023`, `Jamin et al. 2021`, `Bradley et al. 2020`) are **92%–100% `Unsafe`** under modern adult somatic screening.
 
 ![Published CTA, oncofetal, and placental lists under OncoRef screening](audits/target-selection-20261110/rebuild/summary/literature-sources-retention.png)
 
-*Figure 17.* Share of mapped protein groups (`n` shown per study) retained as <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA only</span>, or <span class="cat cat-ra">RA only</span> versus assigned to <span class="cat cat-other">Other</span> or <span class="cat cat-unsafe">Unsafe</span>. [Full 149-source table (CSV)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+*Figure 18.* Share of mapped protein groups (`n` shown per study) retained as <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA only</span>, or <span class="cat cat-ra">RA only</span> versus assigned to <span class="cat cat-other">Other</span> or <span class="cat cat-unsafe">Unsafe</span>. [Full 149-source table (CSV)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
 
 ### Human CTA literature overlap
 
 ![Three-way Venn diagram of human CA, RA and published CTA or cancer-germline nominations. The entire CA and RA intersection is OncoRef CTA.](antigen-whitepaper/literature-cta-overlap.png)
 
-*Figure 18.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes $cta_in_literature groups nominated in the curated CTA or cancer-germline sources and $cta_outside_literature without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+*Figure 19.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes $cta_in_literature groups nominated in the curated CTA or cancer-germline sources and $cta_outside_literature without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
 
 The broader analysis below also includes placental and oncofetal nominations. Across those sources, **$published_surviving** of **$published_noms** published nominations meet CA or RA criteria and **$published_outside** fall outside both sets.
 
 ![Attrition of published CTA and oncofetal nominations](audits/target-selection-20261110/rebuild/summary/funnel-published.png)
 
-*Figure 19.* Sequential attrition of **$published_noms** published CTA/oncofetal nominations through the same gates, leaving **$published_surviving** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
+*Figure 20.* Sequential attrition of **$published_noms** published CTA/oncofetal nominations through the same gates, leaving **$published_surviving** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
 
 ## Peak tumor expression and edge cases
 
@@ -205,11 +223,11 @@ Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</sp
 
 ![Patient anatomy and organ-loss choices across profiles](audits/target-selection-20261110/rebuild/summary/host-profiles-matrix.png)
 
-*Figure 20.* Compartment choices (<span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, <span class="cat cat-absent">Absent</span>, or unprotected) across standard patient profiles.
+*Figure 21.* Compartment choices (<span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, <span class="cat cat-absent">Absent</span>, or unprotected) across standard patient profiles.
 
 ![Patient-profile screening outcomes for biological CTAs](audits/target-selection-20261110/rebuild/summary/host-profiles-outcomes.png)
 
-*Figure 21.* Downstream screening outcomes across biological CTAs under each patient profile. Filtering a candidate out for one patient narrows the target list and expands the peptide-subtraction background without relabeling its biological <span class="cat cat-cta">CTA</span> identity.
+*Figure 22.* Downstream screening outcomes across biological CTAs under each patient profile. Filtering a candidate out for one patient narrows the target list and expands the peptide-subtraction background without relabeling its biological <span class="cat cat-cta">CTA</span> identity.
 
 ### Sex-restricted reproductive antigens and cross-sex CTAs
 
@@ -221,11 +239,11 @@ The cross-sex asymmetry remains stark even after rescuing adult female oocyte ex
 
 ![Classification by reproductive lineage](antigen-whitepaper/reproductive-lineage-classifications.png)
 
-*Figure 22.* Each row follows a set of mammary, oocyte, meiotic, Müllerian or placental genes through classification. Segment widths show the share of each lineage in each category. [Gene-level audit](antigen-whitepaper/female-lineage-audit.csv).
+*Figure 23.* Each row follows a set of mammary, oocyte, meiotic, Müllerian or placental genes through classification. Segment widths show the share of each lineage in each category. [Gene-level audit](antigen-whitepaper/female-lineage-audit.csv).
 
 ![Expression in adult male and female organs](antigen-whitepaper/adult-organ-exposure.png)
 
-*Figure 23.* Each point is a human CTA. The axes show its highest expression in adult male and non-pregnant, non-lactating female organs. Dashed lines mark the organ-screen cutoffs.
+*Figure 24.* Each point is a human CTA. The axes show its highest expression in adult male and non-pregnant, non-lactating female organs. Dashed lines mark the organ-screen cutoffs.
 
 [Appendix E. Mammary, ovarian and placental lineages](#appendix-e-mammary-ovarian-and-placental-lineages).
 
@@ -237,15 +255,15 @@ $species_summary_table
 
 ![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
-*Figure 24.* The released dog catalog includes $dog_tumor_samples_n specimens in $dog_cohorts_n cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
+*Figure 25.* The released dog catalog includes $dog_tumor_samples_n specimens in $dog_cohorts_n cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
 
 ![Tumor specimens in each mouse cohort](antigen-whitepaper/mouse-tumor-cohorts.png)
 
-*Figure 25.* The released mouse catalog includes $mouse_tumor_samples_n tumor specimens in $mouse_cohorts_n cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
+*Figure 26.* The released mouse catalog includes $mouse_tumor_samples_n tumor specimens in $mouse_cohorts_n cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
 
 ![Reproductive organ profiles of CTAs by species](antigen-whitepaper/species-cta-organ-profiles.png)
 
-*Figure 26.* Colors show the share of released CTAs in each organ profile. Male reproductive restriction is the most frequent profile in all three species.
+*Figure 27.* Colors show the share of released CTAs in each organ profile. Male reproductive restriction is the most frequent profile in all three species.
 
 ### *Homo sapiens* (taxon 9606)
 
@@ -282,11 +300,11 @@ OncoRef pins **$files** SHA-256-verified files across **$tissue_rows** source/co
 
 ![Native-TPM coverage across somatic, immune, disposable, and thymic tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-somatic.png)
 
-*Figure 27.* Native-TPM tissue coverage across somatic organs, immune subsets, disposable tissues, and thymus (empty out-of-panel columns omitted). Colored cells mark qualifying coverage for at least one assessed protein group; gray marks no qualifying coverage.
+*Figure 28.* Native-TPM tissue coverage across somatic organs, immune subsets, disposable tissues, and thymus (empty out-of-panel columns omitted). Colored cells mark qualifying coverage for at least one assessed protein group; gray marks no qualifying coverage.
 
 ![Native-TPM coverage across neural, ocular, reproductive, and developmental tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-neural-repro.png)
 
-*Figure 28.* Native-TPM coverage across brain, eye, nerve, reproductive, and embryonic tissues. **Qualifies RA** marks individual reproductive samples or supported embryo-lineage means capable of qualifying `RA`; **Context only** marks tissue summaries retained for display.
+*Figure 29.* Native-TPM coverage across brain, eye, nerve, reproductive, and embryonic tissues. **Qualifies RA** marks individual reproductive samples or supported embryo-lineage means capable of qualifying `RA`; **Context only** marks tissue summaries retained for display.
 
 <details markdown="1">
 <summary>Exact quantitative gate thresholds and rare-cell provenance rules</summary>

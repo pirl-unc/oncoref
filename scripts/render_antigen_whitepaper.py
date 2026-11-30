@@ -1852,6 +1852,8 @@ def build():
     source_coverage = pd.read_csv(context_path)
     lit_sources = pd.read_csv(BUILD / "summary/literature-sources.csv")
     overlap = pd.read_csv(DOCS / ASSETS / "literature-cta-overlap.csv")
+    three_papers = pd.read_csv(DOCS / ASSETS / "three-paper-cta-membership.csv")
+    paper_columns = ["Wang2016_CT", "daSilva2017_CT", "Bruggeman2018_GC"]
     cta_nominations = overlap.loc[overlap.category.eq("CTA"), "literature_cta_nomination"]
     published = data.published_nomination.fillna(False).astype(bool)
     shared_ok_mask = ~data.category.eq("Unsafe") & data[
@@ -1871,6 +1873,11 @@ def build():
     bulk_unsafe = unsafe_reasons.map(lambda s: "Normal bulk" in s)
     any_unsafe = data.category.eq("Unsafe")
     values = {
+        "wang_groups": number(three_papers.Wang2016_CT.sum()),
+        "dasilva_groups": number(three_papers.daSilva2017_CT.sum()),
+        "bruggeman_groups": number(three_papers.Bruggeman2018_GC.sum()),
+        "three_paper_shared": number(three_papers[paper_columns].all(axis=1).sum()),
+        "three_paper_union": number(len(three_papers)),
         "policy": target_selection.POLICY_ID,
         "other_compared": f"{other_compared_n:,}",
         "n": f"{len(data):,}",

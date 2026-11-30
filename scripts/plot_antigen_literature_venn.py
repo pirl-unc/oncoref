@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Circle
+from matplotlib_venn import venn3
 
 from oncoref import antigens
 
@@ -14,10 +15,70 @@ OUT = DOCS / "antigen-whitepaper"
 SOURCES = DOCS / "audits/target-selection-20261110/rebuild/summary/literature-sources.csv"
 
 
+# Each tag selects one published list, even when a paper supplied several supplements.
+PAPERS = {
+    "Wang2016_CT": "Wang (2016)",
+    "daSilva2017_CT": "da Silva (2017)",
+    "Bruggeman2018_GC": "Bruggeman (2018)",
+}
+
+
+def plot_three_papers(catalog):
+    claims = pd.read_csv(DOCS.parent / "oncoref/data/cta-publication-membership.csv")
+    genes = catalog.member_gene_ids.map(json.loads).explode()
+    group_by_gene = pd.Series(genes.index, index=genes.to_numpy())
+    if not group_by_gene.index.is_unique:
+        raise ValueError("A human locus belongs to multiple protein groups")
+
+    flags = pd.DataFrame(index=catalog.index)
+    for tag in PAPERS:
+        source = claims.loc[claims.source_tag.eq(tag) & claims.protein_candidate_eligible]
+        mapped = source.Ensembl_Gene_ID.map(group_by_gene)
+        if source.empty or mapped.isna().any():
+            raise ValueError(f"Check protein-group mapping for {tag}")
+        flags[tag] = flags.index.isin(mapped)
+    flags = flags[flags.any(axis=1)].sort_index()
+    flags.join(catalog.protein_group_label).to_csv(OUT / "three-paper-cta-membership.csv")
+
+    fig, ax = plt.subplots(figsize=(8.0, 6.1))
+    sets = [set(flags.index[flags[tag]]) for tag in PAPERS]
+    diagram = venn3(
+        sets,
+        set_labels=[f"{name}\n{len(group):,} groups" for name, group in zip(PAPERS.values(), sets)],
+        set_colors=("#df9c49", "#5699a8", "#9880ae"),
+        alpha=0.72,
+        ax=ax,
+    )
+    for label in diagram.set_labels:
+        label.set(size=14, weight="bold", color="#243943")
+    for label in diagram.subset_labels:
+        if label is not None:
+            label.set(size=16, weight="bold", color="#172e38")
+    # The da Silva–Bruggeman lens is too narrow to hold a large label.
+    narrow_lens = diagram.get_label_by_id("011")
+    if narrow_lens is not None:
+        ax.annotate(
+            narrow_lens.get_text(),
+            xy=narrow_lens.get_position(),
+            xytext=(42, -8),
+            textcoords="offset points",
+            va="center",
+            size=16,
+            weight="bold",
+            color="#172e38",
+            arrowprops={"arrowstyle": "-", "color": "#425963"},
+        )
+        narrow_lens.set_visible(False)
+    ax.set_title("CTA nominations in three published gene lists", size=18, pad=18, weight="bold")
+    fig.savefig(OUT / "three-paper-cta-overlap.png", dpi=190, bbox_inches="tight", pad_inches=0.22)
+    plt.close(fig)
+
+
 def main():
     catalog = antigens.table("all", species="human").set_index("entity_id")
     if not catalog.index.is_unique:
         raise ValueError("Literature overlap requires one row per protein group")
+    plot_three_papers(catalog)
     sources = pd.read_csv(SOURCES)
     eligible = set(sources.loc[sources.antigen_class.eq("CTA / cancer-germline"), "source_id"])
     members = catalog[
