@@ -28,7 +28,7 @@ In a retrospective comparison, OncoRef flagged the primary targets in **$tcr_tox
 | Reproductive and embryo RNA | How much RNA is present in gonads, placenta and embryonic lineages? | [GTEx][gtex], [HPA][hpa], [ovarian follicles][follicles], [Petropoulos][petropoulos] and [Tyser][tyser] embryo atlases. [Molè et al.][mole] provide additional developmental context. |
 | Protein staining | Which healthy cells stain? Among tumor patients assessed, how many stain positive? | [HPA normal tissue and pathology assays][hpa]. [Scoring and patient counts](hpa-cancer-reference.md) |
 
-In the breast tumor photograph, brown outlines mark cell membranes stained for HER2. The stain illustrates how to read an IHC image. [Micrograph by M. Urezkova](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+In the IHC example, brown outlines mark stained cell membranes. [Micrograph by M. Urezkova](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Bulk RNA flagged **$bulk_unsafe_n** human protein groups as Unsafe. Other evidence flagged **$non_bulk_added_n** more. The figure includes [*TTN*](antigen-explorer.html?gene=TTN), [*INS*](antigen-explorer.html?gene=INS) and [*ERBB2*](antigen-explorer.html?gene=ERBB2) as examples. Reliable negative staining can raise the RNA cutoff for the same tissue. [Human screening thresholds](#evidence-sources-and-native-tpm-coverage) · [Dog and mouse sources](species-antigen-whitepaper.md) · [Versioned source files](#versioned-source-files).
 
