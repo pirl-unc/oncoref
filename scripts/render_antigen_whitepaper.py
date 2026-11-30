@@ -27,6 +27,7 @@ from oncoref import (  # noqa: E402
     target_selection,
     tcr_trials,
 )
+from oncoref.cta_nomination_ledger import REVIEW_FIELDS  # noqa: E402
 
 DOCS = ROOT / "docs"
 BUILD = DOCS / "audits/target-selection-20261110/rebuild"
@@ -1653,6 +1654,8 @@ def build():
     coverage = pd.read_csv(BUILD / "tumor-source-coverage.csv")
     fields = [
         "entity_id",
+        "category",
+        *REVIEW_FIELDS,
         "protein_group_label",
         "member_gene_ids",
         "classification",

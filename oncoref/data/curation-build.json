@@ -134,7 +134,9 @@
     "whitepaper": {
       "needs": [
         "filter_audit",
-        "plots"
+        "plots",
+        "decision_features",
+        "clinical_clearance_replay"
       ],
       "argv": [
         "scripts/render_antigen_whitepaper.py"
@@ -143,7 +145,8 @@
     "explorer": {
       "needs": [
         "catalog",
-        "host_exposure"
+        "host_exposure",
+        "nomination_reviews"
       ],
       "argv": [
         "scripts/render_antigen_explorer.py"
@@ -153,6 +156,31 @@
       "needs": [],
       "argv": [
         "scripts/rebuild_revised_tissue_gates.py"
+      ]
+    },
+    "nomination_reviews": {
+      "needs": [
+        "catalog"
+      ],
+      "argv": [
+        "scripts/build_cta_nomination_ledger.py"
+      ]
+    },
+    "decision_features": {
+      "needs": [
+        "nomination_reviews"
+      ],
+      "argv": [
+        "scripts/plot_antigen_decision_features.py"
+      ]
+    },
+    "clinical_clearance_replay": {
+      "needs": [
+        "nomination_reviews",
+        "host_exposure"
+      ],
+      "argv": [
+        "scripts/audit_clinical_clearance_dependence.py"
       ]
     }
   },
@@ -178,6 +206,7 @@
     "docs/antigen-explorer.html",
     "docs/antigen-whitepaper.md",
     "docs/species-antigen-whitepaper.md",
-    "docs/tissue-hierarchy.md"
+    "docs/tissue-hierarchy.md",
+    "oncoref/data/species/human/cta-nomination-adjudication-ledger.json.gz"
   ]
 }

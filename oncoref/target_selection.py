@@ -444,7 +444,9 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
         for gid in json.loads(raw_ids):
             if gid != lbl:
                 gene_index.setdefault(str(gid), []).append(idx)
-    return base, gene_index
+    from .cta_nomination_ledger import annotate_release
+
+    return annotate_release(base, "human"), gene_index
 
 
 @lru_cache(maxsize=1)

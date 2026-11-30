@@ -118,15 +118,12 @@ class AntigenSelection:
             "is_target_candidate",
         ):
             result["catalog_" + name] = result[name]
-        result["category"] = result.filtered_category
-        result["classification"] = result.category
-        result["is_cancer_antigen"] = result.filtered_cancer_antigen
-        result["is_reproductive_antigen"] = result.filtered_reproductive_antigen
-        result["is_cta"] = result.is_cancer_antigen & result.is_reproductive_antigen
-        result["is_target_candidate"] = result.is_cancer_antigen | result.is_reproductive_antigen
+        result["filtered_is_cta"] = (
+            result.filtered_cancer_antigen & result.filtered_reproductive_antigen
+        )
         if "cta_tier" in result:
             result["catalog_cta_tier"] = result.cta_tier
-            result["cta_tier"] = result.cta_tier.where(result.is_cta, "")
+            result["filtered_cta_tier"] = result.cta_tier.where(result.filtered_is_cta, "")
         result.attrs.update(self.metadata)
         return result.reset_index(drop=True)
 
@@ -498,6 +495,8 @@ def _iter_protein_row_fields(protein_rows: pd.DataFrame):
         if "catalog_category" in protein_rows.columns
         else sel_cats
     )
+    if "catalog_category" in protein_rows and "filtered_category" in protein_rows:
+        sel_cats = protein_rows.filtered_category.tolist()
     bg_reasons = (
         protein_rows["background_reason"].tolist()
         if "background_reason" in protein_rows.columns
@@ -615,6 +614,15 @@ def _pyensembl_translations_by_gene(
         if seq:
             by_gene.setdefault(gid, []).append((str(tid), str(tbio or "protein_coding"), str(seq)))
     return by_gene
+
+
+def _attach_sequence_reviews(result, protein_rows):
+    from .cta_nomination_ledger import REVIEW_FIELDS
+
+    groups = protein_rows.set_index("entity_id")
+    for col in REVIEW_FIELDS:
+        if col in groups:
+            result[col] = result.entity_id.map(groups[col])
 
 
 def _sequences(
@@ -757,6 +765,7 @@ def _sequences(
                 "background_reason": c_bg,
             }
         )
+        _attach_sequence_reviews(result, protein_rows)
         result.attrs.update(protein_rows.attrs)
         result.attrs.update(
             policy_id=target_selection.POLICY_ID,
@@ -879,6 +888,7 @@ def _sequences(
             "background_reason": c_bg,
         }
     )
+    _attach_sequence_reviews(result, protein_rows)
     result.attrs.update(protein_rows.attrs)
     result.attrs.update(
         policy_id=target_selection.POLICY_ID,

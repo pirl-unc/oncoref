@@ -38,7 +38,7 @@ classifies **322 CTA, 53 Cancer Antigen only, 146 Reproductive Antigen only, 1,1
    safely lose. Downstream patient protection (`antigens.table("CTA", sex="female" | "male")` or `--sex female|male`) marks reproductive compartments as
    <span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, or
    <span class="cat cat-absent">Absent</span>—partitioning all **322** human CTAs into four mutually exclusive host-physiology classes:
-   **222** `CTA-M` (`270` non-pregnant female-safe `CTA-M + CTA-P`), **12** `CTA-F` (`60` male-safe `CTA-F + CTA-P`),
+   **222** `CTA-M` (`270` passing the non-pregnant, non-lactating female host-organ screen, `CTA-M + CTA-P`), **12** `CTA-F` (`60` passing the male host-organ screen, `CTA-F + CTA-P`),
    **48** adult-absent pregnancy/peripartum `CTA-P`, and **40** shared `CTA-MF`
    ([cross-sex CTAs](antigen-whitepaper.md#sex-restricted-reproductive-antigens-and-cross-sex-ctas),
    [multi-species whitepaper](species-antigen-whitepaper.md),

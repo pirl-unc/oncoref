@@ -89,7 +89,7 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     )
     assert len(cta_f) == 12
     expected_cta_f_md = ", ".join(f"`{s}`" for s in cta_f)
-    assert f"female-restricted, safe in men: {expected_cta_f_md})" in md_text
+    assert f"female-restricted, passes the adult male host-organ screen: {expected_cta_f_md})" in md_text
     for sym in cta_f:
         assert f"\\texttt{{{sym}}}" in tex_text
 
