@@ -155,16 +155,21 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
         assert ev.loc[bid, "oncoref_category"] == "CTA"
         assert ev.loc[bid, "benchmark_alignment"] == "true_safe_cta"
 
-    for bid in (
-        "ceacam5_nci_tcr",
-        "mlana_dmf5_tcr",
-        "pmel_gp100_tcr_imm",
-        "tyr_til1383i_tcr",
-        "magea3_a2_neuro",
-        "magea3_a1_titin",
-    ):
-        assert bool(ev.loc[bid, "effective_oncoref_unsafe"]) is True
+    for bid in ("magea3_a2_neuro", "magea3_a1_titin"):
         assert ev.loc[bid, "benchmark_alignment"] == "true_unsafe_toxic"
+        assert ev.loc[bid, "specificity_grade_band"] == "grade_4_5_intolerable"
+    for bid in ("ceacam5_nci_tcr", "mlana_dmf5_tcr", "pmel_gp100_tcr_imm"):
+        assert ev.loc[bid, "benchmark_alignment"] == "grade_3_warning"
+    assert ev.loc["tyr_til1383i_tcr", "benchmark_alignment"] == "ungraded"
+    assert ev.loc["wt1_ttcr_c4", "specificity_grade_band"] == "none_identified"
+    assert [tcr_trials.adverse_event_band(g) for g in (1, 2, 3, 4, 5, None)] == [
+        "grade_1_2",
+        "grade_1_2",
+        "grade_3_warning",
+        "grade_4_5_intolerable",
+        "grade_4_5_intolerable",
+        "ungraded",
+    ]
 
     for bid in ("magea3_dp4_6f9", "afp_adp_a2afp", "wt1_ttcr_c4"):
         assert ev.loc[bid, "oncoref_category"] == "Unsafe"
@@ -172,9 +177,17 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
 
     summary = tcr_trials.gold_standard_summary()
     assert summary["potency_proven_entries"] == 14
-    assert summary["severe_specificity_toxic_entries"] == 6
-    assert summary["severe_specificity_toxic_primary_unsafe"] == 6
-    assert summary["severe_specificity_toxic_flagged_unsafe"] == 6
+    assert summary["specificity_grade_band_counts"] == {
+        "grade_1_2": 0,
+        "grade_3_warning": 3,
+        "grade_4_5_intolerable": 2,
+        "ungraded": 1,
+        "none_identified": 8,
+        "unassessed": 2,
+    }
+    assert summary["severe_specificity_toxic_entries"] == 2
+    assert summary["severe_specificity_toxic_primary_unsafe"] == 2
+    assert summary["severe_specificity_toxic_flagged_unsafe"] == 2
     assert summary["false_safe_misses"] == 0
     assert summary["primary_target_sensitivity_to_toxicity"] == 1.0
     assert summary["sensitivity_to_clinical_toxicity"] == 1.0

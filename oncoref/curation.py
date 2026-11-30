@@ -135,6 +135,7 @@ def write_receipt(root):
         "oncoref/catalog.py",
         "scripts/cta_evidence_assets/antigen-whitepaper.md",
         "scripts/cta_evidence_assets/her2-breast-ihc.png",
+        "scripts/cta_evidence_assets/tabula-muris-kidney.csv.gz",
         "scripts/cta_evidence_assets/female-lineage-tumor-peaks.csv",
         "scripts/cta_evidence_assets/species-antigen-whitepaper.md",
         "scripts/render_sex_restriction_figures.py",
