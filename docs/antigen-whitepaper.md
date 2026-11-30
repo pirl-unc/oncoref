@@ -4,9 +4,11 @@
 
 <p class="section-nav"><strong>Jump to:</strong> <a href="#goals-and-high-level-conceptual-architecture">Goals &amp; architecture</a> · <a href="#categories">Categories</a> · <a href="#why-bulk-rna-alone-is-insufficient">Multi-assay safety</a> · <a href="#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials">Retrospective clinical concordance</a> · <a href="#decision-tree-attrition-and-the-10-enrichment-rule">Decision tree, 10× &amp; purity</a> · <a href="#published-cta-oncofetal-and-placental-lists">Published lists</a> · <a href="#peak-tumor-expression-and-edge-cases">Top tumor targets</a> · <a href="#tissue-injury-tiers-patient-profiles-and-sex-restricted-ctas">Sex-restricted CTAs</a> · <a href="#comparative-multi-species-framework-human-dog-and-mouse">Multi-species</a> · <a href="#methods-protein-grouping-sources-and-thresholds">Methods</a> · <a href="#reproducing-the-catalog-and-downloads">Reproducibility &amp; downloads</a> · <a href="#appendices">Case studies</a></p>
 
-## Graphical abstract
+<a id="graphical-abstract"></a>
 
-![Decision gates and the five released categories in human, dog, and mouse protein groups](antigen-whitepaper/graphical-abstract.png)
+## How OncoRef assigns antigen labels in humans, dogs, and mice
+
+![Normal-tissue screening and tumor and reproductive enrichment lead to five antigen categories. A table counts protein groups in each category by species.](antigen-whitepaper/graphical-abstract.png)
 
 Read the gates from left to right. The bars show within-species proportions. The numbers count mutually exclusive protein groups. An eligibility hold can affect one route or the whole group. In human, **53 CA only + 146 RA only + 322 CTA = 521 candidates** among **19,893** groups. Host-organ filters narrow a query after classification. Pending adjudications travel alongside the released call. [Category definitions](#categories) · [Case-study appendices](#appendices).
 
