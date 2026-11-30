@@ -8,9 +8,9 @@
 
 ## How OncoRef assigns antigen labels in humans, dogs, and mice
 
-![Normal-tissue screening and tumor and reproductive enrichment lead to five antigen categories. A table counts protein groups in each category by species.](antigen-whitepaper/graphical-abstract.png)
+![After normal-tissue and eligibility screening, overlapping tumor and reproductive enrichment yields CTA. Stacked bars show the candidate mix beside counts for all five labels in each species.](antigen-whitepaper/graphical-abstract.png)
 
-Read the gates from left to right. The bars show within-species proportions. The numbers count mutually exclusive protein groups. An eligibility hold can affect one route or the whole group. In human, **53 CA only + 146 RA only + 322 CTA = 521 candidates** among **19,893** groups. Host-organ filters narrow a query after classification. Pending adjudications travel alongside the released call. [Category definitions](#categories) · [Case-study appendices](#appendices).
+Each bar shows the mix of CA-only, CTA, and RA-only protein groups among that species’ candidates. In humans, **53 CA only + 322 CTA + 146 RA only = 521 candidates** among **19,893** groups. [Category definitions](#categories) · [Case-study appendices](#appendices).
 
 ## Abstract
 
