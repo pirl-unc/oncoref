@@ -179,3 +179,49 @@ def test_checked_in_cta_nomination_ledger_reproduces():
     assert builder.canonical_ledger_bytes(built) == gzip.decompress(
         builder.DEFAULT_OUTPUT.read_bytes()
     )
+
+
+def test_pending_reviews_follow_release_ids_in_catalog_explorer_and_exports():
+    import json
+    import re
+
+    import pandas as pd
+
+    from oncoref import antigens, target_selection
+
+    reviews = cta_nomination_ledger.nomination_ledger()
+    pending = reviews[reviews.adjudicated_change_proposed].set_index("entity_id")
+    actual = antigens.table("all").set_index("entity_id")
+    expected = actual[actual.pending_review_category.ne("")]
+    assert set(expected.index) == set(pending.index)
+    for eid, row in pending.iterrows():
+        call = actual.loc[eid]
+        assert call.category == row.current_category
+        assert call.pending_review_category == row.adjudicated_proposed_category
+        assert call.pending_review_reason == row.limitations_and_controls
+        assert call.pending_review_date == "2026-11-29"
+        assert call.pending_review_sources == "|".join(row.reviewed_source_urls)
+    assert antigens.explain("TRIM49")["pending_review_category"] == "Unsafe"
+    assert antigens.explain("TRIM49D2")["pending_review_category"] == ""
+    cols = ["category", *cta_nomination_ledger.REVIEW_FIELDS]
+    source = target_selection.results().set_index("entity_id")
+    pd.testing.assert_frame_equal(source[cols].sort_index(), actual[cols].sort_index())
+    html = (ROOT / "docs/antigen-explorer.html").read_text()
+    match = re.search(
+        r'<script id="explorerData" type="application/json">(.*?)</script>', html, re.S
+    )
+    payload = json.loads(match[1])
+    explorer = {r["eid"]: r for r in payload["human"]["rows"] if r.get("pending_review_category")}
+    assert set(explorer) == set(pending.index)
+    for eid, record in explorer.items():
+        assert record["cat"] == actual.loc[eid, "category"]
+        for col in cta_nomination_ledger.REVIEW_FIELDS:
+            assert record[col] == actual.loc[eid, col]
+    for name in ("tumor-ranks", "sex-restricted-antigens", "studied-proteins"):
+        exported = pd.read_csv(ROOT / f"docs/antigen-whitepaper/{name}.csv", keep_default_na=False)
+        assert set(cols) <= set(exported)
+        pd.testing.assert_frame_equal(
+            exported.set_index("entity_id")[cols],
+            actual.loc[exported.entity_id, cols],
+            check_dtype=False,
+        )

@@ -2,6 +2,8 @@
 
 Use `antigen_data.sources()` to find the exact inputs and observations behind the catalog. Each row gives the dataset selector, version, SHA-256 and source URL. An empty version selects the file shipped with the installed package. Use `antigen_data.download(dataset, version=...)` to verify any inventory file against the exact bytes used in curation. `catalog.ensure()` returns a local file and downloads external data on demand. `catalog.read_table()` reads delimited files, Excel sheets, GCT and Parquet in their native units.
 
+Each protein group has one released `category` per policy. `classification` adds the reason subtype for groups in Other. A tighter query records its result in `filtered_category`. The current catalog includes `pending_review_category`, `pending_review_reason`, `pending_review_date` and `pending_review_sources` when reviewers have proposed a change. These fields are keyed by protein-equivalence group and are empty for groups without an open proposal. Archived release inputs preserve the original snapshot. [Explore pending reviews](antigen-explorer.html#pending) · [Adjudication ledger](audits/cta-nomination-adjudications-20261129/index.md).
+
 ```python
 from oncoref import antigen_data, catalog, target_selection
 

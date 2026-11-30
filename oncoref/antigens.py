@@ -17,6 +17,8 @@ from dataclasses import replace
 
 import pandas as pd
 
+from oncoref.cta_nomination_ledger import REVIEW_FIELDS
+
 from . import antigen_sets, host_context, target_filters
 from .host_context import SEX_RESTRICTION_CODES
 from .species import available_species, resolve_species
@@ -239,6 +241,7 @@ def explain(
         "taxon_id": resolved.taxon_id,
         "category": str(r["category"]),
         "classification": str(r["classification"]),
+        **{field: str(r[field]) for field in REVIEW_FIELDS},
         "sex_subset": str(r.get("sex_restriction_code") or ""),
         "activation_mode": str(r.get("tumor_activation_mode") or ""),
         "tumor_support": str(r.get("tumor_support") or ""),

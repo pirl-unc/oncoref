@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncoref.cta_nomination_ledger import REVIEW_FIELDS
+
 from . import antigen_sets, target_filters, target_selection
 
 
@@ -104,6 +106,8 @@ def list_antigens(args):
                 "protein_group_label",
                 "entity_id",
                 "category",
+                *REVIEW_FIELDS,
+                "filtered_category",
                 "sex_restriction_code",
                 "tumor_activation_mode",
                 "tumor_support",
@@ -140,6 +144,8 @@ def explain(args):
             "protein_group_label",
             "entity_id",
             "classification",
+            "category",
+            *REVIEW_FIELDS,
             "sex_restriction_code",
             "tumor_activation_mode",
             "tumor_support",

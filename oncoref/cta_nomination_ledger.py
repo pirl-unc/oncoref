@@ -346,7 +346,7 @@ def _unpack_mapped_baseline(
 
 
 @functools.lru_cache(maxsize=1)
-def _load_payload() -> dict:
+def _packed_payload() -> dict:
     raw = (
         files("oncoref")
         .joinpath("data/species/human/cta-nomination-adjudication-ledger.json.gz")
@@ -358,6 +358,57 @@ def _load_payload() -> dict:
         or payload.get("schema_version") != 1
     ):
         raise ValueError("Unsupported CTA nomination adjudication ledger schema")
+    return payload
+
+
+REVIEW_FIELDS = (
+    "pending_review_category",
+    "pending_review_reason",
+    "pending_review_date",
+    "pending_review_sources",
+)
+
+
+def annotate_release(frame: pd.DataFrame, species: str) -> pd.DataFrame:
+    """Validate released membership and attach dated proposals to exact protein groups."""
+    genes = frame.member_gene_ids.map(json.loads).explode()
+    category = frame["category"]
+    ca = category.isin(["CTA", "Cancer Antigen only"])
+    ra = category.isin(["CTA", "Reproductive Antigen only"])
+    if (
+        not frame.entity_id.is_unique
+        or frame.entity_id.isna().any()
+        or not genes.is_unique
+        or genes.isna().any()
+        or not category.isin(
+            ["CTA", "Cancer Antigen only", "Reproductive Antigen only", "Other", "Unsafe"]
+        ).all()
+        or not category.eq(frame.classification.str.split(":").str[0]).all()
+        or not ca.eq(frame.is_cancer_antigen).all()
+        or not ra.eq(frame.is_reproductive_antigen).all()
+        or not (ca & ra).eq(frame.is_cta).all()
+        or not (ca | ra).eq(frame.is_target_candidate).all()
+    ):
+        raise ValueError(f"Inconsistent released protein-group membership for {species}")
+    for col in REVIEW_FIELDS:
+        frame[col] = ""
+    if species == "human":
+        by_id = frame.set_index("entity_id").category
+        seen = set()
+        for review in _packed_payload()["pending_reviews"]:
+            eid = review["entity_id"]
+            if eid in seen or by_id.get(eid) != review["current_category"]:
+                raise ValueError(f"Duplicate or stale pending review for {eid}")
+            seen.add(eid)
+            frame.loc[frame.entity_id.eq(eid), list(REVIEW_FIELDS)] = [
+                review[col] for col in REVIEW_FIELDS
+            ]
+    return frame
+
+
+@functools.lru_cache(maxsize=1)
+def _load_payload() -> dict:
+    payload = _packed_payload().copy()
     default_reconsideration = str(payload.get("default_reconsideration_evidence", ""))
     mapped_raw = payload["mapped_nominations"]
     if isinstance(mapped_raw, list):

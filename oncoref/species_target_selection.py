@@ -1002,6 +1002,12 @@ def classify_sex_restriction(
         "tumor_top_cancer_code",
         "reproductive_qualifying_compartments",
     ]
+    from .cta_nomination_ledger import REVIEW_FIELDS
+
+    release_fields = [c for c in REVIEW_FIELDS if c in frame]
+    if release_fields and "category" in frame:
+        release_fields.insert(0, "category")
+    cols += release_fields
     ra = frame[frame.is_reproductive_antigen.astype(bool)].copy()
     if ra.empty:
         return pd.DataFrame(columns=cols)
@@ -1189,6 +1195,7 @@ def classify_sex_restriction(
                 "entity_id": eid,
                 "protein_group_label": r.protein_group_label,
                 "classification": r.classification,
+                **{c: getattr(r, c) for c in release_fields},
                 "is_cta": bool(r.is_cta),
                 "sex_restriction_class": sex_class,
                 "sex_restriction_code": code,
@@ -2332,7 +2339,9 @@ def _load_packaged_species_catalog_cached(
         comparison_id=meta["comparison_id"],
         comparison_unit=meta["comparison_unit"],
     )
-    return df
+    from .cta_nomination_ledger import annotate_release
+
+    return annotate_release(df, resolved.name)
 
 
 _SPECIES_CATALOG_CACHE: dict[str, pd.DataFrame] = {}

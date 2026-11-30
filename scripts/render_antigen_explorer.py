@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from oncoref import canine, human, mouse, target_selection, tcr_trials  # noqa: E402
+from oncoref.cta_nomination_ledger import REVIEW_FIELDS  # noqa: E402
 from oncoref.species_target_selection import (  # noqa: E402
     classify_tumor_support,
     packaged_species_results,
@@ -133,6 +134,7 @@ def _species_payload(species_key: str, display_title: str) -> dict[str, object]:
 
     keep_mask = (
         cat["is_target_candidate"].astype(bool)
+        | cat.pending_review_category.ne("")
         | cat["entity_id"].isin(anchor_eids)
         | cat["protein_group_label"].isin(anchor_set)
         | (cat["published_nomination"].fillna(False).astype(bool) & (species_key != "human"))
@@ -179,6 +181,7 @@ def _species_payload(species_key: str, display_title: str) -> dict[str, object]:
                 "genes": mems,
                 "cat": str(r.category),
                 "cls": str(r.classification),
+                **{c: getattr(r, c) for c in REVIEW_FIELDS if getattr(r, c)},
                 "sex": str(getattr(r, "sex_restriction_code", "") or ""),
                 "mode": str(getattr(r, "tumor_activation_mode", "") or ""),
                 "sup": support,
@@ -556,18 +559,19 @@ def render_html() -> str:
   const DATA = JSON.parse(document.getElementById("explorerData").textContent);
   const PRESETS = [
     {{ id: "CTA", label: "CTAs (CA ∩ RA)", desc: "Proteins passing somatic safety with >=10x enrichment in both in-vivo tumors and reproductive/embryonic tissues." }},
-    {{ id: "FEMALE_SAFE", label: "Female-safe CTAs (CTA-M + CTA-P)", desc: "Physiological female-safe partition (CTA-M + CTA-P): CTAs silent (<8 TPM/nTPM, <16 IHC-) across non-pregnant, non-lactating adult female organs (antigens.table('CTA', sex='female') further enforces >=10x effective fold over protected female exposure)." }},
-    {{ id: "MALE_SAFE", label: "Male-safe CTAs (CTA-F + CTA-P)", desc: "Physiological male-safe partition (CTA-F + CTA-P): CTAs silent (<8 TPM/nTPM, <16 IHC-) across adult male reproductive and resting mammary organs (antigens.table('CTA', sex='male') further enforces >=10x effective fold over protected male exposure)." }},
+    {{ id: "FEMALE_SAFE", label: "Female host-organ screen (CTA-M + CTA-P)", desc: "Female host-organ screen (CTA-M + CTA-P): CTAs silent (<8 TPM/nTPM, <16 IHC-) across non-pregnant, non-lactating adult female organs (antigens.table('CTA', sex='female') further enforces >=10x effective fold over protected female exposure)." }},
+    {{ id: "MALE_SAFE", label: "Male host-organ screen (CTA-F + CTA-P)", desc: "Male host-organ screen (CTA-F + CTA-P): CTAs silent (<8 TPM/nTPM, <16 IHC-) across adult male reproductive and resting mammary organs (antigens.table('CTA', sex='male') further enforces >=10x effective fold over protected male exposure)." }},
     {{ id: "CTA_P", label: "Adult-absent (CTA-P)", desc: "Pregnancy/peripartum-restricted CTAs (embryo, placenta, or lactating mammary only) — silent across all non-pregnant, non-lactating adults." }},
     {{ id: "CTA_F", label: "Female-restricted (CTA-F)", desc: "Oocyte, ovarian, uterine, or resting female mammary CTAs absent from adult male organs." }},
     {{ id: "CA_ONLY", label: "Cancer Antigen only", desc: "Somatic-safe proteins >=10x in in-vivo tumors without >=10x reproductive enrichment." }},
     {{ id: "RA_ONLY", label: "Reproductive Antigen only", desc: "Somatic-safe proteins >=10x in reproductive/embryonic organs without a qualifying in-vivo tumor sample yet." }},
     {{ id: "CANDIDATES", label: "All candidates (CA ∪ RA)", desc: "Complete union of CTA, Cancer Antigen only, and Reproductive Antigen only." }},
+    {{ id: "PENDING", label: "Pending review", desc: "All unresolved proposals for this species. Expand a row for evidence supporting the proposed change." }},
     {{ id: "ANCHORS", label: "Clinical & literature exclusions", desc: "Notable clinical TCR-T / ImmTAC benchmarks and historical literature nominations excluded as Unsafe or held in Other." }}
   ];
 
   let curSpecies = "human";
-  let curPreset = "CTA";
+  let curPreset = location.hash === "#pending" ? "PENDING" : "CTA";
   let sortCol = "tum";
   let sortDesc = true;
   let expandedKey = null;
@@ -601,6 +605,7 @@ def render_html() -> str:
   }}
 
   function matchesPreset(r) {{
+    if (curPreset === "PENDING") return Boolean(r.pending_review_category);
     if (curPreset === "CTA") return r.cat === "CTA";
     if (curPreset === "FEMALE_SAFE") return r.sex === "CTA-M" || r.sex === "CTA-P";
     if (curPreset === "MALE_SAFE") return r.sex === "CTA-F" || r.sex === "CTA-P";
@@ -651,8 +656,8 @@ def render_html() -> str:
     kpiEl.innerHTML = [
       [sp.total_proteins.toLocaleString(), "Coding protein groups"],
       [sp.cta_count.toLocaleString(), `CTAs (CA ∩ RA)`],
-      [femSafe.toLocaleString(), `Female-safe (${{sp.cta_m}} M + ${{sp.cta_p}} P)`],
-      [maleSafe.toLocaleString(), `Male-safe (${{sp.cta_f}} F + ${{sp.cta_p}} P)`],
+      [femSafe.toLocaleString(), `Female organ screen (${{sp.cta_m}} M + ${{sp.cta_p}} P)`],
+      [maleSafe.toLocaleString(), `Male organ screen (${{sp.cta_f}} F + ${{sp.cta_p}} P)`],
       [sp.ca_only_count.toLocaleString(), "CA only"],
       [sp.ra_only_count.toLocaleString(), "RA only"],
       [`${{sp.cohorts}} / ${{sp.cell_lines}}`, "In-vivo cohorts / cell lines"]
@@ -682,7 +687,7 @@ def render_html() -> str:
       htmlRows.push(
         `<tr class="data-row" data-rk="${{esc(rowKey)}}">` +
         `<td><strong>${{esc(r.gene)}}</strong></td>` +
-        `<td><span class="badge ${{badgeClass(r.cat)}}">${{esc(r.cls)}}</span></td>` +
+        `<td><span class="badge ${{badgeClass(r.cat)}}">${{esc(r.cls)}}</span>${{r.pending_review_category ? `<br><strong>Pending review → ${{esc(r.pending_review_category)}}</strong><br>${{esc(r.pending_review_date)}}` : ""}}</td>` +
         `<td>${{r.sex ? `<span class="sex-tag">${{esc(r.sex)}}</span>` : "—"}}</td>` +
         `<td class="${{modeCls}}">${{esc(modeLbl)}}</td>` +
         `<td class="num-col">${{r.norm !== null ? fmtNum(h0, 2) : "—"}}</td>` +
@@ -704,6 +709,7 @@ def render_html() -> str:
         htmlRows.push(
           `<tr class="detail-row"><td colspan="11"><div class="detail-grid">` +
           `<div class="detail-box"><h4>Identity &amp; Decision</h4>` +
+          `${{r.pending_review_category ? `<p><strong>Released ${{esc(r.cat)}} · Proposed ${{esc(r.pending_review_category)}}</strong> (${{esc(r.pending_review_date)}})<br>${{esc(r.pending_review_reason)}}<br>${{r.pending_review_sources.split("|").filter(url => url.startsWith("https://") || url.startsWith("http://")).map((url, i) => `<a href="${{esc(url)}}" target="_blank" rel="noopener">Source ${{i+1}}</a>`).join(" · ")}}</p>` : ""}}` +
           `<div>Ensembl loci: <code>${{esc(r.genes.join(", "))}}</code></div>` +
           `<div style="margin-top:0.25rem;">Reason: ${{esc(r.reason)}}</div>` +
           `${{r.tcr ? `<div style="margin-top:0.3rem;color:#0f766e;"><strong>Clinical TCR benchmark:</strong> ${{esc(r.tcr)}}</div>` : ""}}</div>` +
@@ -747,10 +753,11 @@ def render_html() -> str:
 
   document.getElementById("btnExport").onclick = () => {{
     const rows = getFilteredRows();
-    const cols = ["gene", "cls", "sex", "mode", "sup", "norm", "disp", "tum", "tfold", "cohort", "pat", "samp", "rep", "rfold", "rcomp", "cl", "cl_models"];
+    const cols = ["gene", "entity_id", "policy_id", "category", "classification", ...{json.dumps(REVIEW_FIELDS)}, "cls", "sex", "mode", "sup", "norm", "disp", "tum", "tfold", "cohort", "pat", "samp", "rep", "rfold", "rcomp", "cl", "cl_models"];
     const lines = [cols.join(",")];
     for (const r of rows) {{
-      lines.push(cols.map(k => `"${{String(r[k] ?? "").replace(/"/g, '""')}}"`).join(","));
+      const record = {{...r, entity_id: r.eid, policy_id: DATA[curSpecies].policy_id, category: r.cat, classification: r.cls}};
+      lines.push(cols.map(k => `"${{String(record[k] ?? "").replace(/"/g, '""')}}"`).join(","));
     }}
     const blob = new Blob([lines.join("\\n") + "\\n"], {{ type: "text/csv;charset=utf-8" }});
     const a = document.createElement("a");

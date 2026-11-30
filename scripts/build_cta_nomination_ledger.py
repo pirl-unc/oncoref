@@ -32,7 +32,6 @@ import yaml
 
 from oncoref import (
     cta_nomination_ledger,
-    target_selection,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -345,11 +344,7 @@ def build_ledger() -> dict[str, object]:
         cta_nomination_ledger._collect_external_gene_links()
     )
 
-    ts_df = target_selection.results()
-    ts_by_gene: dict[str, dict] = {}
-    for rec in ts_df.to_dict("records"):
-        for gid in json.loads(rec["member_gene_ids"]):
-            ts_by_gene[str(gid)] = rec
+    ts_by_gene = cta_nomination_ledger._load_target_selection_gene_index()
 
     mapped_records = []
     for row in oct25_rows:
@@ -371,7 +366,7 @@ def build_ledger() -> dict[str, object]:
             if row["Change proposed"] == "True"
             else oct25_cat
         )
-        cur_cat = str(ts_row["category"])
+        entity_id, cur_cat, group_label, ts_reason = ts_row
         adj_prop_cat = (
             str(nov29_item["adjudicated_proposed_category"]).strip() if nov29_item else cur_cat
         )
@@ -435,7 +430,6 @@ def build_ledger() -> dict[str, object]:
             or row["Limitations"].strip()
         )
         ca_lim = str(ca_item.get("adjudication_rationale") or "").strip() if ca_item else ""
-        ts_reason = str(ts_row.get("decision_reason") or ts_row.get("Unsafe_reasons") or "").strip()
         runtime_quant_lim = (
             f"Excluded by quantitative normal-tissue expression screen ({ts_reason or 'Vital/Important normal expression gates'}); "
             "individual primary-paper review not performed because measured normal "
@@ -472,13 +466,13 @@ def build_ledger() -> dict[str, object]:
             {
                 "gene_id": gid,
                 "symbol": sym,
-                "_protein_group_label": str(ts_row["protein_group_label"]),
+                "_protein_group_label": group_label,
                 "_oct25_review_urls": extra_urls,
                 "_oct25_limitations": "" if gk_lim else oct25_lim,
                 "_oct25_reconsideration": ""
                 if (gk_rec or oct25_rec == DEFAULT_RECONSIDERATION_EVIDENCE)
                 else oct25_rec,
-                "entity_id": str(ts_row["entity_id"]),
+                "entity_id": entity_id,
                 "nomination_sources": sorted(
                     {s.strip() for s in row["Nomination sources"].split("|") if s.strip()}
                 ),
@@ -602,6 +596,18 @@ def build_ledger() -> dict[str, object]:
         "summary": summary,
         "alias_collisions": ALIAS_COLLISIONS,
         "mapped_nominations": _pack_mapped_baseline(mapped_records),
+        "pending_reviews": [
+            {
+                "entity_id": r["entity_id"],
+                "current_category": r["current_category"],
+                "pending_review_category": r["adjudicated_proposed_category"],
+                "pending_review_reason": r["limitations_and_controls"],
+                "pending_review_date": "2026-11-29",
+                "pending_review_sources": "|".join(r["reviewed_source_urls"]),
+            }
+            for r in mapped_records
+            if r["adjudicated_change_proposed"]
+        ],
     }
 
 

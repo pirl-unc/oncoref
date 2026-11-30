@@ -151,7 +151,7 @@ od.hpa_cancer_ihc_prevalence()               # scored-patient IHC counts, HPA 25
 od.hpa_cancer_rna_prevalence(cohort="TCGA")   # genome-wide native-pTPM RNA summaries
 
 # Cancer, Reproductive & Cancer-Testis Antigens (active multi-assay catalog; legacy od.cta_* retained):
-od.antigens.table("CTA", sex="female")       # 258 female-safe human CTAs (also species="dog"|"mouse")
+od.antigens.table("CTA", sex="female")       # 258 human CTAs pass the female host-organ screen (also species="dog"|"mouse")
 od.tcr_trials.gold_standard()                # 16 clinical TCR-T / ImmTAC calibration regimens
 od.ca_only_review.ca_only_functional_review()  # 66-protein CA-only functional & micro-niche review
 od.cta_gene_names()                          # legacy v1 HPA-derived CTA compatibility set

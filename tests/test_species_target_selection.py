@@ -131,6 +131,9 @@ def test_human_sex_restricted_subsets_match_published_csv_and_selection_api(caps
 
     # Live promoted catalog (1.52.0) matches docs/antigen-whitepaper/sex-restricted-antigens.csv
     published = pd.read_csv(ROOT / "docs/antigen-whitepaper/sex-restricted-antigens.csv")
+    from oncoref.cta_nomination_ledger import REVIEW_FIELDS
+
+    published = published.fillna(dict.fromkeys(REVIEW_FIELDS, ""))
     computed = human.sex_restricted_antigens()
     pd.testing.assert_frame_equal(computed, published)
 

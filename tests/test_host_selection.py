@@ -288,11 +288,15 @@ def test_exposure_builder_ignores_positive_ra_support_for_negative_reference():
 def test_tightened_biological_membership_updates_all_views_consistently(rows):
     selection = antigen_sets.select("RA", min_tumor_fold=60, table=rows)
     protein = selection.proteins().iloc[0]
-    assert protein.category == protein.classification == "Reproductive Antigen only"
-    assert not protein.is_cta and not protein.is_cancer_antigen
+    assert protein.category == protein.classification == "CTA"
+    assert protein.filtered_category == "Reproductive Antigen only"
+    assert protein.is_cta and protein.is_cancer_antigen
+    assert not protein.filtered_is_cta and not protein.filtered_cancer_antigen
     assert protein.is_reproductive_antigen and protein.is_target_candidate
     assert protein.catalog_category == "CTA" and protein.catalog_is_cta
-    assert protein.cta_tier == "" and protein.catalog_cta_tier == "core"
+    assert (
+        protein.filtered_cta_tier == "" and protein.cta_tier == protein.catalog_cta_tier == "core"
+    )
     assert selection.decisions().category.item() == "CTA"
 
 
@@ -358,7 +362,8 @@ def test_no_protected_tissue_is_neutral_when_cancer_evidence_tightens(rows, filt
     without = antigen_sets.select("RA", table=rows, **filters)
     with_context = antigen_sets.select("RA", table=rows, host=context(()), **filters)
     assert with_context.gene_ids() == without.gene_ids() == frozenset({"ga"})
-    assert with_context.proteins().category.item() == "Reproductive Antigen only"
+    assert with_context.proteins().category.item() == "CTA"
+    assert with_context.proteins().filtered_category.item() == "Reproductive Antigen only"
     assert with_context.decisions().host_status.item() == "eligible"
     assert with_context.background_proteins().empty
 
