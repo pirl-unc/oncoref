@@ -173,6 +173,57 @@ def _load_target_selection_gene_index() -> dict[str, tuple[str, str, str, str]]:
     return index
 
 
+def _collect_external_gene_links() -> tuple[
+    dict[str, list[dict]],
+    dict[str, list[dict]],
+    dict[str, dict],
+    dict[str, list[str]],
+    dict[str, set[str]],
+]:
+    gk_by_gene: dict[str, list[dict]] = defaultdict(list)
+    for rec in gene_knowledge.findings(include_updates=True).to_dict("records"):
+        for gid in rec["gene_ids"]:
+            gk_by_gene[str(gid)].append(rec)
+
+    ab_by_gene: dict[str, list[dict]] = defaultdict(list)
+    for rec in cta_policy.adjudications().to_dict("records"):
+        ab_by_gene[str(rec["Gene ID"])].append(rec)
+
+    ca_by_gene: dict[str, dict] = {}
+    for rec in ca_only_review.ca_only_functional_review().to_dict("records"):
+        for gid in _parse_member_gene_ids(rec["member_gene_ids"]):
+            ca_by_gene[gid] = rec
+
+    # Link clinical TCR-T / ImmTAC regimens strictly by Ensembl gene_id (never by symbol).
+    trials_df = tcr_trials.gold_standard()
+    linked_products_by_gid: dict[str, set[str]] = defaultdict(set)
+    trial_ids_by_gid: dict[str, set[str]] = defaultdict(set)
+    for rec in trials_df.to_dict("records"):
+        bid = str(rec["benchmark_id"]).strip()
+        raw_lpid = rec.get("linked_product_id")
+        lpid = "" if pd.isna(raw_lpid) else str(raw_lpid).strip()
+        for gid in _parse_member_gene_ids(rec["ensembl_gene_ids"]):
+            if bid:
+                trial_ids_by_gid[gid].add(bid)
+            if lpid:
+                linked_products_by_gid[gid].add(lpid)
+
+    for prod in tcr_trials.products().to_dict("records"):
+        pid = str(prod["product_id"]).strip()
+        for target in prod["targets"]:
+            gid = str(target["gene_id"]).strip()
+            if pid and pid not in linked_products_by_gid[gid]:
+                trial_ids_by_gid[gid].add(pid)
+
+    trial_by_gene = {gid: sorted(ids) for gid, ids in trial_ids_by_gid.items()}
+
+    claims_by_gene: dict[str, set[str]] = defaultdict(set)
+    for rec in cta_literature.paper_gene_claims().to_dict("records"):
+        claims_by_gene[str(rec["gene_id"])].add(str(rec["source_id"]))
+
+    return gk_by_gene, ab_by_gene, ca_by_gene, trial_by_gene, claims_by_gene
+
+
 def _unpack_mapped_baseline(
     table: dict,
     *,
@@ -188,30 +239,9 @@ def _unpack_mapped_baseline(
     sparse: dict[str, dict[str, object]] = table["sparse"]
 
     ts_index = _load_target_selection_gene_index()
-
-    gk_by_gene: dict[str, list[dict]] = defaultdict(list)
-    for rec in gene_knowledge.findings(include_updates=True).to_dict("records"):
-        for gid in rec["gene_ids"]:
-            gk_by_gene[str(gid)].append(rec)
-
-    ab_by_gene: dict[str, list[dict]] = defaultdict(list)
-    for rec in cta_policy.adjudications().to_dict("records"):
-        ab_by_gene[str(rec["Gene ID"])].append(rec)
-
-    ca_by_gene: dict[str, dict] = {}
-    for rec in ca_only_review.ca_only_functional_review().to_dict("records"):
-        for gid in _parse_member_gene_ids(rec["member_gene_ids"]):
-            ca_by_gene[gid] = rec
-
-    trials_df = tcr_trials.gold_standard()
-    trial_by_sym: dict[str, list[str]] = defaultdict(list)
-    if "gene_symbol" in trials_df.columns:
-        for rec in trials_df.to_dict("records"):
-            trial_by_sym[str(rec["gene_symbol"])].append(str(rec.get("regimen_id", "")))
-
-    claims_by_gene: dict[str, set[str]] = defaultdict(set)
-    for rec in cta_literature.paper_gene_claims().to_dict("records"):
-        claims_by_gene[str(rec["gene_id"])].add(str(rec["source_id"]))
+    gk_by_gene, ab_by_gene, ca_by_gene, trial_by_gene, claims_by_gene = (
+        _collect_external_gene_links()
+    )
 
     sym_overrides = sparse.get("symbol", {})
     change_overrides = sparse.get("oct25_change_proposed", {})
@@ -297,7 +327,7 @@ def _unpack_mapped_baseline(
             "gene_knowledge_finding_ids": sorted(str(r["id"]) for r in gk_items),
             "antibody_adjudication_ids": sorted(str(r["Review ID"]) for r in ab_items),
             "has_ca_only_functional_review": ca_item is not None,
-            "clinical_trial_regimen_ids": sorted(trial_by_sym.get(sym, ())),
+            "clinical_trial_regimen_ids": list(trial_by_gene.get(gid, ())),
             "curated_paper_claim_count": len(claims_by_gene.get(gid, ())),
             "reviewed_source_urls": reviewed_urls,
             "boundary_flag": bool(boundary_overrides.get(key, False)),

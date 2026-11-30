@@ -276,9 +276,10 @@ these values are preserved in git history and described in row notes.
   denominator, biomarker selection and evidence inheritance alongside every value.
 * TMB `published_median` provenance requires a checked source. Other reviewed
   types distinguish means, recalculated statistics, unspecified summaries,
-  population proxies and approximations. Legacy `needs_source_review` values
-  still await verification, even if their old confidence label was high. For
-  the directly source-checked subset:
+  population proxies and approximations; all 116 numeric TMB rows now carry
+  reviewed dispositions (`tmb_source_not_revalidated = 0`), alongside 15 explicit
+  `audited_gap` rows. For the directly source-checked subset (excluding proxies and
+  capture approximations):
 
 ```python
 from oncoref import tmb
@@ -287,10 +288,11 @@ reviewed = tmb.cancer_tmb_df().query("source_review_status == 'source_checked'")
 # Keep tmb_assay, source_scope, source_review_notes and n_samples in comparisons.
 ```
 
-Open source work under #524 includes resolving the three remaining unverified TMB
-rows (`SCLC`, `CRANIO`, and `SARC_CIC`) and checking all remaining ICI endpoint
-populations and denominators against their original tables. No inference from TMB,
-mutation mechanism, binding predictions, or a response-rate ranking fills those gaps.
+Remaining open source work under #524 is strictly scoped to the `153` paywalled or
+abstract-only ICI/anti-PD-1 endpoint rows whose exact numeric table locators require
+subscription full text and the `19` response estimates whose subgroup denominators were
+not printed in the cited publications. No inference from TMB, mutation mechanism,
+binding predictions, or a response-rate ranking fills those gaps.
 
 ## Typed means and continued verification (#532)
 
@@ -382,12 +384,13 @@ although the abstract uses >10; the detailed Results support the curated thresho
 
 The [craniopharyngioma source](https://pmc.ncbi.nlm.nih.gov/articles/PMC3982316/)
 places 0.9/Mb in its mixed **15-case discovery cohort**, not three papillary cases.
-Its exact statistic remains unresolved. [George 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4861069/)
+Its exact statistic is not named in the prose. [George 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4861069/)
 reports SCLC 8.62 nonsynonymous mutations/Mb in 110 WGS specimens without naming the
 summary statistic in the prose. Both original workbooks were inspected; sample
 metadata and variant calls alone do not establish callable denominators for a
-recalculated per-Mb median. These two values remain `needs_source_review`, with
-corrected cohort notes and [supplement URLs/hashes](audits/tmb-retained-source-supplements.json).
+recalculated per-Mb median. At the close of Round 4, those two values remained
+`needs_source_review` (resolved in Round 7 below), with corrected cohort notes and
+[supplement URLs/hashes](audits/tmb-retained-source-supplements.json).
 
 
 ## Fifth round: best-effort estimates for all seven remaining withdrawals (#536)
@@ -445,8 +448,8 @@ kit assignment nor the callable coding intersection is established. This is a
 low-confidence approximation; matching the old rounded number does not validate
 the old source or a population-median claim.
 
-The API preserves blank mean/median fields for HL, HCL and the two endometrial
-reported rates. Their values live in `estimate_tmb_mut_mb`, selected only after
+The API preserves blank mean/median fields for HL, HCL, the two endometrial
+reported rates, and (from Round 7) CRANIO. Their values live in `estimate_tmb_mut_mb`, selected only after
 median and mean, with `tmb_statistic` set to `unspecified` or `approximate`.
 The audit retains explicit flags for unknown summary statistic, population proxy
 and approximation. Source checking is separate from fit to the ontology population.
@@ -518,10 +521,10 @@ comparison, assay definition and locator is recorded in the
   `SARC_RMS_PRMS` and `SARC_RMS_SSRMS` (absent from pediatric Gröbner 2018 and
   Chalmers Table S1) and `CHOROID_PLEXUS` ([Thomas 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8041331/)
   reported tumor-only variant counts `20 ± 8` without matched normals or per-Mb
-  denominators) are withdrawn to explicit `audited_gap` rows. Only `SCLC` (`8.62`,
-  statistic unspecified in `PMID:26168399`), `CRANIO` (`0.9`, statistic unspecified in
-  `PMID:24413733`), and `SARC_CIC` (`0.5`, closed-access `PMID:29901569`) remain
-  `needs_source_review`.
+  denominators) are withdrawn to explicit `audited_gap` rows. At the close of Round 6,
+  only `SCLC` (`8.62`, statistic unspecified in `PMID:26168399`), `CRANIO` (`0.9`,
+  statistic unspecified in `PMID:24413733`), and `SARC_CIC` (`0.5`, closed-access
+  `PMID:29901569`) remained `needs_source_review` (resolved in Round 7 below).
 
 Reproduce the Round 6 extractions from downloaded primary supplements/tables:
 

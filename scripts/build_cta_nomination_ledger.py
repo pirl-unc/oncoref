@@ -31,13 +31,8 @@ from pathlib import Path
 import yaml
 
 from oncoref import (
-    ca_only_review,
-    cta_literature,
     cta_nomination_ledger,
-    cta_policy,
-    gene_knowledge,
     target_selection,
-    tcr_trials,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -253,6 +248,39 @@ ALIAS_COLLISIONS = [
             "RT-PCR context belong to separate loci and must not be merged."
         ),
     },
+    {
+        "alias": "CRES",
+        "primary_gene_id": "ENSG00000125815",
+        "primary_symbol": "CST8",
+        "colliding_gene_ids": ["ENSG00000101439"],
+        "colliding_symbols": ["CST3"],
+        "collision_kind": "acronym_and_cystatin_paralog_collision",
+        "guard_rule": (
+            "CRES (cystatin-related epididymal spermatogenic protein, CST8) collides with "
+            "cis-regulatory elements ('CREs') in PubMed topic searches and shares family-2 "
+            "cystatin epitopes with abundant brain CST3; require ENSG00000125815/CST8 "
+            "co-mention and paralog-controlled antibodies."
+        ),
+    },
+    {
+        "alias": "TRIM49 / TRIM49B / TRIM49C / TRIM49D1-D2",
+        "primary_gene_id": "ENSG00000168930",
+        "primary_symbol": "TRIM49",
+        "colliding_gene_ids": [
+            "ENSG00000182053",
+            "ENSG00000204449",
+            "ENSG00000229116",
+            "ENSG00000233802",
+        ],
+        "colliding_symbols": ["TRIM49B", "TRIM49C", "TRIM49D1", "TRIM49D2"],
+        "collision_kind": "segmental_duplication_paralog_cluster",
+        "guard_rule": (
+            "Adult human RPE protein expression and Mendelian Retinitis Pigmentosa genetics "
+            "belong to canonical 11q14.3 TRIM49 (ENSG00000168930), while ~40% exact and ~51% "
+            "1-mismatch 9-mer sharing across TRIM49B/C and Unsafe TRIM49D1/D2 requires "
+            "paralog-resolved sequence subtraction."
+        ),
+    },
 ]
 
 
@@ -313,33 +341,9 @@ def build_ledger() -> dict[str, object]:
         for sym in rec["genes"]:
             yml_by_sym[sym] = rec
 
-    gk_df = gene_knowledge.findings(include_updates=True)
-    gk_by_gene: dict[str, list[dict]] = defaultdict(list)
-    for rec in gk_df.to_dict("records"):
-        for gid in rec["gene_ids"]:
-            gk_by_gene[str(gid)].append(rec)
-
-    ab_df = cta_policy.adjudications()
-    ab_by_gene: dict[str, list[dict]] = defaultdict(list)
-    for rec in ab_df.to_dict("records"):
-        ab_by_gene[str(rec["Gene ID"])].append(rec)
-
-    ca_df = ca_only_review.ca_only_functional_review()
-    ca_by_gene: dict[str, dict] = {}
-    for rec in ca_df.to_dict("records"):
-        for gid in cta_nomination_ledger._parse_member_gene_ids(rec["member_gene_ids"]):
-            ca_by_gene[gid] = rec
-
-    trials_df = tcr_trials.gold_standard()
-    trial_by_sym: dict[str, list[str]] = defaultdict(list)
-    if "gene_symbol" in trials_df.columns:
-        for rec in trials_df.to_dict("records"):
-            trial_by_sym[str(rec["gene_symbol"])].append(str(rec.get("regimen_id", "")))
-
-    claims_df = cta_literature.paper_gene_claims()
-    claims_by_gene: dict[str, list[str]] = defaultdict(list)
-    for rec in claims_df.to_dict("records"):
-        claims_by_gene[str(rec["gene_id"])].append(str(rec["source_id"]))
+    gk_by_gene, ab_by_gene, ca_by_gene, trial_by_gene, claims_by_gene = (
+        cta_nomination_ledger._collect_external_gene_links()
+    )
 
     ts_df = target_selection.results()
     ts_by_gene: dict[str, dict] = {}
@@ -381,14 +385,8 @@ def build_ledger() -> dict[str, object]:
         if gk_items or has_primary_yml:
             adj_status = "adjudicated_primary_literature"
         elif nov29_item is not None:
-            nov29_status = str(nov29_item["adjudication_status"]).strip()
-            nov29_depth = str(nov29_item["review_depth"]).strip()
-            if nov29_status == "adjudicated_nomination_and_atlas_only" and ca_item is not None:
-                adj_status = "adjudicated_functional_review"
-                depth = "functional_literature_review"
-            else:
-                adj_status = nov29_status
-                depth = nov29_depth
+            adj_status = str(nov29_item["adjudication_status"]).strip()
+            depth = str(nov29_item["review_depth"]).strip()
         elif ab_items:
             adj_status = "adjudicated_antibody_specificity"
         elif ca_item is not None:
@@ -495,8 +493,8 @@ def build_ledger() -> dict[str, object]:
                 "gene_knowledge_finding_ids": sorted(str(r["id"]) for r in gk_items),
                 "antibody_adjudication_ids": sorted(str(r["Review ID"]) for r in ab_items),
                 "has_ca_only_functional_review": ca_item is not None,
-                "clinical_trial_regimen_ids": sorted(trial_by_sym.get(sym, ())),
-                "curated_paper_claim_count": len(set(claims_by_gene.get(gid, ()))),
+                "clinical_trial_regimen_ids": list(trial_by_gene.get(gid, ())),
+                "curated_paper_claim_count": len(claims_by_gene.get(gid, ())),
                 "reviewed_source_urls": reviewed_urls,
                 "boundary_flag": boundary,
                 "primary_normal_staining_rows": int(row["Primary normal staining rows"]),
@@ -552,6 +550,13 @@ def build_ledger() -> dict[str, object]:
             "genes_with_abstract_only_or_annotation": (
                 depth_counts.get("abstract_only", 0)
                 + depth_counts.get("abstract_plus_pinned_annotation", 0)
+            ),
+            "genes_with_functional_literature_review": depth_counts.get(
+                "functional_literature_review", 0
+            ),
+            "genes_with_carried_forward_or_antibody_review": (
+                depth_counts.get("carried_forward_source_review", 0)
+                + depth_counts.get("antibody_profile_adjudication", 0)
             ),
             "genes_with_nomination_and_atlas_only": depth_counts.get(
                 "nomination_and_atlas_only", 0

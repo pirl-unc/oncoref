@@ -17,6 +17,7 @@ nav:
       - Multi-species whitepaper: species-antigen-whitepaper.md
       - Classification rules: target-selection.md
       - CA-only functional review: audits/ca-only-functional-review-20261127/index.md
+      - CTA nomination ledger (#638): cta-literature-completeness.md
       - Patient profiles & organ filters: target-filters.md
       - Patient-anatomy rules & limits: host-selection.md
       - Sequences & peptide subtraction: antigen-sequences.md

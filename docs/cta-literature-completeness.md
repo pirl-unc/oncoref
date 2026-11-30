@@ -12,14 +12,19 @@ while enforcing the `#638` completeness rules:
 1. **Search completeness, full-text access, individual primary-paper adjudication, and quantitative exclusions remain separate:**
    `nomination_completeness_summary()` reports `search_completeness` (`6,013` queries,
    `0` failed, `1,688` truncated, `160` zero-hit genes with
-   `zero_hits_not_safety_evidence=True`), `full_text_access` (`369` genes at
-   `full_text` / `full_text_or_structured_section`, `271` at `abstract_only` /
-   `abstract_plus_pinned_annotation`, `27` at `functional_literature_review`, `75` at
-   `nomination_and_atlas_only`, and `1,786`
-   at `source_flags_only`), and `adjudication_completion` (`754` individually
-   adjudicated genes, `1,786` `excluded_by_quantitative_normal_screen` `Unsafe`
-   nominations, `0` `unassessed_pending_primary_adjudication`,
-   `non_unsafe_adjudication_complete=True`, `issue_638_complete=True`).
+   `zero_hits_not_safety_evidence=True`), `full_text_access` partitioning all `2,540`
+   mapped nominations (`369` genes at `full_text` / `full_text_or_structured_section`,
+   `270` at `abstract_only` / `abstract_plus_pinned_annotation`, `28` at
+   `functional_literature_review`, `12` at `carried_forward_source_review`, `75` at
+   `nomination_and_atlas_only`, and `1,786` at `source_flags_only`), and
+   `adjudication_completion` (`754` individually adjudicated genes across `639`
+   `adjudicated_primary_literature`, `28` `adjudicated_functional_review`, `75`
+   `adjudicated_nomination_and_atlas_only`, and `12` `carried_forward_source_review`,
+   plus `1,786` `excluded_by_quantitative_normal_screen` `Unsafe` nominations, `0`
+   `unassessed_pending_primary_adjudication`, `non_unsafe_adjudication_complete=True`,
+   `issue_638_complete=True`). Clinical TCR-T / ImmTAC benchmark and product regimens
+   (`clinical_trial_regimen_ids`, `13` mapped CTA loci) are linked strictly by Ensembl
+   `gene_id` rather than gene symbol.
 2. **Original, Oct-25 proposed, current versioned, and primary-literature adjudicated memberships stay distinct:**
    `nomination_ledger()` preserves `oct25_category` (`399 CTA / 561 Neither / 1,580
    Unsafe`), `oct25_proposed_category` (`391 CTA / 564 Neither / 1,585 Unsafe`),
@@ -39,7 +44,8 @@ while enforcing the `#638` completeness rules:
    `alias_collisions()` documents concrete collision hazards (`MRP8`: `ABCC11` vs
    `S100A8`, `BAGE` vs `BAGE2`, `GAGE2B` vs `GAGE1`/`GAGE2A`, `CTAG1A`/`CTAG1B` vs
    `CTAG2`, `XAGE1A`/`XAGE1B` vs `XAGE5`, `MAGEA3` vs `MAGEA12`/`TTN`, `ACTL7A` vs
-   `ACTL7B`, and `HORMAD1` vs `HORMAD2`).
+   `ACTL7B`, `HORMAD1` vs `HORMAD2`, `CRES`/`CST8` vs `"CREs"`/`CST3`, and `TRIM49` vs
+   `TRIM49B`/`TRIM49C`/`TRIM49D1`–`D2`).
 
 ```python
 from oncoref import cta_nomination_ledger
