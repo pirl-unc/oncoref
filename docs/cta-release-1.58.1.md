@@ -1,0 +1,12 @@
+# OncoRef 1.58.1 — Exact Ensembl `TCR-T` Regimen Linking, `PRR20A`–`PRR20E` Ledger Parity, and Linearized `#524` / `#638` Documentation (`#807`)
+
+OncoRef `1.58.1` reconciles post-merge review findings across the `2,540`-gene CTA nomination adjudication ledger (`#638`) and the TMB / ICI curation audit (`#524`), restoring exact Ensembl `gene_id` clinical `TCR-T` / `ImmTAC` regimen linking across all `13` clinically evaluated CTA loci, eliminating build-time status/depth divergence on the identical-protein `PRR20A`–`PRR20E` array, and completing the `2,540`-gene `full_text_access` rollup partition.
+
+## Highlights
+
+1. **Exact Ensembl `gene_id` linking for `clinical_trial_regimen_ids` (`0 → 13` mapped CTA loci, `#638`, `#807`):**
+   - Consolidated external evidence joins into `oncoref.cta_nomination_ledger._collect_external_gene_links()` and replaced the stale `gene_symbol`/`regimen_id` lookup with strict Ensembl `gene_id` linking across `tcr_trials.gold_standard()` (`benchmark_id`) and `tcr_trials.products()` (`product_id`), populating `clinical_trial_regimen_ids` across all `13` clinically tested CTA loci (`CTAG1A`, `CTAG1B`, `CTAG2`, `MAGEA4`, `PRAME`, `MAGEA10`, `MLANA`, `MAGEA3`, `MAGEA1`, `CT83`, `MAGEA9`, `MAGEA9B`, `MAGEA12`).
+2. **`1:1` `adjudications.csv` ↔ `nomination_ledger()` parity & `PRR20A`–`PRR20E` sibling symmetry (`#638`, `#807`):**
+   - Harmonized all `5` identical-protein `13q21.1` loci `PRR20A`–`PRR20E` (`PEG:f99b14bd4ed9be445a51`) in `docs/audits/cta-nomination-adjudications-20261129/adjudications.csv` to `adjudicated_functional_review` / `functional_literature_review` (`PMID:27062923`, plus `PMID:31204702` on `PRR20A`) and removed the build-time override so `adjudications.csv`, `index.md`, and `nomination_ledger()` agree row for row (`379` `adjudicated_primary_literature` + `5` `adjudicated_functional_review` + `75` `adjudicated_nomination_and_atlas_only` = `459`).
+3. **Complete `2,540`-gene `full_text_access` partition, expanded collision guards, and linearized `#524` / `#638` docs (`#807`):**
+   - Added `genes_with_functional_literature_review` (`28`) and `genes_with_carried_forward_or_antibody_review` (`12`) to `nomination_completeness_summary()["full_text_access"]` (`369 + 270 + 28 + 12 + 75 + 1,786 = 2,540`), added `CRES`/`CST8` and `TRIM49` paralog collision guards (`10` total in `alias_collisions()`), updated stale present-tense `needs_source_review` prose in `docs/curation-audit.md`, and wired `#638` ledger/audit pages into `mkdocs.yml`, `docs/api.md`, and `docs/releases.md`.
