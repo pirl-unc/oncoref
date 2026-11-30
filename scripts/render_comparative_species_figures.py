@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.whitepaper_panels import save_panels  # noqa: E402
+
 from oncoref import canine, human, mouse  # noqa: E402
 
 OUT_DIR = ROOT / "docs/antigen-whitepaper"
@@ -51,13 +53,17 @@ def _style_axes(ax: plt.Axes) -> None:
 
 
 def draw_conceptual_pipeline_architecture(
-    h_cat: pd.DataFrame, d_cat: pd.DataFrame, m_cat: pd.DataFrame
-) -> Path:
+    h_cat: pd.DataFrame, d_cat: pd.DataFrame, m_cat: pd.DataFrame, *, standalone=False
+) -> Path | tuple[Path, ...]:
     """Render Panel A (3-stage conceptual architecture) + Panel B (3-species proteome attrition)."""
-    fig = plt.figure(figsize=(16.0, 8.0), facecolor="white")
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.12, 1.0], hspace=0.30)
-    ax_top = fig.add_subplot(gs[0])
-    ax_bot = fig.add_subplot(gs[1])
+    if standalone:
+        _, ax_top = plt.subplots(figsize=(12.4, 3.7))
+        _, ax_bot = plt.subplots(figsize=(9.4, 3.8))
+    else:
+        fig = plt.figure(figsize=(16.0, 8.0), facecolor="white")
+        gs = fig.add_gridspec(2, 1, height_ratios=[1.12, 1.0], hspace=0.30)
+        ax_top = fig.add_subplot(gs[0])
+        ax_bot = fig.add_subplot(gs[1])
 
     # --- Panel A: Conceptual Process Diagram ---
     ax_top.set_xlim(0, 100)
@@ -66,7 +72,9 @@ def draw_conceptual_pipeline_architecture(
     ax_top.text(
         0.0,
         34.8,
-        "A. Unified Three-Stage Antigen Screening & Patient-Context Architecture (Human, Dog, Mouse)",
+        "From protein sequence to antigen label"
+        if standalone
+        else "A. Unified Three-Stage Antigen Screening & Patient-Context Architecture (Human, Dog, Mouse)",
         fontsize=11.2,
         fontweight="bold",
         color=C_INK,
@@ -144,6 +152,27 @@ def draw_conceptual_pipeline_architecture(
         ),
     ]
 
+    if standalone:
+        content = [
+            (
+                "Group sequences",
+                ["Combine genes that encode", "identical proteins within", "the same species."],
+            ),
+            (
+                "Check healthy tissues",
+                ["Look for expression in", "healthy organs and", "individual cell types."],
+            ),
+            (
+                "Resolve the evidence",
+                ["Check tissue coverage,", "gene identity and tumor", "sample quality."],
+            ),
+            (
+                "Assign a label",
+                ["Tumor enrichment → CA", "Reproductive enrichment → RA", "Both → CTA"],
+            ),
+        ]
+        boxes = [(*box[:6], title, lines) for box, (title, lines) in zip(boxes, content)]
+
     for x, y, w, h, fc, ec, title, bullets in boxes:
         patch = FancyBboxPatch(
             (x, y),
@@ -188,6 +217,12 @@ def draw_conceptual_pipeline_architecture(
         (62.2, 2.8, "Exit: Other:Sequence & Unscreened tissue", "#475569"),
         (88.0, 2.8, "Output: CTA · CA only · RA only → Peptides", C_CTA),
     ]
+    if standalone:
+        exits = [
+            (36.2, 2.8, "Normal-tissue hazard → Unsafe", C_UNSAFE),
+            (62.2, 2.8, "Unresolved → Other", "#475569"),
+            (88.0, 2.8, "Then apply patient organ filters", C_CTA),
+        ]
     for cx, cy, txt, col in exits:
         ax_top.text(
             cx,
@@ -260,7 +295,7 @@ def draw_conceptual_pipeline_architecture(
             label=slbl,
         )
         for si, (yp, w, cnt) in enumerate(zip(y_pos, widths, cnt_mat[:, j])):
-            if w >= 4.2 and cnt > 0:
+            if w >= (14 if standalone else 4.2) and cnt > 0:
                 fg = C_INK if col == C_EXPR else "white"
                 ax_bot.text(
                     left[si] + w / 2.0,
@@ -310,11 +345,19 @@ def draw_conceptual_pipeline_architecture(
     ax_bot.legend(
         loc="upper center",
         bbox_to_anchor=(0.45, -0.22),
-        ncol=7,
+        ncol=3 if standalone else 7,
         frameon=False,
         fontsize=7.8,
     )
 
+    if standalone:
+        return save_panels(
+            OUT_DIR,
+            [
+                (ax_top, None, "antigen-screening-steps"),
+                (ax_bot, "Protein groups by screening result", "species-screening-outcomes"),
+            ],
+        )
     out_path = OUT_DIR / "conceptual-pipeline-architecture.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white")
@@ -521,6 +564,7 @@ def draw_ectopic_vs_lineage_and_cell_lines(
         )
         ax_b.annotate(
             lbl_m,
+            fontstyle="italic",
             xy=(float(r_m.invivo_x), float(r_m.cell_y)),
             xytext=offs,
             textcoords="offset points",
@@ -728,13 +772,18 @@ def draw_ectopic_vs_lineage_and_cell_lines(
 
 
 def draw_comparative_species_funnel_and_cohorts(
-    h_cat: pd.DataFrame, d_cat: pd.DataFrame, m_cat: pd.DataFrame
-) -> Path:
+    h_cat: pd.DataFrame, d_cat: pd.DataFrame, m_cat: pd.DataFrame, *, standalone=False
+) -> Path | tuple[Path, ...]:
     """Render Panel A (dog cohorts), Panel B (mouse cohorts), Panel C (mammalian orthology & sex classes)."""
-    fig, (ax_a, ax_b, ax_c) = plt.subplots(
-        1, 3, figsize=(16.6, 6.4), gridspec_kw={"width_ratios": [1.18, 1.15, 1.05]}
-    )
-    fig.patch.set_facecolor("white")
+    if standalone:
+        _, ax_a = plt.subplots(figsize=(7.3, 6.5))
+        _, ax_b = plt.subplots(figsize=(7.3, 5.2))
+        _, ax_c = plt.subplots(figsize=(7.4, 4.5))
+    else:
+        fig, (ax_a, ax_b, ax_c) = plt.subplots(
+            1, 3, figsize=(16.6, 6.4), gridspec_kw={"width_ratios": [1.18, 1.15, 1.05]}
+        )
+        fig.patch.set_facecolor("white")
 
     # --- Panel A: Spontaneous Companion-Dog Patient Cohorts ---
     d_coh = canine.tumor_cohorts().copy()
@@ -950,6 +999,15 @@ def draw_comparative_species_funnel_and_cohorts(
         fontsize=7.4,
     )
 
+    if standalone:
+        return save_panels(
+            OUT_DIR,
+            [
+                (ax_a, "Dog tumor cohorts", "dog-tumor-cohorts"),
+                (ax_b, "Mouse tumor cohorts", "mouse-tumor-cohorts"),
+                (ax_c, "Reproductive organ profiles of CTAs", "species-cta-organ-profiles"),
+            ],
+        )
     fig.tight_layout()
     out_path = OUT_DIR / "comparative-species-funnel-and-cohorts.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -976,11 +1034,9 @@ if __name__ == "__main__":
         "--standalone", action="store_true", help="Render the separate whitepaper figures"
     )
     if parser.parse_args().standalone:
-        draw_ectopic_vs_lineage_and_cell_lines(
-            human.target_selection(),
-            canine.target_selection(),
-            mouse.target_selection(),
-            standalone=True,
-        )
+        catalogs = human.target_selection(), canine.target_selection(), mouse.target_selection()
+        draw_conceptual_pipeline_architecture(*catalogs, standalone=True)
+        draw_ectopic_vs_lineage_and_cell_lines(*catalogs, standalone=True)
+        draw_comparative_species_funnel_and_cohorts(*catalogs, standalone=True)
     else:
         main()

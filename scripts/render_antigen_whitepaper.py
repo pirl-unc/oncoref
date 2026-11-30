@@ -16,6 +16,7 @@ from scripts.build_target_filter_audit import FAMILIAR, lookup  # noqa: E402
 
 from oncoref import (  # noqa: E402
     antigen_data,
+    cancer_ontology,
     canine,
     catalog,
     cta_selection_policy,
@@ -161,15 +162,25 @@ def ctag2_evidence(data):
     findings = findings[findings.entity_id.eq(row.entity_id)]
     risk = catalog.read_table("rare-cell-evidence").set_index("entity_id")
     replay = pd.read_csv(DOCS / ASSETS / "ctag2-decision-replay.csv")
-    if not (replay.policy_id.eq(target_selection.POLICY_ID) & replay.entity_id.eq(row.entity_id)).all():
+    if not (
+        replay.policy_id.eq(target_selection.POLICY_ID) & replay.entity_id.eq(row.entity_id)
+    ).all():
         raise ValueError("CTAG2 replay and catalog refer to different policies or entities")
     return {
         "ctag2_replay": table(
-            ["CTAG2 lete-cel entry", "Xq28 attribution", "CTAG2 classification", "Other groups changed"],
             [
-                ["Included" if r.ctag2_lete_cel_entry else "Withheld",
-                 "Included" if r.ctag2_xq28_attribution else "Withheld",
-                 r.classification, r.other_groups_changed]
+                "CTAG2 lete-cel entry",
+                "Xq28 attribution",
+                "CTAG2 classification",
+                "Other groups changed",
+            ],
+            [
+                [
+                    "Included" if r.ctag2_lete_cel_entry else "Withheld",
+                    "Included" if r.ctag2_xq28_attribution else "Withheld",
+                    r.classification,
+                    r.other_groups_changed,
+                ]
                 for r in replay.itertuples()
             ],
         ),
@@ -697,7 +708,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
                     "Protein",
                     "Sex subset",
                     "Mode",
-                    "Peak cohort",
+                    "Cancer type at peak",
                     "Tumor TPM",
                     "N TPM",
                     "RA peak TPM",
@@ -707,7 +718,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
                 [
                     [
                         i,
-                        f"`{r.protein_group_label}`",
+                        f"*{r.protein_group_label}*",
                         f"`{r.sex_restriction_code}`",
                         f"`{r.tumor_activation_mode}`",
                         f"`{r.tumor_top_cancer_code}`",
@@ -786,7 +797,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
                     "Protein",
                     "Sex subset",
                     "Mode",
-                    "Peak cohort",
+                    "Cancer type at peak",
                     "Tumor TPM",
                     "N TPM",
                     "RA peak TPM",
@@ -796,7 +807,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
                 [
                     [
                         i,
-                        f"`{r.protein_group_label}`",
+                        f"*{r.protein_group_label}*",
                         f"`{r.sex_restriction_code}`",
                         f"`{r.tumor_activation_mode}`",
                         f"`{r.tumor_top_cancer_code}`",
@@ -1423,7 +1434,7 @@ def build_sex_restriction_interrogation(
         t_ntpm = e_he.get("testis", {}).get("max_ntpm")
         raf_rows.append(
             [
-                f"`{r.protein_group_label}`",
+                f"*{r.protein_group_label}*",
                 f"`{r.sex_restriction_code}`",
                 number(cat_r.normal_reference_tpm),
                 f"{number(cat_r.reproductive_supported_tpm)} · {r.reproductive_qualifying_compartments}",
@@ -1631,7 +1642,7 @@ def build():
                 [
                     "Rank",
                     "Protein",
-                    "Peak cohort",
+                    "Cancer type at peak",
                     "Tumor TPM",
                     "N TPM",
                     "Reproductive peak TPM",
@@ -1641,8 +1652,10 @@ def build():
                 [
                     [
                         i,
-                        r.protein_group_label,
-                        r.tumor_top_cancer_code,
+                        f"*{r.protein_group_label}*",
+                        cancer_ontology.CANCER_TYPE_NAMES.get(
+                            r.tumor_top_cancer_code, r.tumor_top_cancer_code
+                        ),
                         number(r.tumor_max_tpm),
                         number(r.normal_reference_tpm),
                         number(r.reproductive_supported_tpm),
@@ -1949,7 +1962,7 @@ def build():
             ],
             [
                 [
-                    r.protein_group_label,
+                    f"*{r.protein_group_label}*",
                     r.papers_cta,
                     r.classification,
                     measure(r, "normal"),
@@ -2100,7 +2113,7 @@ def build():
                 ],
                 [
                     [
-                        f"**{r.target_symbol}**"
+                        f"*{r.target_symbol}*"
                         + (
                             f" (`→ {r.cross_recognized_symbols}`)"
                             if pd.notna(r.cross_recognized_symbols) and r.cross_recognized_symbols

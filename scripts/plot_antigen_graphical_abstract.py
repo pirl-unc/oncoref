@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+from matplotlib.patches import Rectangle
 
 from oncoref import antigens, target_selection
 
@@ -24,8 +24,8 @@ EXAMPLES = {
     "Reproductive Antigen only": {"PRM2": (7, 0), "PGK2": (7, 1), "NANOS2": (-6, 2)},
     "CTA": {"CTAG2": (6, -1), "MAGEA1": (-10, 12), "PRAME": (11, 4)},
 }
-UNSAFE_EXAMPLES = ["ERBB2", "MLANA", "MAGEA3"]
-SEQUENCE_EXAMPLES = ["CGB2", "DAZ2", "CSH2"]
+UNSAFE_EXAMPLES = {"TTN": "titin", "INS": "insulin", "ERBB2": "HER2"}
+MICROGRAPH = Path(__file__).parent / "cta_evidence_assets/her2-breast-ihc.png"
 
 
 def enrichment_panel(fig, human):
@@ -78,6 +78,7 @@ def enrichment_panel(fig, human):
                 va="center",
                 ha="right" if dx < 0 else "left",
                 size=14.5,
+                fontstyle="italic",
                 color=INK,
             )
     ax.set_xticks([1, 10, 100, 1000], ["1×", "10×", "100×", "1,000×"])
@@ -91,54 +92,41 @@ def enrichment_panel(fig, human):
 
 
 def assay_cards(ax, label):
-    """Use read alignments and a schematic tissue section to distinguish the assays."""
-    for x, face in [(0.32, "#EAF3F2"), (5.62, "#F7EEE5")]:
-        ax.add_patch(
-            FancyBboxPatch(
-                (x, 11.78),
-                5.02,
-                2.85,
-                boxstyle="round,pad=0.04,rounding_size=0.15",
-                facecolor=face,
-                edgecolor="none",
-            )
-        )
-
-    # A short stack of reads aligned to the same reference.
-    for row, (start, length) in enumerate([(0, 0.53), (0.24, 0.57), (0.08, 0.54), (0.38, 0.45)]):
-        y = 14.35 - 0.12 * row
-        ax.add_patch(Rectangle((0.55 + start, y), length, 0.07, color="#297579", lw=0))
-    ax.plot([0.53, 1.41], [13.89, 13.89], color=MUTED, lw=1)
-    label(1.59, 14.13, "RNA sequencing", 20, bold=True)
-
-    # A tissue section on a slide, with brown immunostain and blue counterstain.
-    ax.add_patch(
-        FancyBboxPatch(
-            (5.86, 13.80),
-            0.98,
-            0.64,
-            boxstyle="round,pad=0.02,rounding_size=0.04",
-            facecolor="white",
-            edgecolor="#907B69",
-            lw=1.3,
-        )
+    """Pair each specimen type with what its two assays measure."""
+    label(
+        0.35,
+        14.70,
+        "Normal RNA: GTEx, HPA     Tumor RNA: TCGA, TARGET, Beat AML     Staining: HPA",
+        14,
+        color=MUTED,
     )
-    for x, y, color in [
-        (6.04, 14.19, "#AA713B"),
-        (6.30, 14.26, "#B98653"),
-        (6.55, 14.18, "#D1CFE1"),
-        (6.17, 13.98, "#B98653"),
-        (6.45, 13.98, "#D1CFE1"),
-    ]:
-        ax.add_patch(Circle((x, y), 0.108, facecolor=color, edgecolor="none"))
-        ax.add_patch(Circle((x + 0.012, y + 0.005), 0.038, facecolor="#625879", edgecolor="none"))
-    label(7.04, 14.13, "Protein staining (IHC)", 18, bold=True)
-    label(0.55, 13.41, "Normal tissue → baseline and screen", 15)
-    label(0.55, 12.79, "Biopsy or leukemia sample → CA", 15, bold=True)
-    label(0.55, 12.17, "Gonad, placenta or embryo → RA", 15)
-    label(5.88, 13.38, "Normal tissue → safety screen", 15.5, bold=True)
-    label(5.88, 12.80, "Tumor tissue → fraction of patients", 15)
-    label(5.88, 12.37, "with detectable protein staining", 15)
+    label(2.38, 14.31, "RNA sequencing", 18, bold=True)
+    label(5.65, 14.31, "Protein staining", 18, bold=True)
+    for y, specimen, rna, ihc, color in (
+        (
+            13.43,
+            "Normal",
+            "Set the reference.\nFlag high expression.",
+            "Locate protein\nin healthy cells.",
+            "#EAF3F2",
+        ),
+        (
+            12.09,
+            "Tumor",
+            "Measure tumor\nenrichment.",
+            "Count patients with\npositive staining.",
+            "#F7EEE5",
+        ),
+    ):
+        ax.add_patch(Rectangle((0.35, y - 0.59), 10.29, 1.18, facecolor=color, lw=0))
+        label(0.56, y, specimen, 19, bold=True)
+        label(2.38, y, rna, 15)
+        label(5.65, y, ihc, 15)
+    # Brown membranous HER2 staining in a breast tumor (M. Urezkova, CC BY 4.0).
+    crop = plt.imread(MICROGRAPH)[120:555, 740:1270]
+    ax.imshow(crop, extent=(8.53, 10.64, 12.51, 14.24), aspect="auto", zorder=2)
+    label(9.58, 12.12, "HER2 IHC", 15, bold=True, align="center")
+    label(9.58, 11.78, "Breast tumor", 14, align="center")
 
 
 def main():
@@ -167,19 +155,15 @@ def main():
 
     human = catalogs["human"].set_index("protein_group_label")
     unsafe = human.category.eq("Unsafe")
-    sequence = human.loc[SEQUENCE_EXAMPLES]
-    if not (
-        human.loc[UNSAFE_EXAMPLES, "category"].eq("Unsafe").all()
-        and sequence.classification.eq("Other:Sequence").all()
-        and sequence.unsafe_sequence_overlap_pct.ge(95).all()
-    ):
-        raise ValueError("Recheck the normal-tissue and sequence examples")
+    examples = human.loc[list(UNSAFE_EXAMPLES)]
+    if not (examples.category.eq("Unsafe") & examples.pending_review_category.eq("")).all():
+        raise ValueError("Recheck the released Unsafe examples")
     label(0.32, 15.13, "How OncoRef classifies antigens", 24, bold=True)
     assay_cards(ax, label)
 
-    label(0.34, 11.31, f"Screen {len(human):,} human protein groups", 20, bold=True)
-    label(0.34, 10.79, f"{unsafe.sum():,} Unsafe", 17, color=CLASSES["Unsafe"][1], bold=True)
-    label(10.64, 10.79, f"{(~unsafe).sum():,} remain", 17, align="right", bold=True)
+    label(0.34, 11.12, f"Screen {len(human):,} human protein groups", 20, bold=True)
+    label(0.34, 10.70, f"{unsafe.sum():,} Unsafe", 17, color=CLASSES["Unsafe"][1], bold=True)
+    label(10.64, 10.70, f"{(~unsafe).sum():,} remain", 17, align="right", bold=True)
     bar_width = 10.29
     ax.add_patch(Rectangle((0.35, 10.25), bar_width, 0.26, facecolor="#7EACAB", lw=0))
     ax.add_patch(
@@ -187,23 +171,25 @@ def main():
             (0.35, 10.25), bar_width * unsafe.mean(), 0.26, facecolor=CLASSES["Unsafe"][1], lw=0
         )
     )
-    label(0.35, 9.91, "Above a tissue limit or confirmed in vital or protected cells", 15)
-    label(0.35, 9.49, " · ".join(UNSAFE_EXAMPLES), 15, color=CLASSES["Unsafe"][1], bold=True)
-    label(0.35, 8.93, "Sequence check", 17, bold=True)
-    for i in range(20):
-        ax.add_patch(
-            Rectangle(
-                (0.35 + 0.132 * i, 8.30),
-                0.108,
-                0.32,
-                facecolor="#526575" if i < 19 else "white",
-                edgecolor="#526575",
-                lw=0.7,
-            )
-        )
-    label(3.28, 8.62, "≥95% of 9-mers match Unsafe proteins → Other", 15, bold=True)
-    label(3.28, 8.22, " · ".join(SEQUENCE_EXAMPLES), 15, color=MUTED)
-    label(0.35, 7.85, "Human examples after tissue and sequence screening", 19, bold=True)
+    label(
+        0.35,
+        9.86,
+        "Bulk RNA cutoffs in healthy tissue:  >4 TPM in vital organs,  >8 in protected organs",
+        15,
+    )
+    label(0.35, 9.35, "Cell measurements and tissue staining can also flag Unsafe proteins.", 15)
+    examples_text = ",  ".join(
+        f"$\\it{{{gene}}}$ ({name})" for gene, name in UNSAFE_EXAMPLES.items()
+    )
+    label(0.35, 8.82, f"e.g., {examples_text}", 16, color=CLASSES["Unsafe"][1])
+    label(0.35, 7.93, "Human examples that passed the normal-tissue screen", 19, bold=True)
+    label(
+        0.35,
+        7.58,
+        "CA: enriched in tumors     RA: enriched in reproductive tissue or embryos",
+        14,
+        color=MUTED,
+    )
     enrichment_panel(fig, human)
     ax.plot([0.35, 10.60], [2.64, 2.64], color="#B7C6C4", lw=1)
     label(0.35, 2.28, "Protein groups by species", 20, bold=True)
@@ -226,7 +212,14 @@ def main():
             width = 0.95 * value / peak_count if peak_count else 0
             ax.add_patch(Rectangle((x, y - 0.09), width, 0.18, color=CLASSES[category][1], lw=0))
             label(x + width + 0.08, y, f"{value:,}", 15)
-    fig.savefig(OUTPUT, dpi=180, facecolor=fig.get_facecolor())
+    fig.savefig(
+        OUTPUT,
+        dpi=180,
+        facecolor=fig.get_facecolor(),
+        metadata={
+            "Description": "HER2 IHC, cropped. M. Urezkova, CC BY 4.0. https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png"
+        },
+    )
     plt.close(fig)
 
 

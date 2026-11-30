@@ -27,6 +27,9 @@ from oncoref.species_target_selection import (  # noqa: E402
 OUT_HTML = ROOT / "docs/antigen-explorer.html"
 
 HUMAN_ANCHORS = (
+    "TTN",
+    "INS",
+    "ERBB2",
     "MAGEA3",
     "MAGEA12",
     "MLANA",
@@ -140,6 +143,19 @@ def _species_payload(species_key: str, display_title: str) -> dict[str, object]:
         | (cat["published_nomination"].fillna(False).astype(bool) & (species_key != "human"))
     )
     sub = cat[keep_mask].copy()
+    for column in (
+        "tumor_top_cancer_code",
+        "reproductive_qualifying_compartments",
+        "home_tissue",
+        "tumor_activation_mode",
+        "sex_restriction_code",
+        "qualifying_cell_lines",
+        "decision_reason",
+        "Unsafe_reasons",
+        "tumor_support",
+    ):
+        if column in sub:
+            sub[column] = sub[column].fillna("")
     sub["_sort_cta"] = sub["is_cta"].astype(int)
     sub["_sort_cand"] = sub["is_target_candidate"].astype(int)
     sub["_sort_tum"] = pd.to_numeric(sub["tumor_max_tpm"], errors="coerce").fillna(-1.0)
@@ -626,6 +642,7 @@ def render_html() -> str:
       if (chkEct.checked && !(r.mode === "ectopic" || r.mode === "ectopic_and_lineage_retained")) return false;
       if (chkRep.checked && r.sup !== "replicated") return false;
       if (chkCl.checked && !r.cl_models) return false;
+      if (q.startsWith("gene:")) return r.gene.split(" (")[0].toLowerCase() === q.slice(5);
       if (q) {{
         const hay = (r.gene + " " + r.genes.join(" ") + " " + r.cohort + " " + r.rcomp + " " + r.sex + " " + r.cls + " " + r.reason + " " + r.tcr).toLowerCase();
         if (!hay.includes(q)) return false;
@@ -686,7 +703,7 @@ def render_html() -> str:
       const rowKey = curSpecies + ":" + r.eid;
       htmlRows.push(
         `<tr class="data-row" data-rk="${{esc(rowKey)}}">` +
-        `<td><strong>${{esc(r.gene)}}</strong></td>` +
+        `<td><strong><i>${{esc(r.gene)}}</i></strong></td>` +
         `<td><span class="badge ${{badgeClass(r.cat)}}">${{esc(r.cls)}}</span>${{r.pending_review_category ? `<br><strong>Pending review → ${{esc(r.pending_review_category)}}</strong><br>${{esc(r.pending_review_date)}}` : ""}}</td>` +
         `<td>${{r.sex ? `<span class="sex-tag">${{esc(r.sex)}}</span>` : "—"}}</td>` +
         `<td class="${{modeCls}}">${{esc(modeLbl)}}</td>` +
@@ -766,6 +783,16 @@ def render_html() -> str:
     a.click();
   }};
 
+  const gene = new URLSearchParams(location.search).get("gene");
+  if (gene) {{
+    searchEl.value = "gene:" + gene;
+    const record = DATA.human.rows.find(r => r.gene.split(" (")[0].toLowerCase() === gene.toLowerCase());
+    if (record) {{
+      curPreset = record.cat === "CTA" ? "CTA" :
+        (record.cat === "Cancer Antigen only" || record.cat === "Reproductive Antigen only" ? "CANDIDATES" : "ANCHORS");
+      expandedKey = "human:" + record.eid;
+    }}
+  }}
   renderAll();
 }})();
 </script>

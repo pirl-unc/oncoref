@@ -1,0 +1,7 @@
+accession,file,url,sha256
+GSE112474,Canis_familiaris.CanFam3.1.85.gtf.gz,https://ftp.ensembl.org/pub/release-85/gtf/canis_familiaris/Canis_familiaris.CanFam3.1.85.gtf.gz,6dd16abe386f59fb336c1f9bb3223a75a7e0b6864122cc6793f6a9689214ae20
+GSE112474,GSE112474_RAW.tar,https://ftp.ncbi.nlm.nih.gov/geo/series/GSE112nnn/GSE112474/suppl/GSE112474_RAW.tar,44d1847793f3bbd9ad54015520e0b741e9622f90cd00a4db7dc7fd555409750b
+GSE112474,GSE112474_series_matrix.txt.gz,https://ftp.ncbi.nlm.nih.gov/geo/series/GSE112nnn/GSE112474/matrix/GSE112474_series_matrix.txt.gz,0b0570ee0c37ec468912302cce39f49ae9bc35d02ab43698957a43390878dc07
+GSE150928,GSE150928_metomic.RNASeq335Final.anno_rpkm.txt.gz,https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/GSE150928/suppl/GSE150928_metomic.RNASeq335Final.anno_rpkm.txt.gz,28b0d86ca812c1c5424eee3c3897fa24b9f66d40dc0f5c3601f1790a7d25ae7d
+GSE150928,GSE150928_metomic.RNASeq335sample_ids.txt.gz,https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/GSE150928/suppl/GSE150928_metomic.RNASeq335sample_ids.txt.gz,5e67d9a9be706edaf10f3c2137b310887b305bc9cbc45ff6285e3666aa7abde3
+GSE150928,GSE150928_series_matrix.txt.gz,https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/GSE150928/matrix/GSE150928_series_matrix.txt.gz,5d693d85a8e1ed65d2a6442994a87113e2bf17b4a421e4a5f3542340bd457a41
