@@ -8,9 +8,9 @@
 
 ## How OncoRef assigns antigen labels in humans, dogs, and mice
 
-![After normal-tissue and eligibility screening, overlapping tumor and reproductive enrichment yields CTA. Stacked bars show the candidate mix beside counts for all five labels in each species.](antigen-whitepaper/graphical-abstract.png)
+![Screening decisions, a plot of tumor and testis enrichment for three human proteins, and counts for each released category in humans, dogs, and mice.](antigen-whitepaper/graphical-abstract.png)
 
-Each bar shows the mix of CA-only, CTA, and RA-only protein groups among that species’ candidates. In humans, **53 CA only + 322 CTA + 146 RA only = 521 candidates** among **19,893** groups. [Category definitions](#categories) · [Case-study appendices](#appendices).
+LIPJ falls just below the 10× testis cutoff. CTAG2 clears both cutoffs and requires two additional evidence records. Bars show protein-group counts on a common scale. [CTAG2 case study](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [Category definitions](#categories).
 
 ## Abstract
 
