@@ -1004,7 +1004,9 @@ def classify_sex_restriction(
     ]
     from .cta_nomination_ledger import REVIEW_FIELDS
 
-    release_fields = [c for c in ("category", *REVIEW_FIELDS) if c in frame]
+    release_fields = [c for c in REVIEW_FIELDS if c in frame]
+    if release_fields and "category" in frame:
+        release_fields.insert(0, "category")
     cols += release_fields
     ra = frame[frame.is_reproductive_antigen.astype(bool)].copy()
     if ra.empty:

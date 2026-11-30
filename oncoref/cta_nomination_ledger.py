@@ -371,11 +371,15 @@ REVIEW_FIELDS = (
 
 def annotate_release(frame: pd.DataFrame, species: str) -> pd.DataFrame:
     """Validate released membership and attach dated proposals to exact protein groups."""
+    genes = frame.member_gene_ids.map(json.loads).explode()
     category = frame["category"]
     ca = category.isin(["CTA", "Cancer Antigen only"])
     ra = category.isin(["CTA", "Reproductive Antigen only"])
     if (
         not frame.entity_id.is_unique
+        or frame.entity_id.isna().any()
+        or not genes.is_unique
+        or genes.isna().any()
         or not category.isin(
             ["CTA", "Cancer Antigen only", "Reproductive Antigen only", "Other", "Unsafe"]
         ).all()
