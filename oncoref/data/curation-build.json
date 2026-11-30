@@ -138,7 +138,10 @@
         "decision_features",
         "clinical_clearance_replay",
         "antigen_graphical_abstract",
-        "ctag2_decision_replay"
+        "ctag2_decision_replay",
+        "cta_literature_overlap",
+        "clinical_figures",
+        "lineage_figures"
       ],
       "argv": [
         "scripts/render_antigen_whitepaper.py"
@@ -200,6 +203,33 @@
       ],
       "argv": [
         "scripts/audit_ctag2_decision.py"
+      ]
+    },
+    "cta_literature_overlap": {
+      "needs": [
+        "nomination_reviews",
+        "report"
+      ],
+      "argv": [
+        "scripts/plot_antigen_literature_venn.py"
+      ]
+    },
+    "clinical_figures": {
+      "needs": [
+        "nomination_reviews"
+      ],
+      "argv": [
+        "scripts/render_sex_restriction_figures.py",
+        "--standalone"
+      ]
+    },
+    "lineage_figures": {
+      "needs": [
+        "nomination_reviews"
+      ],
+      "argv": [
+        "scripts/render_comparative_species_figures.py",
+        "--standalone"
       ]
     }
   },

@@ -8,7 +8,7 @@ from matplotlib.lines import Line2D
 
 from oncoref import target_selection
 
-OUTPUT = Path(__file__).resolve().parents[1] / "docs/antigen-whitepaper/decision-features.png"
+OUTPUT = Path(__file__).resolve().parents[1] / "docs/antigen-whitepaper"
 GROUPS = {
     "Other": ("Other", "#888888"),
     "Reproductive Antigen only": ("RA only", "#825796"),
@@ -20,19 +20,24 @@ GROUPS = {
 def main():
     catalog = target_selection.results()
     measured = catalog.dropna(subset=["reproductive_fold", "tumor_fold"])
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.8))
-    support, enrich, joint = axes
-    for i, (category, (_label, color)) in enumerate(GROUPS.items()):
+    support, enrich, joint = [plt.subplots(figsize=(7.6, 4.8))[1] for _ in range(3)]
+    for category, (_, color) in GROUPS.items():
         group = measured[measured.category.eq(category)]
         values = np.sort(group.reproductive_fold)
         enrich.step(values, np.arange(1, len(values) + 1) / len(values), where="post", color=color)
         joint.scatter(
             group.tumor_fold, group.reproductive_fold, s=12, linewidths=0, alpha=0.65, color=color
         )
-        if category in ("CTA", "Cancer Antigen only"):
-            counts, _ = np.histogram(group.samples_at_tenfold, bins=[1, 2, 5, 10, 50, np.inf])
-            bars = support.bar(np.arange(5) + (i - 2.5) * 0.37, counts, 0.37, color=color)
-            support.bar_label(bars, fontsize=9, padding=2)
+    support_handles = []
+    for category, offset in (("Cancer Antigen only", -0.185), ("CTA", 0.185)):
+        label, color = GROUPS[category]
+        samples = catalog.loc[catalog.category.eq(category), "samples_at_tenfold"]
+        counts, _ = np.histogram(samples, bins=[1, 2, 5, 10, 50, np.inf])
+        bars = support.bar(
+            np.arange(5) + offset, counts, 0.37, color=color, label=f"{label} (n={len(samples)})"
+        )
+        support.bar_label(bars, fontsize=9, padding=2)
+        support_handles.append(bars)
     support.set_xticks(np.arange(5), ["1", "2–4", "5–9", "10–49", "50+"])
     support.set(xlabel="Qualifying tumor samples per group", ylabel="Protein groups")
     support.set_ylim(0, support.get_ylim()[1] * 1.1)
@@ -62,11 +67,6 @@ def main():
         arrowprops={"arrowstyle": "->"},
         bbox={"fc": "white", "ec": "none", "pad": 1.5},
     )
-    for axis, title in zip(
-        axes, ["A   Tumor sample support", "B   Reproductive enrichment", "C   Intersection"]
-    ):
-        axis.set_title(title, loc="left", fontweight="bold", pad=10)
-        axis.spines[["right", "top"]].set_visible(False)
     handles = [
         Line2D(
             [],
@@ -78,10 +78,33 @@ def main():
         )
         for category, (label, color) in GROUPS.items()
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False)
-    fig.subplots_adjust(left=0.06, right=0.985, bottom=0.22, top=0.88, wspace=0.38)
-    fig.savefig(OUTPUT, dpi=170, facecolor="white")
-    plt.close(fig)
+    for axis, title, stem, legend in [
+        (
+            support,
+            "Tumor samples supporting each cancer antigen",
+            "tumor-sample-support",
+            support_handles,
+        ),
+        (
+            enrich,
+            "Reproductive enrichment by released category",
+            "reproductive-fold-distribution",
+            handles,
+        ),
+        (joint, "Tumor and reproductive enrichment", "joint-enrichment", handles),
+    ]:
+        axis.set_title(title, loc="left", weight="bold", pad=10)
+        axis.spines[["right", "top"]].set_visible(False)
+        axis.legend(
+            handles=legend,
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.19),
+            ncol=len(legend),
+            fontsize=9,
+            frameon=False,
+        )
+        axis.figure.savefig(OUTPUT / f"{stem}.png", dpi=180, bbox_inches="tight", pad_inches=0.16)
+        plt.close(axis.figure)
 
 
 if __name__ == "__main__":

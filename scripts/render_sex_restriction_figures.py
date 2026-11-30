@@ -855,13 +855,17 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     return out_path
 
 
-def draw_clinical_tcr_gold_standard() -> Path:
+def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, ...]:
     ev = tcr_trials.evaluate_against_gold_standard().set_index("benchmark_id", drop=False)
 
-    fig, (ax_a, ax_b) = plt.subplots(
-        1, 2, figsize=(15.8, 6.9), gridspec_kw={"width_ratios": [1.20, 1.12]}
-    )
-    fig.patch.set_facecolor("white")
+    if standalone:
+        _, ax_a = plt.subplots(figsize=(8.8, 6.5))
+        _, ax_b = plt.subplots(figsize=(9.8, 6.6))
+    else:
+        fig, (ax_a, ax_b) = plt.subplots(
+            1, 2, figsize=(15.8, 6.9), gridspec_kw={"width_ratios": [1.20, 1.12]}
+        )
+        fig.patch.set_facecolor("white")
 
     # --- Panel A: Clinical ORR (%) vs Strongest OncoRef Somatic / Cross-Reactive Proxy Ratio ---
     ax_a.axvspan(0.004, 1.0, ymin=0.145, ymax=1.0, color="#f0fff4", alpha=0.55, zorder=0)
@@ -938,7 +942,7 @@ def draw_clinical_tcr_gold_standard() -> Path:
             "#d69e2e",
             "D",
             64,
-            "WT1 (TTCR-C4, 100% RFS; podocyte escape)",
+            "WT1 (TTCR-C4, 100% RFS)",
             8,
             -15,
             None,
@@ -948,12 +952,12 @@ def draw_clinical_tcr_gold_standard() -> Path:
             "#d69e2e",
             "D",
             64,
-            "MAGEA3 (DP4 6F9, 24% safe CD4)",
+            "MAGEA3 (DP4 6F9, 24% ORR)",
             -14,
             -15,
             None,
         ),
-        ("afp_adp_a2afp", "#d69e2e", "D", 64, "AFP (ADP-A2AFP, 9.5% safe)", 8, -3, None),
+        ("afp_adp_a2afp", "#d69e2e", "D", 64, "AFP (ADP-A2AFP, 9.5% ORR)", 8, -3, None),
         ("magea1_ima202", "#64748b", "s", 50, "MAGEA1 (IMA202, 0% ORR)", 7, -3, -3.8),
         ("ct83_kklc1_phase1", "#64748b", "s", 50, "CT83 (KK-LC-1 Ph1, pending)", 7, -3, -10.2),
     ]
@@ -987,7 +991,7 @@ def draw_clinical_tcr_gold_standard() -> Path:
     ax_a.text(
         0.0055,
         110.0,
-        "OncoRef Safe (<1×)\n5/5 potent CTAs kept\n0 toxic misses",
+        "Below the tissue ceiling\n5/5 tolerated CTA examples retained",
         fontsize=7.8,
         fontweight="bold",
         color="#22543d",
@@ -1048,7 +1052,7 @@ def draw_clinical_tcr_gold_standard() -> Path:
             [0],
             marker="o",
             color="w",
-            label="Potent, safe CTA (5/5 kept)",
+            label="Tolerated CTA (5/5 retained)",
             markerfacecolor=C_CTAE,
             markersize=7.5,
         ),
@@ -1100,20 +1104,20 @@ def draw_clinical_tcr_gold_standard() -> Path:
 
     # --- Panel B: Multi-assay proxy attribution matrix across all 16 clinical regimens ---
     row_order = [
-        ("ny_eso_1_1g4_c259", "NY-ESO-1 (1G4 / c259)", "CTA · Safe"),
-        ("magea4_afami_cel", "MAGEA4 (afami-cel)", "CTA · Safe"),
-        ("magea10_adp_a2m10", "MAGEA10 (ADP-A2M10)", "CTA · Safe"),
-        ("prame_ima203", "PRAME (IMA203)", "CTA · Safe"),
-        ("ctag2_lete_cel_c259", "CTAG2 LAGE-1a (c259)", "CTA · Safe"),
+        ("ny_eso_1_1g4_c259", "NY-ESO-1 (1G4 / c259)", "CTA · Tolerated"),
+        ("magea4_afami_cel", "MAGEA4 (afami-cel)", "CTA · Tolerated"),
+        ("magea10_adp_a2m10", "MAGEA10 (ADP-A2M10)", "CTA · Tolerated"),
+        ("prame_ima203", "PRAME (IMA203)", "CTA · Tolerated"),
+        ("ctag2_lete_cel_c259", "CTAG2 LAGE-1a (c259)", "CTA · Tolerated"),
         ("ceacam5_nci_tcr", "CEACAM5 (NCI TCR)", "Gr3 Colitis"),
         ("mlana_dmf5_tcr", "MLANA (DMF5 TCR)", "Uveitis / Ear"),
         ("pmel_gp100_tcr_imm", "PMEL (gp100 / ImmTAC)", "Uveitis / Rash"),
         ("tyr_til1383i_tcr", "TYR (TIL1383I TCR)", "Vitiligo"),
         ("magea3_a2_neuro", "MAGEA3→A12/EPS8L2", "Fatal CNS (2/9)"),
         ("magea3_a1_titin", "MAGEA3→TTN (a3a)", "Fatal Heart (2/2)"),
-        ("magea3_dp4_6f9", "MAGEA3 (DP4 6F9 CD4)", "Safe Epitope"),
-        ("afp_adp_a2afp", "AFP (ADP-A2AFP)", "Safe Epitope"),
-        ("wt1_ttcr_c4", "WT1 (TTCR-C4)", "Safe Epitope"),
+        ("magea3_dp4_6f9", "MAGEA3 (DP4 6F9 CD4)", "Tolerated"),
+        ("afp_adp_a2afp", "AFP (ADP-A2AFP)", "Tolerated"),
+        ("wt1_ttcr_c4", "WT1 (TTCR-C4)", "Tolerated"),
         ("magea1_ima202", "MAGEA1 (IMA202, 0%)", "0% ORR Excl."),
         ("ct83_kklc1_phase1", "CT83 (Ph1 pending)", "Pending Excl."),
     ]
@@ -1124,7 +1128,7 @@ def draw_clinical_tcr_gold_standard() -> Path:
         "Normal\nIHC",
         "Rare-Cell\nUMI",
         "Paralog /\nMimicry",
-        "#766\nClear.",
+        "Clinical\nclearance",
     ]
     # Codes: 0 = pass (<ceiling), 1 = Unsafe gate trigger, 2 = calibrated credit (IHC- or #766), 3 = paralog/mimicry warning
     matrix_codes = {
@@ -1177,7 +1181,7 @@ def draw_clinical_tcr_gold_standard() -> Path:
         # Clinical outcome pill text on right
         out_col = (
             "#22543d"
-            if "CTA · Safe" in out_lbl
+            if "CTA · Tolerated" in out_lbl
             else "#9b2c2c"
             if (
                 "Fatal" in out_lbl
@@ -1186,7 +1190,7 @@ def draw_clinical_tcr_gold_standard() -> Path:
                 or "Vitiligo" in out_lbl
             )
             else "#975a16"
-            if "Safe Epitope" in out_lbl
+            if "Tolerated" in out_lbl
             else "#475569"
         )
         ax_b.text(
@@ -1228,8 +1232,8 @@ def draw_clinical_tcr_gold_standard() -> Path:
 
     legend_b = [
         Patch(facecolor="#c53030", label="× Excludes as Unsafe"),
-        Patch(facecolor="#2f855a", label="✓ Calibrated IHC− / #766 credit"),
-        Patch(facecolor="#d69e2e", label="! Structural / paralog warning"),
+        Patch(facecolor="#2f855a", label="✓ IHC or clinical clearance"),
+        Patch(facecolor="#d69e2e", label="! Sequence similarity"),
         Patch(facecolor="#edf2f7", edgecolor="#cbd5e1", label="· Passes (< ceiling)"),
     ]
     ax_b.legend(
@@ -1242,6 +1246,24 @@ def draw_clinical_tcr_gold_standard() -> Path:
     )
 
     _ = ev  # validated benchmark join
+    if standalone:
+        paths = []
+        for axis, title, stem in [
+            (
+                ax_a,
+                "Clinical outcomes and normal-tissue expression",
+                "clinical-response-vs-normal-expression",
+            ),
+            (ax_b, "Normal-tissue evidence by regimen", "clinical-assay-attribution"),
+        ]:
+            axis.set_title(title, loc="left", fontsize=13, weight="bold")
+            path = OUT_DIR / f"{stem}.png"
+            axis.figure.savefig(
+                path, dpi=190, bbox_inches="tight", pad_inches=0.18, facecolor="white"
+            )
+            plt.close(axis.figure)
+            paths.append(path)
+        return tuple(paths)
     fig.tight_layout()
     out_path = OUT_DIR / "clinical-tcr-gold-standard.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1261,4 +1283,13 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--standalone", action="store_true", help="Render the separate whitepaper figures"
+    )
+    if parser.parse_args().standalone:
+        draw_clinical_tcr_gold_standard(standalone=True)
+    else:
+        main()
