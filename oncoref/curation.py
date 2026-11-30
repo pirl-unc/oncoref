@@ -153,6 +153,7 @@ def write_receipt(root):
         "oncoref/data/curation-build.json",
         "oncoref/data/antigen-source-inventory.csv",
         "oncoref/data/cta-literature-benchmarks.csv",
+        "oncoref/data/cta-publication-membership.csv",
         "oncoref/data/marcinkowski2019-ct83-expression.csv",
         "oncoref/target_filters.py",
         "oncoref/host_context.py",

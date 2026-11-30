@@ -81,6 +81,8 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         "antigen-whitepaper/antigen-screening-steps.png",
         "antigen-whitepaper/species-screening-outcomes.png",
         "antigen-whitepaper/literature-cta-overlap.png",
+        "antigen-whitepaper/three-paper-cta-overlap.png",
+        "antigen-whitepaper/three-paper-cta-membership.csv",
         "antigen-whitepaper/literature-cta-overlap.csv",
         "antigen-whitepaper/tumor-sample-support.png",
         "antigen-whitepaper/reproductive-fold-distribution.png",
@@ -174,6 +176,25 @@ def test_literature_venn_counts_each_group_once_and_preserves_released_ctas():
     )
 
 
+def test_three_paper_venn_matches_source_nominations_before_oncoref_screening():
+    import json
+
+    catalog = target_selection.results().set_index("entity_id")
+    dois = catalog.nomination_source_ids.map(json.loads)
+    overlap = pd.read_csv(ASSETS / "three-paper-cta-membership.csv").set_index("entity_id")
+    assert overlap.index.is_unique
+    assert overlap[["Wang2016_CT", "daSilva2017_CT", "Bruggeman2018_GC"]].any(axis=1).all()
+    for name, doi in (
+        ("Wang2016_CT", "10.1038/ncomms10499"),
+        ("daSilva2017_CT", "10.18632/oncotarget.21715"),
+        ("Bruggeman2018_GC", "10.1038/s41388-018-0357-2"),
+    ):
+        assert set(overlap.index[overlap[name]]) == set(
+            catalog.index[dois.map(lambda ids, doi=doi: doi in ids)]
+        )
+    assert overlap.protein_group_label.equals(catalog.loc[overlap.index, "protein_group_label"])
+
+
 def test_species_whitepaper_and_exported_ledgers_reconcile_with_policies():
     from oncoref import canine, mouse, species_policies
 
@@ -211,7 +232,7 @@ def test_standalone_figures_and_linked_gene_records():
     paper = (DOCS / "antigen-whitepaper.md").read_text()
     main, appendix = paper.split("## Appendices", 1)
     figures = re.findall(r"^\*Figure (\d+)\.\*", main, re.M)
-    assert list(map(int, figures)) == list(range(1, 29))
+    assert list(map(int, figures)) == list(range(1, 30))
     assert re.findall(r"^\*Appendix figure E(\d+)\.\*", appendix, re.M) == ["1", "2", "3"]
     assert "decision-features.png" not in paper
     assert "](#prostate-adenocarcinoma-prad)" in paper
