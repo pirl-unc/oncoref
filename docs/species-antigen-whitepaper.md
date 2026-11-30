@@ -22,9 +22,13 @@ Within any mammalian species *S* with SHA-256-verified proteome reference `R_S`,
    - <span class="cat cat-ra">Reproductive Antigen (RA)</span>: clears shared eligibility and reaches **≥ 10 × H₀** in an adult reproductive sample or cell-supported embryonic lineage of species *S*.
    - <span class="cat cat-cta">Cancer–Testis Antigen (CTA)</span>: the intersection **CTA = CA ∩ RA**, annotated with `tumor_activation_mode` (`"ectopic"`, `"ectopic_and_lineage_retained"`, or `"lineage_retained"`).
 
-![Conceptual three-stage antigen screening architecture and three-species proteome attrition](antigen-whitepaper/conceptual-pipeline-architecture.png)
+![Steps from protein sequence to antigen label](antigen-whitepaper/antigen-screening-steps.png)
 
-*Figure 1.* **(A)** Species-invariant three-stage screening and downstream `HostContext` architecture. **(B)** Empirical proteome-wide attrition across human (`19,893` PEGs), domestic dog (`20,082` PEGs), and laboratory mouse (`21,433` PEGs), all evaluated across **8/8** active evidence pillars.
+*Figure 1.* Within each species, OncoRef groups identical proteins, checks healthy tissues and assesses tumor and reproductive enrichment. Patient organ preferences apply after classification.
+
+![Screening outcomes in humans, dogs and mice](antigen-whitepaper/species-screening-outcomes.png)
+
+*Figure 2.* Each bar represents one species’ protein groups. Bar segments show the share assigned at each step. The counts at right give the three candidate categories.
 
 > [!NOTE]
 > Negative-IHC RNA ceiling multipliers (`2×` Approved, `4×` Supported, `8×` Enhanced) apply **only** where a species has routine-context, cell-type-resolved antibody validation (`human` HPA v23). Pooled mass-spectrometry proteomics (`dog` Pfizer `TMT-iBAQ`) and literature-curated developmental/adult staining (`mouse` MGI `GXD` `TS28`) supply affirmative <span class="cat cat-unsafe">Unsafe</span> / review-hold gates when positive, and never inflate RNA ceilings when absent.
@@ -37,9 +41,17 @@ Harmonizing target discovery across human, dog, and mouse uncovered three cross-
 2. **Separating *in vivo* tumors from pure *in vitro* cancer cell lines diagnoses host `TIL` contamination:** *In vivo* tumors mix malignant cells with host leukocytes, whereas pure *in vitro* cell lines lack host stroma but acquire culture-specific drift. Requiring *in vivo* tumor witnesses for `CA`/`CTA` while evaluating **12** canine and **9** murine pure cancer cell lines separately as an experimental model reference immediately unmasks host `LAK`/`NK` cytolytic granzymes (`Gzmd`, `Gzme`, `Gzmf`, `Gzmg`), which reach `443–2,138 TPM` inside *in vivo* `MC38`/`CT26`/`B16F10` grafts (via infiltrating host NK cells) yet collapse to `0.05–2.26 TPM` in pure cultured tumor cells—confirming their exclusion as activated-NK `Unsafe` host transcripts while simultaneously identifying which genuine CTAs (`Hmga2`, `Tex19.1`, `Wfdc13`, `Pramel13`, canine `HORMAD1`) have ready-to-use syngeneic or canine *in vitro* target lines (`qualifying_cell_lines`).
 3. **Uniform monogenic chemosensory GPCR hold (`0 CA / 0 CTA`):** Singular-receptor choice in `~0.1%` of olfactory sensory neurons and taste/solitary chemosensory cells dilutes `OR*`/`COR*`/`Olfr*`, `TAS1R*`, `TAS2R*`, and `VN1R*`/`Vmn*r*` `~1,000×` in whole-mucosa RNA. Enforcing `home_tissue_unmeasured = True` across all three species prevents `29` human `CA only` GPCRs and `3` human `CTA` ORs (as well as canine `COR*` and murine `Olfr*`/`Vmn*r*` loci) from entering `CA` or `CTA`.
 
-![Ectopic versus homologous lineage activation, in-vivo versus pure cell-line TIL separation, and chemosensory GPCR guard](antigen-whitepaper/ectopic-vs-lineage-and-cell-lines.png)
+![Ectopic and lineage-retained tumor expression by species](antigen-whitepaper/tumor-lineage-activation.png)
 
-*Figure 2.* **(A)** `CTA` and `CA only` breakdown by `tumor_activation_mode` across human, dog, and mouse. **(B)** *In vivo* murine tumor TPM versus pure *in vitro* cell-line TPM separating cancer-intrinsic CTAs from excluded host `TIL` NK granzymes (`Gzmd–g`). **(C)** Monogenic chemosensory GPCR dispositions across human (`448`), dog (`429`), and mouse (`1,428`), yielding `0 CA / 0 CTA` in all three species.
+*Figure 3.* Tumor expression can occur outside the source organ, in the corresponding lineage, or in both. Counts are protein groups.
+
+![Mouse expression in tumors compared with pure cancer cell lines](antigen-whitepaper/mouse-tumors-and-cell-lines.png)
+
+*Figure 4.* High expression in a graft paired with low expression in cultured cancer cells can reflect infiltrating immune cells. The comparison includes nine pure mouse cancer cell lines.
+
+![Chemosensory receptor classifications in three species](antigen-whitepaper/chemosensory-receptor-calls.png)
+
+*Figure 5.* No chemosensory receptor group receives CA-only or CTA status in any of the three species. Colors show how the remaining groups were classified.
 
 ## Comparative anatomy and sex-restricted subsets
 
@@ -62,9 +74,17 @@ Comparative anatomy directly shapes both enrichment denominators and host protec
 - **Bicornuate female tract & gonadectomy:** Both dogs and mice add `uterine_horn` (normalized automatically under `uterus`), and companion-animal oncology frequently treats spayed (ovariohysterectomized) or castrated hosts where `HostContext(absent=("ovary", "uterus", "uterine_horn", "endometrium"), species="dog")` explicitly records surgically absent organs distinct from accepted tissue injury.
 - **Disposable somatic organs (`D`):** Neither dogs nor mice possess a vermiform `appendix`, and mice also lack palatine `tonsil`, narrowing non-thymic `Disposable` (`D`) from five compartments in human to four in dog and three in mouse.
 
-![Comparative canine and murine in-vivo cohorts, cell lines, and four-way sex restriction across species](antigen-whitepaper/comparative-species-funnel-and-cohorts.png)
+![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
-*Figure 3.* **(A)** Spontaneous companion-dog patient tumor cohorts (**19** cohorts, **935** primary patient samples, plus **12** canine cell lines). **(B)** Murine *in vivo* cohorts (**14** cohorts, **57** *in vivo* tumors across `H-2b`, `H-2d`, and `H-2q`, plus **9** murine cell lines). **(C)** 4-way physiological sex-restriction partition (`CTA-M`, `CTA-P`, `CTA-F`, `CTA-MF`) across human, dog, and mouse.
+*Figure 6.* The released dog catalog includes 935 specimens in 19 cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
+
+![Tumor specimens in each mouse cohort](antigen-whitepaper/mouse-tumor-cohorts.png)
+
+*Figure 7.* The released mouse catalog includes 57 tumor specimens in 14 cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
+
+![Reproductive organ profiles of CTAs by species](antigen-whitepaper/species-cta-organ-profiles.png)
+
+*Figure 8.* Colors show the share of released CTAs in each organ profile. Male reproductive restriction is the most frequent profile in all three species.
 
 ## Eight-pillar cross-species parameterization matrix
 
@@ -164,23 +184,23 @@ Pure *in vitro* canine lines (`canine.cell_lines()`) are strictly segregated fro
 
 ### Top canine CTAs by peak *in vivo* tumor expression
 
-| Rank | Protein | Sex subset | Mode | Peak cohort | Tumor TPM | N TPM | RA peak TPM | Cell lines ≥10× | Qualifying reproductive compartments |
+| Rank | Protein | Sex subset | Mode | Cancer type at peak | Tumor TPM | N TPM | RA peak TPM | Cell lines ≥10× | Qualifying reproductive compartments |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `CSN3` | `CTA-MF` | `lineage_retained` | `CMT` | 65,068.53 | 5 | 60,012.11 | — | lactating_mammary  /  resting_mammary |
-| 2 | `CSN2` | `CTA-MF` | `lineage_retained` | `CMT` | 30,394.7 | 5.43 | 28,450.54 | — | lactating_mammary  /  resting_mammary |
-| 3 | `CSN1S1` | `CTA-MF` | `ectopic_and_lineage_retained` | `CMT` | 24,030.79 | 2.51 | 16,753.21 | — | testis  /  lactating_mammary  /  resting_mammary |
-| 4 | `ENSCAFG00000023585` | `CTA-M` | `ectopic` | `COSCC` | 238.77 | 4.67 | 94.6 | — | testis |
-| 5 | `ENSCAFG00000019160` | `CTA-M` | `ectopic` | `HS` | 222.37 | 0.08 | 53.62 | `HS_BD`, `HS_OD` | testis |
-| 6 | `PLD6` | `CTA-M` | `ectopic` | `STS_SUB` | 197.39 | 1.49 | 96.42 | — | testis |
-| 7 | `ENSCAFG00000012690` | `CTA-M` | `ectopic` | `HS` | 194.18 | 2.85 | 522.03 | — | testis |
-| 8 | `ENSCAFG00000003142` | `CTA-MF` | `ectopic` | `LEUK` | 193.6 | 0.92 | 1,592.07 | — | resting_mammary |
-| 9 | `CHRNG` | `CTA-P` | `ectopic` | `STS` | 167.82 | 2.41 | 106.73 | — | embryo |
-| 10 | `FKBP6` | `CTA-M` | `ectopic` | `STS_SUB` | 163.3 | 0.33 | 131.13 | — | testis |
-| 11 | `HORMAD1` | `CTA-MF` | `ectopic` | `OSA_CCOGC` | 163.11 | 3.44 | 351.1 | `HS_PJ` | testis |
-| 12 | `GPC2` | `CTA-M` | `ectopic` | `HSA` | 152.12 | 10.25 | 126.44 | — | embryo  /  testis |
-| 13 | `ENSCAFG00000032105` | `CTA-M` | `ectopic` | `STS` | 145.48 | 0.24 | 104.27 | — | testis |
-| 14 | `CATSPER3` | `CTA-M` | `ectopic` | `STS_SUB` | 144.61 | 1.84 | 54.18 | — | testis |
-| 15 | `IGF2BP1` | `CTA-P` | `ectopic` | `OSA_COTC030` | 137.67 | 1.42 | 46.65 | — | embryo |
+| 1 | *CSN3* | `CTA-MF` | `lineage_retained` | `CMT` | 65,068.53 | 5 | 60,012.11 | — | lactating_mammary  /  resting_mammary |
+| 2 | *CSN2* | `CTA-MF` | `lineage_retained` | `CMT` | 30,394.7 | 5.43 | 28,450.54 | — | lactating_mammary  /  resting_mammary |
+| 3 | *CSN1S1* | `CTA-MF` | `ectopic_and_lineage_retained` | `CMT` | 24,030.79 | 2.51 | 16,753.21 | — | testis  /  lactating_mammary  /  resting_mammary |
+| 4 | *ENSCAFG00000023585* | `CTA-M` | `ectopic` | `COSCC` | 238.77 | 4.67 | 94.6 | — | testis |
+| 5 | *ENSCAFG00000019160* | `CTA-M` | `ectopic` | `HS` | 222.37 | 0.08 | 53.62 | `HS_BD`, `HS_OD` | testis |
+| 6 | *PLD6* | `CTA-M` | `ectopic` | `STS_SUB` | 197.39 | 1.49 | 96.42 | — | testis |
+| 7 | *ENSCAFG00000012690* | `CTA-M` | `ectopic` | `HS` | 194.18 | 2.85 | 522.03 | — | testis |
+| 8 | *ENSCAFG00000003142* | `CTA-MF` | `ectopic` | `LEUK` | 193.6 | 0.92 | 1,592.07 | — | resting_mammary |
+| 9 | *CHRNG* | `CTA-P` | `ectopic` | `STS` | 167.82 | 2.41 | 106.73 | — | embryo |
+| 10 | *FKBP6* | `CTA-M` | `ectopic` | `STS_SUB` | 163.3 | 0.33 | 131.13 | — | testis |
+| 11 | *HORMAD1* | `CTA-MF` | `ectopic` | `OSA_CCOGC` | 163.11 | 3.44 | 351.1 | `HS_PJ` | testis |
+| 12 | *GPC2* | `CTA-M` | `ectopic` | `HSA` | 152.12 | 10.25 | 126.44 | — | embryo  /  testis |
+| 13 | *ENSCAFG00000032105* | `CTA-M` | `ectopic` | `STS` | 145.48 | 0.24 | 104.27 | — | testis |
+| 14 | *CATSPER3* | `CTA-M` | `ectopic` | `STS_SUB` | 144.61 | 1.84 | 54.18 | — | testis |
+| 15 | *IGF2BP1* | `CTA-P` | `ectopic` | `OSA_COTC030` | 137.67 | 1.42 | 46.65 | — | embryo |
 
 ### Packaged canine nomination ledger (14 literature RT-PCR candidates)
 
@@ -263,16 +283,16 @@ Key murine methodological rules enforced in code (`oncoref.mouse`, `oncoref.spec
 
 ### Top murine CTAs by peak *in vivo* tumor expression
 
-| Rank | Protein | Sex subset | Mode | Peak cohort | Tumor TPM | N TPM | RA peak TPM | Cell lines ≥10× | Qualifying reproductive compartments |
+| Rank | Protein | Sex subset | Mode | Cancer type at peak | Tumor TPM | N TPM | RA peak TPM | Cell lines ≥10× | Qualifying reproductive compartments |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `Hmga2` | `CTA-MF` | `ectopic` | `SB28_TUMOR` | 763.71 | 6.93 | 350.18 | `4T1`, `GL261_LINE`, `MOC1` (+1) | embryo |
-| 2 | `Sbp` | `CTA-M` | `lineage_retained` | `BMPC_PRAD` | 729.12 | 3.94 | 320,740.64 | — | prostate  /  coagulating_gland  /  seminal vesicle |
-| 3 | `Pbsn` | `CTA-M` | `lineage_retained` | `BMPC_PRAD` | 312.65 | 2.67 | 60,870.76 | — | prostate  /  coagulating_gland  /  seminal vesicle |
-| 4 | `Tex19.1` | `CTA-M` | `ectopic` | `GL261_TUMOR` | 117.81 | 6 | 98.1 | `EO771`, `GL261_LINE`, `P815` | placenta |
-| 5 | `Wfdc13` | `CTA-M` | `ectopic` | `GL261_TUMOR` | 91.32 | 2.31 | 3,012.95 | `GL261_LINE` | testis  /  epididymis |
-| 6 | `Serpinb9e` | `CTA-P` | `ectopic` | `BMPC_PRAD` | 30.81 | 1.21 | 1,088.84 | — | placenta |
-| 7 | `Pramel13` | `CTA-P` | `ectopic` | `MC38` | 29.86 | 2.78 | 183.89 | — | placenta |
-| 8 | `Plac1` | `CTA-M` | `ectopic` | `LLC` | 27.6 | 2.15 | 486.25 | — | embryo  /  placenta |
+| 1 | *Hmga2* | `CTA-MF` | `ectopic` | `SB28_TUMOR` | 763.71 | 6.93 | 350.18 | `4T1`, `GL261_LINE`, `MOC1` (+1) | embryo |
+| 2 | *Sbp* | `CTA-M` | `lineage_retained` | `BMPC_PRAD` | 729.12 | 3.94 | 320,740.64 | — | prostate  /  coagulating_gland  /  seminal vesicle |
+| 3 | *Pbsn* | `CTA-M` | `lineage_retained` | `BMPC_PRAD` | 312.65 | 2.67 | 60,870.76 | — | prostate  /  coagulating_gland  /  seminal vesicle |
+| 4 | *Tex19.1* | `CTA-M` | `ectopic` | `GL261_TUMOR` | 117.81 | 6 | 98.1 | `EO771`, `GL261_LINE`, `P815` | placenta |
+| 5 | *Wfdc13* | `CTA-M` | `ectopic` | `GL261_TUMOR` | 91.32 | 2.31 | 3,012.95 | `GL261_LINE` | testis  /  epididymis |
+| 6 | *Serpinb9e* | `CTA-P` | `ectopic` | `BMPC_PRAD` | 30.81 | 1.21 | 1,088.84 | — | placenta |
+| 7 | *Pramel13* | `CTA-P` | `ectopic` | `MC38` | 29.86 | 2.78 | 183.89 | — | placenta |
+| 8 | *Plac1* | `CTA-M` | `ectopic` | `LLC` | 27.6 | 2.15 | 486.25 | — | embryo  /  placenta |
 
 ### Historical murine nomination check (`P1A` / `Trap1a`)
 

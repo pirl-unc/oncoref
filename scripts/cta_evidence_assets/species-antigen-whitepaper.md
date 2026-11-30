@@ -22,9 +22,13 @@ Within any mammalian species *S* with SHA-256-verified proteome reference `R_S`,
    - <span class="cat cat-ra">Reproductive Antigen (RA)</span>: clears shared eligibility and reaches **≥ 10 × H₀** in an adult reproductive sample or cell-supported embryonic lineage of species *S*.
    - <span class="cat cat-cta">Cancer–Testis Antigen (CTA)</span>: the intersection **CTA = CA ∩ RA**, annotated with `tumor_activation_mode` (`"ectopic"`, `"ectopic_and_lineage_retained"`, or `"lineage_retained"`).
 
-![Conceptual three-stage antigen screening architecture and three-species proteome attrition](antigen-whitepaper/conceptual-pipeline-architecture.png)
+![Steps from protein sequence to antigen label](antigen-whitepaper/antigen-screening-steps.png)
 
-*Figure 1.* **(A)** Species-invariant three-stage screening and downstream `HostContext` architecture. **(B)** Empirical proteome-wide attrition across human (`$n` PEGs), domestic dog (`$dog_n` PEGs), and laboratory mouse (`$mouse_n` PEGs), all evaluated across **8/8** active evidence pillars.
+*Figure 1.* Within each species, OncoRef groups identical proteins, checks healthy tissues and assesses tumor and reproductive enrichment. Patient organ preferences apply after classification.
+
+![Screening outcomes in humans, dogs and mice](antigen-whitepaper/species-screening-outcomes.png)
+
+*Figure 2.* Each bar represents one species’ protein groups. Bar segments show the share assigned at each step. The counts at right give the three candidate categories.
 
 > [!NOTE]
 > Negative-IHC RNA ceiling multipliers (`2×` Approved, `4×` Supported, `8×` Enhanced) apply **only** where a species has routine-context, cell-type-resolved antibody validation (`human` HPA v23). Pooled mass-spectrometry proteomics (`dog` Pfizer `TMT-iBAQ`) and literature-curated developmental/adult staining (`mouse` MGI `GXD` `TS28`) supply affirmative <span class="cat cat-unsafe">Unsafe</span> / review-hold gates when positive, and never inflate RNA ceilings when absent.
@@ -37,9 +41,17 @@ Harmonizing target discovery across human, dog, and mouse uncovered three cross-
 2. **Separating *in vivo* tumors from pure *in vitro* cancer cell lines diagnoses host `TIL` contamination:** *In vivo* tumors mix malignant cells with host leukocytes, whereas pure *in vitro* cell lines lack host stroma but acquire culture-specific drift. Requiring *in vivo* tumor witnesses for `CA`/`CTA` while evaluating **$dog_cell_lines_n** canine and **$mouse_cell_lines_n** murine pure cancer cell lines separately as an experimental model reference immediately unmasks host `LAK`/`NK` cytolytic granzymes (`Gzmd`, `Gzme`, `Gzmf`, `Gzmg`), which reach `443–2,138 TPM` inside *in vivo* `MC38`/`CT26`/`B16F10` grafts (via infiltrating host NK cells) yet collapse to `0.05–2.26 TPM` in pure cultured tumor cells—confirming their exclusion as activated-NK `Unsafe` host transcripts while simultaneously identifying which genuine CTAs (`Hmga2`, `Tex19.1`, `Wfdc13`, `Pramel13`, canine `HORMAD1`) have ready-to-use syngeneic or canine *in vitro* target lines (`qualifying_cell_lines`).
 3. **Uniform monogenic chemosensory GPCR hold (`0 CA / 0 CTA`):** Singular-receptor choice in `~0.1%` of olfactory sensory neurons and taste/solitary chemosensory cells dilutes `OR*`/`COR*`/`Olfr*`, `TAS1R*`, `TAS2R*`, and `VN1R*`/`Vmn*r*` `~1,000×` in whole-mucosa RNA. Enforcing `home_tissue_unmeasured = True` across all three species prevents `29` human `CA only` GPCRs and `3` human `CTA` ORs (as well as canine `COR*` and murine `Olfr*`/`Vmn*r*` loci) from entering `CA` or `CTA`.
 
-![Ectopic versus homologous lineage activation, in-vivo versus pure cell-line TIL separation, and chemosensory GPCR guard](antigen-whitepaper/ectopic-vs-lineage-and-cell-lines.png)
+![Ectopic and lineage-retained tumor expression by species](antigen-whitepaper/tumor-lineage-activation.png)
 
-*Figure 2.* **(A)** `CTA` and `CA only` breakdown by `tumor_activation_mode` across human, dog, and mouse. **(B)** *In vivo* murine tumor TPM versus pure *in vitro* cell-line TPM separating cancer-intrinsic CTAs from excluded host `TIL` NK granzymes (`Gzmd–g`). **(C)** Monogenic chemosensory GPCR dispositions across human (`$human_gpcr_n`), dog (`$dog_gpcr_n`), and mouse (`$mouse_gpcr_n`), yielding `0 CA / 0 CTA` in all three species.
+*Figure 3.* Tumor expression can occur outside the source organ, in the corresponding lineage, or in both. Counts are protein groups.
+
+![Mouse expression in tumors compared with pure cancer cell lines](antigen-whitepaper/mouse-tumors-and-cell-lines.png)
+
+*Figure 4.* High expression in a graft paired with low expression in cultured cancer cells can reflect infiltrating immune cells. The comparison includes nine pure mouse cancer cell lines.
+
+![Chemosensory receptor classifications in three species](antigen-whitepaper/chemosensory-receptor-calls.png)
+
+*Figure 5.* No chemosensory receptor group receives CA-only or CTA status in any of the three species. Colors show how the remaining groups were classified.
 
 ## Comparative anatomy and sex-restricted subsets
 
@@ -58,9 +70,17 @@ Comparative anatomy directly shapes both enrichment denominators and host protec
 - **Bicornuate female tract & gonadectomy:** Both dogs and mice add `uterine_horn` (normalized automatically under `uterus`), and companion-animal oncology frequently treats spayed (ovariohysterectomized) or castrated hosts where `HostContext(absent=("ovary", "uterus", "uterine_horn", "endometrium"), species="dog")` explicitly records surgically absent organs distinct from accepted tissue injury.
 - **Disposable somatic organs (`D`):** Neither dogs nor mice possess a vermiform `appendix`, and mice also lack palatine `tonsil`, narrowing non-thymic `Disposable` (`D`) from five compartments in human to four in dog and three in mouse.
 
-![Comparative canine and murine in-vivo cohorts, cell lines, and four-way sex restriction across species](antigen-whitepaper/comparative-species-funnel-and-cohorts.png)
+![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
-*Figure 3.* **(A)** Spontaneous companion-dog patient tumor cohorts (**$dog_cohorts_n** cohorts, **$dog_tumor_samples_n** primary patient samples, plus **$dog_cell_lines_n** canine cell lines). **(B)** Murine *in vivo* cohorts (**$mouse_cohorts_n** cohorts, **$mouse_tumor_samples_n** *in vivo* tumors across `H-2b`, `H-2d`, and `H-2q`, plus **$mouse_cell_lines_n** murine cell lines). **(C)** 4-way physiological sex-restriction partition (`CTA-M`, `CTA-P`, `CTA-F`, `CTA-MF`) across human, dog, and mouse.
+*Figure 6.* The released dog catalog includes $dog_tumor_samples_n specimens in $dog_cohorts_n cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
+
+![Tumor specimens in each mouse cohort](antigen-whitepaper/mouse-tumor-cohorts.png)
+
+*Figure 7.* The released mouse catalog includes $mouse_tumor_samples_n tumor specimens in $mouse_cohorts_n cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
+
+![Reproductive organ profiles of CTAs by species](antigen-whitepaper/species-cta-organ-profiles.png)
+
+*Figure 8.* Colors show the share of released CTAs in each organ profile. Male reproductive restriction is the most frequent profile in all three species.
 
 ## Eight-pillar cross-species parameterization matrix
 

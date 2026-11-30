@@ -18,6 +18,8 @@ from matplotlib.patches import Patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts.whitepaper_panels import save_panels  # noqa: E402
+
 from oncoref import (  # noqa: E402
     gtex,
     human,
@@ -238,14 +240,20 @@ def _style_axes(ax: plt.Axes) -> None:
     ax.tick_params(colors=C_INK, labelsize=9)
 
 
-def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict) -> Path:
+def draw_funnel_and_landscape(
+    cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict, *, standalone=False
+) -> Path | tuple[Path, ...]:
     by_lbl = cat.set_index("protein_group_label", drop=False)
     sex_by_eid = sex_df.set_index("entity_id")
 
-    fig, (ax_a, ax_b) = plt.subplots(
-        1, 2, figsize=(14.6, 6.4), gridspec_kw={"width_ratios": [1.05, 1.25]}
-    )
-    fig.patch.set_facecolor("white")
+    if standalone:
+        _, ax_a = plt.subplots(figsize=(8.2, 5))
+        _, ax_b = plt.subplots(figsize=(8.6, 6.2))
+    else:
+        fig, (ax_a, ax_b) = plt.subplots(
+            1, 2, figsize=(14.6, 6.4), gridspec_kw={"width_ratios": [1.05, 1.25]}
+        )
+        fig.patch.set_facecolor("white")
 
     # --- Panel A: Fate of 159 canonical female-lineage candidates across 5 biological programs ---
     buckets = [
@@ -457,6 +465,18 @@ def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict)
     }
     ctas_by_lbl = ctas.set_index("protein_group_label")
     for sym, (dx, dy) in callouts.items():
+        if standalone and sym not in {
+            "LALBA",
+            "DPPA3",
+            "KHDC3L",
+            "ZP4",
+            "PRAME",
+            "CTAG2",
+            "DUX4",
+            "SCGB1D4",
+            "BTN1A1",
+        }:
+            continue
         if sym not in ctas_by_lbl.index:
             continue
         r = ctas_by_lbl.loc[sym]
@@ -465,6 +485,7 @@ def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict)
         c_txt = C_CTAF if r["sex_restriction_code"] == "CTA-F" else C_INK
         ax_b.annotate(
             sym,
+            fontstyle="italic",
             xy=(mx, fy),
             xytext=(dx, dy),
             textcoords="offset points",
@@ -489,7 +510,7 @@ def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict)
     ax_b.text(
         0.048,
         68000,
-        "CTA-F quadrant\n(male-safe, <8 / <16 IHC−)",
+        "CTA-F quadrant\n(passes male organ screen)",
         fontsize=8.0,
         color=C_CTAF,
         fontweight="bold",
@@ -498,7 +519,7 @@ def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict)
     ax_b.text(
         1100,
         0.065,
-        "CTA-M quadrant (female-safe, <8 / <16 IHC−)",
+        "CTA-M quadrant (passes female organ screen)",
         fontsize=8.0,
         color=C_CTAM,
         fontweight="bold",
@@ -537,6 +558,18 @@ def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict)
         fontsize=8.2,
     )
 
+    if standalone:
+        return save_panels(
+            OUT_DIR,
+            [
+                (
+                    ax_a,
+                    "Classification by reproductive lineage",
+                    "reproductive-lineage-classifications",
+                ),
+                (ax_b, "Expression in adult male and female organs", "adult-organ-exposure"),
+            ],
+        )
     fig.tight_layout()
     out_path = OUT_DIR / "sex-restriction-funnel-and-landscape.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -545,7 +578,9 @@ def draw_funnel_and_landscape(cat: pd.DataFrame, sex_df: pd.DataFrame, he: dict)
     return out_path
 
 
-def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
+def draw_lalba_csn2_interrogation(
+    cat: pd.DataFrame, *, standalone=False
+) -> Path | tuple[Path, ...]:
     milk_genes = {
         "LALBA": "ENSG00000167531",
         "CSN2": "ENSG00000135222",
@@ -584,10 +619,15 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     ]
     rest_xy = [c for c in m_xy.columns if c not in sec_xy]
 
-    fig, (ax1, ax2, ax3) = plt.subplots(
-        1, 3, figsize=(16.2, 5.7), gridspec_kw={"width_ratios": [1.18, 1.05, 1.25]}
-    )
-    fig.patch.set_facecolor("white")
+    if standalone:
+        _, ax1 = plt.subplots(figsize=(7.7, 5.8))
+        _, ax2 = plt.subplots(figsize=(7.8, 5.8))
+        _, ax3 = plt.subplots(figsize=(8.4, 5.8))
+    else:
+        fig, (ax1, ax2, ax3) = plt.subplots(
+            1, 3, figsize=(16.2, 5.7), gridspec_kw={"width_ratios": [1.18, 1.05, 1.25]}
+        )
+        fig.patch.set_facecolor("white")
 
     rng = np.random.default_rng(20261125)
     genes_show = ["LALBA", "CSN2", "BTN1A1"]
@@ -646,12 +686,12 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     )
     ax1.grid(True, axis="y", color=C_GRID, linewidth=0.6)
     _style_axes(ax1)
+    gene_legend = [
+        Patch(facecolor=gene_colors[gene], label=rf"$\it{{{gene}}}$ ({group})")
+        for gene, group in zip(genes_show, ("CTA-F", "CTA-F", "CTA-P"))
+    ]
     ax1.legend(
-        handles=[
-            Patch(facecolor=gene_colors["LALBA"], label="LALBA (CTA-F)"),
-            Patch(facecolor=gene_colors["CSN2"], label="CSN2 (CTA-F)"),
-            Patch(facecolor=gene_colors["BTN1A1"], label="BTN1A1 (CTA-P)"),
-        ],
+        handles=gene_legend,
         loc="upper right",
         frameon=True,
         facecolor="white",
@@ -722,7 +762,7 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
         )
 
     ax2.annotate(
-        "LALBA → CTA-F (male-safe):\nTestis P50=2.6, P95=4.9, P99=7.8 TPM (<8)\n& Enhanced IHC: Not detected (<16)",
+        "LALBA passes the male organ screen\nTestis P50=2.6, P95=4.9, P99=7.8 TPM (<8)\n& Enhanced IHC: Not detected (<16)",
         xy=(xb[0] + offsets[0], 7.76),
         xytext=(0.06, 25.5),
         fontsize=7.3,
@@ -757,6 +797,14 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
         color=C_INK,
         pad=10,
     )
+    if standalone:
+        ax2.legend(
+            handles=gene_legend,
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.12),
+            ncol=3,
+            frameon=False,
+        )
     ax2.grid(True, axis="y", color=C_GRID, linewidth=0.6)
     _style_axes(ax2)
 
@@ -779,7 +827,6 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
         ("SLC34A2", "Unsafe", C_UNSAFE, "Lung AT2 2,200 nTPM"),
         ("PAX8", "Unsafe", C_UNSAFE, "Kidney 350 TPM"),
     ]
-    cat_by_lbl = cat.set_index("protein_group_label")
     cohort_cols = [
         c
         for c in (
@@ -794,18 +841,9 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     ]
 
     yc = np.arange(len(panel_c_genes))[::-1]
-    peaks_gyn = []
-    for sym, _status, _col, _note in panel_c_genes:
-        v = 0.0
-        if sym in peaks_df.index and cohort_cols:
-            vals = pd.to_numeric(peaks_df.loc[sym, cohort_cols], errors="coerce")
-            if vals.notna().any():
-                v = float(vals.max())
-        if v <= 0.0 and sym in cat_by_lbl.index:
-            tm = cat_by_lbl.loc[sym, "tumor_max_tpm"]
-            if pd.notna(tm):
-                v = float(tm)
-        peaks_gyn.append(max(v, 0.5))
+    # Keep missing site-specific data visible, including targets whose tumor screen was skipped.
+    selected_symbols = [row[0] for row in panel_c_genes]
+    peaks_gyn = peaks_df.reindex(selected_symbols)[cohort_cols].max(axis=1)
 
     ax3.barh(
         yc,
@@ -818,9 +856,9 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     ax3.axhline(yc[8] - 0.5, color="#616e7c", linestyle=":", linewidth=1.0)
     for yp, val, (_sym, status, col, note) in zip(yc, peaks_gyn, panel_c_genes):
         ax3.text(
-            val * 1.18,
+            val * 1.18 if pd.notna(val) and val > 1 else 1.2,
             yp,
-            f"{status}: {note}",
+            (f"{status}: {note}" if pd.notna(val) else f"No cohort value · {status}"),
             va="center",
             ha="left",
             fontsize=7.4,
@@ -833,7 +871,7 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     ax3.set_xticklabels(["10", "100", "1k", "10k", "100k"])
     ax3.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     ax3.set_yticks(yc)
-    ax3.set_yticklabels([g[0] for g in panel_c_genes], fontsize=8.3, fontweight="bold")
+    ax3.set_yticklabels([g[0] for g in panel_c_genes], fontsize=8.3, fontstyle="italic")
     ax3.set_xlabel("Peak TPM across BRCA, TNBC, OV, UCEC, UCS & CESC", fontsize=9.0, color=C_INK)
     ax3.set_title(
         "C. Peak female-cancer TPM vs. safety & sex call",
@@ -847,6 +885,23 @@ def draw_lalba_csn2_interrogation(cat: pd.DataFrame) -> Path:
     _style_axes(ax3)
     ax3.spines["bottom"].set_bounds(1.0, 200000)
 
+    if standalone:
+        return save_panels(
+            OUT_DIR,
+            [
+                (ax1, "Milk-gene expression in breast tissue", "milk-genes-breast-tissue"),
+                (
+                    ax2,
+                    "Milk-gene expression in male reproductive tissues",
+                    "milk-genes-male-reproductive-tissues",
+                ),
+                (
+                    ax3,
+                    "Peak RNA in breast and gynecologic cancers",
+                    "breast-gynecologic-tumor-peaks",
+                ),
+            ],
+        )
     fig.tight_layout()
     out_path = OUT_DIR / "lalba-csn2-mammary-testis-interrogation.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1290,6 +1345,14 @@ if __name__ == "__main__":
         "--standalone", action="store_true", help="Render the separate whitepaper figures"
     )
     if parser.parse_args().standalone:
+        cat = target_selection.results()
+        draw_funnel_and_landscape(
+            cat,
+            human.sex_restricted_antigens(),
+            species_target_selection.packaged_species_host_exposure("human"),
+            standalone=True,
+        )
+        draw_lalba_csn2_interrogation(cat, standalone=True)
         draw_clinical_tcr_gold_standard(standalone=True)
     else:
         main()

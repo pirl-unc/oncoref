@@ -1,0 +1,38 @@
+geo_accession,title,source_name_ch1,classification,status,source_id
+GSM3070874,CL-1 rep1,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CL1-1
+GSM3070875,CL-1 rep2,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CL1-2
+GSM3070876,CLBL-1M rep1,Cell line derived from canine B-cell lymphoma CLBL1 xenograft tumour,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1-P17
+GSM3070877,CLBL-1M rep2,Cell line derived from canine B-cell lymphoma CLBL1 xenograft tumour,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1-P5
+GSM3070878,CLBL-1M rep3,Cell line derived from canine B-cell lymphoma CLBL1 xenograft tumour,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1-P76
+GSM3070879,CLBL-1M rep4,Cell line derived from canine B-cell lymphoma CLBL1 xenograft tumour,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1-P77
+GSM3070880,CLBL-1M rep5,Cell line derived from canine B-cell lymphoma CLBL1 xenograft tumour,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1-P78
+GSM3070881,CLBL-1 rep1,Cell line derived from canine Defuse Large B-cell lymphoma,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1M-P15
+GSM3070882,CLBL-1 rep2,Cell line derived from canine Defuse Large B-cell lymphoma,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1M-P22
+GSM3070883,CLBL-1 rep3,Cell line derived from canine Defuse Large B-cell lymphoma,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1M-P74
+GSM3070884,CLBL-1 rep4,Cell line derived from canine Defuse Large B-cell lymphoma,Classified by flow cytometry as B cell lymphoma derived,cell line or control,CLBL1M-P75
+GSM3070885,CLBL-1 rep5,Cell line derived from canine Defuse Large B-cell lymphoma,Classified by flow cytometry as B cell lymphoma,cell line or control,CLBL1M-P76
+GSM3070886,GL-1 rep1,Cell line derived from canine B-cell lymphoma,Classified by flow cytometry as B cell lymphoma,cell line or control,GL1
+GSM3070887,B-cell lymphoma rep1,Primary B-cell lymphoma sample,Unclassifiable by flow cytometry as B or T cell lymphoma,unresolved specimen or immunophenotype,H-1
+GSM3070888,B-cell lymphoma rep2,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-10
+GSM3070889,intestinal lymphoma rep1,Primary lymphoma sample unclassifiable by flow cytometry,Unclassifiable by flow cytometry as B or T cell lymphoma,unresolved specimen or immunophenotype,H-11
+GSM3070890,B-cell lymphoma rep3,Primary B-cell lymphoma sample,Unclassifiable by flow cytometry as B or T cell lymphoma,unresolved specimen or immunophenotype,H-12
+GSM3070891,intestinal lymphoma rep2,Primary lymphoma sample unclassifiable by flow cytometry,Classified by flow cytometry as B cell lymphoma,unresolved specimen or immunophenotype,H-17
+GSM3070892,intestinal lymphoma rep3,Primary lymphoma sample unclassifiable by flow cytometry,Classified by flow cytometry as B cell lymphoma,unresolved specimen or immunophenotype,H-18
+GSM3070893,B-cell lymphoma rep4,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-1a
+GSM3070894,B-cell lymphoma rep5,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-2
+GSM3070895,B-cell lymphoma rep6,Primary B-cell lymphoma sample,non-neoplastic reference tissue,unresolved specimen or immunophenotype,H-28
+GSM3070896,B-cell lymphoma rep7,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-3
+GSM3070897,control rep1,Canine non-neoplastic lymph node,Classified by flow cytometry as T cell lymphoma,cell line or control,H-3ctl
+GSM3070898,B-cell lymphoma rep8,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-4a
+GSM3070899,T-cell rep1,Primary T-cell lymphoma sample,non-neoplastic reference tissue,unresolved specimen or immunophenotype,H-5
+GSM3070900,B-cell lymphoma rep9,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-5a
+GSM3070901,control rep2,Canine non-neoplastic lymph node,Classified by flow cytometry as B cell lymphoma,cell line or control,H-5ctl
+GSM3070902,B-cell lymphoma rep10,Primary B-cell lymphoma sample,non-neoplastic reference tissue,unresolved specimen or immunophenotype,H-6
+GSM3070903,B-cell lymphoma rep11,Primary B-cell lymphoma sample,Classified by flow cytometry as B cell lymphoma,staged,H-7
+GSM3070904,control rep3,Canine non-neoplastic lymph node,Classified by flow cytometry as T cell lymphoma derived,cell line or control,H-7ctl
+GSM3070905,B-cell lymphoma rep12,Primary B-cell lymphoma sample,Classified by flow cytometry as T cell lymphoma derived,unresolved specimen or immunophenotype,H-9
+GSM3070906,control rep4,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as T cell lymphoma derived,cell line or control,Lymphknoten-36193
+GSM3070907,OSW rep1,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as T cell lymphoma derived,cell line or control,OSW1
+GSM3070908,OSW rep2,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as T cell lymphoma derived,cell line or control,OSW2
+GSM3070909,OSW rep3,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as T cell lymphoma derived,cell line or control,OSW3
+GSM3070910,OSW rep4,Cell line derived from canine T-cell lymphoma,Classified by flow cytometry as T cell lymphoma derived,cell line or control,OSW4

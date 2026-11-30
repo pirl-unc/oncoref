@@ -58,8 +58,8 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         expected = measured.sort_values(
             ["tumor_max_tpm", "protein_group_label", "entity_id"], ascending=[False, True, True]
         ).head(10)
-        assert [row[1] for row in rows] == expected.protein_group_label.tolist()
-    assert "| MAGEA3 | 8 | Unsafe | NR | NR | NR |" in paper
+        assert [row[1].strip("*") for row in rows] == expected.protein_group_label.tolist()
+    assert "| *MAGEA3* | 8 | Unsafe | NR | NR | NR |" in paper
     assert "human antigen" not in paper.lower()
     for figure in [
         "summary/classification-overview.png",
@@ -78,7 +78,8 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         path = f"audits/target-selection-20261110/rebuild/{figure}"
         assert f"]({path})" in paper and (DOCS / path).is_file()
     for wp_asset in [
-        "antigen-whitepaper/conceptual-pipeline-architecture.png",
+        "antigen-whitepaper/antigen-screening-steps.png",
+        "antigen-whitepaper/species-screening-outcomes.png",
         "antigen-whitepaper/literature-cta-overlap.png",
         "antigen-whitepaper/literature-cta-overlap.csv",
         "antigen-whitepaper/tumor-sample-support.png",
@@ -87,12 +88,17 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         "antigen-whitepaper/tumor-lineage-activation.png",
         "antigen-whitepaper/mouse-tumors-and-cell-lines.png",
         "antigen-whitepaper/chemosensory-receptor-calls.png",
-        "antigen-whitepaper/comparative-species-funnel-and-cohorts.png",
+        "antigen-whitepaper/dog-tumor-cohorts.png",
+        "antigen-whitepaper/mouse-tumor-cohorts.png",
+        "antigen-whitepaper/species-cta-organ-profiles.png",
         "antigen-whitepaper/clinical-response-vs-normal-expression.png",
         "antigen-whitepaper/clinical-assay-attribution.png",
         "antigen-whitepaper/clinical-tcr-gold-standard.csv",
-        "antigen-whitepaper/sex-restriction-funnel-and-landscape.png",
-        "antigen-whitepaper/lalba-csn2-mammary-testis-interrogation.png",
+        "antigen-whitepaper/reproductive-lineage-classifications.png",
+        "antigen-whitepaper/adult-organ-exposure.png",
+        "antigen-whitepaper/milk-genes-breast-tissue.png",
+        "antigen-whitepaper/milk-genes-male-reproductive-tissues.png",
+        "antigen-whitepaper/breast-gynecologic-tumor-peaks.png",
         "antigen-whitepaper/female-lineage-audit.csv",
         "antigen-whitepaper/sex-restricted-antigens.csv",
     ]:
@@ -196,3 +202,24 @@ def test_species_whitepaper_and_exported_ledgers_reconcile_with_policies():
         "dog_classification",
         "mouse_classification",
     } <= set(orth.columns)
+
+
+def test_standalone_figures_and_linked_gene_records():
+    import json
+    import re
+
+    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    main, appendix = paper.split("## Appendices", 1)
+    figures = re.findall(r"^\*Figure (\d+)\.\*", main, re.M)
+    assert list(map(int, figures)) == list(range(1, 29))
+    assert re.findall(r"^\*Appendix figure E(\d+)\.\*", appendix, re.M) == ["1", "2", "3"]
+    assert "decision-features.png" not in paper
+    assert "](#prostate-adenocarcinoma-prad)" in paper
+    page = (DOCS / "antigen-explorer.html").read_text()
+    payload = re.search(r'<script[^>]*id="explorerData"[^>]*>(.*?)</script>', page, re.S)
+    records = json.loads(payload[1])["human"]["rows"]
+    symbols = [row["gene"].split(" (")[0] for row in records]
+    assert all(row["cohort"] != "nan" and row["cl_models"] != "nan" for row in records)
+    linked = set(re.findall(r"antigen-explorer\.html\?gene=([\w-]+)", paper))
+    assert {"TTN", "INS", "ERBB2", "SEMG2", "CTAG2", "TRIM49"} <= linked
+    assert all(symbols.count(symbol) == 1 for symbol in linked)
