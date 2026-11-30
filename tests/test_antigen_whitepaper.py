@@ -112,6 +112,33 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
     assert all(not row.endswith("| — |") for row in excluded_rows)
 
 
+def test_graphical_abstract_and_ctag2_appendix_reconcile_with_release():
+    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    main, appendices = paper.split("\n## Appendices\n")
+    assert "](antigen-whitepaper/graphical-abstract.png)" in main
+    assert (ASSETS / "graphical-abstract.png").is_file()
+    assert "### Which inputs change the call?" in appendices
+    assert "#### Case study: why both" in appendices
+    assert "### Which inputs change the call?" not in main
+    released = target_selection.results("CTAG2").iloc[0]
+    replay = pd.read_csv(ASSETS / "ctag2-decision-replay.csv")
+    assert set(replay.entity_id) == {released.entity_id}
+    assert set(replay.policy_id) == {target_selection.POLICY_ID}
+    assert replay.set_index(
+        ["ctag2_lete_cel_entry", "ctag2_xq28_attribution"]
+    ).classification.to_dict() == {
+        (True, True): released.classification,
+        (False, True): "Other:Review",
+        (True, False): "Other:Review",
+        (False, False): "Other:Review",
+    }
+    assert len(replay) == 4 and replay.other_groups_changed.eq(0).all()
+    assert (
+        f"**{int(released.independent_patients_at_tenfold)} known independent patients**"
+        in appendices
+    )
+
+
 def test_species_whitepaper_and_exported_ledgers_reconcile_with_policies():
     from oncoref import canine, mouse, species_policies
 

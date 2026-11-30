@@ -160,7 +160,19 @@ def ctag2_evidence(data):
     findings = pd.read_csv(path / "findings.csv")
     findings = findings[findings.entity_id.eq(row.entity_id)]
     risk = catalog.read_table("rare-cell-evidence").set_index("entity_id")
+    replay = pd.read_csv(DOCS / ASSETS / "ctag2-decision-replay.csv")
+    if not (replay.policy_id.eq(target_selection.POLICY_ID) & replay.entity_id.eq(row.entity_id)).all():
+        raise ValueError("CTAG2 replay and catalog refer to different policies or entities")
     return {
+        "ctag2_replay": table(
+            ["CTAG2 lete-cel entry", "Xq28 attribution", "CTAG2 classification", "Other groups changed"],
+            [
+                ["Included" if r.ctag2_lete_cel_entry else "Withheld",
+                 "Included" if r.ctag2_xq28_attribution else "Withheld",
+                 r.classification, r.other_groups_changed]
+                for r in replay.itertuples()
+            ],
+        ),
         "ctag2_cells": table(
             [
                 "Organ",
@@ -190,6 +202,9 @@ def ctag2_evidence(data):
         "ctag2_repro": number(row.reproductive_supported_tpm),
         "ctag2_fold": number(row.reproductive_fold),
         "ctag2_tumor": number(row.tumor_max_tpm),
+        "ctag2_tumor_fold": number(row.tumor_fold),
+        "ctag2_samples": int(row.samples_at_tenfold),
+        "ctag2_types": int(row.cancer_types_at_tenfold),
         "ctag2_patients": int(row.independent_patients_at_tenfold),
     }
 
@@ -2015,6 +2030,13 @@ def build():
         }
     )
     values.update(ctag2_evidence(data))
+    trim49 = data.loc[data.protein_group_label.eq("TRIM49")].iloc[0]
+    values.update(
+        trim49_current=trim49.category,
+        trim49_proposed=trim49.pending_review_category,
+        trim49_date=trim49.pending_review_date,
+        trim49_entity=trim49.entity_id,
+    )
     sex_interrog_vars, female_audit_df = build_sex_restriction_interrogation(data, sex_table)
     values.update(sex_interrog_vars)
     outputs[f"{ASSETS}/female-lineage-audit.csv"] = female_audit_df.to_csv(
