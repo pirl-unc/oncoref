@@ -125,6 +125,7 @@ def test_annotation_self_join_rejects_unrelated_crosswalk(dataset):
 def test_annotation_join_preserves_matrix_ids_and_native_labels(dataset):
     features = dataset.features
     features["feature_id"] = ["native-a", "native-b"]
+    features["count"] = [37, 12]
     source = ExpressionDataset(dataset.values, features, dataset.samples, dataset.contract)
     target = ExpressionDataset(
         dataset.values.iloc[:1], features.iloc[:1], dataset.samples, dataset.contract
@@ -133,6 +134,10 @@ def test_annotation_join_preserves_matrix_ids_and_native_labels(dataset):
     assert list(joined.index) == ["g1", "g2"]
     assert joined.at["g1", "target_feature_id"] == "g1"
     assert joined.at["g1", "native_target_feature_id"] == "native-a"
+    assert joined["target_count"].tolist() == [1, 0]
+    assert joined["source_count"].tolist() == [37, 12]
+    assert joined.at["g1", "native_target_count"] == 37
+    assert pd.isna(joined.at["g2", "native_target_count"])
     assert joined["native_source_feature_id"].tolist() == ["native-a", "native-b"]
     assert pd.isna(joined.at["g2", "target_feature_id"])
     assert pd.isna(joined.at["g2", "native_target_feature_id"])

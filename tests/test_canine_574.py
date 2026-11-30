@@ -129,6 +129,7 @@ def test_join_annotations_retains_ambiguous_loci_and_blocks_abundance_combinatio
         {"source_feature_id": left_ids, "biotype": ["protein_coding", "protein_coding", "unknown"]},
         index=left_ids,
     )
+    left_feats["aliases"] = [[], ["original"], []]
     left_ds = ExpressionDataset(left_vals, left_feats, sample_meta, left_contract)
 
     # Include unique_target and the first paralog in right_ds; leave the second paralog absent
@@ -167,6 +168,8 @@ def test_join_annotations_retains_ambiguous_loci_and_blocks_abundance_combinatio
     assert bool(ambig_rows.iloc[0]["in_target_dataset"]) is True
     assert bool(ambig_rows.iloc[1]["in_target_dataset"]) is False
     assert pd.isna(ambig_rows.iloc[1]["target_symbol"])
+    ambig_rows.iloc[0]["source_aliases"].append("first match only")
+    assert ambig_rows.iloc[1]["source_aliases"] == ["original"]
 
     unmapped_rows = joined[joined.source_feature_id == "999999999"]
     assert len(unmapped_rows) == 1
