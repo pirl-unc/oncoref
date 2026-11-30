@@ -638,7 +638,9 @@ class ExpressionDataset:
         levels via ``validate_expression_join(..., combine_values=False)``. Preserves every
         source feature (marking unmapped IDs ``unmapped``), retains all 1:N / M:N paralog
         alternatives without collapsing identical sequences, and never copies, sums, or
-        reallocates abundance measurements.
+        reallocates abundance measurements. The source_feature_id and target_feature_id
+        columns hold matrix keys. Native feature_id annotations are exposed separately
+        as native_source_feature_id and native_target_feature_id.
         """
         if not isinstance(other, ExpressionDataset):
             raise TypeError("other must be an ExpressionDataset")
@@ -646,11 +648,23 @@ class ExpressionDataset:
             self.contract, other.contract, crosswalk=crosswalk, combine_values=False
         )
         other_present = set(other._values.index)
-        src_cols = [c for c in self._features.columns if c != "source_feature_id"]
-        dst_cols = [c for c in other._features.columns if c != "source_feature_id"]
+
+        def annotation_columns(features, side):
+            return {
+                col: f"native_{side}_feature_id" if col == "feature_id" else f"{side}_{col}"
+                for col in features.columns
+                if col != "source_feature_id"
+            }
+
+        src_cols = annotation_columns(self._features, "source")
+        dst_cols = annotation_columns(other._features, "target")
+        missing_target = dict.fromkeys(dst_cols.values())
         rows: list[dict[str, object]] = []
         for src_id in self._values.index:
-            src_meta = {f"source_{c}": self._features.at[src_id, c] for c in src_cols}
+            src_meta = {
+                name: copy.deepcopy(self._features.at[src_id, col])
+                for col, name in src_cols.items()
+            }
             targets = (
                 crosswalk.targets(src_id)
                 if crosswalk is not None
@@ -665,7 +679,7 @@ class ExpressionDataset:
                         "target_count": 0,
                         "in_target_dataset": False,
                         **src_meta,
-                        **{f"target_{c}": None for c in dst_cols},
+                        **missing_target,
                     }
                 )
                 continue
@@ -673,9 +687,12 @@ class ExpressionDataset:
             for dst_id in targets:
                 in_other = dst_id in other_present
                 dst_meta = (
-                    {f"target_{c}": other._features.at[dst_id, c] for c in dst_cols}
+                    {
+                        name: copy.deepcopy(other._features.at[dst_id, col])
+                        for col, name in dst_cols.items()
+                    }
                     if in_other
-                    else {f"target_{c}": None for c in dst_cols}
+                    else missing_target
                 )
                 rows.append(
                     {

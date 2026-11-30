@@ -116,6 +116,40 @@ def test_nested_metadata_is_defensive(dataset):
     assert other.samples.iloc[0]["run_ids"] == ["r1", "bad"]
 
 
+def test_annotation_self_join_rejects_unrelated_crosswalk(dataset):
+    unrelated = oncoref.dog.references.crosswalk("refseq106", "ensembl98")
+    with pytest.raises(ValueError, match="directed"):
+        dataset.join_annotations(dataset, crosswalk=unrelated)
+
+
+def test_annotation_join_preserves_matrix_ids_and_native_labels(dataset):
+    features = dataset.features
+    features["feature_id"] = ["native-a", "native-b"]
+    source = ExpressionDataset(dataset.values, features, dataset.samples, dataset.contract)
+    target = ExpressionDataset(
+        dataset.values.iloc[:1], features.iloc[:1], dataset.samples, dataset.contract
+    )
+    joined = source.join_annotations(target, crosswalk=None).set_index("source_feature_id")
+    assert list(joined.index) == ["g1", "g2"]
+    assert joined.at["g1", "target_feature_id"] == "g1"
+    assert joined.at["g1", "native_target_feature_id"] == "native-a"
+    assert joined["native_source_feature_id"].tolist() == ["native-a", "native-b"]
+    assert pd.isna(joined.at["g2", "target_feature_id"])
+    assert pd.isna(joined.at["g2", "native_target_feature_id"])
+
+
+def test_nested_join_annotations_are_independent_of_each_dataset(dataset):
+    features = dataset.features
+    features["aliases"] = [{"names": ["A"]}, {"names": ["B"]}]
+    source = ExpressionDataset(dataset.values, features, dataset.samples, dataset.contract)
+    target = ExpressionDataset(dataset.values, features, dataset.samples, dataset.contract)
+    joined = source.join_annotations(target, crosswalk=None)
+    for side in ("source", "target"):
+        joined.at[0, f"{side}_aliases"]["names"].append("new alias")
+    assert source.features.at["g1", "aliases"] == {"names": ["A"]}
+    assert target.features.at["g1", "aliases"] == {"names": ["A"]}
+
+
 def test_tissue_summary_keeps_developmental_stages_separate(dataset):
     samples = dataset.samples
     samples["stage"] = ["embryonic", "adult", "adult"]
