@@ -1,0 +1,5 @@
+# OncoRef 1.58.2
+
+- `pooled_ici_response()` now applies the study verification and primary-study filters within the resolved population before choosing a regimen. This restores results for BLCA progression-free survival, LIHC overall survival, and CRC_MSI progression-free survival rate when the caller omits the regimen. [#813](https://github.com/pirl-unc/oncoref/pull/813)
+- `ExpressionDataset.join_annotations()` validates a supplied crosswalk even when the inputs share a reference. The result preserves matrix keys and match counts in `source_feature_id`, `target_feature_id`, and `target_count`. Colliding native annotations are available as `native_source_feature_id`, `native_target_feature_id`, and `native_target_count`. Nested annotations can be edited independently in each result row. [#814](https://github.com/pirl-unc/oncoref/pull/814)
+- `ExpressionDataset.save()` writes missing numeric feature annotations as JSON null in v2 artifacts. Loading the artifact restores the measured values, missing values, and native record provenance. [#815](https://github.com/pirl-unc/oncoref/pull/815)
