@@ -1,39 +1,40 @@
 # Cancer-selective and cancer–testis antigens in OncoRef
 
-*[Interactive antigen explorer](antigen-explorer.html) · [Antigen preprint (full paper & PDF)](preprint/index.md) · [Multi-species whitepaper](species-antigen-whitepaper.md) · [Tissue injury hierarchy](tissue-hierarchy.md) · [Data & downloads](antigen-data.md)*
+## Abstract
 
-<p class="section-nav"><strong>Jump to:</strong> <a href="#goals-and-high-level-conceptual-architecture">Goals &amp; architecture</a> · <a href="#categories">Categories</a> · <a href="#why-bulk-rna-alone-is-insufficient">Multi-assay safety</a> · <a href="#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials">Retrospective clinical concordance</a> · <a href="#decision-tree-attrition-and-the-10-enrichment-rule">Decision tree, 10× &amp; purity</a> · <a href="#published-cta-oncofetal-and-placental-lists">Published lists</a> · <a href="#peak-tumor-expression-and-edge-cases">Top tumor targets</a> · <a href="#tissue-injury-tiers-patient-profiles-and-sex-restricted-ctas">Sex-restricted CTAs</a> · <a href="#comparative-multi-species-framework-human-dog-and-mouse">Multi-species</a> · <a href="#methods-protein-grouping-sources-and-thresholds">Methods</a> · <a href="#reproducing-the-catalog-and-downloads">Reproducibility &amp; downloads</a> · <a href="#appendices">Case studies</a></p>
+Published studies disagree on which proteins qualify as cancer–testis antigens (CTAs). Some require expression confined to testis and tumors. Others allow expression in ovary or placenta. [Hofmann et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2603434/) · [Comparison of three published lists](#three-published-cta-gene-lists).
 
-<a id="graphical-abstract"></a>
-
-## How OncoRef assigns antigen labels in humans, dogs, and mice
-
-Which proteins are normally concentrated in reproduction and also appear in cancer? Published studies disagree on what counts as a cancer–testis antigen. Some require expression confined to testis and tumors. Others allow expression in ovary or placenta, or require only that testis expression predominate. [Hofmann et al., genome-wide survey of CTA definitions](https://pmc.ncbi.nlm.nih.gov/articles/PMC2603434/).
-
-OncoRef first screens out proteins with high or otherwise concerning expression in healthy adult organs or immune cells. For each protein that passes, it asks two questions against the same non-reproductive adult reference.
-
-- **Cancer antigen (CA).** Is expression high in at least one tumor relative to that reference?
-- **Reproductive antigen (RA).** Is expression enriched in a reproductive tissue, such as testis or placenta, or in a supported embryonic lineage?
-
-A protein that qualifies on both grounds is a cancer–testis antigen in OncoRef.
+OncoRef first screens for expression in healthy adult organs and immune cells. Among proteins that pass, a **cancer antigen (CA)** shows enrichment in at least one tumor and a **reproductive antigen (RA)** shows enrichment in a reproductive tissue or developing embryo. Each comparison uses the protein’s own non-reproductive adult reference. A protein that qualifies in both is a CTA, regardless of prior literature nominations.
 
 > **CTA = CA ∩ RA**
 
-A protein can qualify whether or not it appeared on a published list. OncoRef brings together tumor and healthy-tissue RNA, reproductive and embryo atlases, immune-cell measurements, and protein staining to answer the two questions. [Three published gene lists](#three-published-cta-gene-lists) · [OncoRef overlap with the broader literature](#human-cta-literature-overlap).
+Using each species’ own expression data, OncoRef classifies **$n** human, **$dog_n** dog and **$mouse_n** mouse protein groups. In humans, **$ca_only** qualify only in cancer, **$ra_only** only in reproduction and **$cta** in both. The healthy-tissue screen flags **$unsafe_n** as Unsafe. The remaining **$other_n** are Other.
+
+In a retrospective comparison, OncoRef flagged the primary targets in **$tcr_toxic_caught_n of $tcr_toxic_n** severe-toxicity regimens and retained **$tcr_safe_cta_kept_n of $tcr_safe_cta_n** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
+
+<a id="how-oncoref-assigns-antigen-labels-in-humans-dogs-and-mice"></a>
+
+## Graphical abstract
 
 [![Normal and tumor RNA and protein staining, the human Unsafe screen, twelve human examples plotted against the enrichment cutoffs, and released counts by species.](antigen-whitepaper/graphical-abstract.png)](antigen-whitepaper/graphical-abstract.png)
 
-**RNA.** GTEx and the Human Protein Atlas (HPA) measure expression in healthy tissue. Tumor RNA comes from studies including TCGA, TARGET and Beat AML. Specimens include surgical resections, biopsies, blood and marrow. Bulk RNA includes tumor, immune and stromal cells. Gonad, placenta and embryo measurements supply the reproductive comparison.
+### Human evidence in the figure
 
-**Protein.** HPA immunohistochemistry (IHC) shows which healthy cells express a protein and how often tumor specimens stain positive. The photograph illustrates HER2 staining in a breast tumor. Brown outlines mark stained cell membranes. Image cropped from M. Urezkova’s [original micrograph](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [HPA staining and patient denominators](hpa-cancer-reference.md).
+| Evidence | What it tells us | Sources |
+|---|---|---|
+| Healthy tissue and immune-cell RNA | How much RNA is usual for this protein across adult organs and immune populations? | [GTEx v11][gtex], [Human Protein Atlas (HPA) v23][hpa], [DICE][dice], [Monaco et al.][monaco] |
+| Normal cell and tissue panels | Which cell types express the protein at levels that bulk tissue can obscure? | [HPA single-cell clusters][hpa], [CELLxGENE Census][census], [Siletti brain atlas][siletti], [Collin cornea atlas][collin], [specialized adult tissue panels][home] |
+| Tumor RNA | Does a tumor exceed the healthy reference? Specimens include resections, biopsies, blood and marrow. | [TCGA][tcga] and other tumors in [Treehouse][treehouse], [TARGET][target], [Beat AML][beat], [OpenPBTA][pbta], [CoMMpass][mmrf], [CGCI Burkitt lymphoma][cgci], [CLLmap][cll]. [All $total_cohorts cohorts and their sources](#human-tumor-rna-sources) |
+| Reproductive and embryo RNA | How much RNA is present in gonads, placenta and embryonic lineages? | [GTEx][gtex], [HPA][hpa], [ovarian follicles][follicles], [Petropoulos][petropoulos] and [Tyser][tyser] embryo atlases. [Molè et al.][mole] provide additional developmental context. |
+| Protein staining | Which healthy cells stain? Among tumor patients assessed, how many stain positive? | [HPA normal tissue and pathology assays][hpa]. [Scoring and patient counts](hpa-cancer-reference.md) |
 
-**Unsafe.** Bulk RNA flagged **$bulk_unsafe_n** human protein groups. Other evidence flagged **$non_bulk_added_n** more. The figure shows the starting bulk RNA cutoffs. The policy adjusts them when reliable negative staining is available for the same tissue. Examples include titin, insulin and HER2. [*TTN*](antigen-explorer.html?gene=TTN) · [*INS*](antigen-explorer.html?gene=INS) · [*ERBB2*](antigen-explorer.html?gene=ERBB2).
+In the breast tumor photograph, brown outlines mark cell membranes stained for HER2. The stain illustrates how to read an IHC image. [Micrograph by M. Urezkova](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Abstract
+Bulk RNA flagged **$bulk_unsafe_n** human protein groups as Unsafe. Other evidence flagged **$non_bulk_added_n** more. The figure includes [*TTN*](antigen-explorer.html?gene=TTN), [*INS*](antigen-explorer.html?gene=INS) and [*ERBB2*](antigen-explorer.html?gene=ERBB2) as examples. Reliable negative staining can raise the RNA cutoff for the same tissue. [Human screening thresholds](#evidence-sources-and-native-tpm-coverage) · [Dog and mouse sources](species-antigen-whitepaper.md) · [Versioned source files](#versioned-source-files).
 
-OncoRef classifies **$n** human, **$dog_n** dog and **$mouse_n** mouse protein groups using each species’ own expression data. It asks where healthy cells express a protein, then compares its abundance in tumors and reproductive tissues with its healthy adult reference. In humans, **$ca_only** groups qualify only in cancer, **$ra_only** only in reproductive tissues or developing embryos, and **$cta** in both. The remaining groups are **Unsafe** ($unsafe_n) or **Other** ($other_n).
+*[Interactive antigen explorer](antigen-explorer.html) · [Antigen preprint (full paper & PDF)](preprint/index.md) · [Multi-species whitepaper](species-antigen-whitepaper.md) · [Tissue injury hierarchy](tissue-hierarchy.md) · [Data & downloads](antigen-data.md)*
 
-In a retrospective comparison, OncoRef flagged the primary targets in **$tcr_toxic_caught_n of $tcr_toxic_n** severe-toxicity regimens and retained **$tcr_safe_cta_kept_n of $tcr_safe_cta_n** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
+<p class="section-nav"><strong>Jump to:</strong> <a href="#goals-and-high-level-conceptual-architecture">Goals &amp; architecture</a> · <a href="#categories">Categories</a> · <a href="#why-bulk-rna-alone-is-insufficient">Multi-assay safety</a> · <a href="#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials">Retrospective clinical concordance</a> · <a href="#decision-tree-attrition-and-the-10-enrichment-rule">Decision tree, 10× &amp; purity</a> · <a href="#published-cta-oncofetal-and-placental-lists">Published lists</a> · <a href="#peak-tumor-expression-and-edge-cases">Top tumor targets</a> · <a href="#tissue-injury-tiers-patient-profiles-and-sex-restricted-ctas">Sex-restricted CTAs</a> · <a href="#comparative-multi-species-framework-human-dog-and-mouse">Multi-species</a> · <a href="#methods-protein-grouping-sources-and-thresholds">Methods</a> · <a href="#reproducing-the-catalog-and-downloads">Reproducibility &amp; downloads</a> · <a href="#appendices">Case studies</a></p>
 
 ## Goals and high-level conceptual architecture
 
@@ -289,14 +290,7 @@ Paralogous loci encoding identical proteins (`SPANXA1/2`, `XAGE1A/B`, `VCY/1B`) 
 
 ### Evidence sources and native-TPM coverage
 
-OncoRef pins **$files** SHA-256-verified files across **$tissue_rows** source/context rows and **$total_cohorts** QC-passing *in vivo* tumor cohorts (**$baseline_cohorts** baseline cohorts, `$cohorts` in the initial `2026-11-10` audit table, plus `3` upgraded linear-TPM cohorts THYMCA, BCC, cSCC). Incompatible assay units are never pooled; every dataset stays in its native scale and enters only the layer it supports:
-
-| Evidence pillar | Primary resources | Native statistic and role |
-|---|---|---|
-| **Healthy baseline (`N`, `D`)** | GTEx v11, HPA v23 biopsies and brain, HPA/DICE/Monaco sorted immune | Within-site donor or biopsy P95 in native TPM (optional `mean_plus_2std` sensitivity mode) sets the non-thymic healthy reference (`N`) and Disposable maximum (`D`). |
-| **Normal-tissue safety screens** | HPA consensus and scRNA clusters, HPA normal IHC, CELLxGENE Census + Siletti, Collin cornea, adult bone/olfactory panels | Tiered RNA ceilings (TPM/nTPM/CP10K), reliable positive IHC, matched negative-IHC credit, consortium-deduplicated rare-cell UMI screens, and monogenic chemosensory GPCR holds. |
-| **Tumor and reproductive/embryo RNA** | $total_cohorts QC-passing *in vivo* tumor cohorts, GTEx/HPA reproductive biopsies, `GSE107746` adult ovarian follicles, Petropoulos/Tyser/Molè embryos | Individual QC-passing *in vivo* tumor libraries qualify `CA` (with `tumor_activation_mode` tracking ectopic vs. homologous cohorts); reproductive samples or supported embryo lineages qualify `RA`. |
-| **Curated literature and clinical controls** | $lit_sources catalog-mapped papers (CTA, oncofetal/DUX4, placental, clinical trials, normal counterevidence) + $tcr_gold_n TCR-T/ImmTAC regimens | Provenance metadata, clinical safety calibration, and curated normal-expression exclusions; positive nominations alone never grant admission. |
+The [source inventory](#versioned-source-files) records **$files** versioned files. The tissue audit lists **$tissue_rows** source and context combinations. The human tumor comparison includes **$total_cohorts** cohorts. Each assay retains its native units. [Sources by assay](#human-evidence-in-the-figure) · [Tumor cohort index](#human-tumor-rna-sources).
 
 ![Native-TPM coverage across somatic, immune, disposable, and thymic tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-somatic.png)
 
@@ -318,21 +312,41 @@ OncoRef pins **$files** SHA-256-verified files across **$tissue_rows** source/co
 </details>
 
 <details markdown="1">
-<summary>Source-family rules and versioned file inventory ($files files across $tissue_rows contexts)</summary>
+<summary>How each source enters classification</summary>
 
 | Source family | Evidence provided | Role in classification |
 |---|---|---|
-| **Ensembl 115, MANE and sequence registry** | Locus IDs, transcript flags, CDS qualification, sequence digests, read-through maps | Define protein-group counting units and test translation, nesting, and `Unsafe` 9-mer containment. |
-| **GTEx v11** | Individual site TPM, donor/library IDs, donor age brackets, QC annotations | Non-reproductive sites contribute the within-site linear donor P95 (after multiplex-bleed removal). Reproductive sites (`XX` `20–49` stratified in female `HostContext`) qualify `RA`. |
-| **HPA bulk tissue and brain** (incl. GTEx via HPA) | Individual tissue biopsies, tissue/brain-region means, consensus nTPM, anatomical mappings | Native TPM enters the healthy reference (within-tissue biopsy P95 where available) or `RA`-qualifying reproductive samples. Consensus nTPM runs its own normal gate. |
-| **HPA sorted blood, DICE and Monaco** | Sorted immune populations, donor TPM, ranked values, published means, immune nTPM | HPA donor P95 and DICE single-locus P95 enter native comparison; DICE multi-locus groups use the conservative sum of member maxima; Monaco retains the published mean. |
-| **HPA single-cell clusters and normal IHC** | Cell-type nTPM, staining grades, antibody IDs, reliability scores | Screen normal cell clusters and reliable positive protein findings; matched negative IHC can raise RNA ceilings. |
-| **CELLxGENE Census and Siletti brain** | Versioned H5AD studies, donor IDs, cell types, molecule counts | Grade sparse normal-cell expression by donor penetration, independent study replication, nuclear spillover geometry, and locus mapping risk. |
-| **Collin cornea and conjunctiva** | Adult, developmental, and disease ocular cell counts with donor metadata | Dedicated adult corneal normal gate in counts per 10,000 (CP10K) requiring `≥10` multi-UMI cells. |
-| **Specialized anatomy & chemosensory GPCR guards** | Adult bone & olfactory panels, monogenic GPCR screen (`OR*`/`TAS1R*`/`TAS2R*`/`VN1R*`), developmental dental/skeletal atlases | Exclude ceiling-violating adult home genes as `Unsafe` and hold unscreened sub-niches and monogenic sensory GPCRs out of `CA`/`CTA`. |
-| **GSE107746 adult follicles & Petropoulos/Tyser/Molè embryos** | Primordial-to-antral human oocyte/granulosa TPM (`GSE107746`) and preimplantation/CS7 embryo lineage TPM | Quantify adult female germ-cell `HostContext` and developmental `RA` enrichment on native scales. |
-| **Tumor cohorts** | Per-sample matrices, sample/patient IDs, `≤2.5%` OR gDNA QC, homologous vs. ectopic cohort provenance | **$total_cohorts** *in vivo* cohorts qualify `CA` and populate `tumor_activation_mode`. |
-| **Curated papers, proteomics and TCR trials** | Nominated gene lists, normal counterevidence, **$tcr_gold_n** clinical `TCR-T`/`ImmTAC` benchmarks | Calibrate proxy safety ceilings and enforce isoform-scoped clinical organ clearance. |
+| **[Ensembl](https://www.ensembl.org/) and [MANE](https://www.ncbi.nlm.nih.gov/refseq/MANE/) sequence registry** | Locus IDs, transcript flags, CDS qualification, sequence digests, read-through maps | Define protein-group counting units and test translation, nesting, and `Unsafe` 9-mer containment. |
+| **[GTEx v11][gtex]** | Individual site TPM, donor/library IDs, donor age brackets, QC annotations | Non-reproductive sites contribute the within-site linear donor P95 (after multiplex-bleed removal). Reproductive sites (`XX` `20–49` stratified in female `HostContext`) qualify `RA`. |
+| **[HPA bulk tissue and brain][hpa]** (incl. GTEx via HPA) | Individual tissue biopsies, tissue/brain-region means, consensus nTPM, anatomical mappings | Native TPM enters the healthy reference (within-tissue biopsy P95 where available) or `RA`-qualifying reproductive samples. Consensus nTPM runs its own normal gate. |
+| **[HPA sorted blood][hpa], [DICE][dice] and [Monaco][monaco]** | Sorted immune populations, donor TPM, ranked values, published means, immune nTPM | HPA donor P95 and DICE single-locus P95 enter native comparison; DICE multi-locus groups use the conservative sum of member maxima; Monaco retains the published mean. |
+| **[HPA single-cell clusters and normal IHC][hpa]** | Cell-type nTPM, staining grades, antibody IDs, reliability scores | Screen normal cell clusters and reliable positive protein findings; matched negative IHC can raise RNA ceilings. |
+| **[CELLxGENE Census][census] and [Siletti brain][siletti]** | Versioned H5AD studies, donor IDs, cell types, molecule counts | Grade sparse normal-cell expression by donor penetration, independent study replication, nuclear spillover geometry, and locus mapping risk. |
+| **[Collin cornea and conjunctiva][collin]** | Adult, developmental, and disease ocular cell counts with donor metadata | Dedicated adult corneal normal gate in counts per 10,000 (CP10K) requiring `≥10` multi-UMI cells. |
+| **[Specialized anatomy and chemosensory receptors][home]** | Adult bone & olfactory panels, monogenic GPCR screen (`OR*`/`TAS1R*`/`TAS2R*`/`VN1R*`), developmental dental/skeletal atlases | Exclude ceiling-violating adult home genes as `Unsafe` and hold unscreened sub-niches and monogenic sensory GPCRs out of `CA`/`CTA`. |
+| **[Adult follicles][follicles] and embryos ([Petropoulos][petropoulos], [Tyser][tyser], [Molè][mole])** | Primordial-to-antral human oocyte/granulosa TPM (`GSE107746`) and preimplantation/CS7 embryo lineage TPM | Quantify adult female germ-cell `HostContext` and developmental `RA` enrichment on native scales. |
+| **[Tumor cohorts](#human-tumor-rna-sources)** | Per-sample matrices, sample/patient IDs, `≤2.5%` OR gDNA QC, homologous vs. ectopic cohort provenance | **$total_cohorts** *in vivo* cohorts qualify `CA` and populate `tumor_activation_mode`. |
+| **[Curated papers and proteomics](cta-publication-sources.md) and [TCR trials](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials)** | Nominated gene lists, normal counterevidence, **$tcr_gold_n** clinical `TCR-T`/`ImmTAC` benchmarks | Calibrate proxy safety ceilings and enforce isoform-scoped clinical organ clearance. |
+
+</details>
+
+### Human tumor RNA sources
+
+The release uses $baseline_cohorts baseline cohorts and three further cohorts with verified linear TPM measurements (thymic carcinoma, basal cell carcinoma and cutaneous squamous cell carcinoma). The November 10 audit assessed $cohorts of the baseline cohorts. Several diagnostic subgroups share a parent study and can share patients. [Original coverage audit](audits/target-selection-20261110/rebuild/tumor-source-coverage.csv).
+
+<details markdown="1">
+<summary>Browse all $total_cohorts cohorts by upstream source</summary>
+
+$tumor_sources
+
+</details>
+
+### Versioned source files
+
+The download links identify the exact inputs in the inventory, including processed OncoRef tables. The tumor cohort index above links to the originating studies. [Download inventory with versions and SHA-256 checksums](antigen-whitepaper/sources.csv).
+
+<details markdown="1">
+<summary>Browse $files files by evidence type</summary>
 
 $sources
 
@@ -555,3 +569,24 @@ $publications
 Of **$anchors** protein groups in the familiar or clinical reference panels, **$held** land in `Other` or `Unsafe`. Neither label predicts clinical toxicity for a specific therapeutic product; each records the strongest normal-tissue or rare-cell finding observed across the healthy adult panels:
 
 $excluded
+
+[gtex]: https://gtexportal.org/home/downloads/adult-gtex
+[hpa]: https://v23.proteinatlas.org/about/download
+[dice]: https://pmc.ncbi.nlm.nih.gov/articles/PMC6289654/
+[monaco]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107011
+[census]: https://chanzuckerberg.github.io/cellxgene-census/
+[siletti]: https://doi.org/10.1126/science.add7046
+[collin]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE155683
+[home]: audits/unmeasured-home-panels-20261122/index.md
+[tcga]: https://www.cancer.gov/ccg/research/genome-sequencing/tcga
+[treehouse]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294351
+[target]: https://ccgdata.cancer.gov/programs/target
+[beat]: https://portal.gdc.cancer.gov/projects/BEATAML1.0-COHORT
+[pbta]: https://doi.org/10.1016/j.xgen.2023.100340
+[mmrf]: https://portal.gdc.cancer.gov/projects/MMRF-COMMPASS
+[cgci]: https://portal.gdc.cancer.gov/projects/CGCI-BLGSP
+[cll]: https://data.broadinstitute.org/cllmap/downloads.html
+[follicles]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107746
+[petropoulos]: https://doi.org/10.1016/j.cell.2016.03.023
+[tyser]: https://doi.org/10.1038/s41586-021-04158-y
+[mole]: https://doi.org/10.1038/s41467-021-23758-w

@@ -96,7 +96,7 @@ def assay_cards(ax, label):
     label(
         0.35,
         14.70,
-        "Normal RNA: GTEx, HPA     Tumor RNA: TCGA, TARGET, Beat AML     Staining: HPA",
+        "Human evidence from tissue and cell atlases, tumor cohorts and embryo studies",
         14,
         color=MUTED,
     )
@@ -125,7 +125,7 @@ def assay_cards(ax, label):
     # Brown membranous HER2 staining in a breast tumor (M. Urezkova, CC BY 4.0).
     crop = plt.imread(MICROGRAPH)[120:555, 740:1270]
     ax.imshow(crop, extent=(8.53, 10.64, 12.51, 14.24), aspect="auto", zorder=2)
-    label(9.58, 12.12, "HER2 IHC", 15, bold=True, align="center")
+    label(9.58, 12.12, "IHC example", 15, bold=True, align="center")
     label(9.58, 11.78, "Breast tumor", 14, align="center")
 
 

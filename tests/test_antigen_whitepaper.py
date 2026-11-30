@@ -154,6 +154,36 @@ def test_graphical_abstract_and_ctag2_appendix_reconcile_with_release():
     )
 
 
+def test_abstract_order_and_source_directory():
+    import json
+    import re
+
+    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    assert re.findall(r"^## (.+)$", paper, re.MULTILINE)[:2] == ["Abstract", "Graphical abstract"]
+    directory = paper.split("### Human tumor RNA sources\n", 1)[1].split(
+        "### Versioned source files"
+    )[0]
+    rows = [
+        line.split(" | ")
+        for line in directory.splitlines()
+        if "](https://" in line and line.startswith("| ")
+    ]
+    assert all(len(row) == 3 for row in rows)
+    codes = [code for row in rows for code in row[-1].removesuffix(" |").split(", ")]
+    inventory = antigen_data.sources()
+    upgraded = json.loads(
+        (DOCS.parent / "oncoref/data/human-737-tumor-observations.json").read_text()
+    )
+    expected = set(
+        inventory.loc[inventory.role.eq("tumor expression"), "dataset"].str.removeprefix(
+            "per-sample:"
+        )
+    )
+    assert sorted(codes) == sorted(expected | {r["cancer_code"] for r in upgraded["cohorts"]})
+    files = paper.split("### Versioned source files\n", 1)[1].split("\n## ", 1)[0]
+    assert all(f"[{r.dataset}]({r.url})" in files for r in inventory.itertuples())
+
+
 def test_literature_venn_counts_each_group_once_and_preserves_released_ctas():
     import json
 

@@ -1,39 +1,40 @@
 # Cancer-selective and cancer–testis antigens in OncoRef
 
-*[Interactive antigen explorer](antigen-explorer.html) · [Antigen preprint (full paper & PDF)](preprint/index.md) · [Multi-species whitepaper](species-antigen-whitepaper.md) · [Tissue injury hierarchy](tissue-hierarchy.md) · [Data & downloads](antigen-data.md)*
+## Abstract
 
-<p class="section-nav"><strong>Jump to:</strong> <a href="#goals-and-high-level-conceptual-architecture">Goals &amp; architecture</a> · <a href="#categories">Categories</a> · <a href="#why-bulk-rna-alone-is-insufficient">Multi-assay safety</a> · <a href="#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials">Retrospective clinical concordance</a> · <a href="#decision-tree-attrition-and-the-10-enrichment-rule">Decision tree, 10× &amp; purity</a> · <a href="#published-cta-oncofetal-and-placental-lists">Published lists</a> · <a href="#peak-tumor-expression-and-edge-cases">Top tumor targets</a> · <a href="#tissue-injury-tiers-patient-profiles-and-sex-restricted-ctas">Sex-restricted CTAs</a> · <a href="#comparative-multi-species-framework-human-dog-and-mouse">Multi-species</a> · <a href="#methods-protein-grouping-sources-and-thresholds">Methods</a> · <a href="#reproducing-the-catalog-and-downloads">Reproducibility &amp; downloads</a> · <a href="#appendices">Case studies</a></p>
+Published studies disagree on which proteins qualify as cancer–testis antigens (CTAs). Some require expression confined to testis and tumors. Others allow expression in ovary or placenta. [Hofmann et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2603434/) · [Comparison of three published lists](#three-published-cta-gene-lists).
 
-<a id="graphical-abstract"></a>
-
-## How OncoRef assigns antigen labels in humans, dogs, and mice
-
-Which proteins are normally concentrated in reproduction and also appear in cancer? Published studies disagree on what counts as a cancer–testis antigen. Some require expression confined to testis and tumors. Others allow expression in ovary or placenta, or require only that testis expression predominate. [Hofmann et al., genome-wide survey of CTA definitions](https://pmc.ncbi.nlm.nih.gov/articles/PMC2603434/).
-
-OncoRef first screens out proteins with high or otherwise concerning expression in healthy adult organs or immune cells. For each protein that passes, it asks two questions against the same non-reproductive adult reference.
-
-- **Cancer antigen (CA).** Is expression high in at least one tumor relative to that reference?
-- **Reproductive antigen (RA).** Is expression enriched in a reproductive tissue, such as testis or placenta, or in a supported embryonic lineage?
-
-A protein that qualifies on both grounds is a cancer–testis antigen in OncoRef.
+OncoRef first screens for expression in healthy adult organs and immune cells. Among proteins that pass, a **cancer antigen (CA)** shows enrichment in at least one tumor and a **reproductive antigen (RA)** shows enrichment in a reproductive tissue or developing embryo. Each comparison uses the protein’s own non-reproductive adult reference. A protein that qualifies in both is a CTA, regardless of prior literature nominations.
 
 > **CTA = CA ∩ RA**
 
-A protein can qualify whether or not it appeared on a published list. OncoRef brings together tumor and healthy-tissue RNA, reproductive and embryo atlases, immune-cell measurements, and protein staining to answer the two questions. [Three published gene lists](#three-published-cta-gene-lists) · [OncoRef overlap with the broader literature](#human-cta-literature-overlap).
+Using each species’ own expression data, OncoRef classifies **19,893** human, **20,082** dog and **21,433** mouse protein groups. In humans, **53** qualify only in cancer, **146** only in reproduction and **322** in both. The healthy-tissue screen flags **18,256** as Unsafe. The remaining **1,116** are Other.
+
+In a retrospective comparison, OncoRef flagged the primary targets in **6 of 6** severe-toxicity regimens and retained **5 of 5** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
+
+<a id="how-oncoref-assigns-antigen-labels-in-humans-dogs-and-mice"></a>
+
+## Graphical abstract
 
 [![Normal and tumor RNA and protein staining, the human Unsafe screen, twelve human examples plotted against the enrichment cutoffs, and released counts by species.](antigen-whitepaper/graphical-abstract.png)](antigen-whitepaper/graphical-abstract.png)
 
-**RNA.** GTEx and the Human Protein Atlas (HPA) measure expression in healthy tissue. Tumor RNA comes from studies including TCGA, TARGET and Beat AML. Specimens include surgical resections, biopsies, blood and marrow. Bulk RNA includes tumor, immune and stromal cells. Gonad, placenta and embryo measurements supply the reproductive comparison.
+### Human evidence in the figure
 
-**Protein.** HPA immunohistochemistry (IHC) shows which healthy cells express a protein and how often tumor specimens stain positive. The photograph illustrates HER2 staining in a breast tumor. Brown outlines mark stained cell membranes. Image cropped from M. Urezkova’s [original micrograph](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [HPA staining and patient denominators](hpa-cancer-reference.md).
+| Evidence | What it tells us | Sources |
+|---|---|---|
+| Healthy tissue and immune-cell RNA | How much RNA is usual for this protein across adult organs and immune populations? | [GTEx v11][gtex], [Human Protein Atlas (HPA) v23][hpa], [DICE][dice], [Monaco et al.][monaco] |
+| Normal cell and tissue panels | Which cell types express the protein at levels that bulk tissue can obscure? | [HPA single-cell clusters][hpa], [CELLxGENE Census][census], [Siletti brain atlas][siletti], [Collin cornea atlas][collin], [specialized adult tissue panels][home] |
+| Tumor RNA | Does a tumor exceed the healthy reference? Specimens include resections, biopsies, blood and marrow. | [TCGA][tcga] and other tumors in [Treehouse][treehouse], [TARGET][target], [Beat AML][beat], [OpenPBTA][pbta], [CoMMpass][mmrf], [CGCI Burkitt lymphoma][cgci], [CLLmap][cll]. [All 135 cohorts and their sources](#human-tumor-rna-sources) |
+| Reproductive and embryo RNA | How much RNA is present in gonads, placenta and embryonic lineages? | [GTEx][gtex], [HPA][hpa], [ovarian follicles][follicles], [Petropoulos][petropoulos] and [Tyser][tyser] embryo atlases. [Molè et al.][mole] provide additional developmental context. |
+| Protein staining | Which healthy cells stain? Among tumor patients assessed, how many stain positive? | [HPA normal tissue and pathology assays][hpa]. [Scoring and patient counts](hpa-cancer-reference.md) |
 
-**Unsafe.** Bulk RNA flagged **17,507** human protein groups. Other evidence flagged **749** more. The figure shows the starting bulk RNA cutoffs. The policy adjusts them when reliable negative staining is available for the same tissue. Examples include titin, insulin and HER2. [*TTN*](antigen-explorer.html?gene=TTN) · [*INS*](antigen-explorer.html?gene=INS) · [*ERBB2*](antigen-explorer.html?gene=ERBB2).
+In the breast tumor photograph, brown outlines mark cell membranes stained for HER2. The stain illustrates how to read an IHC image. [Micrograph by M. Urezkova](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Abstract
+Bulk RNA flagged **17,507** human protein groups as Unsafe. Other evidence flagged **749** more. The figure includes [*TTN*](antigen-explorer.html?gene=TTN), [*INS*](antigen-explorer.html?gene=INS) and [*ERBB2*](antigen-explorer.html?gene=ERBB2) as examples. Reliable negative staining can raise the RNA cutoff for the same tissue. [Human screening thresholds](#evidence-sources-and-native-tpm-coverage) · [Dog and mouse sources](species-antigen-whitepaper.md) · [Versioned source files](#versioned-source-files).
 
-OncoRef classifies **19,893** human, **20,082** dog and **21,433** mouse protein groups using each species’ own expression data. It asks where healthy cells express a protein, then compares its abundance in tumors and reproductive tissues with its healthy adult reference. In humans, **53** groups qualify only in cancer, **146** only in reproductive tissues or developing embryos, and **322** in both. The remaining groups are **Unsafe** (18,256) or **Other** (1,116).
+*[Interactive antigen explorer](antigen-explorer.html) · [Antigen preprint (full paper & PDF)](preprint/index.md) · [Multi-species whitepaper](species-antigen-whitepaper.md) · [Tissue injury hierarchy](tissue-hierarchy.md) · [Data & downloads](antigen-data.md)*
 
-In a retrospective comparison, OncoRef flagged the primary targets in **6 of 6** severe-toxicity regimens and retained **5 of 5** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
+<p class="section-nav"><strong>Jump to:</strong> <a href="#goals-and-high-level-conceptual-architecture">Goals &amp; architecture</a> · <a href="#categories">Categories</a> · <a href="#why-bulk-rna-alone-is-insufficient">Multi-assay safety</a> · <a href="#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials">Retrospective clinical concordance</a> · <a href="#decision-tree-attrition-and-the-10-enrichment-rule">Decision tree, 10× &amp; purity</a> · <a href="#published-cta-oncofetal-and-placental-lists">Published lists</a> · <a href="#peak-tumor-expression-and-edge-cases">Top tumor targets</a> · <a href="#tissue-injury-tiers-patient-profiles-and-sex-restricted-ctas">Sex-restricted CTAs</a> · <a href="#comparative-multi-species-framework-human-dog-and-mouse">Multi-species</a> · <a href="#methods-protein-grouping-sources-and-thresholds">Methods</a> · <a href="#reproducing-the-catalog-and-downloads">Reproducibility &amp; downloads</a> · <a href="#appendices">Case studies</a></p>
 
 ## Goals and high-level conceptual architecture
 
@@ -307,14 +308,7 @@ Paralogous loci encoding identical proteins (`SPANXA1/2`, `XAGE1A/B`, `VCY/1B`) 
 
 ### Evidence sources and native-TPM coverage
 
-OncoRef pins **324** SHA-256-verified files across **1,221** source/context rows and **135** QC-passing *in vivo* tumor cohorts (**132** baseline cohorts, `130` in the initial `2026-11-10` audit table, plus `3` upgraded linear-TPM cohorts THYMCA, BCC, cSCC). Incompatible assay units are never pooled; every dataset stays in its native scale and enters only the layer it supports:
-
-| Evidence pillar | Primary resources | Native statistic and role |
-|---|---|---|
-| **Healthy baseline (`N`, `D`)** | GTEx v11, HPA v23 biopsies and brain, HPA/DICE/Monaco sorted immune | Within-site donor or biopsy P95 in native TPM (optional `mean_plus_2std` sensitivity mode) sets the non-thymic healthy reference (`N`) and Disposable maximum (`D`). |
-| **Normal-tissue safety screens** | HPA consensus and scRNA clusters, HPA normal IHC, CELLxGENE Census + Siletti, Collin cornea, adult bone/olfactory panels | Tiered RNA ceilings (TPM/nTPM/CP10K), reliable positive IHC, matched negative-IHC credit, consortium-deduplicated rare-cell UMI screens, and monogenic chemosensory GPCR holds. |
-| **Tumor and reproductive/embryo RNA** | 135 QC-passing *in vivo* tumor cohorts, GTEx/HPA reproductive biopsies, `GSE107746` adult ovarian follicles, Petropoulos/Tyser/Molè embryos | Individual QC-passing *in vivo* tumor libraries qualify `CA` (with `tumor_activation_mode` tracking ectopic vs. homologous cohorts); reproductive samples or supported embryo lineages qualify `RA`. |
-| **Curated literature and clinical controls** | 149 catalog-mapped papers (CTA, oncofetal/DUX4, placental, clinical trials, normal counterevidence) + 16 TCR-T/ImmTAC regimens | Provenance metadata, clinical safety calibration, and curated normal-expression exclusions; positive nominations alone never grant admission. |
+The [source inventory](#versioned-source-files) records **324** versioned files. The tissue audit lists **1,221** source and context combinations. The human tumor comparison includes **135** cohorts. Each assay retains its native units. [Sources by assay](#human-evidence-in-the-figure) · [Tumor cohort index](#human-tumor-rna-sources).
 
 ![Native-TPM coverage across somatic, immune, disposable, and thymic tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-somatic.png)
 
@@ -336,31 +330,416 @@ OncoRef pins **324** SHA-256-verified files across **1,221** source/context rows
 </details>
 
 <details markdown="1">
-<summary>Source-family rules and versioned file inventory (324 files across 1,221 contexts)</summary>
+<summary>How each source enters classification</summary>
 
 | Source family | Evidence provided | Role in classification |
 |---|---|---|
-| **Ensembl 115, MANE and sequence registry** | Locus IDs, transcript flags, CDS qualification, sequence digests, read-through maps | Define protein-group counting units and test translation, nesting, and `Unsafe` 9-mer containment. |
-| **GTEx v11** | Individual site TPM, donor/library IDs, donor age brackets, QC annotations | Non-reproductive sites contribute the within-site linear donor P95 (after multiplex-bleed removal). Reproductive sites (`XX` `20–49` stratified in female `HostContext`) qualify `RA`. |
-| **HPA bulk tissue and brain** (incl. GTEx via HPA) | Individual tissue biopsies, tissue/brain-region means, consensus nTPM, anatomical mappings | Native TPM enters the healthy reference (within-tissue biopsy P95 where available) or `RA`-qualifying reproductive samples. Consensus nTPM runs its own normal gate. |
-| **HPA sorted blood, DICE and Monaco** | Sorted immune populations, donor TPM, ranked values, published means, immune nTPM | HPA donor P95 and DICE single-locus P95 enter native comparison; DICE multi-locus groups use the conservative sum of member maxima; Monaco retains the published mean. |
-| **HPA single-cell clusters and normal IHC** | Cell-type nTPM, staining grades, antibody IDs, reliability scores | Screen normal cell clusters and reliable positive protein findings; matched negative IHC can raise RNA ceilings. |
-| **CELLxGENE Census and Siletti brain** | Versioned H5AD studies, donor IDs, cell types, molecule counts | Grade sparse normal-cell expression by donor penetration, independent study replication, nuclear spillover geometry, and locus mapping risk. |
-| **Collin cornea and conjunctiva** | Adult, developmental, and disease ocular cell counts with donor metadata | Dedicated adult corneal normal gate in counts per 10,000 (CP10K) requiring `≥10` multi-UMI cells. |
-| **Specialized anatomy & chemosensory GPCR guards** | Adult bone & olfactory panels, monogenic GPCR screen (`OR*`/`TAS1R*`/`TAS2R*`/`VN1R*`), developmental dental/skeletal atlases | Exclude ceiling-violating adult home genes as `Unsafe` and hold unscreened sub-niches and monogenic sensory GPCRs out of `CA`/`CTA`. |
-| **GSE107746 adult follicles & Petropoulos/Tyser/Molè embryos** | Primordial-to-antral human oocyte/granulosa TPM (`GSE107746`) and preimplantation/CS7 embryo lineage TPM | Quantify adult female germ-cell `HostContext` and developmental `RA` enrichment on native scales. |
-| **Tumor cohorts** | Per-sample matrices, sample/patient IDs, `≤2.5%` OR gDNA QC, homologous vs. ectopic cohort provenance | **135** *in vivo* cohorts qualify `CA` and populate `tumor_activation_mode`. |
-| **Curated papers, proteomics and TCR trials** | Nominated gene lists, normal counterevidence, **16** clinical `TCR-T`/`ImmTAC` benchmarks | Calibrate proxy safety ceilings and enforce isoform-scoped clinical organ clearance. |
+| **[Ensembl](https://www.ensembl.org/) and [MANE](https://www.ncbi.nlm.nih.gov/refseq/MANE/) sequence registry** | Locus IDs, transcript flags, CDS qualification, sequence digests, read-through maps | Define protein-group counting units and test translation, nesting, and `Unsafe` 9-mer containment. |
+| **[GTEx v11][gtex]** | Individual site TPM, donor/library IDs, donor age brackets, QC annotations | Non-reproductive sites contribute the within-site linear donor P95 (after multiplex-bleed removal). Reproductive sites (`XX` `20–49` stratified in female `HostContext`) qualify `RA`. |
+| **[HPA bulk tissue and brain][hpa]** (incl. GTEx via HPA) | Individual tissue biopsies, tissue/brain-region means, consensus nTPM, anatomical mappings | Native TPM enters the healthy reference (within-tissue biopsy P95 where available) or `RA`-qualifying reproductive samples. Consensus nTPM runs its own normal gate. |
+| **[HPA sorted blood][hpa], [DICE][dice] and [Monaco][monaco]** | Sorted immune populations, donor TPM, ranked values, published means, immune nTPM | HPA donor P95 and DICE single-locus P95 enter native comparison; DICE multi-locus groups use the conservative sum of member maxima; Monaco retains the published mean. |
+| **[HPA single-cell clusters and normal IHC][hpa]** | Cell-type nTPM, staining grades, antibody IDs, reliability scores | Screen normal cell clusters and reliable positive protein findings; matched negative IHC can raise RNA ceilings. |
+| **[CELLxGENE Census][census] and [Siletti brain][siletti]** | Versioned H5AD studies, donor IDs, cell types, molecule counts | Grade sparse normal-cell expression by donor penetration, independent study replication, nuclear spillover geometry, and locus mapping risk. |
+| **[Collin cornea and conjunctiva][collin]** | Adult, developmental, and disease ocular cell counts with donor metadata | Dedicated adult corneal normal gate in counts per 10,000 (CP10K) requiring `≥10` multi-UMI cells. |
+| **[Specialized anatomy and chemosensory receptors][home]** | Adult bone & olfactory panels, monogenic GPCR screen (`OR*`/`TAS1R*`/`TAS2R*`/`VN1R*`), developmental dental/skeletal atlases | Exclude ceiling-violating adult home genes as `Unsafe` and hold unscreened sub-niches and monogenic sensory GPCRs out of `CA`/`CTA`. |
+| **[Adult follicles][follicles] and embryos ([Petropoulos][petropoulos], [Tyser][tyser], [Molè][mole])** | Primordial-to-antral human oocyte/granulosa TPM (`GSE107746`) and preimplantation/CS7 embryo lineage TPM | Quantify adult female germ-cell `HostContext` and developmental `RA` enrichment on native scales. |
+| **[Tumor cohorts](#human-tumor-rna-sources)** | Per-sample matrices, sample/patient IDs, `≤2.5%` OR gDNA QC, homologous vs. ectopic cohort provenance | **135** *in vivo* cohorts qualify `CA` and populate `tumor_activation_mode`. |
+| **[Curated papers and proteomics](cta-publication-sources.md) and [TCR trials](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials)** | Nominated gene lists, normal counterevidence, **16** clinical `TCR-T`/`ImmTAC` benchmarks | Calibrate proxy safety ceilings and enforce isoform-scoped clinical organ clearance. |
 
-| Inventory role | Versioned files |
+</details>
+
+### Human tumor RNA sources
+
+The release uses 132 baseline cohorts and three further cohorts with verified linear TPM measurements (thymic carcinoma, basal cell carcinoma and cutaneous squamous cell carcinoma). The November 10 audit assessed 130 of the baseline cohorts. Several diagnostic subgroups share a parent study and can share patients. [Original coverage audit](audits/target-selection-20261110/rebuild/tumor-source-coverage.csv).
+
+<details markdown="1">
+<summary>Browse all 135 cohorts by upstream source</summary>
+
+| Source | Study or accession | OncoRef cohorts |
+| --- | --- | --- |
+| BeatAML 1.0 | [BEATAML1.0-COHORT](https://portal.gdc.cancer.gov/projects/BEATAML1.0-COHORT) | LAML_APL, LAML_ELNadv, LAML_ELNfav, LAML_ELNint |
+| CGCI Burkitt Lymphoma Genome Sequencing Project | [CGCI-BLGSP](https://portal.gdc.cancer.gov/projects/CGCI-BLGSP) | BL |
+| CLL-map | [CLL-map](https://data.broadinstitute.org/cllmap/downloads.html) | CLL |
+| GEO | [GSE100026](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE100026) | CML |
+| GEO | [GSE114922](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114922) | MDS |
+| GEO | [GSE118014](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118014) | NET_PANCREAS |
+| GEO | [GSE120328](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120328) · [PMID 30546079](https://pubmed.ncbi.nlm.nih.gov/30546079/) | HL |
+| GEO | [GSE125285](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE125285) · [PMID 33997165](https://pubmed.ncbi.nlm.nih.gov/33997165/) | BCC, cSCC |
+| GEO | [GSE139682](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE139682) · [PMID 31792210](https://pubmed.ncbi.nlm.nih.gov/31792210/) | GBC |
+| GEO | [GSE142334](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142334) · [PMID 33569544](https://pubmed.ncbi.nlm.nih.gov/33569544/) | FL |
+| GEO | [GSE235092](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235092) | NEC_MERKEL |
+| GEO | [GSE239531](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE239531) · [PMID 38272563](https://pubmed.ncbi.nlm.nih.gov/38272563/) | SARC_CHOR |
+| GEO | [GSE241095](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241095) · [PMID 37740179](https://pubmed.ncbi.nlm.nih.gov/37740179/) | SARC_KS |
+| GEO | [GSE248751](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE248751) · [PMID 38136296](https://pubmed.ncbi.nlm.nih.gov/38136296/) | SARC_CCS |
+| GEO | [GSE270638](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE270638) | MENINGIOMA |
+| GEO | [GSE271664](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE271664) | MCL |
+| GEO | [GSE283710](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE283710) | MPN |
+| GEO | [GSE294016](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294016) · [PMID 40506428](https://pubmed.ncbi.nlm.nih.gov/40506428/) | ACINIC, ADCC |
+| GEO | [GSE299759](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE299759) | SARC_CHON |
+| GEO | [GSE328026](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE328026) · [PMID 42331846](https://pubmed.ncbi.nlm.nih.gov/42331846/) | SARC_PEC |
+| GEO | [GSE75885](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE75885) · [PMID 28278311](https://pubmed.ncbi.nlm.nih.gov/28278311/) | SARC_PLEOLPS |
+| GEO | [GSE98894](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE98894) · [PMID 30013182](https://pubmed.ncbi.nlm.nih.gov/30013182/) | NET_MIDGUT, NET_RECTAL |
+| GEO (DR-metrics / Alcala LNEN) | [PMID 31431620](https://pubmed.ncbi.nlm.nih.gov/31431620/) · [PMID 33203751](https://pubmed.ncbi.nlm.nih.gov/33203751/) | NEC_LUNG_LARGECELL, NET_LUNG |
+| MMRF CoMMpass | [MMRF-COMMPASS](https://portal.gdc.cancer.gov/projects/MMRF-COMMPASS) | MM |
+| NCBI SRA Gene Feature counts | [PRJNA1083972](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1083972) · [PMID 41995777](https://pubmed.ncbi.nlm.nih.gov/41995777/) | SARC_MMNST |
+| NCBI SRA Gene Feature counts | [PRJNA994918](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA994918) · [PMID 38898085](https://pubmed.ncbi.nlm.nih.gov/38898085/) | VSCC |
+| OpenPBTA | [PMID 37492101](https://pubmed.ncbi.nlm.nih.gov/37492101/) | CRANIO |
+| OpenPBTA | [PMID 37492101](https://pubmed.ncbi.nlm.nih.gov/37492101/) | DIPG |
+| TARGET ALL | [TARGET-ALL-P1](https://portal.gdc.cancer.gov/projects/TARGET-ALL-P1) · [TARGET-ALL-P2](https://portal.gdc.cancer.gov/projects/TARGET-ALL-P2) · [TARGET-ALL-P3](https://portal.gdc.cancer.gov/projects/TARGET-ALL-P3) | B_ALL, T_ALL |
+| TARGET Neuroblastoma | [TARGET-NBL](https://portal.gdc.cancer.gov/projects/TARGET-NBL) | NBL, NBL_MYCNamp, NBL_MYCNnonamp |
+| TARGET Rhabdoid Tumor | [TARGET-RT](https://portal.gdc.cancer.gov/projects/TARGET-RT) | RT |
+| TARGET Wilms Tumor | [TARGET-WT](https://portal.gdc.cancer.gov/projects/TARGET-WT) | WILMS |
+| Treehouse | [GSE294351](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294351) | ATRT, HEPB, MBL, NPC, SARC_ANGIO, SARC_ASPS, SARC_DSRCT, SARC_EHE, SARC_EPITH, SARC_EWS, SARC_GIST, SARC_IFS, SARC_IMT, SARC_LGFMS, SARC_LMS, SARC_LPS_UNSPEC, SARC_MPNST, SARC_MYXFIB, SARC_OS, SARC_RMS_ARMS, SARC_RMS_ERMS, SARC_RMS_PRMS, SARC_RMS_SSRMS, SARC_SYN, SARC_UPS |
+| Treehouse | [GSE294351](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294351) · [PMID 28617753](https://pubmed.ncbi.nlm.nih.gov/28617753/) | MBL_G3, MBL_G4, MBL_SHH, MBL_WNT |
+| Treehouse | [GSE294353](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294353) | RB |
+| Treehouse (TCGA samples) | [GSE294351](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294351) | ACC, BLCA, BRCA, CESC, CHOL, COAD, DLBC, ESCA, HNSC, KICH, KIRC, KIRP, LAML, LIHC, LUAD, LUSC, MESO, OV, PAAD, PCPG, PRAD, READ, SKCM, STAD, TGCT, THCA, UCEC, UCS, UVM |
+| Treehouse (TCGA samples) | [GSE294351](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294351) | GBM, LGG |
+| Treehouse (TCGA-BRCA) x cBioPortal PAM50 | [PMID 29625050](https://pubmed.ncbi.nlm.nih.gov/29625050/) | BRCA_Basal, BRCA_HER2, BRCA_LumA, BRCA_LumB, BRCA_Normal |
+| Treehouse (TCGA-BRCA) x cBioPortal receptor status | [PMID 23000897](https://pubmed.ncbi.nlm.nih.gov/23000897/) | BRCA_TNBC |
+| Treehouse (TCGA-COAD/READ) x cBioPortal MSIsensor | [PMID 26028255](https://pubmed.ncbi.nlm.nih.gov/26028255/) | COAD_MSI, COAD_MSS, READ_MSI, READ_MSS |
+| Treehouse (TCGA-HNSC) x cBioPortal HPV | [PMID 27568064](https://pubmed.ncbi.nlm.nih.gov/27568064/) | HNSC_HPVneg, HNSC_HPVpos |
+| Treehouse (TCGA-LUAD) x cBioPortal mutation calls | [PMID 25079552](https://pubmed.ncbi.nlm.nih.gov/25079552/) | LUAD_EGFR, LUAD_KRAS, LUAD_STK11 |
+| Treehouse (TCGA-SARC) x GDC primary diagnosis | [PMID 24071852](https://pubmed.ncbi.nlm.nih.gov/24071852/) | SARC_DDLPS, SARC_WDLPS |
+| Treehouse (TCGA-STAD) x cBioPortal molecular subtype | [PMID 25079317](https://pubmed.ncbi.nlm.nih.gov/25079317/) | STAD_CIN, STAD_EBV, STAD_GS, STAD_MSI |
+| Treehouse (TCGA-THYM) x cBioPortal WHO histology | [PMID 29444460](https://pubmed.ncbi.nlm.nih.gov/29444460/) · [PMID 29395863](https://pubmed.ncbi.nlm.nih.gov/29395863/) | THYM, THYMCA |
+| Treehouse (TCGA-UCEC) x cBioPortal molecular subtype | [PMID 23636398](https://pubmed.ncbi.nlm.nih.gov/23636398/) | UCEC_CNH, UCEC_CNL, UCEC_MSI, UCEC_POLE |
+| University of Cologne | [PMID 26168399](https://pubmed.ncbi.nlm.nih.gov/26168399/) | SCLC, SCLC_ASCL1, SCLC_NEUROD1, SCLC_POU2F3, SCLC_YAP1 |
+
+</details>
+
+### Versioned source files
+
+The download links identify the exact inputs in the inventory, including processed OncoRef tables. The tumor cohort index above links to the originating studies. [Download inventory with versions and SHA-256 checksums](antigen-whitepaper/sources.csv).
+
+<details markdown="1">
+<summary>Browse 324 files by evidence type</summary>
+
+| Evidence type | Versioned file |
 | --- | --- |
-| assay observations | 4 |
-| cell atlas | 4 |
-| comparison or sample metadata | 9 |
-| curated data | 8 |
-| curation input | 125 |
-| native assay or supplement | 42 |
-| tumor expression | 132 |
+| assay observations | [antigen-donor-evidence](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/antigen-evidence-review-20261118/donor-evidence.csv.gz) |
+| assay observations | [antigen-hpa-assay-measurements](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/antigen-evidence-review-20261118/hpa-assay-measurements.csv.gz) |
+| assay observations | [antigen-protein-staining](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/antigen-evidence-review-20261118/protein-staining.csv.gz) |
+| assay observations | [antigen-widely-studied-contexts](https://raw.githubusercontent.com/pirl-unc/oncoref/0afb3a4bba389e200cad4187d6f37e785001934f/docs/audits/cta-selection-20261028/widely-studied-contexts.csv.gz) |
+| cell atlas | [antigen-dataset-versions](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/dataset-versions.csv) |
+| cell atlas | [antigen-panel](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/rare-cell/panel.csv) |
+| cell atlas | [antigen-siletti-granule-gene-detection](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/siletti-granule-gene-detection.csv.gz) |
+| cell atlas | [antigen-source-registry](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/source-registry.csv) |
+| comparison or sample metadata | [antigen-gtex-library-qc](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/target-selection-20261110/rebuild/gtex-library-qc.csv.gz) |
+| comparison or sample metadata | [antigen-immune-library-qc](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/target-selection-20261110/rebuild/normal-rna/immune-library-qc.csv) |
+| comparison or sample metadata | [antigen-library-qc](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/target-selection-20261110/rebuild/library-qc.csv.gz) |
+| comparison or sample metadata | [antigen-normal-comparison](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/docs/audits/target-selection-20261110/rebuild/normal-comparison.csv.gz) |
+| comparison or sample metadata | [antigen-normal-library-qc](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/target-selection-20261110/rebuild/normal-library-qc.csv) |
+| comparison or sample metadata | [antigen-reproductive-comparison](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/docs/audits/target-selection-20261110/rebuild/reproductive-comparison.csv.gz) |
+| comparison or sample metadata | [antigen-tumor-samples](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/target-selection-20261110/rebuild/tumor-samples.csv.gz) |
+| comparison or sample metadata | [antigen-tumor-source-coverage](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/docs/audits/target-selection-20261110/rebuild/tumor-source-coverage.csv) |
+| comparison or sample metadata | [antigen-tumor-witnesses](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/docs/audits/target-selection-20261110/rebuild/tumor-witnesses.csv.gz) |
+| curated data | [cta-literature-benchmarks.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-literature-benchmarks.csv) |
+| curated data | [cta-publication-membership.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-publication-membership.csv) |
+| curated data | [cta-publication-sources.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-publication-sources.csv) |
+| curated data | [cta-trial-evidence.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-trial-evidence.csv) |
+| curated data | [host-exposure.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/host-exposure.csv.gz) |
+| curated data | [marcinkowski2019-ct83-expression.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/marcinkowski2019-ct83-expression.csv) |
+| curated data | [normal-cell-publication-evidence.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/normal-cell-publication-evidence.csv) |
+| curated data | [target-selection.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/target-selection.csv.gz) |
+| curation input | [antigen-bulk-confirmation](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/rare-cell/bulk-confirmation.csv.gz) |
+| curation input | [antigen-bulk-contexts](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-transcript-selection-20261108/inputs/frozen/bulk-contexts.csv.gz) |
+| curation input | [antigen-cluster-contexts](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-transcript-selection-20261108/inputs/regrouped/group-normal/cluster-contexts.csv.gz) |
+| curation input | [antigen-cohort-availability](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-expanded-funnel-20261027/tumor-union/cohort-availability.csv) |
+| curation input | [antigen-cohort-availability](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/tumor-identity-repair/cohort-availability.csv) |
+| curation input | [antigen-donor-populations](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/rare-cell/donor-populations.csv.gz) |
+| curation input | [antigen-gtex_tissue_rna-row-decisions](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/alternative-evidence/gtex_tissue_rna-row-decisions.csv.gz) |
+| curation input | [antigen-hpa-brain-anatomy](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/alternative-evidence/hpa-brain-anatomy.csv) |
+| curation input | [antigen-hpa-protein-evidence](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-selection-20261028/hpa-protein-evidence.csv.gz) |
+| curation input | [antigen-hpa_brain-row-decisions](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/alternative-evidence/hpa_brain-row-decisions.csv.gz) |
+| curation input | [antigen-hpa_immune_cell-accepted-identities](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-selection-20261028/hpa_immune_cell-accepted-identities.csv.gz) |
+| curation input | [antigen-hpa_immune_monaco-accepted-identities](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/hpa_immune_monaco-accepted-identities.csv.gz) |
+| curation input | [antigen-hpa_rna_consensus-accepted-identities](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz) |
+| curation input | [antigen-hpa_single_cell_tissue-accepted-identities](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-selection-20261028/hpa_single_cell_tissue-accepted-identities.csv.gz) |
+| curation input | [antigen-manifest-tumor-identity-repair](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/tumor-identity-repair/manifest.json) |
+| curation input | [antigen-normal-bulk](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-selection-20261028/alternative-evidence/normal-bulk.csv.gz) |
+| curation input | [antigen-normal-peak-evidence](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/cta-selection-20261028/normal-peak-evidence.csv.gz) |
+| curation input | [antigen-protein-group-classifications](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/protein-group-classifications.csv.gz) |
+| curation input | [antigen-revised-tissue-gate-inputs](https://raw.githubusercontent.com/pirl-unc/oncoref/5d51482e8ac004eb82bb6239187f0a64cc3b58a3/docs/audits/target-selection-20261110/rebuild/revised-tissue-gate-inputs.json) |
+| curation input | [antigen-revised-tissue-gates](https://raw.githubusercontent.com/pirl-unc/oncoref/4a52f16362d30afafcfe2ee0543e7a5ef8de5074/docs/audits/target-selection-20261110/rebuild/revised-tissue-gates.csv) |
+| curation input | [antigen-sample-identity](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/cta-selection-20261028/tumor-identity-repair/sample-identity.csv.gz) |
+| curation input | [antigen-selected-proteins](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/rare-cell/selected-proteins.csv.gz) |
+| curation input | [antigen-threshold-sensitivity](https://raw.githubusercontent.com/pirl-unc/oncoref/b2eeede1847254212c4c11b207aa11386d2de8ca/docs/audits/normal-cell-atlas-20261110/rare-cell/threshold-sensitivity.csv) |
+| curation input | [cancer-reference-expression-samples.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cancer-reference-expression-samples.csv.gz) |
+| curation input | [cancer-reference-sample-molecular-provenance.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cancer-reference-sample-molecular-provenance.csv) |
+| curation input | [cta-ihc-compartments.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-ihc-compartments.csv) |
+| curation input | [cta-literature-followup.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-literature-followup.json) |
+| curation input | [cta-literature.json.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-literature.json.gz) |
+| curation input | [cta-selection-audit.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/cta-selection-audit.json) |
+| curation input | [dice_b_cell_naive](https://dice-database.org/download/B_CELL_NAIVE_TPM.csv) |
+| curation input | [dice_cd4_naive](https://dice-database.org/download/CD4_NAIVE_TPM.csv) |
+| curation input | [dice_cd4_stim](https://dice-database.org/download/CD4_STIM_TPM.csv) |
+| curation input | [dice_cd8_naive](https://dice-database.org/download/CD8_NAIVE_TPM.csv) |
+| curation input | [dice_cd8_stim](https://dice-database.org/download/CD8_STIM_TPM.csv) |
+| curation input | [dice_m2](https://dice-database.org/download/M2_TPM.csv) |
+| curation input | [dice_monocytes](https://dice-database.org/download/MONOCYTES_TPM.csv) |
+| curation input | [dice_nk](https://dice-database.org/download/NK_TPM.csv) |
+| curation input | [dice_tfh](https://dice-database.org/download/TFH_TPM.csv) |
+| curation input | [dice_th1](https://dice-database.org/download/TH1_TPM.csv) |
+| curation input | [dice_th17](https://dice-database.org/download/TH17_TPM.csv) |
+| curation input | [dice_th2](https://dice-database.org/download/TH2_TPM.csv) |
+| curation input | [dice_thstar](https://dice-database.org/download/THSTAR_TPM.csv) |
+| curation input | [dice_treg_mem](https://dice-database.org/download/TREG_MEM_TPM.csv) |
+| curation input | [dice_treg_naive](https://dice-database.org/download/TREG_NAIVE_TPM.csv) |
+| curation input | [gene-knowledge-updates.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/gene-knowledge-updates.json) |
+| curation input | [gene-knowledge.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/gene-knowledge.json) |
+| curation input | [gene-mapping-risk.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/gene-mapping-risk.csv.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_adipose_subcutaneous.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_adipose_visceral_omentum.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_adrenal_gland.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_artery_aorta.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_artery_coronary.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_artery_tibial.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_bladder.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_amygdala.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_anterior_cingulate_cortex_ba24.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_caudate_basal_ganglia.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_cerebellar_hemisphere.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_cerebellum.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_cortex.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_frontal_cortex_ba9.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_hippocampus.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_hypothalamus.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_nucleus_accumbens_basal_ganglia.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_putamen_basal_ganglia.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_spinal_cord_cervical_c-1.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_brain_substantia_nigra.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_breast_mammary_tissue.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_cervix_ectocervix.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_cervix_endocervix.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_colon_sigmoid.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_colon_transverse.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_esophagus_gastroesophageal_junction.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_esophagus_mucosa.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_esophagus_muscularis.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_fallopian_tube.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_heart_atrial_appendage.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_heart_left_ventricle.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_kidney_cortex.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_kidney_medulla.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_liver.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_lung.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_minor_salivary_gland.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_muscle_skeletal.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_nerve_tibial.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_ovary.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_pancreas.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_pituitary.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_prostate.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_skin_not_sun_exposed_suprapubic.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_skin_sun_exposed_lower_leg.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_small_intestine_terminal_ileum.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_spleen.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_stomach.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_testis.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_thyroid.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_uterus.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_vagina.gct.gz) |
+| curation input | [gtex_individual_tissue_tpm](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/tpms-by-tissue/gene_tpm_adult_gtex_v11_whole_blood.gct.gz) |
+| curation input | [gtex_tissue_rna](https://storage.googleapis.com/adult-gtex/bulk-gex/v11/rna-seq/GTEx_Analysis_2025-08-22_v11_RNASeQCv2.4.3_gene_median_tpm.gct.gz) |
+| curation input | [hpa_immune_cell_samples](https://v23.proteinatlas.org/download/rna_immune_cell_sample.tsv.zip) |
+| curation input | [hpa_immune_monaco](https://v23.proteinatlas.org/download/rna_immune_cell_monaco.tsv.zip) |
+| curation input | [hpa_individual_tissue_tpm](https://v23.proteinatlas.org/download/transcript_rna_tissue.tsv.zip) |
+| curation input | [hpa_normal_tissue](https://v23.proteinatlas.org/download/normal_tissue.tsv.zip) |
+| curation input | [hpa_rna_consensus](https://v23.proteinatlas.org/download/rna_tissue_consensus.tsv.zip) |
+| curation input | [hpa_single_cell_tissue](https://v23.proteinatlas.org/download/rna_single_cell_type_tissue.tsv.zip) |
+| curation input | [normal-expression-literature.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/normal-expression-literature.json) |
+| curation input | [normal-tissue-tier-updates.yaml](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/normal-tissue-tier-updates.yaml) |
+| curation input | [normal-tissue-tiers.yaml](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/normal-tissue-tiers.yaml) |
+| curation input | [nose-skin-reference.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/nose-skin-reference.csv) |
+| curation input | [petropoulos_embryonic_design](https://www.ebi.ac.uk/gxa/sc/experiment/E-MTAB-3929/download?fileType=experiment-design) |
+| curation input | [petropoulos_embryonic_tpm](https://www.ebi.ac.uk/gxa/sc/experiment/E-MTAB-3929/download/zip?fileType=quantification-filtered) |
+| curation input | [rare-cell-attribution-reviews.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/rare-cell-attribution-reviews.json) |
+| curation input | [rare-cell-evidence.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/rare-cell-evidence.csv.gz) |
+| curation input | [rare-cell-evidence.json](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/rare-cell-evidence.json) |
+| curation input | [readthrough-loci.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/readthrough-loci.csv) |
+| curation input | [rna_brain_gtex](https://v23.proteinatlas.org/download/rna_brain_gtex.tsv.zip) |
+| curation input | [rna_brain_hpa](https://v23.proteinatlas.org/download/rna_brain_hpa.tsv.zip) |
+| curation input | [rna_tissue_gtex](https://v23.proteinatlas.org/download/rna_tissue_gtex.tsv.zip) |
+| curation input | [rna_tissue_hpa](https://v23.proteinatlas.org/download/rna_tissue_hpa.tsv.zip) |
+| curation input | [tissue-marker-panels.csv](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/tissue-marker-panels.csv) |
+| curation input | [transcript-selection.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/transcript-selection.csv.gz) |
+| curation input | [translation-qualification.csv.gz](https://raw.githubusercontent.com/pirl-unc/oncoref/113f3a900d8378545d901298edc76bf95bcf8adf/oncoref/data/translation-qualification.csv.gz) |
+| curation input | [tyser_embryonic_design](https://www.ebi.ac.uk/gxa/sc/experiment/E-MTAB-9388/download?fileType=experiment-design) |
+| curation input | [tyser_embryonic_tpm](https://www.ebi.ac.uk/gxa/sc/experiment/E-MTAB-9388/download/zip?fileType=quantification-filtered) |
+| native assay or supplement | [cornea_collin_10pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_10PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_12pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_12PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_13pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_13PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_14pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_14PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_16pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_16PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_17_18pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_17_18PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_20_21pcw_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_20_21PCW.txt.gz) |
+| native assay or supplement | [cornea_collin_additional1](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_additional1.csv.gz) |
+| native assay or supplement | [cornea_collin_additional2](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_additional2.csv.gz) |
+| native assay or supplement | [cornea_collin_additional3](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_additional3.csv.gz) |
+| native assay or supplement | [cornea_collin_adult_counts](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155683/suppl/GSE155683_counts_adult_cornea.txt.gz) |
+| native assay or supplement | [cornea_collin_adultcornea_cells](https://humancellatlas.s3.amazonaws.com/file/f001e7ffd9cce1dc584cf35241a4562bdcfcf6640159904609242f67eb028c78.sha256) |
+| native assay or supplement | [cornea_collin_keratoconus_samples_cells](https://humancellatlas.s3.amazonaws.com/file/a7107fc8643ff0183ff14302b80e6661a472ec56f5ed7bdad88a154675709899.sha256) |
+| native assay or supplement | [cornea_collin_limbal_dysplasia_cells](https://humancellatlas.s3.amazonaws.com/file/eb7cce4119a9569bfcc16a9d9a434250af3d417a724980556f915aa153f6c0a6.sha256) |
+| native assay or supplement | [cornea_collin_lscs_cells](https://humancellatlas.s3.amazonaws.com/file/5b6a3511958d4794f653f8fa9197bcfe743fce2ca3b7d3e2706080ea9753d5a1.sha256) |
+| native assay or supplement | [cornea_collin_meta_10pcw_cells](https://humancellatlas.s3.amazonaws.com/file/79ab18808df09f80c7030678d92a2adc0347fcbfd7fe4f4e6459dbfab7767c6c.sha256) |
+| native assay or supplement | [cornea_collin_meta_12pcw_cells](https://humancellatlas.s3.amazonaws.com/file/2eb82aecde80296ca02e5db1994e71d9d6a4debf53900d069ea826ea87249038.sha256) |
+| native assay or supplement | [cornea_collin_meta_13pcw_14pcw_cells](https://humancellatlas.s3.amazonaws.com/file/b8609249a64b6a3adb66a2e205c348bb11f15330dedd87481dc1c5b1a74f0ea6.sha256) |
+| native assay or supplement | [cornea_collin_meta_16pcw_cells](https://humancellatlas.s3.amazonaws.com/file/17a81c9f6951c9dc5ee0d11b0bf93411c39145e2b41bbcbbe551a06b1c89fd1c.sha256) |
+| native assay or supplement | [cornea_collin_meta_17pcw_18pcw_cells](https://humancellatlas.s3.amazonaws.com/file/b9d4cd201d2a71e607b89948db6d3cb927a5e7f54a7ea82d341a3aaf52833e24.sha256) |
+| native assay or supplement | [cornea_collin_meta_20pcw_21pcw_cells](https://humancellatlas.s3.amazonaws.com/file/bb45dabd494507b16d9ef01ce35d1a6eef561d4d1ea058fd06280316ebf60f97.sha256) |
+| native assay or supplement | [hpa_antibody_xml](https://v23.proteinatlas.org/download/proteinatlas.xml.gz) |
+| native assay or supplement | [hpa_gene_summary](https://v23.proteinatlas.org/download/proteinatlas.tsv.zip) |
+| native assay or supplement | [hpa_immune_cell](https://v23.proteinatlas.org/download/rna_immune_cell.tsv.zip) |
+| native assay or supplement | [hpa_immune_schmiedel](https://v23.proteinatlas.org/download/rna_immune_cell_schmiedel.tsv.zip) |
+| native assay or supplement | [hpa_single_cell_clusters](https://v23.proteinatlas.org/download/rna_single_cell_cluster_description.tsv.zip) |
+| native assay or supplement | [human_fetal_dental_epithelium](https://raw.githubusercontent.com/Ruohola-Baker-lab/Tooth_sciRNAseq/24afeb18ff8028b9ebd8aee456b39704eb395bd6/sample_datasets/dental_epithelial_lineage_cds.rds) |
+| native assay or supplement | [human_primary_osteoblast_markers](https://pmc-oa-opendata.s3.amazonaws.com/PMC8436943.1/aging-13-203452-s004.xlsx) |
+| native assay or supplement | [human_skeletal_atlas_supplement](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-024-08189-z/MediaObjects/41586_2024_8189_MOESM4_ESM.zip) |
+| native assay or supplement | [mole_embryo_barcodes](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-MTAB-8060/E-MTAB-8060.aggregated_filtered_counts.mtx_cols.gz) |
+| native assay or supplement | [mole_embryo_counts](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-MTAB-8060/E-MTAB-8060.aggregated_filtered_counts.mtx.gz) |
+| native assay or supplement | [mole_embryo_genes](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-MTAB-8060/E-MTAB-8060.aggregated_filtered_counts.mtx_rows.gz) |
+| native assay or supplement | [mole_embryo_lineage_summary](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-021-23758-w/MediaObjects/41467_2021_23758_MOESM4_ESM.xlsx) |
+| native assay or supplement | [mole_embryo_metadata](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/sc_experiments/E-MTAB-8060/E-MTAB-8060.cell_metadata.tsv) |
+| native assay or supplement | [olfactory_durante_supplement](https://static-content.springer.com/esm/art%3A10.1038%2Fs41593-020-0587-9/MediaObjects/41593_2020_587_MOESM3_ESM.xlsx) |
+| native assay or supplement | [olfactory_mssm_nuclei](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE317nnn/GSE317163/suppl/GSE317163_ent_cluster_rawcount.h5ad) |
+| native assay or supplement | [olfactory_olender_receptors](https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-016-2960-3/MediaObjects/12864_2016_2960_MOESM5_ESM.xlsx) |
+| native assay or supplement | [olfactory_olender_transcriptome](https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-016-2960-3/MediaObjects/12864_2016_2960_MOESM2_ESM.xlsx) |
+| native assay or supplement | [olfactory_verbeurgt_copies](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0096333.s004&type=supplementary) |
+| native assay or supplement | [olfactory_verbeurgt_cq](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0096333.s002&type=supplementary) |
+| native assay or supplement | [rps4_expression_primers](https://pmc-oa-opendata.s3.amazonaws.com/PMC2884166.1/1471-2199-11-33-S1.XLS) |
+| native assay or supplement | [rps4_tissue_panel](https://pmc-oa-opendata.s3.amazonaws.com/PMC2884166.1/1471-2199-11-33-S2.PDF) |
+| tumor expression | [per-sample:ACC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/ACC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:ACINIC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/ACINIC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:ADCC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/ADCC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:ATRT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/ATRT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BLCA](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BLCA_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BRCA_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA_Basal](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BRCA_Basal_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA_HER2](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BRCA_HER2_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA_LumA](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BRCA_LumA_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA_LumB](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BRCA_LumB_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA_Normal](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/BRCA_Normal_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:BRCA_TNBC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.14/BRCA_TNBC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:B_ALL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/B_ALL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:CESC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/CESC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:CHOL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/CHOL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:CLL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/CLL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:CML](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/CML_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:COAD](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/COAD_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:COAD_MSI](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/COAD_MSI_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:COAD_MSS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/COAD_MSS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:CRANIO](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.11/CRANIO_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:DIPG](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.11/DIPG_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:DLBC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/DLBC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:ESCA](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/ESCA_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:FL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/FL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:GBC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/GBC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:GBM](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/GBM_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:HEPB](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/HEPB_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:HL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/HL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:HNSC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/HNSC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:HNSC_HPVneg](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/HNSC_HPVneg_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:HNSC_HPVpos](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/HNSC_HPVpos_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:KICH](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/KICH_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:KIRC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/KIRC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:KIRP](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/KIRP_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LAML](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LAML_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LAML_APL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LAML_APL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LAML_ELNadv](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LAML_ELNadv_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LAML_ELNfav](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LAML_ELNfav_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LAML_ELNint](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LAML_ELNint_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LGG](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LGG_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LIHC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LIHC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LUAD](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LUAD_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LUAD_EGFR](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LUAD_EGFR_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LUAD_KRAS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LUAD_KRAS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LUAD_STK11](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LUAD_STK11_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:LUSC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/LUSC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MBL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MBL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MBL_G3](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MBL_G3_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MBL_G4](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MBL_G4_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MBL_SHH](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MBL_SHH_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MBL_WNT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MBL_WNT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MCL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MCL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MDS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MDS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MENINGIOMA](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.13/MENINGIOMA_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MESO](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MESO_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MM](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MM_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:MPN](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/MPN_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NBL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NBL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NBL_MYCNamp](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NBL_MYCNamp_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NBL_MYCNnonamp](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NBL_MYCNnonamp_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NEC_LUNG_LARGECELL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NEC_LUNG_LARGECELL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NEC_MERKEL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NEC_MERKEL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NET_LUNG](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NET_LUNG_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NET_MIDGUT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NET_MIDGUT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NET_PANCREAS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NET_PANCREAS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NET_RECTAL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NET_RECTAL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:NPC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/NPC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:OV](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/OV_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:PAAD](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/PAAD_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:PCPG](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/PCPG_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:PRAD](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/PRAD_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:RB](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/RB_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:READ](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/READ_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:READ_MSI](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/READ_MSI_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:READ_MSS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/READ_MSS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:RT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/RT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_ANGIO](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_ANGIO_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_ASPS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_ASPS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_CCS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_CCS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_CHON](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_CHON_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_CHOR](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_CHOR_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_DDLPS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_DDLPS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_DSRCT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_DSRCT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_EHE](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_EHE_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_EPITH](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_EPITH_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_EWS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_EWS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_GIST](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_GIST_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_IFS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_IFS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_IMT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_IMT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_KS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_KS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_LGFMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_LGFMS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_LMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_LMS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_LPS_UNSPEC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_LPS_UNSPEC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_MMNST](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_MMNST_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_MPNST](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_MPNST_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_MYXFIB](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_MYXFIB_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_OS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_OS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_PEC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_PEC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_PLEOLPS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_PLEOLPS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_RMS_ARMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_RMS_ARMS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_RMS_ERMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_RMS_ERMS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_RMS_PRMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_RMS_PRMS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_RMS_SSRMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_RMS_SSRMS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_SYN](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_SYN_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_UPS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_UPS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SARC_WDLPS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SARC_WDLPS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SCLC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SCLC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SCLC_ASCL1](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SCLC_ASCL1_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SCLC_NEUROD1](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SCLC_NEUROD1_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SCLC_POU2F3](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SCLC_POU2F3_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SCLC_YAP1](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SCLC_YAP1_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:SKCM](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/SKCM_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:STAD](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/STAD_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:STAD_CIN](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/STAD_CIN_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:STAD_EBV](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/STAD_EBV_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:STAD_GS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/STAD_GS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:STAD_MSI](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/STAD_MSI_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:TGCT](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/TGCT_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:THCA](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/THCA_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:THYM](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/THYM_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:T_ALL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/T_ALL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UCEC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UCEC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UCEC_CNH](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UCEC_CNH_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UCEC_CNL](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UCEC_CNL_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UCEC_MSI](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UCEC_MSI_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UCEC_POLE](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UCEC_POLE_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UCS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UCS_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:UVM](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/UVM_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:VSCC](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.12/VSCC_per_sample_tpm.parquet) |
+| tumor expression | [per-sample:WILMS](https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.10/WILMS_per_sample_tpm.parquet) |
 
 </details>
 
@@ -770,3 +1149,24 @@ Of **58** protein groups in the familiar or clinical reference panels, **28** la
 | DAZL | Unsafe | Confounder rejected (eye astrocyte) | eye, astrocyte · 5.86% of cells (≥2 molecules) |
 | POTEC | Other:Review | Donor rare-cell RNA (replicated, paralog-ambiguous) | eye, corneal endothelial cell · 12.07% of cells (≥2 molecules) |
 | CAGE1 | Other:Review | Donor rare-cell RNA (replicated, paralog-ambiguous) | brain, dopaminergic neuron · 3.29% of cells (≥2 molecules) |
+
+[gtex]: https://gtexportal.org/home/downloads/adult-gtex
+[hpa]: https://v23.proteinatlas.org/about/download
+[dice]: https://pmc.ncbi.nlm.nih.gov/articles/PMC6289654/
+[monaco]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107011
+[census]: https://chanzuckerberg.github.io/cellxgene-census/
+[siletti]: https://doi.org/10.1126/science.add7046
+[collin]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE155683
+[home]: audits/unmeasured-home-panels-20261122/index.md
+[tcga]: https://www.cancer.gov/ccg/research/genome-sequencing/tcga
+[treehouse]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294351
+[target]: https://ccgdata.cancer.gov/programs/target
+[beat]: https://portal.gdc.cancer.gov/projects/BEATAML1.0-COHORT
+[pbta]: https://doi.org/10.1016/j.xgen.2023.100340
+[mmrf]: https://portal.gdc.cancer.gov/projects/MMRF-COMMPASS
+[cgci]: https://portal.gdc.cancer.gov/projects/CGCI-BLGSP
+[cll]: https://data.broadinstitute.org/cllmap/downloads.html
+[follicles]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107746
+[petropoulos]: https://doi.org/10.1016/j.cell.2016.03.023
+[tyser]: https://doi.org/10.1038/s41586-021-04158-y
+[mole]: https://doi.org/10.1038/s41467-021-23758-w

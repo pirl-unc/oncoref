@@ -20,6 +20,7 @@ from oncoref import (  # noqa: E402
     canine,
     catalog,
     cta_selection_policy,
+    expression_registry,
     human,
     mouse,
     species_policies,
@@ -49,6 +50,59 @@ def table(headers, rows):
     return "\n".join(
         "| " + " | ".join(map(cell, line)) + " |"
         for line in [headers, ["---"] * len(headers), *rows]
+    )
+
+
+def tumor_source_index(inventory):
+    baseline = set(
+        inventory.loc[inventory.role.eq("tumor expression"), "dataset"].str.removeprefix(
+            "per-sample:"
+        )
+    )
+    data_dir = ROOT / "oncoref/data"
+    additions = json.loads((data_dir / "human-737-tumor-observations.json").read_text())
+    codes = baseline | {c["cancer_code"] for c in additions["cohorts"]}
+    matrices = (
+        pd.read_csv(data_dir / "source-matrices.csv").set_index("cancer_code").loc[sorted(codes)]
+    )
+    rows = []
+    represented = []
+    for source in expression_registry.expression_sources():
+        matching = matrices.source_cohort.eq(source.source_cohort) & matrices.index.isin(
+            source.cancer_codes
+        )
+        cohorts = matrices.index[matching].tolist()
+        if not cohorts:
+            continue
+        links = {}
+        for project in source.project_ids or ((source.project_id,) if source.project_id else ()):
+            links[project] = f"https://portal.gdc.cancer.gov/projects/{project}"
+        accession = source.accession or ""
+        if re.fullmatch(r"GSE\d+", accession):
+            links[accession] = f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={accession}"
+        elif re.fullmatch(r"PRJNA\d+", accession):
+            links[accession] = f"https://www.ncbi.nlm.nih.gov/bioproject/{accession}"
+        for pmid in dict.fromkeys(re.findall(r"PMID[: ]+(\d+)", source.citation or "")):
+            links[f"PMID {pmid}"] = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+        if not links:
+            url = source.citation if (source.citation or "").startswith("https://") else source.url
+            if not url:
+                raise ValueError(f"No upstream URL for tumor source {source.id}")
+            links[source.source_project or source.id] = url
+        rows.append(
+            [
+                source.source_project or source.id,
+                " · ".join(f"[{name}]({url})" for name, url in links.items()),
+                ", ".join(cohorts),
+            ]
+        )
+        represented.extend(cohorts)
+    if sorted(represented) != sorted(codes):
+        raise ValueError("Each classified tumor cohort must appear once in the study index")
+    return (
+        table(["Source", "Study or accession", "OncoRef cohorts"], sorted(rows)),
+        len(baseline),
+        len(codes),
     )
 
 
@@ -1668,6 +1722,7 @@ def build():
         )
     study = study_table(data)
     inventory = antigen_data.sources().copy()
+    tumor_sources, baseline_cohorts, total_cohorts = tumor_source_index(inventory)
     inventory["contents"] = inventory.dataset.map(lambda name: catalog.dataset(name).description)
 
     # Expose the actual schema for shipped tables, including evidence fields
@@ -1937,9 +1992,13 @@ def build():
         "held": f"{len(held):,}",
         "anchors": f"{len(examples):,}",
         "nr_proteins": ", ".join(highlighted.loc[skipped, "protein_group_label"]),
+        "tumor_sources": tumor_sources,
         "sources": table(
-            ["Inventory role", "Versioned files"],
-            [[role, f"{count:,}"] for role, count in sorted(inventory.role.value_counts().items())],
+            ["Evidence type", "Versioned file"],
+            [
+                [r.role, f"[{r.dataset}]({r.url})"]
+                for r in inventory.sort_values(["role", "dataset"]).itertuples()
+            ],
         ),
         "partition": table(
             ["Exclusive category", "Protein records", "Member loci"],
@@ -2035,8 +2094,8 @@ def build():
     m_cat_full = mouse.target_selection()
     values.update(
         {
-            "total_cohorts": "135",
-            "baseline_cohorts": "132",
+            "total_cohorts": total_cohorts,
+            "baseline_cohorts": baseline_cohorts,
             "cta_ectopic_n": f"{h_ect:,}",
             "cta_both_mode_n": f"{h_both:,}",
             "cta_ectopic_any_n": f"{h_any_ect:,}",
