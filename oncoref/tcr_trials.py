@@ -168,9 +168,21 @@ def cohorts() -> pd.DataFrame:
     return pd.DataFrame(evidence()["cohorts"])
 
 
+def adverse_event_band(grade) -> str:
+    """Severity of a reported event under the benchmark convention, independent of attribution."""
+    if pd.isna(grade):
+        return "ungraded"
+    if isinstance(grade, bool) or grade not in (1, 2, 3, 4, 5):
+        raise ValueError(f"Invalid reported adverse-event grade: {grade!r}")
+    if grade <= 2:
+        return "grade_1_2"
+    return "grade_3_warning" if grade == 3 else "grade_4_5_intolerable"
+
+
 def events() -> pd.DataFrame:
     """Sentinel clinical events, including ungraded and unresolved attribution."""
-    return pd.DataFrame(evidence()["events"])
+    rows = pd.DataFrame(evidence()["events"])
+    return rows.assign(grade_band=rows.grade.map(adverse_event_band))
 
 
 def gene_exclusions() -> pd.DataFrame:
@@ -274,6 +286,7 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
         "clinical_stratum",
         "toxicity_mechanism",
         "severe_specificity_toxicity",
+        "max_reported_specificity_grade",
         "observed_clinical_toxicities",
         "strongest_proxy_assay",
         "strongest_proxy_ratio",
@@ -303,7 +316,10 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
             and str(r.linked_product_id) not in known_products
         ):
             raise ValueError(f"Unknown linked_product_id {r.linked_product_id!r}")
-        if bool(r.severe_specificity_toxicity) != (r.clinical_stratum in toxic_strata):
+        band = adverse_event_band(r.max_reported_specificity_grade)
+        if bool(r.severe_specificity_toxicity) != (band == "grade_4_5_intolerable") or (
+            band != "ungraded" and r.clinical_stratum not in toxic_strata
+        ):
             raise ValueError(
                 f"Row {r.benchmark_id!r} has inconsistent clinical_stratum={r.clinical_stratum!r} "
                 f"and severe_specificity_toxicity={r.severe_specificity_toxicity!r}"
@@ -350,6 +366,14 @@ def gold_standard(*, potency_proven_only: bool = False) -> pd.DataFrame:
         df["severe_specificity_toxicity"], "severe_specificity_toxicity"
     )
     validate_gold_standard(df)
+    df["specificity_grade_band"] = [
+        adverse_event_band(r.max_reported_specificity_grade)
+        if r.clinical_stratum in {"toxic_on_target", "toxic_cross_reactivity"}
+        else "unassessed"
+        if not r.potency_proven
+        else "none_identified"
+        for r in df.itertuples(index=False)
+    ]
     if potency_proven_only:
         df = df[df["potency_proven"]].reset_index(drop=True)
     return df
@@ -420,6 +444,8 @@ def evaluate_against_gold_standard(
             alignments.append("excluded_potency_unproven")
         elif bool(r.severe_specificity_toxicity):
             alignments.append("true_unsafe_toxic" if flagged_unsafe else "false_safe_miss")
+        elif r.clinical_stratum in {"toxic_on_target", "toxic_cross_reactivity"}:
+            alignments.append(r.specificity_grade_band)
         elif str(prow["category"]) == "CTA":
             alignments.append("true_safe_cta")
         elif flagged_unsafe:
@@ -456,6 +482,17 @@ def gold_standard_summary(catalog_df: pd.DataFrame | None = None) -> dict:
 
     return {
         "total_entries": len(ev),
+        "specificity_grade_band_counts": {
+            band: int(ev.specificity_grade_band.eq(band).sum())
+            for band in (
+                "grade_1_2",
+                "grade_3_warning",
+                "grade_4_5_intolerable",
+                "ungraded",
+                "none_identified",
+                "unassessed",
+            )
+        },
         "potency_proven_entries": len(potent),
         "excluded_non_potent_or_pending_entries": len(excluded),
         "severe_specificity_toxic_entries": n_toxic,

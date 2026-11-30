@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import pandas as pd
 from matplotlib.patches import Rectangle
 
 from oncoref import antigens, target_selection
@@ -91,41 +92,42 @@ def enrichment_panel(fig, human):
     ax.set_ylabel("Testis enrichment", color=INK, size=15)
 
 
-def assay_cards(ax, label):
-    """Pair each specimen type with what its two assays measure."""
-    label(
-        0.35,
-        14.70,
-        "Human evidence from tissue and cell atlases, tumor cohorts and embryo studies",
-        14,
-        color=MUTED,
+def assay_examples(fig, ax, label, human):
+    """Show published tissue abundances, cell coordinates and a histology image."""
+    label(0.35, 14.37, "Tissue RNA", 18, bold=True)
+    label(4.22, 14.37, "Single-cell RNA", 18, bold=True)
+    label(8.22, 14.37, "IHC", 18, bold=True)
+    review = OUTPUT.parents[1] / "audits/antigen-evidence-review-20261118"
+    data = pd.read_csv(review / "hpa-assay-measurements.csv.gz", low_memory=False)
+    selected = (
+        data.loc[
+            data.entity_id.eq(human.loc["PRDM9", "entity_id"])
+            & data.source_id.eq("hpa_rna_consensus:v23")
+            & data.unit.eq("nTPM")
+            & data.measured.eq(1)
+        ]
+        .set_index("source_context")
+        .loc[["testis", "epididymis", "skin"]]
     )
-    label(2.38, 14.31, "RNA sequencing", 18, bold=True)
-    label(5.65, 14.31, "Protein staining", 18, bold=True)
-    for y, specimen, rna, ihc, color in (
-        (
-            13.43,
-            "Normal",
-            "Which healthy tissues\nexpress this gene most?",
-            "Locate protein\nin healthy cells.",
-            "#EAF3F2",
-        ),
-        (
-            12.09,
-            "Tumor",
-            f"Is tumor RNA at least\n{target_selection.ENRICHMENT_FOLD:g}× the healthy level?",
-            "Count patients with\npositive staining.",
-            "#F7EEE5",
-        ),
-    ):
-        ax.add_patch(Rectangle((0.35, y - 0.59), 10.29, 1.18, facecolor=color, lw=0))
-        label(0.56, y, specimen, 19, bold=True)
-        label(2.38, y, rna, 15)
-        label(5.65, y, ihc, 15)
-    # Brown membranous HER2 staining in a breast tumor (M. Urezkova, CC BY 4.0).
+    label(0.35, 13.90, r"$\mathit{PRDM9}$ · nTPM", 14, color=MUTED)
+    for i, row in enumerate(selected.itertuples()):
+        y = 13.30 - 0.56 * i
+        label(0.35, y, row.Index.title(), 13)
+        width = 1.05 * row.value / selected.value.max()
+        ax.barh(y, width, left=1.70, height=0.22, color="#387C81")
+        label(1.79 + width, y, f"{row.value:g}", 14)
+
+    # Original Tabula Muris droplet kidney embedding; color denotes cell identity.
+    cells = pd.read_csv(MICROGRAPH.with_name("tabula-muris-kidney.csv.gz"))
+    tubule = cells.cell_ontology_class.eq("kidney proximal straight tubule epithelial cell")
+    scatter = fig.add_axes([0.381, 0.761, 0.242, 0.129])
+    for subset, color in ((cells[~tubule], "#A2AFB4"), (cells[tubule], "#24796D")):
+        scatter.scatter(subset.tSNE_1, subset.tSNE_2, s=2.2, color=color, linewidths=0)
+    scatter.set_aspect("equal")
+    scatter.set_axis_off()
+    label(4.22, 11.75, "Mouse kidney", 14, color=MUTED)
     crop = plt.imread(MICROGRAPH)[120:555, 740:1270]
-    ax.imshow(crop, extent=(8.53, 10.64, 12.51, 14.24), aspect="auto", zorder=2)
-    label(9.58, 12.09, "IHC example", 15, bold=True, align="center")
+    ax.imshow(crop, extent=(8.22, 10.64, 11.90, 13.91), aspect="auto", zorder=2)
 
 
 def main():
@@ -158,7 +160,7 @@ def main():
     if not (examples.category.eq("Unsafe") & examples.pending_review_category.eq("")).all():
         raise ValueError("Recheck the released Unsafe examples")
     label(0.32, 15.13, "How OncoRef classifies antigens", 24, bold=True)
-    assay_cards(ax, label)
+    assay_examples(fig, ax, label, human)
 
     label(0.34, 11.12, f"Screen {len(human):,} human protein groups", 20, bold=True)
     label(0.34, 10.70, f"{unsafe.sum():,} Unsafe", 17, color=CLASSES["Unsafe"][1], bold=True)

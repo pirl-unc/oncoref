@@ -82,6 +82,8 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         "antigen-whitepaper/species-screening-outcomes.png",
         "antigen-whitepaper/literature-cta-overlap.png",
         "antigen-whitepaper/three-paper-cta-overlap.png",
+        "antigen-whitepaper/three-paper-gene-properties.png",
+        "antigen-whitepaper/three-paper-overlap-calls.png",
         "antigen-whitepaper/three-paper-cta-membership.csv",
         "antigen-whitepaper/literature-cta-overlap.csv",
         "antigen-whitepaper/tumor-sample-support.png",
@@ -223,6 +225,24 @@ def test_three_paper_venn_matches_source_nominations_before_oncoref_screening():
             catalog.index[dois.map(lambda ids, doi=doi: doi in ids)]
         )
     assert overlap.protein_group_label.equals(catalog.loc[overlap.index, "protein_group_label"])
+    assert overlap.category.equals(catalog.loc[overlap.index, "category"])
+    regions = overlap.groupby(["Wang2016_CT", "daSilva2017_CT", "Bruggeman2018_GC"])
+    assert len(regions) == 7
+    assert regions.get_group((True, True, True)).category.value_counts().to_dict() == {
+        "Unsafe": 33,
+        "CTA": 10,
+        "Other": 2,
+    }
+    for column, reason in (
+        ("bulk_rna_flag", "Normal bulk"),
+        ("cell_rna_flag", "HPA tissue clusters"),
+        ("ihc_flag", "HPA normal protein"),
+    ):
+        assert overlap[column].equals(
+            catalog.loc[overlap.index, "Unsafe_reasons"]
+            .fillna("")
+            .str.contains(reason, regex=False)
+        )
 
 
 def test_species_whitepaper_and_exported_ledgers_reconcile_with_policies():
@@ -262,7 +282,7 @@ def test_standalone_figures_and_linked_gene_records():
     paper = (DOCS / "antigen-whitepaper.md").read_text()
     main, appendix = paper.split("## Appendices", 1)
     figures = re.findall(r"^\*Figure (\d+)\.\*", main, re.M)
-    assert list(map(int, figures)) == list(range(1, 30))
+    assert list(map(int, figures)) == list(range(1, 32))
     assert re.findall(r"^\*Appendix figure E(\d+)\.\*", appendix, re.M) == ["1", "2", "3"]
     assert "decision-features.png" not in paper
     assert "](#prostate-adenocarcinoma-prad)" in paper

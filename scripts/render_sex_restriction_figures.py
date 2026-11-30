@@ -968,10 +968,10 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
         ("magea10_adp_a2m10", C_CTAE, "o", 62, "MAGEA10 (ADP-A2M10, 9.1%)", -82, 9, None),
         ("prame_ima203", C_CTAE, "o", 72, "PRAME (IMA203, 52.5%)", -98, -3, None),
         ("ctag2_lete_cel_c259", C_CTAE, "o", 68, "CTAG2 LAGE-1a (c259, 30%)", -118, -4, None),
-        ("ceacam5_nci_tcr", C_UNSAFE, "o", 70, "CEACAM5 (33%; 3/3 colitis)", 7, 10, None),
-        ("mlana_dmf5_tcr", C_UNSAFE, "o", 70, "MLANA (30%; uveitis/ear)", 8, -4, None),
-        ("pmel_gp100_tcr_imm", C_UNSAFE, "o", 70, "PMEL (19% TCR / 9% ImmTAC)", 7, -3, None),
-        ("tyr_til1383i_tcr", C_UNSAFE, "o", 64, "TYR (33%; vitiligo)", -62, 10, None),
+        ("ceacam5_nci_tcr", "#B38116", "o", 70, "CEACAM5 (33%; 3/3 colitis)", 7, 10, None),
+        ("mlana_dmf5_tcr", "#B38116", "o", 70, "MLANA (30%; uveitis/ear)", 8, -4, None),
+        ("pmel_gp100_tcr_imm", "#B38116", "o", 70, "PMEL (19% TCR / 9% ImmTAC)", 7, -3, None),
+        ("tyr_til1383i_tcr", "#687780", "o", 64, "TYR (33%; vitiligo)", -62, 10, None),
         (
             "magea3_a2_neuro",
             "#8b1e3f",
@@ -1055,7 +1055,7 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
     ax_a.text(
         180000.0,
         110.0,
-        "OncoRef Unsafe (≥1× ceiling)\n6/6 human specificity toxicities flagged",
+        "OncoRef Unsafe (≥1× ceiling)\nBoth fatal specificity cases flagged",
         fontsize=7.8,
         fontweight="bold",
         color="#9b2c2c",
@@ -1107,7 +1107,7 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
             [0],
             marker="o",
             color="w",
-            label="Tolerated CTA (5/5 retained)",
+            label="CTA retained (5/5)",
             markerfacecolor=C_CTAE,
             markersize=7.5,
         ),
@@ -1116,8 +1116,8 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
             [0],
             marker="o",
             color="w",
-            label="On-target organ toxicity (4/4 Unsafe)",
-            markerfacecolor=C_UNSAFE,
+            label="Grade 3 specificity injury",
+            markerfacecolor="#B38116",
             markersize=7.5,
         ),
         Line2D(
@@ -1134,7 +1134,7 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
             [0],
             marker="D",
             color="w",
-            label="Tolerated non-CTA epitope (3 Unsafe)",
+            label="No attributed organ injury (3 Unsafe)",
             markerfacecolor="#d69e2e",
             markersize=7.0,
         ),
@@ -1159,20 +1159,20 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
 
     # --- Panel B: Multi-assay proxy attribution matrix across all 16 clinical regimens ---
     row_order = [
-        ("ny_eso_1_1g4_c259", "NY-ESO-1 (1G4 / c259)", "CTA · Tolerated"),
-        ("magea4_afami_cel", "MAGEA4 (afami-cel)", "CTA · Tolerated"),
-        ("magea10_adp_a2m10", "MAGEA10 (ADP-A2M10)", "CTA · Tolerated"),
-        ("prame_ima203", "PRAME (IMA203)", "CTA · Tolerated"),
-        ("ctag2_lete_cel_c259", "CTAG2 LAGE-1a (c259)", "CTA · Tolerated"),
-        ("ceacam5_nci_tcr", "CEACAM5 (NCI TCR)", "Gr3 Colitis"),
-        ("mlana_dmf5_tcr", "MLANA (DMF5 TCR)", "Uveitis / Ear"),
-        ("pmel_gp100_tcr_imm", "PMEL (gp100 / ImmTAC)", "Uveitis / Rash"),
-        ("tyr_til1383i_tcr", "TYR (TIL1383I TCR)", "Vitiligo"),
-        ("magea3_a2_neuro", "MAGEA3→A12/EPS8L2", "Fatal CNS (2/9)"),
-        ("magea3_a1_titin", "MAGEA3→TTN (a3a)", "Fatal Heart (2/2)"),
-        ("magea3_dp4_6f9", "MAGEA3 (DP4 6F9 CD4)", "Tolerated"),
-        ("afp_adp_a2afp", "AFP (ADP-A2AFP)", "Tolerated"),
-        ("wt1_ttcr_c4", "WT1 (TTCR-C4)", "Tolerated"),
+        ("ny_eso_1_1g4_c259", "NY-ESO-1 (1G4 / c259)", "CTA · No injury linked"),
+        ("magea4_afami_cel", "MAGEA4 (afami-cel)", "CTA · No injury linked"),
+        ("magea10_adp_a2m10", "MAGEA10 (ADP-A2M10)", "CTA · No injury linked"),
+        ("prame_ima203", "PRAME (IMA203)", "CTA · No injury linked"),
+        ("ctag2_lete_cel_c259", "CTAG2 LAGE-1a (c259)", "CTA · No injury linked"),
+        ("ceacam5_nci_tcr", "CEACAM5 (NCI TCR)", "G3 diarrhea"),
+        ("mlana_dmf5_tcr", "MLANA (DMF5 TCR)", "G3 hearing loss"),
+        ("pmel_gp100_tcr_imm", "PMEL (gp100 / ImmTAC)", "G3 hearing loss"),
+        ("tyr_til1383i_tcr", "TYR (TIL1383I TCR)", "Ungraded vitiligo"),
+        ("magea3_a2_neuro", "MAGEA3→A12/EPS8L2", "G5 CNS (2/9)"),
+        ("magea3_a1_titin", "MAGEA3→TTN (a3a)", "G5 cardiac (2/2)"),
+        ("magea3_dp4_6f9", "MAGEA3 (DP4 6F9 CD4)", "No injury linked"),
+        ("afp_adp_a2afp", "AFP (ADP-A2AFP)", "No injury linked"),
+        ("wt1_ttcr_c4", "WT1 (TTCR-C4)", "No injury linked"),
         ("magea1_ima202", "MAGEA1 (IMA202, 0%)", "0% ORR Excl."),
         ("ct83_kklc1_phase1", "CT83 (Ph1 pending)", "Pending Excl."),
     ]
@@ -1234,20 +1234,12 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
                 color=code_fg[code],
             )
         # Clinical outcome pill text on right
-        out_col = (
-            "#22543d"
-            if "CTA · Tolerated" in out_lbl
-            else "#9b2c2c"
-            if (
-                "Fatal" in out_lbl
-                or "Colitis" in out_lbl
-                or "Uveitis" in out_lbl
-                or "Vitiligo" in out_lbl
-            )
-            else "#975a16"
-            if "Tolerated" in out_lbl
-            else "#475569"
-        )
+        band = ev.loc[bid, "specificity_grade_band"]
+        out_col = {
+            "grade_4_5_intolerable": "#962F2D",
+            "grade_3_warning": "#92650A",
+            "grade_1_2": "#287047",
+        }.get(band, "#475569")
         ax_b.text(
             n_cols - 0.30,
             yp,

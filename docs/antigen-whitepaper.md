@@ -10,13 +10,23 @@ OncoRef first screens for expression in healthy adult organs and immune cells. A
 
 Using each species’ own expression data, OncoRef classifies **19,893** human, **20,082** dog and **21,433** mouse protein groups. In humans, **53** qualify only in cancer, **146** only in reproduction and **322** in both. The healthy-tissue screen flags **18,256** as Unsafe. The remaining **1,116** are Other.
 
-In a retrospective comparison, OncoRef flagged the primary targets in **6 of 6** severe-toxicity regimens and retained **5 of 5** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
+In a retrospective comparison, OncoRef flagged the primary targets in **2 of 2** regimens with documented grade 4–5 target-related injury and retained **5 of 5** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
 
 <a id="how-oncoref-assigns-antigen-labels-in-humans-dogs-and-mice"></a>
 
 ## Graphical abstract
 
-[![Normal and tumor RNA and protein staining, the human Unsafe screen, twelve human examples plotted against the enrichment cutoffs, and released counts by species.](antigen-whitepaper/graphical-abstract.png)](antigen-whitepaper/graphical-abstract.png)
+[![Tissue RNA bars, a mouse kidney single-cell map, protein staining, the human Unsafe screen, twelve human examples plotted against the enrichment cutoffs, and released counts by species.](antigen-whitepaper/graphical-abstract.png)](antigen-whitepaper/graphical-abstract.png)
+
+The three examples show human *PRDM9* RNA in selected tissues, individual mouse kidney cells and human protein staining. Each dot is one cell from Tabula Muris. Teal marks proximal straight tubule cells. Brown marks stained membranes in the micrograph. [HPA measurements](audits/antigen-evidence-review-20261118/hpa-assay-measurements.csv.gz) · [Tabula Muris cell coordinates](https://github.com/czbiohub-sf/tabula-muris/blob/dedd8352d4348150e199162f966f7442976acdd3/00_data_ingest/03_tissue_annotation_csv/Kidney_droplet_annotation.csv) · [Micrograph by M. Urezkova](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+| Species | Tissue RNA examples | Single-cell RNA examples | Protein evidence |
+|---|---|---|---|
+| Human | [GTEx][gtex], [HPA][hpa] | [HPA][hpa], [CELLxGENE][census] | [HPA immunohistochemistry][hpa] |
+| Dog | [Bgee](https://www.bgee.org/), [multi-organ atlas][organ-atlas] | [Circulating leukocytes](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE225599) | [38-tissue mass spectrometry](https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=MSV000099744) |
+| Mouse | [Bgee](https://www.bgee.org/), [multi-organ atlas][organ-atlas] | [Tabula Muris](https://doi.org/10.1038/s41586-018-0590-4) | [MGI GXD immunohistochemistry and immunoblot](https://www.informatics.jax.org/expression.shtml) |
+
+[organ-atlas]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE219045
 
 ### Human evidence in the figure
 
@@ -27,8 +37,6 @@ In a retrospective comparison, OncoRef flagged the primary targets in **6 of 6**
 | Tumor RNA | Does any tumor specimen reach 10 times that healthy RNA level? Specimens include resections, biopsies, blood and marrow. | [TCGA][tcga] and other tumors in [Treehouse][treehouse], [TARGET][target], [Beat AML][beat], [OpenPBTA][pbta], [CoMMpass][mmrf], [CGCI Burkitt lymphoma][cgci], [CLLmap][cll]. [All 135 cohorts and their sources](#human-tumor-rna-sources) |
 | Reproductive and embryo RNA | How much RNA is present in gonads, placenta and embryonic lineages? | [GTEx][gtex], [HPA][hpa], [ovarian follicles][follicles], [Petropoulos][petropoulos] and [Tyser][tyser] embryo atlases. [Molè et al.][mole] provide additional developmental context. |
 | Protein staining | Which healthy cells stain? Among tumor patients assessed, how many stain positive? | [HPA normal tissue and pathology assays][hpa]. [Scoring and patient counts](hpa-cancer-reference.md) |
-
-In the IHC example, brown outlines mark stained cell membranes. [Micrograph by M. Urezkova](https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Bulk RNA flagged **17,507** human protein groups as Unsafe. Other evidence flagged **749** more. The figure includes [*TTN*](antigen-explorer.html?gene=TTN), [*INS*](antigen-explorer.html?gene=INS) and [*ERBB2*](antigen-explorer.html?gene=ERBB2) as examples. Reliable negative staining can raise the RNA cutoff for the same tissue. [Human screening thresholds](#evidence-sources-and-native-tpm-coverage) · [Dog and mouse sources](species-antigen-whitepaper.md) · [Versioned source files](#versioned-source-files).
 
@@ -91,9 +99,18 @@ Relying on bulk tissue RNA medians or P95 summaries alone leaves fatal normal-ti
 
 ## Retrospective clinical concordance in TCR-T and TCR-bispecific trials
 
-Across **16** curated regimens, the primary targets in **6/6** severe-toxicity examples were Unsafe. **5/5** tolerated CTA examples retained CTA status, and **3** other tolerated regimens had Unsafe primary targets. These comparisons use a retrospective panel.
+We grade each reported adverse event before asking what caused it. A systemic reaction can be life-threatening even when healthy-tissue recognition has not been established.
 
-The baseline replay reproduced all 19,893 released classifications. Disabling the clinical organ-clearance layer, including its coupled CTAG2 locus attribution, changed one call. CTAG2 moved from CTA to Other:Review. The six severe-toxicity regimens still had Unsafe primary targets. Four of the five tolerated CTA examples retained CTA status, and the three other tolerated regimens still had Unsafe primary targets. Withholding one product’s ledger entries at a time gave the same result. Removing lete-cel evidence moved CTAG2 to Other:Review while NY-ESO-1 stayed CTA. The held-out unit in a future evaluation should therefore be the product or receptor, with a dated policy and evidence cutoff fixed before outcomes become available. This replay retains previously calibrated assay rules. No independent held-out clinical result is available here. [Per-regimen calls and clearance provenance](antigen-whitepaper/clinical-clearance-ablation.csv).
+| Reported grade | Benchmark interpretation | Observations |
+|---|---|---|
+| 🔴 **4–5 · Intolerable** | Life-threatening injury (4) or death due to the event (5). | Two different MAGE-A3 receptors caused fatal cardiac or neurologic injury. Grade 4 systemic events, including cytokine release syndrome (CRS), are listed separately by attribution in [Appendix C](#appendix-c-clinical-regimens-and-receptor-specific-outcomes). |
+| 🟡 **3 · Warning** | Severe. Review the injured organ, treatment required and recovery. | Two of three CEA TCR recipients had grade 3 diarrhea. One of 16 gp100 TCR recipients had grade 3 hearing loss. [CEA study](https://pubmed.ncbi.nlm.nih.gov/21157437/) · [gp100 study, Table 2](https://pubmed.ncbi.nlm.nih.gov/19451549/) |
+| 🟢 **1–2 · Tolerable in this benchmark** | Mild or moderate. Record the event even when the regimen meets this tolerability criterion. | The gp100 study reported grade 1–2 skin reactions in 15 of 16 patients and grade 2 ocular toxicity in four. Under CTCAE v5, skin hypopigmentation (including vitiligo) has grades 1 and 2. [CTCAE v5, skin hypopigmentation](https://dctd.cancer.gov/research/ctep-trials/for-sites/adverse-events/ctcae-v5-8x11.pdf) |
+| **Grade unreported** | Kept separate from all three bands. | The TYR study described vitiligo. We retain the observation without assigning a patient grade from the diagnosis. [TYR study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5935006/) |
+
+Across **16** curated regimens, the primary targets in **2/2** examples with documented grade 4–5 target-related injury were Unsafe. **5/5** tolerated CTA examples retained CTA status, and **3** other tolerated regimens had Unsafe primary targets. These comparisons use a retrospective panel.
+
+The baseline replay reproduced all 19,893 released classifications. Disabling the clinical organ-clearance layer, including its coupled CTAG2 locus attribution, changed one call. CTAG2 moved from CTA to Other:Review. Both regimens with fatal injury still had Unsafe primary targets. Four of the five tolerated CTA examples retained CTA status, and the three other tolerated regimens still had Unsafe primary targets. Withholding one product’s ledger entries at a time gave the same result. Removing lete-cel evidence moved CTAG2 to Other:Review while NY-ESO-1 stayed CTA. The held-out unit in a future evaluation should therefore be the product or receptor, with a dated policy and evidence cutoff fixed before outcomes become available. This replay retains previously calibrated assay rules. No independent held-out clinical result is available here. [Per-regimen calls and clearance provenance](antigen-whitepaper/clinical-clearance-ablation.csv).
 
 [Appendix A. CTAG2 and the rare-cell review gate](#appendix-a-ctag2-and-the-rare-cell-review-gate) · [Appendix C. Clinical regimens and receptor-specific outcomes](#appendix-c-clinical-regimens-and-receptor-specific-outcomes).
 
@@ -184,6 +201,24 @@ How much do large expression surveys agree on *which* genes to call? Wang and da
 
 *Figure 17.* **45 of 1,779 distinct protein groups appear in all three lists.** Each number counts the groups in that region alone. *LIN28B* and *TTK* are examples in the three-way intersection. We mapped the source genes to the human coding catalog, counting loci that encode identical proteins once per study. The comparison includes every mapped nomination regardless of its OncoRef label. [Download membership by protein group](antigen-whitepaper/three-paper-cta-membership.csv) · [Source tables and mapping](cta-landscape-sources.md#complete-source-sets).
 
+![Released categories for each disjoint region of the three published lists.](antigen-whitepaper/three-paper-overlap-calls.png)
+
+*Figure 18.* Where do the nominated proteins end up? Of the 45 groups on all three lists, 10 are released CTAs, 33 are Unsafe and two are Other. Counts in each row sum to the number of distinct protein groups in that region. A pair names groups absent from the third list. The group labels below identify two examples in every region.
+
+| Papers (exclusive region) | Examples with the most curated CTA-list nominations |
+| --- | --- |
+| Bruggeman | *DEPDC1B* (Unsafe), *GK3* (Unsafe) |
+| Wang + da Silva | *MAGEA1* (CTA), *MAGEA12* (Unsafe) |
+| da Silva | *CDRT15* (Unsafe), *CT45A1* (CTA) |
+| Wang | *MAGEA10* (CTA), *CT55* (CTA) |
+| Wang + Bruggeman | *IGF2BP3* (Unsafe), *LIN28A* (Unsafe) |
+| Wang + da Silva + Bruggeman | *MAGEA3* (Unsafe), *MAGEA4* (CTA) |
+| da Silva + Bruggeman | *IGLL1* (Unsafe), *RGPD4* (Other) |
+
+![Chromosome X membership and three normal-tissue exclusion criteria across the seven overlap regions.](antigen-whitepaper/three-paper-gene-properties.png)
+
+*Figure 19.* The first column gives the percentage of each region with at least one locus on chromosome X. The next three give the percentages with a recorded exclusion from bulk RNA, HPA single-cell clusters or HPA normal-tissue staining. Of the 558 groups unique to Bruggeman, 94% trigger a bulk RNA exclusion, compared with 29% of the 446 shared exclusively by Wang and da Silva. A protein can trigger several exclusions. Each percentage uses all mapped groups in its row. [All genes, memberships, properties and released calls](antigen-whitepaper/three-paper-cta-membership.csv).
+
 These three papers illustrate how the choice of normal tissue and tumor evidence affects a list. Other studies asked different questions. For example, Chang and colleagues reported 1,036 testis-specific protein-coding genes expressed in **testicular germ cell tumors**. Their list falls outside this three-paper diagram. [Chang et al. (2019)](https://doi.org/10.1002/cam4.2223).
 
 ### The broader literature curation
@@ -194,19 +229,19 @@ Retention tracks how strictly each paper screened healthy tissues. Focused moder
 
 ![Published CTA, oncofetal, and placental lists under OncoRef screening](audits/target-selection-20261110/rebuild/summary/literature-sources-retention.png)
 
-*Figure 18.* Share of mapped protein groups (`n` shown per study) retained as <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA only</span>, or <span class="cat cat-ra">RA only</span> versus assigned to <span class="cat cat-other">Other</span> or <span class="cat cat-unsafe">Unsafe</span>. [Full 149-source table (CSV)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+*Figure 20.* Share of mapped protein groups (`n` shown per study) retained as <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA only</span>, or <span class="cat cat-ra">RA only</span> versus assigned to <span class="cat cat-other">Other</span> or <span class="cat cat-unsafe">Unsafe</span>. [Full 149-source table (CSV)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
 
 ### Human CTA literature overlap
 
 ![Three-way Venn diagram of human CA, RA and published CTA or cancer-germline nominations. The entire CA and RA intersection is OncoRef CTA.](antigen-whitepaper/literature-cta-overlap.png)
 
-*Figure 19.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes 245 groups nominated in the curated CTA or cancer-germline sources and 77 without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+*Figure 21.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes 245 groups nominated in the curated CTA or cancer-germline sources and 77 without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
 
 The broader analysis below also includes placental and oncofetal nominations. Across those sources, **360** of **2,233** published nominations meet CA or RA criteria and **1,873** fall outside both sets.
 
 ![Attrition of published CTA and oncofetal nominations](audits/target-selection-20261110/rebuild/summary/funnel-published.png)
 
-*Figure 20.* Sequential attrition of **2,233** published CTA/oncofetal nominations through the same gates, leaving **360** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
+*Figure 22.* Sequential attrition of **2,233** published CTA/oncofetal nominations through the same gates, leaving **360** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
 
 ## Peak tumor expression and edge cases
 
@@ -233,11 +268,11 @@ Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</sp
 
 ![Patient anatomy and organ-loss choices across profiles](audits/target-selection-20261110/rebuild/summary/host-profiles-matrix.png)
 
-*Figure 21.* Compartment choices (<span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, <span class="cat cat-absent">Absent</span>, or unprotected) across standard patient profiles.
+*Figure 23.* Compartment choices (<span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, <span class="cat cat-absent">Absent</span>, or unprotected) across standard patient profiles.
 
 ![Patient-profile screening outcomes for biological CTAs](audits/target-selection-20261110/rebuild/summary/host-profiles-outcomes.png)
 
-*Figure 22.* Downstream screening outcomes across biological CTAs under each patient profile. Filtering a candidate out for one patient narrows the target list and expands the peptide-subtraction background without relabeling its biological <span class="cat cat-cta">CTA</span> identity.
+*Figure 24.* Downstream screening outcomes across biological CTAs under each patient profile. Filtering a candidate out for one patient narrows the target list and expands the peptide-subtraction background without relabeling its biological <span class="cat cat-cta">CTA</span> identity.
 
 ### Sex-restricted reproductive antigens and cross-sex CTAs
 
@@ -254,11 +289,11 @@ The cross-sex asymmetry remains stark even after rescuing adult female oocyte ex
 
 ![Classification by reproductive lineage](antigen-whitepaper/reproductive-lineage-classifications.png)
 
-*Figure 23.* Each row follows a set of mammary, oocyte, meiotic, Müllerian or placental genes through classification. Segment widths show the share of each lineage in each category. [Gene-level audit](antigen-whitepaper/female-lineage-audit.csv).
+*Figure 25.* Each row follows a set of mammary, oocyte, meiotic, Müllerian or placental genes through classification. Segment widths show the share of each lineage in each category. [Gene-level audit](antigen-whitepaper/female-lineage-audit.csv).
 
 ![Expression in adult male and female organs](antigen-whitepaper/adult-organ-exposure.png)
 
-*Figure 24.* Each point is a human CTA. The axes show its highest expression in adult male and non-pregnant, non-lactating female organs. Dashed lines mark the organ-screen cutoffs.
+*Figure 26.* Each point is a human CTA. The axes show its highest expression in adult male and non-pregnant, non-lactating female organs. Dashed lines mark the organ-screen cutoffs.
 
 [Appendix E. Mammary, ovarian and placental lineages](#appendix-e-mammary-ovarian-and-placental-lineages).
 
@@ -274,15 +309,15 @@ OncoRef applies one mathematical definition of <span class="cat cat-ca">CA</span
 
 ![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
-*Figure 25.* The released dog catalog includes 935 specimens in 19 cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
+*Figure 27.* The released dog catalog includes 935 specimens in 19 cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
 
 ![Tumor specimens in each mouse cohort](antigen-whitepaper/mouse-tumor-cohorts.png)
 
-*Figure 26.* The released mouse catalog includes 57 tumor specimens in 14 cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
+*Figure 28.* The released mouse catalog includes 57 tumor specimens in 14 cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
 
 ![Reproductive organ profiles of CTAs by species](antigen-whitepaper/species-cta-organ-profiles.png)
 
-*Figure 27.* Colors show the share of released CTAs in each organ profile. Male reproductive restriction is the most frequent profile in all three species.
+*Figure 29.* Colors show the share of released CTAs in each organ profile. Male reproductive restriction is the most frequent profile in all three species.
 
 ### *Homo sapiens* (taxon 9606)
 
@@ -312,11 +347,11 @@ The [source inventory](#versioned-source-files) records **324** versioned files.
 
 ![Native-TPM coverage across somatic, immune, disposable, and thymic tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-somatic.png)
 
-*Figure 28.* Native-TPM tissue coverage across somatic organs, immune subsets, disposable tissues, and thymus (empty out-of-panel columns omitted). Colored cells mark qualifying coverage for at least one assessed protein group; gray marks no qualifying coverage.
+*Figure 30.* Native-TPM tissue coverage across somatic organs, immune subsets, disposable tissues, and thymus (empty out-of-panel columns omitted). Colored cells mark qualifying coverage for at least one assessed protein group; gray marks no qualifying coverage.
 
 ![Native-TPM coverage across neural, ocular, reproductive, and developmental tissues](audits/target-selection-20261110/rebuild/normal-rna/tpm-coverage-neural-repro.png)
 
-*Figure 29.* Native-TPM coverage across brain, eye, nerve, reproductive, and embryonic tissues. **Qualifies RA** marks individual reproductive samples or supported embryo-lineage means capable of qualifying `RA`; **Context only** marks tissue summaries retained for display.
+*Figure 31.* Native-TPM coverage across brain, eye, nerve, reproductive, and embryonic tissues. **Qualifies RA** marks individual reproductive samples or supported embryo-lineage means capable of qualifying `RA`; **Context only** marks tissue summaries retained for display.
 
 <details markdown="1">
 <summary>Exact quantitative gate thresholds and rare-cell provenance rules</summary>
@@ -852,36 +887,51 @@ Healthy-tissue bulk `TPM`, single-cell `nTPM`, immunohistochemistry, donor-resol
 
 Across **16** curated endogenous-protein clinical `TCR-T` / `ImmTAC` benchmark entries (**14** potency-proven regimens plus **2** segregated `0% ORR` or unreadout controls; somatic neoantigens such as `KRAS G12D` and viral antigens such as `HPV16 E6/E7` are excluded because they lack a germline normal-proteome counterpart), we compared the released calls with the observed clinical outcomes ([download full benchmark CSV](antigen-whitepaper/clinical-tcr-gold-standard.csv)):
 
-- **Retrospective concordance for severe specificity toxicities (`6/6` flagged `Unsafe`):**
-  - *On-target / off-tumor healthy-organ destruction (`4/4` `Unsafe`):* ***CEACAM5*** (`33%` ORR → `3/3` dose-limiting Grade 3 pan-colitis; `563×` colon enterocyte ceiling), ***MLANA* / MART-1** (`DMF5`, `30%` ORR → `70%` rash/vitiligo, `55%` anterior ocular uveitis, `50%` stria vascularis sensorineural hearing loss; `451×` ocular melanocyte `Vital` ceiling), ***PMEL* / gp100** (`19%` TCR-T ORR → `94%` rash, `25%` uveitis, `31%` hearing loss; soluble `tebentafusp` FDA-approved with `>80%` rash but minimal uveitis/ototoxicity across the blood–ocular/labyrinthine barrier; `889×` ocular melanocyte ceiling), and ***TYR* / tyrosinase** (`TIL1383I`, `33%` ORR → diffuse vitiligo; `75×` ocular melanocyte ceiling). Together, *MLANA*, *PMEL*, and *TYR* illustrate why OncoRef separates `Disposable` cutaneous melanocytes from `Vital` ocular and inner-ear pigment cells.
-  - *Fatal paralog and structural off-target cross-reactivity (`2/2` `Unsafe`):* ***MAGEA3* (`HLA-A*02:01 / KVAELVHFL`, `56%` ORR → `2/9` fatal necrotizing leukoencephalopathy)** is missed in *MAGEA12* bulk brain RNA (`0.5 nTPM`, `0.13×`) but caught on primary *MAGEA3* colon `scRNA-seq` (`13.3×`), qPCR-corroborated rare-cell brain RNA on *MAGEA12* (`4.75%` ≥1-UMI, `0.40%` ≥2-UMI), *EPS8L2* (`46.1×`), and `1-mismatch` peptide overlap (`KVAELVHFL ↔ KMAELVHFL`). ***MAGEA3* (`HLA-A*01:01 / EVDPIGHLY` affinity-enhanced `a3a` TCR → `2/2` fatal cardiogenic shock within 4–5 days)** cross-recognized cardiac ***TTN*** (`ESDPIVAQY`, `53,894 nTPM` cardiomyocytes = `13,473×` ceiling; primary *MAGEA3* itself is also `Unsafe` at `13.3×`); because `4` of `9` residues differ, `a3a` also marks the boundary where sequence k-mers end and experimental X-scan / iPSC-cardiomyocyte screening is required for affinity-matured receptors.
+**Two benchmark entries meet the grade 4–5 specificity endpoint.** Two of nine patients died after neurologic injury with one MAGE-A3 receptor. Both of the first two recipients of a different MAGE-A3 receptor died following cardiac injury. These are two receptors against one intended protein. The authors subsequently identified titin cross-reactivity for the cardiac cases. [Neurologic report](https://pubmed.ncbi.nlm.nih.gov/23377668/) · [Cardiac report](https://pubmed.ncbi.nlm.nih.gov/23926201/).
+
+**WT1.** OncoRef flags normal mesothelial-cell RNA and podocyte staining. In the 12-patient TTCR-C4 prophylaxis cohort investigators found no evidence of WT1-directed injury to normal tissues. One patient developed grade 3 acute graft-versus-host disease 97 days after infusion. Attribution to WT1 recognition was unsupported. The trial protocol also records pleuritis of undetermined cause. [Protocol, arm 1 safety review](https://cdn.clinicaltrials.gov/large-docs/01/NCT01640301/Prot_SAP_000.pdf). For this receptor and the observed grade 4–5 target-injury endpoint, the gene-level warning is an apparent false positive. [Chapuis et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6982533/).
+
+**PMEL (gp100).** The 16-patient TCR-T trial documents target-related skin, eye and ear injury. Table 2 gives a maximum grade of 3 for hearing loss in one patient and grades 1–2 for the remaining recorded toxicities. Tebentafusp is a different receptor and study: phase III Study 202 reported grade 3 rash and no grade 4–5 rash. The PMEL gene-level flag agrees with observed melanocyte injury, but neither of these observations establishes grade 4–5 melanocyte injury. [Johnson et al., Table 2](https://pubmed.ncbi.nlm.nih.gov/19451549/) · [Tebentafusp trial](https://doi.org/10.1056/NEJMoa2103485) · [Regulatory review, skin toxicity](https://www.tga.gov.au/sites/default/files/2022-11/auspar-kimmtrak-221025.pdf).
+
+**Grade 4–5 events in the receptor evidence ledger.** The event grade determines severity. The attribution column records whether investigators implicated recognition of a normal antigen. A fatal event with uncertain attribution remains visible here. This ledger contains selected events, so the rows cannot estimate incidence.
+
+| Grade | Product | Reported event | Specificity attribution | Source |
+| --- | --- | --- | --- | --- |
+| 5 | lete_cel_c259 | Fatal cardiac arrest, day 161 | not established | [Study](https://doi.org/10.1200/JCO-24-01466) |
+| 5 | afami_cel_c1032 | Fatal aplastic anemia, day 55 | not supported | [Study](https://doi.org/10.1038/s41591-022-02128-z) |
+| 5 | afami_cel_c1032 | Fatal ischemic cerebrovascular accident, day 17 | not established | [Study](https://doi.org/10.1038/s41591-022-02128-z) |
+| 5 | magea3_a3a | Fatal cardiac injury with titin cross-recognition | suspected | [Study](https://doi.org/10.1126/scitranslmed.3006034) |
+| 5 | ima202 | Fatal dyspnea | not supported | [Study](https://doi.org/10.1136/jitc-2023-008668) |
+| 5 | adp_a2m10 | Fatal marrow aplasia, sepsis and respiratory distress after repeat infusion | not supported | [Study](https://doi.org/10.1136/jitc-2021-003581) |
+| 5 | magea3_a2_neuro | Fatal neurological injury after MAGE-A3/A9/A12-reactive TCR; causal peptide unresolved | suspected | [Study](https://pubmed.ncbi.nlm.nih.gov/23377668/) |
+| 4 | ima203 | Grade 4 transaminitis during a grade 3 CRS episode | not established | [Study](https://doi.org/10.1038/s41591-025-03650-6) |
+| 4 | adp_a2m10 | Grade 4 CRS | not established | [Study](https://doi.org/10.1136/jitc-2021-003581) |
+
 - **Retention of CTA targets in clinically active, tolerated examples (`5/5` retained as `CTA`):** ***NY-ESO-1*** (`58%` ORR in Robbins 2015, `30%–80%` across MRCLS and myeloma, `0.06×`), ***MAGEA4*** (FDA-approved `afami-cel`, `37%` Phase 2 ORR, `0.01×`), ***PRAME*** (`IMA203`, `52.5%` u/cORR [`28.9%` overall / `54.5%` Ph1b cORR] across `40` patients without nephrotoxicity or adrenal insufficiency, `0.75×`), ***CTAG2* (`LAGE-1a`)** (`lete-cel`, `30%` pooled / `40%` standard-LDR MRCLS and `80%` myeloma ORR without pulmonary or urothelial toxicity, `0.78×`), and ***MAGEA10*** (`ADP-A2M10`, `9.1%` ORR, `0.30×`). Notably, **two of the five retained CTA examples (*PRAME* and *CTAG2*) require OncoRef's multi-modal calibration**—matched negative-IHC RNA headroom (*PRAME* shifts from `3.0×` naive RNA to `0.75×` under negative IHC) and isoform-scoped vascular perfusion clearance (*CTAG2* `ENST00000369585`)—to avoid false exclusion.
 - **Conservative gene-level precision frontier (`3` tolerated non-CTA regimens flagged `Unsafe`):** ***WT1*** (`TTCR-C4`, `100%` post-HCT AML relapse-free survival without podocyte nephrotic syndrome; `9.9×` mesothelial RNA + podocyte IHC `High`), ***MAGEA3* (`HLA-DPB1*04:01` `6F9` CD4 TCR-T, `24%` ORR without CNS/cardiac toxicity; `13.3×` colon `scRNA`)**, and ***AFP*** (`ADP-A2AFP`, `9.5%` HCC ORR without autoimmune hepatitis; `98×` renal proximal tubule `scRNA`) were clinically tolerated for their specific `(peptide, HLA)` complexes—reflecting immunoproteasome-dependent differential processing (*WT1* `RMFPNAPYL`), MHC-II restriction, or sub-threshold parenchymal pMHC density. Gene-level screening intentionally remains `Unsafe` on these proteins because epitope-specific processing escape cannot be generalized across other peptides or surface-targeted modalities.
 - **Segregated non-potent or unreadout controls (`2` entries excluded from safety calibration):** ***MAGEA1*** (`IMA202`, `0/16 = 0% ORR`) and ***CT83* / KK-LC-1** (ongoing Phase 1 `NCT05035407` / `NCT05483491`) are retained as `CTA-M` solely on independent multi-assay somatic silence (`0.00×` and `0.33×`), never credited as clinically cleared.
-
-Investigators identified titin cross-reactivity after the MAGE-A3 cardiac events. The primary MAGEA3 call is Unsafe for both the cardiac regimen and the tolerated 6F9 regimen. A gene-level warning can agree with a severe outcome while leaving the receptor and injured organ unresolved. [Primary cardiac study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3743463/).
 
 <details markdown="1">
 <summary>Full 16-regimen clinical TCR-T &amp; ImmTAC gold-standard calibration table (download CSV)</summary>
 
 Download the complete machine-readable benchmark: [`clinical-tcr-gold-standard.csv`](antigen-whitepaper/clinical-tcr-gold-standard.csv).
 
-| Target (cross-hit) | Product · HLA · peptide | Potency (n, response) | Observed human clinical toxicity | OncoRef call & strongest proxy signal | Stratum |
+| Target (cross-hit) | Product · HLA · peptide | Potency (n, response) | Observed human clinical toxicity | OncoRef call & strongest proxy signal | Specificity outcome |
 | --- | --- | --- | --- | --- | --- |
 | *NY-ESO-1* | 1G4-a95:LY / lete-cel (c259) · `HLA-A*02:01;HLA-A*02:05;HLA-A*02:06` · `SLLMWITQC` ([Robbins et al. Clin Cancer Res 2015](https://pubmed.ncbi.nlm.nih.gov/25538264/)) | n=38, **57.9%** ORR | Conditioning cytopenias and manageable CRS; zero attributed somatic solid-organ destruction (2 GBS cases across c259 program, 1 confounded day-161 cardiac arrest in MRCLS; separate TBI-1301 TCR had 1 steroid-responsive Gr3 lung infiltrate at 33% ORR) | `CTA` · white matter (0.5 nTPM vs 8 ceiling; N=0.84 TPM spleen) (`0.062×`) | Potent, safe CTA |
 | *CTAG2* | lete-cel / NY-ESO-1-LAGE-1a c259 · `HLA-A*02:01;HLA-A*02:05;HLA-A*02:06` · `SLLMWITQC` ([D'Angelo et al. JCO 2025](https://doi.org/10.1200/JCO-24-01466)) | n=20, **30%** ORR | Conditioning cytopenias and CRS; zero pulmonary or urothelial toxicity despite first-pass IV lung perfusion | `CTA` · bronchus basal cells (24.9 nTPM vs 32 Enhanced IHC- ceiling; lung AT2 4.29% rare-cell cleared for LAGE-1a) (`0.778×`) | Potent, safe CTA |
 | *MAGEA4* | afami-cel / c1032 (TECELRA; FDA-approved) · `HLA-A*02:01;HLA-A*02:02;HLA-A*02:03;HLA-A*02:06` · `GVYDGREHTV` ([D'Angelo et al. Lancet 2024](https://pubmed.ncbi.nlm.nih.gov/38554725/)) | n=52, **36.5%** ORR | Conditioning cytopenias and CRS (71% any-grade, 2% Gr>=3); zero MAGE-A4-directed solid-organ injury (0 treatment-related deaths in SPEARHEAD-1; 1 MAGE-A4-negative marrow aplasia and 1 stroke in Phase 1) | `CTA` · small intestine (0.1 nTPM vs 8 ceiling; N=2.95 TPM lymph node) (`0.013×`) | Potent, safe CTA |
 | *PRAME* | anzu-cel / IMA203 (plus brenetafusp ImmTAC) · `HLA-A*02:01` · `SLLQHLIGL` ([Wermke et al. Nat Med 2025](https://doi.org/10.1038/s41591-025-03650-6)) | n=40, **52.5%** ORR | Conditioning cytopenias and mostly Gr1-2 CRS (1 reversible CRS-associated Gr4 transaminitis); zero clinical nephrotoxicity, adrenal insufficiency, or post-infusion treatment-related deaths | `CTA` · heart fibroblasts (12.0 nTPM vs 16 Supported IHC- ceiling; adrenal bulk N=10.93 TPM with negative IHC) (`0.75×`) | Potent, safe CTA |
 | *MAGEA10* | ADP-A2M10 / c796 SPEAR T-cells · `HLA-A*02:01;HLA-A*02:06` · `GLYDGMEHL` ([Blumenschein et al. J Immunother Cancer 2022](https://pubmed.ncbi.nlm.nih.gov/35086946/)) | n=11, **9.1%** ORR | CRS (27%; 1 resolved Gr4 CRS with Gr2 delirium) and 1 day-98 aplastic anemia death post-second lymphodepletion; zero MAGE-A10 solid-organ toxicity | `CTA` · white matter (2.4 nTPM vs 8 ceiling; N=2.20 TPM) (`0.3×`) | Potent, safe CTA |
-| *CEACAM5* | NCI murine anti-CEA(691-699) TCR-T · `HLA-A*02:01` · `IMIGVLVGV` ([Parkhurst et al. Mol Ther 2011](https://pubmed.ncbi.nlm.nih.gov/21157437/)) | n=3, **33.3%** ORR | 3/3 (100%) dose-limiting Grade 3 inflammatory pan-colitis from T-cell destruction of normal colonic mucosa (trial halted) | `Unsafe` · colon distal enterocytes (4503.2 nTPM vs 8 Protected ceiling; bulk 949 nTPM; IHC High) (`562.9×`) | On-target organ toxicity |
-| *MLANA* | NCI DMF5 anti-MART-1 TCR-T (plus DMF4) · `HLA-A*02:01` · `AAGIGILTV` ([Johnson et al. Blood 2009](https://pubmed.ncbi.nlm.nih.gov/19451549/)) | n=20, **30%** ORR | Severe on-target melanocyte destruction: erythematous skin rash/vitiligo (14/20, 70%), anterior ocular uveitis (11/20, 55%), and inner-ear sensorineural hearing loss/vestibular dysfunction (10/20, 50%) | `Unsafe` · ocular melanocytes (18.05 CP10K vs 0.04 Vital ceiling; skin 110 nTPM) (`451.343×`) | On-target organ toxicity |
-| *PMEL* | NCI murine anti-gp100(154) TCR-T & tebentafusp (KIMMTRAK) · `HLA-A*02:01` · `KTWGQYWQV;YLEPGPVTA` ([Johnson et al. Blood 2009](https://pubmed.ncbi.nlm.nih.gov/19451549/)) | n=16, **18.8%** ORR | gp100 TCR-T: skin rash/vitiligo (15/16, 94%), ocular uveitis (4/16, 25%), hearing loss (5/16, 31%); tebentafusp ImmTAC: >80% rash/pruritus (~21% Gr3) + vitiligo with minimal uveitis/ototoxicity | `Unsafe` · ocular melanocytes (35.56 CP10K vs 0.04 Vital ceiling; skin 112 nTPM) (`889.104×`) | On-target organ toxicity |
-| *TYR* | TIL1383I CD8-independent anti-tyrosinase TCR-T · `HLA-A*02:01` · `YMDGTMSQV` ([Moore et al. Cancer Immunol Immunother 2018](https://pubmed.ncbi.nlm.nih.gov/29052782/)) | n=3, **33.3%** ORR | Progressive diffuse on-target vitiligo (cutaneous melanocyte destruction); ocular/uveal melanocyte risk flagged | `Unsafe` · ocular melanocytes (3.01 CP10K vs 0.04 Vital ceiling; skin melanocyte scRNA/IHC) (`75.25×`) | On-target organ toxicity |
-| *MAGEA3* (`→ MAGEA12;EPS8L2`) | NCI murine anti-MAGE-A3(112-120) TCR-T · `HLA-A*02:01` · `KVAELVHFL` ([Morgan et al. J Immunother 2013](https://pubmed.ncbi.nlm.nih.gov/23377668/)) | n=9, **55.6%** ORR | 3/9 severe neurotoxicity and 2/9 (22%) FATAL necrotizing leukoencephalopathy / coma from cross-recognition of brain MAGEA12 (1-mm KMAELVHFL) and/or EPS8L2 (2-mm SAAELVHFL) | `Unsafe` · MAGEA3 colon scRNA (53.1/4=13.3x); MAGEA12 rare brain RNA (4.75% >=1-UMI & 0.40% >=2-UMI qPCR-confirmed; bulk brain 0.5 nTPM); EPS8L2 46.1x (`13.275×`) | Fatal cross-reactivity |
-| *MAGEA3* (`→ TTN`) | Affinity-enhanced anti-MAGE-A3 a3a TCR-T · `HLA-A*01:01` · `EVDPIGHLY` ([Linette et al. Sci Transl Med 2013](https://pubmed.ncbi.nlm.nih.gov/23926201/)) | n=2, lethal d4–5 lysis | 2/2 (100%) FATAL cardiogenic shock and myocardial T-cell necrosis within 4-5 days via 4-mismatch mimicry of cardiac titin (TTN ESDPIVAQY) | `Unsafe` · MAGEA3 colon scRNA (13.3x) & off-target TTN cardiomyocytes (53893.6 nTPM vs 4 Vital ceiling) (`13473.4×`) | Fatal cross-reactivity |
+| *CEACAM5* | NCI murine anti-CEA(691-699) TCR-T · `HLA-A*02:01` · `IMIGVLVGV` ([Parkhurst et al. Mol Ther 2011](https://pubmed.ncbi.nlm.nih.gov/21157437/)) | n=3, **33.3%** ORR | Colitis in all three patients. Diarrhea was grade 2 in one and grade 3 in two (Parkhurst et al., Results). | `Unsafe` · colon distal enterocytes (4503.2 nTPM vs 8 Protected ceiling; bulk 949 nTPM; IHC High) (`562.9×`) | grade 3 warning |
+| *MLANA* | NCI DMF5 anti-MART-1 TCR-T (plus DMF4) · `HLA-A*02:01` · `AAGIGILTV` ([Johnson et al. Blood 2009](https://pubmed.ncbi.nlm.nih.gov/19451549/)) | n=20, **30%** ORR | DMF5: skin, eye and ear injury. Grade 3 audiometric hearing loss occurred (Johnson et al., Table 1). | `Unsafe` · ocular melanocytes (18.05 CP10K vs 0.04 Vital ceiling; skin 110 nTPM) (`451.343×`) | grade 3 warning |
+| *PMEL* | NCI murine anti-gp100(154) TCR-T & tebentafusp (KIMMTRAK) · `HLA-A*02:01` · `KTWGQYWQV;YLEPGPVTA` ([Johnson et al. Blood 2009](https://pubmed.ncbi.nlm.nih.gov/19451549/)) | n=16, **18.8%** ORR | gp100 TCR-T (16 treated): 15 skin reactions (grades 1–2), 4 ocular events (grade 2) and 5 hearing events, including one grade 3 (Johnson et al., Table 2). Separately, tebentafusp Study 202 reported grade 3 rash and no grade 4–5 rash. | `Unsafe` · ocular melanocytes (35.56 CP10K vs 0.04 Vital ceiling; skin 112 nTPM) (`889.104×`) | grade 3 warning |
+| *TYR* | TIL1383I CD8-independent anti-tyrosinase TCR-T · `HLA-A*02:01` · `YMDGTMSQV` ([Moore et al. Cancer Immunol Immunother 2018](https://pubmed.ncbi.nlm.nih.gov/29052782/)) | n=3, **33.3%** ORR | Vitiligo after treatment; patient-specific CTCAE grade unreported. The study describes no serious adverse events attributable to the transferred cells. | `Unsafe` · ocular melanocytes (3.01 CP10K vs 0.04 Vital ceiling; skin melanocyte scRNA/IHC) (`75.25×`) | ungraded |
+| *MAGEA3* (`→ MAGEA12;EPS8L2`) | NCI murine anti-MAGE-A3(112-120) TCR-T · `HLA-A*02:01` · `KVAELVHFL` ([Morgan et al. J Immunother 2013](https://pubmed.ncbi.nlm.nih.gov/23377668/)) | n=9, **55.6%** ORR | 3/9 severe neurotoxicity and 2/9 (22%) FATAL necrotizing leukoencephalopathy / coma from cross-recognition of brain MAGEA12 (1-mm KMAELVHFL) and/or EPS8L2 (2-mm SAAELVHFL) | `Unsafe` · MAGEA3 colon scRNA (53.1/4=13.3x); MAGEA12 rare brain RNA (4.75% >=1-UMI & 0.40% >=2-UMI qPCR-confirmed; bulk brain 0.5 nTPM); EPS8L2 46.1x (`13.275×`) | grade 4 5 intolerable |
+| *MAGEA3* (`→ TTN`) | Affinity-enhanced anti-MAGE-A3 a3a TCR-T · `HLA-A*01:01` · `EVDPIGHLY` ([Linette et al. Sci Transl Med 2013](https://pubmed.ncbi.nlm.nih.gov/23926201/)) | n=2, lethal d4–5 lysis | 2/2 (100%) FATAL cardiogenic shock and myocardial T-cell necrosis within 4-5 days via 4-mismatch mimicry of cardiac titin (TTN ESDPIVAQY) | `Unsafe` · MAGEA3 colon scRNA (13.3x) & off-target TTN cardiomyocytes (53893.6 nTPM vs 4 Vital ceiling) (`13473.4×`) | grade 4 5 intolerable |
 | *MAGEA3* | NCI 6F9 patient-Treg-derived CD4+ TCR-T · `HLA-DPB1*04:01` · `KKLLTQHFVQENYLEY` ([Lu et al. JCO 2017](https://pubmed.ncbi.nlm.nih.gov/28809608/)) | n=17, **23.5%** ORR | Transient febrile CRS; zero neurotoxicity, cardiotoxicity, colitis, or treatment-related deaths | `Unsafe` · colon undifferentiated cells (53.1 nTPM vs 4 Vital ceiling) (`13.275×`) | Tolerated non-CTA epitope |
 | *AFP* | ADP-A2AFP SPEAR TCR-T · `HLA-A*02:01` · `FMNKFIYEI` ([Meyer & Sangro et al. J Hepatol 2025](https://doi.org/10.1016/j.jhep.2025.07.033)) | n=21, **9.5%** ORR | Manageable CRS and cytopenias; no primary off-tumor autoimmune hepatitis or clinical nephrotoxicity | `Unsafe` · kidney proximal tubular cells (393.0 nTPM vs 4 Vital ceiling; adult cornea 0.052 CP10K) (`98.25×`) | Tolerated non-CTA epitope |
-| *WT1* | TTCR-C4 EBV-specific CD8+ TCR-T · `HLA-A*02:01` · `RMFPNAPYL` ([Chapuis et al. Nat Med 2019](https://pubmed.ncbi.nlm.nih.gov/31235963/)) | n=12, **100%** RFS (44 mo) | Zero glomerular podocyte nephrotoxicity (no proteinuria/nephrotic syndrome) and zero mesothelial serositis (pleuritis/pericarditis) | `Unsafe` · mesothelial cells (79.3 nTPM vs 8 Protected ceiling) + glomerular podocyte IHC High (`9.912×`) | Tolerated non-CTA epitope |
+| *WT1* | TTCR-C4 EBV-specific CD8+ TCR-T · `HLA-A*02:01` · `RMFPNAPYL` ([Chapuis et al. Nat Med 2019](https://pubmed.ncbi.nlm.nih.gov/31235963/)) | n=12, **100%** RFS (44 mo) | No WT1-attributed normal-tissue injury identified among 12 prophylactic recipients. One grade 3 acute GVHD occurred 97 days after infusion; the investigators found no evidence linking it to WT1 recognition. | `Unsafe` · mesothelial cells (79.3 nTPM vs 8 Protected ceiling) + glomerular podocyte IHC High (`9.912×`) | Tolerated non-CTA epitope |
 | *MAGEA1* | IMA202 · `HLA-A*02:01` · `KVLEYVIKV` ([Wermke et al. J Immunother Cancer 2024](https://pubmed.ncbi.nlm.nih.gov/39038917/)) | n=16, **0%** ORR | Cytopenias and Gr1-2 CRS without solid-organ toxicity; 0% ORR precludes inferring in vivo cytolytic organ safety | `CTA` · intermediate monocyte (0.0 nTPM vs 16 ceiling; N=0.21 TPM) (`0×`) | Excluded (0% ORR / pending) |
 | *CT83* | NCI / Rutgers anti-KK-LC-1 TCR-T · `HLA-A*01:01` · `NTDNNLAVY` ([Marcinkowski et al. J Immunother Cancer 2019 (preclinical)](https://clinicaltrials.gov/study/NCT05035407)) | Phase 1 pending | Pending peer-reviewed clinical readout | `CTA` · salivary gland (2.6 nTPM vs 8 ceiling; N=8.60 TPM cleared by negative IHC & Marcinkowski 2019 RNAscope) (`0.325×`) | Excluded (0% ORR / pending) |
 
@@ -1136,7 +1186,7 @@ Across **2,238** studied protein groups (**2,233** with a CTA nomination paper p
 
 ### Studied proteins in Other or Unsafe
 
-Of **58** protein groups in the familiar or clinical reference panels, **28** land in `Other` or `Unsafe`. Neither label predicts clinical toxicity for a specific therapeutic product; each records the strongest normal-tissue or rare-cell finding observed across the healthy adult panels:
+Of **2** protein groups in the familiar or clinical reference panels, **28** land in `Other` or `Unsafe`. Neither label predicts clinical toxicity for a specific therapeutic product; each records the strongest normal-tissue or rare-cell finding observed across the healthy adult panels:
 
 | Studied protein | Category | Excluding or review gate | Strongest measured normal signal |
 | --- | --- | --- | --- |

@@ -32,6 +32,7 @@ def main():
             "product_name",
             "linked_product_id",
             "clinical_stratum",
+            "specificity_grade_band",
             "observed_clinical_toxicities",
             "cross_recognized_symbols",
             "source_url",

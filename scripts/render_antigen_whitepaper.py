@@ -1909,6 +1909,24 @@ def build():
     overlap = pd.read_csv(DOCS / ASSETS / "literature-cta-overlap.csv")
     three_papers = pd.read_csv(DOCS / ASSETS / "three-paper-cta-membership.csv")
     paper_columns = ["Wang2016_CT", "daSilva2017_CT", "Bruggeman2018_GC"]
+    paper_examples = []
+    for membership, groups in three_papers.groupby(paper_columns, sort=False):
+        names = [
+            n for n, included in zip(("Wang", "da Silva", "Bruggeman"), membership) if included
+        ]
+        examples = (
+            study.loc[study.entity_id.isin(groups.entity_id)]
+            .sort_values(["papers_cta", "protein_group_label"], ascending=[False, True])
+            .head(2)
+        )
+        paper_examples.append(
+            [
+                " + ".join(names),
+                ", ".join(
+                    f"*{r.protein_group_label}* ({r.category})" for r in examples.itertuples()
+                ),
+            ]
+        )
     cta_nominations = overlap.loc[overlap.category.eq("CTA"), "literature_cta_nomination"]
     published = data.published_nomination.fillna(False).astype(bool)
     shared_ok_mask = ~data.category.eq("Unsafe") & data[
@@ -1931,6 +1949,10 @@ def build():
         "wang_groups": number(three_papers.Wang2016_CT.sum()),
         "dasilva_groups": number(three_papers.daSilva2017_CT.sum()),
         "bruggeman_groups": number(three_papers.Bruggeman2018_GC.sum()),
+        "three_paper_examples": table(
+            ["Papers (exclusive region)", "Examples with the most curated CTA-list nominations"],
+            paper_examples,
+        ),
         "three_paper_shared": number(three_papers[paper_columns].all(axis=1).sum()),
         "three_paper_union": number(len(three_papers)),
         "policy": target_selection.POLICY_ID,
@@ -2151,6 +2173,7 @@ def build():
     )
     tcr_eval_df = tcr_trials.evaluate_against_gold_standard()
     tcr_summary = tcr_trials.gold_standard_summary(data)
+    trial_sources = tcr_trials.evidence()["sources"]
     stratum_labels = {
         "safe_cta_potency_proven": "Potent, safe CTA",
         "toxic_on_target": "On-target organ toxicity",
@@ -2168,6 +2191,22 @@ def build():
             "tcr_safe_cta_n": f"{tcr_summary['potency_proven_safe_cta_entries']:,}",
             "tcr_safe_cta_kept_n": f"{tcr_summary['potency_proven_safe_cta_retained']:,}",
             "tcr_conservative_n": f"{tcr_summary['conservative_non_cta_unsafe_entries']:,}",
+            "tcr_grade45_events": table(
+                ["Grade", "Product", "Reported event", "Specificity attribution", "Source"],
+                [
+                    [
+                        int(e.grade),
+                        e.product_id,
+                        e.event,
+                        e.specificity_attribution.replace("_", " "),
+                        f"[Study]({trial_sources[e.source]['url']})",
+                    ]
+                    for e in tcr_trials.events()
+                    .query("grade >= 4")
+                    .sort_values("grade", ascending=False)
+                    .itertuples()
+                ],
+            ),
             "tcr_gold_standard_table": table(
                 [
                     "Target (cross-hit)",
@@ -2175,7 +2214,7 @@ def build():
                     "Potency (n, response)",
                     "Observed human clinical toxicity",
                     "OncoRef call & strongest proxy signal",
-                    "Stratum",
+                    "Specificity outcome",
                 ],
                 [
                     [
@@ -2209,7 +2248,9 @@ def build():
                         r.observed_clinical_toxicities,
                         f"`{r.oncoref_classification}` · {r.strongest_proxy_context} "
                         f"(`{r.strongest_proxy_ratio:g}×`)",
-                        stratum_labels[r.clinical_stratum],
+                        r.specificity_grade_band.replace("_", " ")
+                        if r.clinical_stratum.startswith("toxic_")
+                        else stratum_labels[r.clinical_stratum],
                     ]
                     for r in tcr_eval_df.itertuples(index=False)
                 ],
