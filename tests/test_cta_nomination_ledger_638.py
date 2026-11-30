@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import csv
 import gzip
+from pathlib import Path
 
 import build_cta_nomination_ledger as builder
 
 import oncoref
 from oncoref import cta_nomination_ledger, human
+
+ROOT = Path(__file__).resolve().parents[1]
+NOV29_ADJ_CSV = (
+    ROOT / "docs" / "audits" / "cta-nomination-adjudications-20261129" / "adjudications.csv"
+)
 
 
 def test_cta_nomination_ledger_reexports_and_summary_invariants():
@@ -33,6 +40,18 @@ def test_cta_nomination_ledger_reexports_and_summary_invariants():
     assert search["truncated_queries"] == 1688
     assert search["genes_with_no_hits_in_either_topic_query"] == 160
     assert search["zero_hits_not_safety_evidence"] is True
+
+    ft = summary["full_text_access"]
+    assert sum(ft["review_depth_counts"].values()) == 2540
+    assert (
+        ft["genes_with_full_text_or_structured_section"]
+        + ft["genes_with_abstract_only_or_annotation"]
+        + ft["genes_with_functional_literature_review"]
+        + ft["genes_with_carried_forward_or_antibody_review"]
+        + ft["genes_with_nomination_and_atlas_only"]
+        + ft["genes_with_source_flags_only"]
+        == 2540
+    )
 
     adj = summary["adjudication_completion"]
     assert (
@@ -75,10 +94,37 @@ def test_mapped_ledger_preserves_separate_memberships_and_primary_adjudications(
         assert bool(row["boundary_flag"]) is True
         assert row["adjudication_status"] != "unassessed_pending_primary_adjudication"
 
-    # Multi-gene PEG PRR20A-E links to ca_only_review via JSON-list member_gene_ids parsing.
+    # Multi-gene PEG PRR20A-E links symmetrically to ca_only_review via pipe-delimited member_gene_ids.
     for prr_sym in ("PRR20A", "PRR20B", "PRR20C", "PRR20D", "PRR20E"):
         prr = cta_nomination_ledger.nomination_ledger(prr_sym).iloc[0]
         assert bool(prr["has_ca_only_functional_review"]) is True
+        assert prr["adjudication_status"] == "adjudicated_functional_review"
+        assert prr["review_depth"] == "functional_literature_review"
+
+    # Clinical TCR-T / ImmTAC benchmark & product regimens link strictly by Ensembl gene_id.
+    ctag1b = cta_nomination_ledger.nomination_ledger("ENSG00000184033").iloc[0]
+    assert ctag1b["symbol"] == "CTAG1B"
+    assert ctag1b["clinical_trial_regimen_ids"] == ["ny_eso_1_1g4_c259", "tbi1301"]
+    magea4 = cta_nomination_ledger.nomination_ledger("ENSG00000147381").iloc[0]
+    assert magea4["clinical_trial_regimen_ids"] == ["magea4_afami_cel"]
+    magea3 = cta_nomination_ledger.nomination_ledger("ENSG00000221867").iloc[0]
+    assert magea3["clinical_trial_regimen_ids"] == [
+        "magea3_a1_titin",
+        "magea3_a2_neuro",
+        "magea3_dp4_6f9",
+    ]
+    assert int(df["clinical_trial_regimen_ids"].map(bool).sum()) == 13
+
+    # Every row in the 459-gene primary adjudication table matches nomination_ledger() 1:1.
+    by_gid = df.set_index("gene_id")
+    with NOV29_ADJ_CSV.open(encoding="utf-8", newline="") as handle:
+        nov29_rows = list(csv.DictReader(handle))
+    assert len(nov29_rows) == 459
+    for r in nov29_rows:
+        lrow = by_gid.loc[r["gene_id"]]
+        assert lrow["adjudication_status"] == r["adjudication_status"]
+        assert lrow["review_depth"] == r["review_depth"]
+        assert lrow["adjudicated_proposed_category"] == r["adjudicated_proposed_category"]
 
     # Newly discovered primary-paper safety proposals stay distinct from current_category.
     trim49 = cta_nomination_ledger.nomination_ledger("TRIM49").iloc[0]
@@ -116,6 +162,15 @@ def test_unmapped_nominations_and_alias_collision_guards():
     assert mrp8.iloc[0]["primary_symbol"] == "ABCC11"
     assert mrp8.iloc[0]["colliding_symbols"] == ["S100A8"]
     assert cta_nomination_ledger.alias_collisions("S100A8").iloc[0]["alias"] == "MRP8"
+
+    cres = cta_nomination_ledger.alias_collisions("CRES")
+    assert len(cres) == 1
+    assert cres.iloc[0]["primary_symbol"] == "CST8"
+    assert cres.iloc[0]["colliding_symbols"] == ["CST3"]
+
+    trim49 = cta_nomination_ledger.alias_collisions("TRIM49")
+    assert len(trim49) == 1
+    assert "TRIM49D2" in trim49.iloc[0]["colliding_symbols"]
 
 
 def test_checked_in_cta_nomination_ledger_reproduces():

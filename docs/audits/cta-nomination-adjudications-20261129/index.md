@@ -16,12 +16,14 @@ PubMed records (`3,186` unique PMIDs) and EuropePMC / PubMed Central JATS full-t
   - `Reproductive Antigen only`: `102`
   - `Other`: `135`
 - **By adjudication status:**
-  - `adjudicated_primary_literature`: `380`
-  - `adjudicated_nomination_and_atlas_only`: `79` (explicitly distinguishing zero-hit, somatic-cancer-only, or paralog/alias-collided search results from positive normal-tissue safety evidence; `zero_hits_not_safety_evidence = True`)
+  - `adjudicated_primary_literature`: `379`
+  - `adjudicated_functional_review`: `5` (`PRR20A`–`PRR20E` identical-protein 13q21.1 tandem array linked to `oncoref.ca_only_review`, `PMID:27062923`)
+  - `adjudicated_nomination_and_atlas_only`: `75` (explicitly distinguishing zero-hit, somatic-cancer-only, or paralog/alias-collided search results from positive normal-tissue safety evidence; `zero_hits_not_safety_evidence = True`)
 - **By review depth:**
   - `full_text_or_structured_section`: `327`
-  - `abstract_plus_pinned_annotation`: `53`
-  - `nomination_and_atlas_only`: `79`
+  - `abstract_plus_pinned_annotation`: `52`
+  - `functional_literature_review`: `5`
+  - `nomination_and_atlas_only`: `75`
 
 Combined with the **295** previously adjudicated nominations, all **754** non-quantitative-only
 nominations now carry individual review dispositions alongside the **1,786** `Unsafe` nominations

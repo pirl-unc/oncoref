@@ -655,7 +655,7 @@ antigens.funnel(species="human", sex="female")
 unique_9mers = antigens.subtract("MAGEA4", sex="female", max_mismatches=1, lengths=[9])
 ```
 
-For lower-level catalog inspection, explicit `HostContext` organ-loss protection (`HostContext.for_host(sex=...)`), clinical `TCR-T` gold-standard calibration (`oncoref.tcr_trials`), the 66-protein `CA only` functional review (`oncoref.ca_only_review`), and provenance ledgers:
+For lower-level catalog inspection, explicit `HostContext` organ-loss protection (`HostContext.for_host(sex=...)`), clinical `TCR-T` gold-standard calibration (`oncoref.tcr_trials`), the 66-protein `CA only` functional review (`oncoref.ca_only_review`), the 2,540-gene CTA nomination ledger (`oncoref.cta_nomination_ledger`), and provenance ledgers:
 
 ```python
 from oncoref import (
@@ -664,6 +664,7 @@ from oncoref import (
     ca_only_review,
     canine,
     clinical_organ_clearance,
+    cta_nomination_ledger,
     dog,
     host_context,
     human,
@@ -693,9 +694,11 @@ pregnancy_only_ctas = antigen_sets.select("CTA-P").proteins()
 dog_ctas = dog.target_selection(category="CTA")
 mouse_ctas = mouse.target_selection(category="CTA")
 
-# Clinical TCR-T / ImmTAC gold-standard calibration (16 regimens) & 66-protein CA-only functional review
+# Clinical TCR-T / ImmTAC gold-standard calibration (16 regimens), 66-protein CA-only functional review & 2,540-gene nomination ledger
 tcr_benchmark = tcr_trials.gold_standard()
 ca_only_lit = ca_only_review.ca_only_functional_review()
+nom_summary = cta_nomination_ledger.nomination_completeness_summary()
+nom_ledger = cta_nomination_ledger.nomination_ledger(current_category="CTA")
 
 # Underlying assay-boundary, clinical-clearance & repeat-family ledgers
 bleed_deltas = normal_library_qc.multiplex_bleed_gene_deltas(only_applied=True)
@@ -811,6 +814,11 @@ with_updates = gene_knowledge.findings("PRAMEF18", include_updates=True)
 The next selection replay includes these updates by default. The released
 classification and sequence APIs retain the published snapshot until a complete
 release rebuild. Ambiguous normal findings produce review holds, not Unsafe calls.
+For the complete 2,540-gene mapped CTA nomination adjudication ledger, `140`
+unmapped historical nominations (`BAGE`, `GAGE2B`), and symbol/paralog collision
+guards (`MRP8`, `CRES`/`CST8`, `TRIM49`), see
+[CTA nomination completeness and adjudication tracking](cta-literature-completeness.md)
+and the [459-gene primary-paper adjudication audit](audits/cta-nomination-adjudications-20261129/index.md).
 
 ### Historical & compatibility CTA snapshots (`1.0`–`1.36.0`)
 

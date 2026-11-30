@@ -31,6 +31,7 @@ OncoRef pins every dataset, classification rule, and output artifact by SHA-256 
 - [Nuclear pre-mRNA & spillover QC](audits/nuclear-rna-spillover-20261123/index.md) · [Isoform-scoped clinical organ clearance](audits/clinical-organ-clearance-20261123/index.md) · [Closed repeat-family sequence equivalence](audits/repeat-family-equivalence-20261123/index.md)
 - [Assay-boundary & 1-mismatch near-self audit](audits/assay-boundary-near-self-20261123/index.md) · [Unmeasured adult home-tissue panels](audits/unmeasured-home-panels-20261122/index.md) · [TGCT parenchymal admixture audit](audits/tgct-aafl-localization-20261122/index.md)
 - [THYMCA & GSE125285 cohort upgrades](audits/thym-histology.md) · [Initial murine GRCm39 catalog audit](audits/mouse-target-catalog-20261122/index.md)
+- [CTA nomination completeness ledger (#638)](cta-literature-completeness.md) · [459-gene primary-paper adjudication audit](audits/cta-nomination-adjudications-20261129/index.md) · [66-protein CA-only functional review](audits/ca-only-functional-review-20261127/index.md)
 - [Literature adjudication of normal-tissue expression](audits/target-selection-20261110/rebuild/literature.md) · [Normal-function sweep](audits/target-filters-20261112/normal-function-sweep.md)
 - [Reference transcript & protein selection](audits/cta-transcript-selection-20261108/index.md) · [Sequence bundle](sequence-bundle.md)
 - [TMB / ICI curation audit](curation-audit.md) · [Tissue injury ontology report](audits/tissue-hazards-1.29.0/index.md)
