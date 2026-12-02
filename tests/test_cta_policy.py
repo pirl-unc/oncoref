@@ -9,9 +9,10 @@ import pytest
 
 from oncoref import cta_policy as policy
 from oncoref import target_sets
+from oncoref.audit_archive import audit_dir, audit_path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/cta-policy-20261025"
+REPORT = audit_dir("cta-policy-20261025")
 
 
 def facts(**overrides):
@@ -173,7 +174,7 @@ def test_frozen_measurement_replay_and_adjudicated_changes():
     f = pd.read_csv(REPORT / "decision-facts.csv.gz")
     rs = policy.findings()
     original = pd.read_csv(
-        ROOT / "docs/audits/cta-neither-review-20261024/gene-results.csv.gz", low_memory=False
+        audit_path("cta-neither-review-20261024/gene-results.csv.gz"), low_memory=False
     )
     replay = policy.classify(f, rs.loc[rs["Review ID"].str.startswith("legacy-")])
     assert replay.Category.tolist() == original.Category.tolist()
@@ -236,19 +237,17 @@ def test_all_remaining_raw_antibody_cases_have_complete_evidence_derived_disposi
     merged = cases.merge(current, on="Gene ID", validate="one_to_one")
     assert merged.Decision.eq(merged.Category).all()
     assert not merged.Target.any()
-    raw = pd.read_csv(
-        ROOT / "docs/audits/cta-literature-20261025/retained-primary-normal-signals.csv"
-    )
+    raw = pd.read_csv(audit_path("cta-literature-20261025/retained-primary-normal-signals.csv"))
     assert not set(raw.gene_id) & set(current.loc[current.Target, "Gene ID"])
     assert policy.manifest()["counts"]["remaining_primary_ihc_queue"] == 0
     rs = policy.findings()
     plcz1 = rs.loc[rs.Gene.eq("PLCZ1")]
     assert plcz1.loc[plcz1.Finding.eq("Normal protein"), "Status"].eq("Rejected").all()
     assert plcz1.loc[plcz1.Finding.eq("Normal RNA"), "Status"].eq("Unresolved").all()
-    run = json.loads((ROOT / "docs/audits/cta-adjudication-20261025/run-manifest.json").read_text())
+    run = json.loads((audit_path("cta-adjudication-20261025/run-manifest.json")).read_text())
     for section, root in [
         ("inputs", ROOT),
-        ("outputs", ROOT / "docs/audits/cta-adjudication-20261025"),
+        ("outputs", audit_dir("cta-adjudication-20261025")),
     ]:
         for name, expected in run[section].items():
             path = root / name if section == "outputs" else historical_cta_input(name, expected)

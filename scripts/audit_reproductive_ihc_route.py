@@ -11,7 +11,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from oncoref import cta_screen, curation, reference_data, target_selection  # noqa: E402
+from oncoref import (  # noqa: E402
+    audit_archive,
+    cta_screen,
+    curation,
+    reference_data,
+    target_selection,
+)
 from oncoref.normal_tissues import resolve_normal_tissue  # noqa: E402
 
 OUT = ROOT / "docs/audits/antigen-evidence-review-20261117"
@@ -63,8 +69,8 @@ def main():
     pin = reference_data.REFERENCE_SOURCES[declared["source"]]["pins"][declared["version"]]
     if curation.digest(source) != pin["sha256"] or source.stat().st_size != pin["bytes"]:
         raise ValueError("HPA IHC source does not match its immutable pin")
-    mapping = (
-        ROOT / "docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz"
+    mapping = audit_archive.audit_path(
+        "cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz", root=ROOT
     )
     catalog = target_selection.results()
     members = {r.entity_id: json.loads(r.member_gene_ids) for r in catalog.itertuples()}

@@ -9,9 +9,10 @@ from pathlib import Path
 import pandas as pd
 
 from oncoref import cta_rare_cell, data_file_renames, tissue_tiers
+from oncoref.audit_archive import audit_dir
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/tissue-hazards-1.29.0"
+REPORT = audit_dir("tissue-hazards-1.29.0")
 
 
 def test_report_receipts_and_complete_assessment_exports():

@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from oncoref import cta_representatives
+from oncoref.audit_archive import audit_path
 
 
 @pytest.fixture(scope="module")
@@ -12,7 +13,7 @@ def representatives():
 
 
 def test_all_current_cta_loci_have_exact_verified_accessions(representatives):
-    verified = pd.read_csv("docs/audits/cta-current-review-20261108/verified-cta-transcripts.csv")
+    verified = pd.read_csv(audit_path("cta-current-review-20261108/verified-cta-transcripts.csv"))
     observed = representatives.set_index("transcript_id")
     assert set(observed.index) == set(verified.transcript)
     for row in verified.to_dict("records"):

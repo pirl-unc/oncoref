@@ -1,9 +1,18 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),vm=require('node:vm'),assert=require('node:assert/strict');
+function readAuditText(rel){
+ if(fs.existsSync(rel))return fs.readFileSync(rel,'utf8');
+ const manifest=JSON.parse(fs.readFileSync('docs/audits/archive-manifest.json','utf8'));
+ const rev=manifest.revision;
+ const base=process.env.ONCOREF_AUDIT_ARCHIVE_CACHE||path.join(os.homedir(),'.cache','oncoref','audit-archive');
+ const cached=path.join(base,rev,rel);
+ if(fs.existsSync(cached))return fs.readFileSync(cached,'utf8');
+ return cp.execFileSync('git',['cat-file','-p',`${rev}:${rel}`],{encoding:'utf8',maxBuffer:64*1024*1024});
+}
 class Element{constructor(id){this.id=id;this.value='';this.innerHTML='';this.textContent='';this.children=[];this.listeners={};}add(x){this.children.push(x)}addEventListener(t,fn){this.listeners[t]=fn}replaceChildren(){this.children=[]}appendChild(x){this.children.push(x)}scrollIntoView(){}}
 const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new Element(id));return nodes.get(id)};
 get('collection').value='core';get('coverage-filter').value='missing';
 get('location-filter').value='extracellular';
-const data=JSON.parse(fs.readFileSync('docs/audits/cta-literature-20261107/review.json','utf8'));
+const data=JSON.parse(readAuditText('docs/audits/cta-literature-20261107/review.json'));
 const context=vm.createContext({document:{getElementById:get,createElement:()=>new Element()},Option:class{constructor(t,v){this.text=t;this.value=v}},fetch:async()=>({ok:true,json:async()=>data}),URLSearchParams,location:{search:''},console});
 vm.runInContext(fs.readFileSync('scripts/cta_evidence_assets/literature/surface.js','utf8'),context);
 vm.runInContext(fs.readFileSync('scripts/cta_evidence_assets/literature/review.js','utf8'),context);

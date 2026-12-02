@@ -2,12 +2,12 @@
 
 import gzip
 import json
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from cta_clinical_curation_report import clinical_disposition
 
+from oncoref.audit_archive import audit_dir
 from oncoref.gene_ids import canonical_gene_space
 from oncoref.load_dataset import get_data
 
@@ -26,7 +26,7 @@ def test_clinical_and_safety_records_have_canonical_coding_identities():
 
 def test_registry_intervention_evidence_is_pinned_and_distinguished_from_family_labels():
     rows = get_data("cta-trial-evidence").set_index("Symbol")
-    path = Path(__file__).resolve().parents[1] / "docs/audits/cta-curation-20261021"
+    path = audit_dir("cta-curation-20261021")
     records = json.loads(gzip.decompress((path / "trial-registry-snapshot.json.gz").read_bytes()))
     ids = {r["identificationModule"]["nctId"] for r in records}
     for source in rows.source_anchor:

@@ -10,9 +10,10 @@ import pytest
 
 from oncoref import cta_literature
 from oncoref._cta_literature_followup import location_facet
+from oncoref.audit_archive import audit_dir
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs/audits/cta-literature-20261107"
+OUT = audit_dir("cta-literature-20261107")
 
 
 @pytest.fixture(scope="module")
@@ -156,6 +157,8 @@ def builder():
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module.OUT = audit_dir(module.OUT)
+    module.GUIDE = audit_dir(module.GUIDE)
     return module
 
 

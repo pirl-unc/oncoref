@@ -10,11 +10,10 @@ import build_cta_nomination_ledger as builder
 
 import oncoref
 from oncoref import cta_nomination_ledger, human
+from oncoref.audit_archive import audit_path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOV29_ADJ_CSV = (
-    ROOT / "docs" / "audits" / "cta-nomination-adjudications-20261129" / "adjudications.csv"
-)
+NOV29_ADJ_CSV = audit_path("cta-nomination-adjudications-20261129/adjudications.csv")
 
 
 def test_cta_nomination_ledger_reexports_and_summary_invariants():

@@ -24,7 +24,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_cta_rare_cell_screen import EXCLUDED_CELLS, GENERIC  # noqa: E402
 
-from oncoref import target_selection  # noqa: E402
+from oncoref import audit_archive, target_selection  # noqa: E402
+from oncoref.audit_archive import audit_path  # noqa: E402
 from oncoref.cta_cell_tiers import cell_tiers  # noqa: E402
 from oncoref.curation import digest  # noqa: E402
 from oncoref.tissue_tiers import policy_id as tier_policy_id  # noqa: E402
@@ -33,7 +34,7 @@ from oncoref.tissue_tiers import registry as tier_registry  # noqa: E402
 DATA = ROOT / "oncoref/data"
 AUDIT = ROOT / "docs/audits/normal-cell-atlas-20261110/rare-cell"
 CUTOFFS = (1, 2, 5)
-SILETTI = ROOT / "docs/audits/normal-cell-atlas-20261110/siletti-granule-gene-detection.csv.gz"
+SILETTI = audit_path("normal-cell-atlas-20261110/siletti-granule-gene-detection.csv.gz", root=ROOT)
 #: Census collection of the same study, so its donors are not a second study.
 SILETTI_SOURCE = "283d65eb-dd53-496d-adb7-7570c7caa443"
 RISK = DATA / "gene-mapping-risk.csv.gz"
@@ -543,16 +544,16 @@ def regrade_pinned():
     if pinned["minimum_retained_positive_cells"] > target_selection.RARE_CELL_MIN_CELLS:
         raise ValueError("A lower cell-count threshold requires a full extraction")
     for name, expected in pinned["inputs"].items():
-        if digest(ROOT / name) != expected:
+        if digest(audit_archive.resolve_path(ROOT, name)) != expected:
             raise ValueError(f"Changed pinned rare-cell input: {name}")
     provenance = pinned["prior_provenance"].copy()
-    proteins = pd.read_csv(AUDIT / "selected-proteins.csv.gz")
-    rows = pd.read_csv(AUDIT / "donor-populations.csv.gz")
+    proteins = pd.read_csv(audit_archive.resolve_path(ROOT, AUDIT / "selected-proteins.csv.gz"))
+    rows = pd.read_csv(audit_archive.resolve_path(ROOT, AUDIT / "donor-populations.csv.gz"))
     measured = {g for ids in proteins.member_gene_ids for g in json.loads(ids)} - set(
         provenance["unavailable_gene_ids"]
     )
     risk = pd.read_csv(RISK).set_index("gene_id")
-    bulk = pd.read_csv(AUDIT / "bulk-confirmation.csv.gz")
+    bulk = pd.read_csv(audit_archive.resolve_path(ROOT, AUDIT / "bulk-confirmation.csv.gz"))
     evidence, findings = assess_proteins(
         proteins, rows, measured, provenance["panel"]["assessable_donor_populations"], risk, bulk
     )

@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncoref.audit_archive import audit_dir
+
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "docs/audits/cta-compartment-policy-20261027"
+AUDIT = audit_dir("cta-compartment-policy-20261027")
 
 
 def test_compartment_candidates_reconcile_and_retain_prior_selections():

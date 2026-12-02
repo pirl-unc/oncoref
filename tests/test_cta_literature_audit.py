@@ -16,8 +16,10 @@ from scripts.build_cta_literature_audit import (
     search_evidence,
 )
 
+from oncoref.audit_archive import audit_dir, audit_path
+
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "docs/audits/cta-literature-20261025"
+AUDIT = audit_dir("cta-literature-20261025")
 
 
 def test_duplicate_queries_share_one_immutable_response(tmp_path):
@@ -64,9 +66,7 @@ def test_search_hits_remain_unadjudicated_and_cache_tampering_fails(tmp_path):
 
 
 def test_every_gene_has_a_provisional_row_without_silent_category_changes():
-    atlas = pd.read_csv(
-        ROOT / "docs/audits/cta-atlas-20261024/all-genes.csv", keep_default_na=False
-    )
+    atlas = pd.read_csv(audit_path("cta-atlas-20261024/all-genes.csv"), keep_default_na=False)
     decisions = load_adjudications(AUDIT / "adjudications.yml", set(atlas.Gene))
     columns = ["Gene ID", "Status", "Search", "Hits", "Truncated"]
     result = build_rows(atlas, pd.DataFrame(columns=columns), decisions, {})
@@ -83,9 +83,7 @@ def test_every_gene_has_a_provisional_row_without_silent_category_changes():
 
 
 def test_neither_cannot_hide_a_hard_normal_rna_failure():
-    atlas = pd.read_csv(
-        ROOT / "docs/audits/cta-atlas-20261024/all-genes.csv", keep_default_na=False
-    )
+    atlas = pd.read_csv(audit_path("cta-atlas-20261024/all-genes.csv"), keep_default_na=False)
     atlas.loc[atlas.Category.eq("Neither"), "Normal RNA maximum (TPM)"] = "30.1"
     columns = ["Gene ID", "Status", "Search", "Hits", "Truncated"]
     with pytest.raises(ValueError, match="hard normal-RNA limit"):

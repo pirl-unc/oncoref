@@ -9,8 +9,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from oncoref.audit_archive import audit_dir, audit_path
+
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs/audits/cta-evidence-guide-20261106"
+OUT = audit_dir("cta-evidence-guide-20261106")
 
 
 @pytest.fixture(scope="module")
@@ -185,11 +187,11 @@ def test_top_contexts_are_unique_within_source_unit_and_scope():
     # Verify actual ranked contexts against a complete frozen native source,
     # including a shared protein from the user's concrete example.
     raw = pd.read_csv(
-        ROOT / "docs/audits/cta-selection-20261028/alternative-evidence/normal-bulk.csv.gz",
+        audit_path("cta-selection-20261028/alternative-evidence/normal-bulk.csv.gz"),
         low_memory=False,
     )
     facts = pd.read_csv(
-        ROOT / "docs/audits/cta-selection-20261028/protein-group-classifications.csv.gz",
+        audit_path("cta-selection-20261028/protein-group-classifications.csv.gz"),
         low_memory=False,
     ).set_index("protein_group_label")
     for label in ["CT45A5/6/7", "ENPP4", "MRGPRX1"]:

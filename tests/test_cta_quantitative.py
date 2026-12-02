@@ -10,8 +10,9 @@ import pytest
 
 import oncoref
 from oncoref import cta_quantitative as policy
+from oncoref.audit_archive import audit_dir
 
-AUDIT = Path(__file__).resolve().parents[1] / "docs/audits/cta-quantitative-20261026"
+AUDIT = audit_dir("cta-quantitative-20261026")
 
 
 def facts(**changes):

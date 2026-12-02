@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncoref.audit_archive import audit_dir
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -19,7 +21,7 @@ def test_duplicate_views_and_tcga_aliquots_do_not_supply_two_tumors():
 
 
 def test_packaged_leads_have_two_distinct_resolved_native_tpm_observations():
-    folder = ROOT / "docs/audits/cta-selection-20261028"
+    folder = audit_dir("cta-selection-20261028")
     facts = pd.read_csv(folder / "protein-group-classifications.csv.gz", low_memory=False)
     obs = pd.read_csv(folder / "tumor-restricted-observations.csv.gz")
     leads = facts[facts.tumor_restricted_lead]

@@ -11,7 +11,7 @@ import sys
 from importlib.resources import files
 from pathlib import Path
 
-from . import catalog, reference_data, target_selection
+from . import audit_archive, catalog, reference_data, target_selection
 
 RECEIPT = "oncoref/data/curation-build-receipt.json"
 TUMOR_MANIFEST = "docs/audits/cta-selection-20261028/tumor-identity-repair/manifest.json"
@@ -122,9 +122,15 @@ def digest(path):
 def write_receipt(root):
     """Bind outputs and the implementation used to generate them, without code copies."""
     spec = manifest()
-    outputs = {root / name for name in spec["outputs"]}
+    output_rels = set(spec["outputs"])
     for name in spec["output_roots"]:
-        outputs.update(p for p in (root / name).rglob("*") if p.is_file())
+        for p in (root / name).rglob("*"):
+            if p.is_file():
+                output_rels.add(str(p.relative_to(root)))
+        prefix = name.rstrip("/") + "/"
+        for archived_rel in audit_archive.load_manifest(root).get("files", {}):
+            if archived_rel.startswith(prefix):
+                output_rels.add(archived_rel)
     # The report already enumerates every implementation dependency it binds.
     report = json.loads(
         (root / "docs/audits/target-selection-20261110/rebuild/manifest.json").read_text()
@@ -187,8 +193,12 @@ def write_receipt(root):
         "schema": "oncoref.curation-build-receipt.v1",
         "policy_id": target_selection.POLICY_ID,
         "steps": ordered_steps(spec["steps"]),
-        "implementation": {name: digest(root / name) for name in sorted(implementation)},
-        "outputs": {str(p.relative_to(root)): digest(p) for p in sorted(outputs)},
+        "implementation": {
+            name: digest(audit_archive.resolve_path(root, name)) for name in sorted(implementation)
+        },
+        "outputs": {
+            name: digest(audit_archive.resolve_path(root, name)) for name in sorted(output_rels)
+        },
     }
     (root / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n")
     return receipt
@@ -217,7 +227,7 @@ def check(root):
     errors = []
     for section in ("implementation", "outputs"):
         for name, expected in receipt[section].items():
-            path = root / name
+            path = audit_archive.resolve_path(root, name)
             if not path.is_file() or digest(path) != expected:
                 errors.append(name)
     required = set(manifest().get("outputs", []))
@@ -243,9 +253,11 @@ def check(root):
             if not _matches_live_or_snapshot(root, name, expected):
                 errors.append(name)
         for name, expected in report["outputs_sha256"].items():
-            path = report_path.parent / name
-            if not path.is_file() or digest(path) != expected:
-                errors.append(str(path.relative_to(root)))
+            logical = report_path.parent / name
+            rel = str(logical.relative_to(root))
+            resolved = audit_archive.resolve_path(root, rel)
+            if not resolved.is_file() or digest(resolved) != expected:
+                errors.append(rel)
     if errors:
         raise ValueError("Stale or missing curation artifacts: " + ", ".join(sorted(set(errors))))
     return {"policy_id": receipt["policy_id"], "verified_outputs": len(receipt["outputs"])}

@@ -8,10 +8,11 @@ import pandas as pd
 import pytest
 
 from oncoref import cta, cta_screen
+from oncoref.audit_archive import audit_dir
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "docs/audits/cta-curation-20261021-r2"
-REPORT = ROOT / "docs/audits/cta-screen-20261023"
+BASE = audit_dir("cta-curation-20261021-r2")
+REPORT = audit_dir("cta-screen-20261023")
 GID = "ENSG00000126890"
 
 
@@ -219,9 +220,7 @@ def test_report_hashes_and_published_dataset_agree(historical_cta_input):
                 "oncoref/data/normal-tissue-mappings.csv",
             }:
                 path = (
-                    ROOT
-                    / "docs/audits/normal-tissue-registry-20261021-r2/frozen-inputs"
-                    / Path(name).name
+                    audit_dir("normal-tissue-registry-20261021-r2/frozen-inputs") / Path(name).name
                 )
             elif section != "outputs":
                 path = historical_cta_input(name, expected)

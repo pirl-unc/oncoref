@@ -7,6 +7,7 @@ import pandas as pd
 from matplotlib.patches import Rectangle
 
 from oncoref import antigens, target_selection
+from oncoref.audit_archive import audit_dir
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs/antigen-whitepaper/graphical-abstract.png"
 CLASSES = {
@@ -97,7 +98,7 @@ def assay_examples(fig, ax, label, human):
     label(0.35, 14.37, "Tissue RNA", 18, bold=True)
     label(4.22, 14.37, "Single-cell RNA", 18, bold=True)
     label(8.22, 14.37, "IHC", 18, bold=True)
-    review = OUTPUT.parents[1] / "audits/antigen-evidence-review-20261118"
+    review = audit_dir("antigen-evidence-review-20261118", root=OUTPUT.parents[2])
     data = pd.read_csv(review / "hpa-assay-measurements.csv.gz", low_memory=False)
     selected = (
         data.loc[

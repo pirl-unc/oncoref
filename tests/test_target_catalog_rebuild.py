@@ -11,9 +11,10 @@ import pytest
 
 from oncoref import samples as sample_api
 from oncoref import target_selection as policy
+from oncoref.audit_archive import audit_dir
 
 ROOT = Path(__file__).parents[1]
-OUT = ROOT / "docs/audits/target-selection-20261110/rebuild"
+OUT = audit_dir("target-selection-20261110/rebuild")
 sys.path.insert(0, str(ROOT / "scripts"))
 from rebuild_target_catalog import group_normal_rows, participant_id  # noqa: E402
 

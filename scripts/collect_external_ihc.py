@@ -259,6 +259,10 @@ def collect(output: Path, cache: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=ROOT / "docs/audits/external-ihc-20261027")
-    parser.add_argument("--cache", type=Path, default=Path("/tmp/oncoref-external-ihc-msva"))
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        default=Path.home() / ".cache/oncoref/external-ihc-msva",
+    )
     args = parser.parse_args()
     collect(args.output, args.cache)

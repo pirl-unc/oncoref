@@ -8,6 +8,8 @@ markdown_extensions:
   - md_in_html
 extra_css:
   - stylesheets/extra.css
+hooks:
+  - scripts/mkdocs_hooks.py
 nav:
   - Home: index.md
   - Antigens:

@@ -12,9 +12,10 @@ from scripts.build_cta_membership import expression_facts, tumor_facts
 
 from oncoref import cta_membership as policy
 from oncoref import cta_research_policy
+from oncoref.audit_archive import audit_dir
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "docs/audits/cta-membership-20261026"
+AUDIT = audit_dir("cta-membership-20261026")
 
 
 def facts(**changes):

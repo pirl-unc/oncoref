@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from oncoref import antigen_data, catalog, reference_data, target_selection
+from oncoref import antigen_data, audit_archive, catalog, reference_data, target_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -60,7 +60,7 @@ def test_comparison_and_atlas_views_preserve_native_rows(monkeypatch):
     sources = antigen_data.sources().set_index("dataset")
 
     def local(name, version=None):
-        return ROOT / sources.loc[name, "source_file"]
+        return audit_archive.resolve_path(ROOT, sources.loc[name, "source_file"])
 
     monkeypatch.setattr(catalog, "ensure", local)
     entity = target_selection.results("CT83").entity_id.item()

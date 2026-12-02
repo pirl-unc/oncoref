@@ -33,12 +33,11 @@ import yaml
 from oncoref import (
     cta_nomination_ledger,
 )
+from oncoref.audit_archive import audit_dir, audit_path
 
 ROOT = Path(__file__).resolve().parents[1]
-OCT25_DIR = ROOT / "docs" / "audits" / "cta-literature-20261025"
-NOV29_ADJ_CSV = (
-    ROOT / "docs" / "audits" / "cta-nomination-adjudications-20261129" / "adjudications.csv"
-)
+OCT25_DIR = audit_dir("cta-literature-20261025", root=ROOT)
+NOV29_ADJ_CSV = audit_path("cta-nomination-adjudications-20261129/adjudications.csv", root=ROOT)
 DEFAULT_OUTPUT = (
     ROOT / "oncoref" / "data" / "species" / "human" / "cta-nomination-adjudication-ledger.json.gz"
 )

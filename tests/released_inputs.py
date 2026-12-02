@@ -9,6 +9,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from oncoref import audit_archive
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = [
     ROOT / "tests/fixtures/release-1.50-inputs",
@@ -32,8 +34,8 @@ def _recorded(folder: Path) -> dict:
 
 
 def path(name: str, expected: str) -> Path:
-    """Live path if it still has the bound hash, else the frozen copy that does."""
-    current = ROOT / name
+    """Live path if it still has the bound hash, else the archived or frozen copy that does."""
+    current = audit_archive.resolve_path(ROOT, name)
     if current.is_file() and hashlib.sha256(current.read_bytes()).hexdigest() == expected:
         return current
     for folder in FIXTURES:

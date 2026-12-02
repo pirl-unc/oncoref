@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from oncoref import reference_data
+from oncoref.audit_archive import audit_dir
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import gtex_sample_evidence as gtex
@@ -38,7 +39,7 @@ def test_catalog_contains_all_primary_tissue_shards_and_the_pilot():
 def test_live_gtex_witnesses_match_the_symmetric_ten_protein_audit():
     from oncoref import target_selection
 
-    audits = Path(__file__).parents[1] / "docs/audits"
+    audits = audit_dir()
     rebuild = audits / "target-selection-20261110/rebuild"
     leads = pd.read_csv(audits / "gtex-reproductive-witnesses/symmetric-comparison.csv")
     catalog = target_selection.results().set_index("protein_group_label").loc[leads.protein]
@@ -78,7 +79,7 @@ def test_site_p95_uses_one_value_per_measured_donor():
 def test_live_ceiling_reproduces_accepted_normal_measurements():
     from oncoref import target_selection
 
-    audit = Path(__file__).parents[1] / "docs/audits"
+    audit = audit_dir()
     frame = pd.read_csv(
         audit / "target-selection-20261110/rebuild/normal-comparison.csv.gz",
         usecols=[
@@ -138,7 +139,7 @@ def test_reproductive_witness_anatomy_and_mammary_state_match_source_libraries()
 
     from oncoref import host_context
 
-    rebuild = Path(__file__).parents[1] / "docs/audits/target-selection-20261110/rebuild"
+    rebuild = audit_dir("target-selection-20261110/rebuild")
     witnesses = pd.read_csv(rebuild / "reproductive-witnesses.csv.gz")
     individual = witnesses[witnesses.source_id.eq(gtex.SOURCE_ID)]
     uterus = individual[individual.source_context.eq("Uterus")]
@@ -156,7 +157,7 @@ def test_reproductive_witness_anatomy_and_mammary_state_match_source_libraries()
 
 
 def test_cross_source_qc_counts_preserve_assessment_coverage():
-    rebuild = Path(__file__).parents[1] / "docs/audits/target-selection-20261110/rebuild"
+    rebuild = audit_dir("target-selection-20261110/rebuild")
     report = pd.read_csv(rebuild / "normal-rna/carryover-summary.csv").set_index("source")
     for source, filename in [
         ("GTEx v11 tissue", "gtex-library-qc.csv.gz"),

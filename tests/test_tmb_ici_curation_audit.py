@@ -2,7 +2,6 @@
 
 import csv
 import json
-from pathlib import Path
 from statistics import median
 
 import pandas as pd
@@ -16,6 +15,8 @@ from scripts.recompute_normal_like_breast_tmb import summarize as summarize_norm
 from scripts.recompute_tcga_pancan_tmb import summarize as summarize_pancan
 
 from oncoref import apd1, ici, tmb
+from oncoref.audit_archive import audit_dir as _audit_dir
+from oncoref.audit_archive import audit_path
 from oncoref.load_dataset import get_data
 
 
@@ -76,7 +77,7 @@ def test_best_effort_estimates_preserve_statistic_and_population_limits(
 
 
 def test_normal_like_calculation_and_hcl_approximation_remain_reproducible():
-    audit_dir = Path(__file__).resolve().parents[1] / "docs/audits"
+    audit_dir = _audit_dir()
     with (audit_dir / "tmb-normal-like-sample-rates.csv").open(newline="") as handle:
         samples = list(csv.DictReader(handle))
     result = summarize_normal_like(samples)
@@ -200,7 +201,7 @@ def test_stk11_subgroup_denominators_and_regimens_are_not_whole_cohorts():
 
 
 def test_withdrawn_claim_ledgers_cover_all_original_withdrawals():
-    audit_dir = Path(__file__).resolve().parents[1] / "docs/audits"
+    audit_dir = _audit_dir()
     with (audit_dir / "tmb-source-recovery.csv").open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     assert len(rows) == len({r["cancer_code"] for r in rows}) == 20
@@ -223,7 +224,7 @@ def test_withdrawn_claim_ledgers_cover_all_original_withdrawals():
 
 
 def test_neuroblastoma_reanalysis_reproduces_published_overall_and_separates_subgroups():
-    audit_dir = Path(__file__).resolve().parents[1] / "docs/audits"
+    audit_dir = _audit_dir()
     with (audit_dir / "tmb-pugh2013-sample-rates.csv").open(newline="") as handle:
         samples = list(csv.DictReader(handle))
     assert len(samples) == len({r["case_id"] for r in samples}) == 240
@@ -248,7 +249,7 @@ def test_neuroblastoma_reanalysis_reproduces_published_overall_and_separates_sub
 
 
 def test_chalmers_claims_match_extracted_published_rows_and_specimen_counts():
-    path = Path(__file__).resolve().parents[1] / "docs/audits/tmb-chalmers-source-rows.csv"
+    path = audit_path("tmb-chalmers-source-rows.csv")
     rows = tmb.cancer_tmb_df().set_index("cancer_code")
     with path.open(newline="") as handle:
         for source in csv.DictReader(handle):
@@ -328,7 +329,7 @@ def test_full_inventory_has_no_unresolved_arithmetic_or_anchor_mismatch():
 
 
 def test_round6_lawrence_grobner_pancan_recalculations_and_ledger_reproduce():
-    audit_dir = Path(__file__).resolve().parents[1] / "docs/audits"
+    audit_dir = _audit_dir()
     tmb_rows = tmb.cancer_tmb_df().set_index("cancer_code")
 
     with (audit_dir / "tmb-lawrence2013-sample-rates.csv").open(newline="") as handle:
@@ -419,6 +420,6 @@ def test_inventory_catches_wrong_denominator_and_drug_identity(tmp_path):
 
 
 def test_checked_in_inventory_is_reproducible():
-    path = Path(__file__).resolve().parents[1] / "docs/audits/tmb-ici-apd1.csv"
+    path = audit_path("tmb-ici-apd1.csv")
     with path.open(newline="") as handle:
         assert list(csv.DictReader(handle)) == audit.audit()

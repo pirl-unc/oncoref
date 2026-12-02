@@ -8,10 +8,11 @@ from pathlib import Path
 import pandas as pd
 
 from oncoref import data_file_renames, normal_expression_breadth, tissue_tiers
+from oncoref.audit_archive import audit_dir
 from tests import released_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/normal-breadth-20261104"
+REPORT = audit_dir("normal-breadth-20261104")
 
 
 def test_current_breadth_receipt_and_policy():
