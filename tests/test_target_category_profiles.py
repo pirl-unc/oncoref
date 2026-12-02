@@ -9,10 +9,11 @@ import pandas as pd
 import pytest
 
 from oncoref import target_selection
+from oncoref.audit_archive import audit_dir, audit_path
 from tests import released_inputs
 
 ROOT = Path(__file__).parents[1]
-OUT = ROOT / "docs/audits/target-selection-20261109/category-profiles"
+OUT = audit_dir("target-selection-20261109/category-profiles")
 
 
 @pytest.fixture(scope="module")
@@ -23,7 +24,7 @@ def profiles():
 def test_audit_does_not_reclassify_proteins(profiles):
     # A dated audit of the 2026-11-09.1 draft; compare with that preserved catalog.
     current = pd.read_csv(
-        ROOT / "docs/audits/target-selection-20261109/rebuild/packaged-catalog-2026-11-09.1.csv.gz",
+        audit_path("target-selection-20261109/rebuild/packaged-catalog-2026-11-09.1.csv.gz"),
         low_memory=False,
     ).set_index("entity_id")
     observed = profiles.set_index("entity_id")

@@ -11,6 +11,7 @@ import pytest
 
 from oncoref import cta_selection, gene_knowledge
 from oncoref import cta_selection_policy as policy
+from oncoref.audit_archive import audit_dir
 from oncoref.cta_funnel import EvidenceLayer
 
 
@@ -31,7 +32,7 @@ def test_superseded_findings_remain_visible_but_stop_applying():
 
 def test_other_review_covers_every_baseline_protein_and_preserves_evidence():
     root = Path(__file__).resolve().parents[1]
-    report = root / "docs/audits/cta-other-literature-20261030"
+    report = audit_dir("cta-other-literature-20261030")
     baseline = pd.read_csv(report / "baseline-proteins.csv.gz")
     decisions = pd.read_csv(report / "protein-decisions.csv")
     assert decisions.protein_id.is_unique

@@ -8,15 +8,16 @@ import pandas as pd
 import pytest
 
 from oncoref import cancer_only, gene_knowledge
+from oncoref.audit_archive import audit_dir, audit_path
 from tests import released_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/cancer-only-20261109"
+REPORT = audit_dir("cancer-only-20261109")
 
 
 def test_entire_measured_zero_reproductive_subset_is_reviewed_once():
     baseline = pd.read_csv(
-        ROOT / "docs/audits/cta-selection-20261028/protein-group-classifications.csv.gz",
+        audit_path("cta-selection-20261028/protein-group-classifications.csv.gz"),
         low_memory=False,
     )
     expected = baseline[baseline.tumor_restricted_profile & baseline.reproductive_ntpm.eq(0)]

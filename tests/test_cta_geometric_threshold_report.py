@@ -1,12 +1,12 @@
 """The geometric comparison must preserve coverage, controls and count accounting."""
 
-from pathlib import Path
-
 import pandas as pd
+
+from oncoref.audit_archive import audit_dir
 
 
 def test_geometric_audit_replays_prior_membership_and_accounts_for_every_loss():
-    root = Path(__file__).resolve().parents[1] / "docs/audits/cta-geometric-thresholds-20261027"
+    root = audit_dir("cta-geometric-thresholds-20261027")
     genes = pd.read_csv(root / "gene-comparison.csv.gz")
     assert len(genes) == 20097 and genes.gene_id.is_unique
     assert genes.legacy_maximum10_selected.sum() == 337

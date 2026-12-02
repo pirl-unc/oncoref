@@ -29,12 +29,13 @@ from oncoref import (  # noqa: E402
     target_selection,
     tcr_trials,
 )
+from oncoref.audit_archive import audit_dir, audit_path  # noqa: E402
 from oncoref.cta_nomination_ledger import REVIEW_FIELDS  # noqa: E402
 
 DOCS = ROOT / "docs"
-BUILD = DOCS / "audits/target-selection-20261110/rebuild"
+BUILD = audit_dir("target-selection-20261110/rebuild", root=ROOT)
 ASSETS = "antigen-whitepaper"
-NORMAL_PEAKS = DOCS / "audits/cta-selection-20261028/normal-peak-evidence.csv.gz"
+NORMAL_PEAKS = audit_path("cta-selection-20261028/normal-peak-evidence.csv.gz", root=ROOT)
 FEMALE_TUMOR_PEAKS = ROOT / "scripts/cta_evidence_assets/female-lineage-tumor-peaks.csv"
 TEMPLATE = ROOT / "scripts/cta_evidence_assets/antigen-whitepaper.md"
 SPECIES_TEMPLATE = ROOT / "scripts/cta_evidence_assets/species-antigen-whitepaper.md"
@@ -211,7 +212,7 @@ def study_table(proteins):
 
 def ctag2_evidence(data):
     row = data.loc[data.protein_group_label.eq("CTAG2")].iloc[0]
-    path = DOCS / "audits/normal-cell-atlas-20261110/rare-cell"
+    path = audit_dir("normal-cell-atlas-20261110/rare-cell", root=ROOT)
     findings = pd.read_csv(path / "findings.csv")
     findings = findings[findings.entity_id.eq(row.entity_id)]
     risk = catalog.read_table("rare-cell-evidence").set_index("entity_id")

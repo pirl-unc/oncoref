@@ -141,6 +141,7 @@ jobs:
       CANCERDATA_SOURCE_MATRICES: ${{ github.workspace }}/.ci-cache/source-matrices
       CANCERDATA_DATA_DIR: ${{ github.workspace }}/.ci-cache/reference-data
       CANCERDATA_BUNDLED_DATA: ${{ github.workspace }}/.ci-cache/bundled-data
+      ONCOREF_AUDIT_ARCHIVE_CACHE: ${{ github.workspace }}/.ci-cache/audit-archive
       # Pin the fixture by content, independently of an unreleased source-version bump.
       CI_LUAD_SOURCE_URL: https://github.com/pirl-unc/oncoref/releases/download/source-v5.22.8/LUAD_per_sample_tpm.parquet
       CI_LUAD_SHA256: 001ebb9ad18aea86599ff5d808851007523f6d8f0927dfdf2a2f39372f83ffc5
@@ -174,6 +175,12 @@ jobs:
         with:
           path: .ci-cache/source-matrices
           key: source-matrices-${{ env.CI_LUAD_SHA256 }}-${{ env.CI_ACC_SHA256 }}
+
+      - name: Cache archived audit artifacts
+        uses: actions/cache@v5
+        with:
+          path: .ci-cache/audit-archive
+          key: audit-archive-${{ hashFiles('docs/audits/archive-manifest.json') }}
 
       - name: Stage required source matrices
         run: |

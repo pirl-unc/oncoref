@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from oncoref import cta_contract, cta_selection
+from oncoref.audit_archive import audit_path
 
 
 def test_assessment_identity_and_exclusion_precedence_across_other_subtypes():
@@ -106,16 +107,12 @@ def test_entire_inventory_is_classified_with_translation_support_separate():
 
 def test_insufficient_translation_support_does_not_hide_normal_exclusion():
     import json
-    from pathlib import Path
 
     import pandas as pd
 
-    root = Path(__file__).resolve().parents[1]
-    prior = pd.read_csv(root / "docs/audits/cta-inventory-20261105/formerly-out-of-universe.csv.gz")
+    prior = pd.read_csv(audit_path("cta-inventory-20261105/formerly-out-of-universe.csv.gz"))
     profiles = cta_selection.profiles().set_index("entity_id")
-    frozen = pd.read_csv(
-        root / "docs/audits/cta-release-1.21.0/protein-group-classifications.csv.gz"
-    )
+    frozen = pd.read_csv(audit_path("cta-release-1.21.0/protein-group-classifications.csv.gz"))
     members = frozen.set_index("protein_equivalence_group_id").member_gene_ids.map(json.loads)
     genes = {g for values in members.loc[prior.protein_equivalence_group_id] for g in values}
     restored = profiles[profiles.gene_ids.map(lambda ids: bool(set(ids) & genes))]

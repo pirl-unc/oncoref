@@ -9,10 +9,11 @@ import pytest
 
 from oncoref import canine, cta_selection, human, mouse
 from oncoref import cta_selection_audit as module
+from oncoref.audit_archive import audit_dir, audit_path
 from tests import released_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = ROOT / "docs/audits/cta-selection-20261028"
+RELEASE = audit_dir("cta-selection-20261028")
 
 
 @pytest.fixture(scope="module")
@@ -51,8 +52,7 @@ def test_primary_source_consolidation_preserves_the_complete_union(audit):
     egfl6 = audit.memberships[audit.memberships.label.eq("EGFL6")]
     assert {"10.4161/cbt.12.3.16260", "10.1371/journal.pone.0144155"} <= set(egfl6.source_id)
     intake = pd.read_csv(
-        ROOT
-        / "docs/audits/cta-source-walkthrough-20261028/publication-intake/mapped-source-rows.csv"
+        audit_path("cta-source-walkthrough-20261028/publication-intake/mapped-source-rows.csv")
     )
     hirbo = intake[intake.source_tag.eq("Hirbo2015_placenta")]
     assert len(hirbo) == 86 and hirbo.identity_status.eq("matched").sum() == 82
@@ -257,7 +257,7 @@ def test_current_replay_and_walkthrough_receipts_match_artifacts():
     import hashlib
     import zipfile
 
-    for directory in [RELEASE, ROOT / "docs/audits/cta-source-walkthrough-20261028"]:
+    for directory in [RELEASE, audit_dir("cta-source-walkthrough-20261028")]:
         receipt = json.loads((directory / "manifest.json").read_text())
         for role, base in [("inputs", ROOT), ("outputs", directory)]:
             for name, expected in receipt[role].items():
@@ -276,7 +276,7 @@ def test_current_replay_and_walkthrough_receipts_match_artifacts():
                 assert hashlib.sha256(content).hexdigest() == expected, name
     summary = json.loads((RELEASE / "summary.json").read_text())
     presentation = json.loads(
-        (ROOT / "docs/audits/cta-source-walkthrough-20261028/presentation-data.json").read_text()
+        (audit_path("cta-source-walkthrough-20261028/presentation-data.json")).read_text()
     )
     assert presentation["summary"] == summary
     assert (
@@ -298,9 +298,7 @@ def test_missing_tumor_measurements_are_not_incomplete_measured_groups():
     )
     pd.testing.assert_series_equal(facts.tumor_measured, measured, check_names=False)
     assert not facts.loc[facts.member_count.gt(1), "tumor_profile_complete"].any()
-    gaps = pd.read_csv(
-        ROOT / "docs/audits/cta-source-walkthrough-20261028/unassigned-evidence-gaps.csv"
-    )
+    gaps = pd.read_csv(audit_path("cta-source-walkthrough-20261028/unassigned-evidence-gaps.csv"))
     assert not (gaps.tumor_measurement_missing & gaps.tumor_group_profile_incomplete).any()
 
 
@@ -367,13 +365,13 @@ def test_normal_evidence_keeps_native_source_and_concrete_release(audit):
 
 def test_diffuseness_changes_identity_without_changing_safety(audit):
     before = pd.read_csv(
-        ROOT / "docs/audits/cta-unassigned-20261029/before-diffuseness.csv.gz", low_memory=False
+        audit_path("cta-unassigned-20261029/before-diffuseness.csv.gz"), low_memory=False
     ).set_index("protein_equivalence_group_id")
     after = pd.read_csv(
         RELEASE / "protein-group-classifications.csv.gz", low_memory=False
     ).set_index("protein_equivalence_group_id")
     frozen = pd.read_csv(
-        ROOT / "docs/audits/cta-neither-20261030/baseline-1.24.0.csv.gz", low_memory=False
+        audit_path("cta-neither-20261030/baseline-1.24.0.csv.gz"), low_memory=False
     ).set_index("protein_equivalence_group_id")
     assert set(before[before.category.eq("Unsafe")].index) == set(
         frozen[frozen.category.eq("Unsafe")].index
@@ -398,7 +396,7 @@ def test_diffuseness_changes_identity_without_changing_safety(audit):
     assert not before.loc[sorted(cell_released), other_layers].astype(bool).any(axis=None)
     previous_inventory = set(
         pd.read_csv(
-            ROOT / "docs/audits/cta-inventory-20261105/baseline-1.30.0.csv.gz",
+            audit_path("cta-inventory-20261105/baseline-1.30.0.csv.gz"),
             usecols=["protein_equivalence_group_id"],
         ).protein_equivalence_group_id
     )

@@ -6,17 +6,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from oncoref.audit_archive import audit_dir
 from tests.released_inputs import read as released_input
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from audit_target_thresholds import OUT as _OUT  # noqa: E402
 from audit_target_thresholds import (  # noqa: E402
-    OUT,
     cohort_quantile,
     passes,
     patient_values,
     second_largest,
 )
+
+OUT = audit_dir(_OUT)
 
 
 def test_two_independent_patients_are_not_two_aliquots_or_two_unknown_ids():

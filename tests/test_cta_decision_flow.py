@@ -8,6 +8,7 @@ import pytest
 
 from oncoref import cta_decision_flow as flow
 from oncoref import cta_selection
+from oncoref.audit_archive import audit_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,7 +78,7 @@ def test_api_filters_only_standard_other_reasons():
 
 
 def test_ssu72_coding_rule_and_all_inventory_exports():
-    audit = ROOT / "docs/audits/cta-candidate-evidence-20261108"
+    audit = audit_dir("cta-candidate-evidence-20261108")
     proof = pd.read_csv(audit / "ssu72-admission.csv")
     assert set(proof.protein_group_label) == {f"SSU72L{i}" for i in range(1, 6)}
     assert proof.classification.eq("CTA").all() and proof.length.eq(194).all()

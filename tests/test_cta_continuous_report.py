@@ -6,9 +6,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncoref.audit_archive import audit_dir
+
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/cta-continuous-20261022"
-BASE = ROOT / "docs/audits/cta-curation-20261021-r2"
+REPORT = audit_dir("cta-continuous-20261022")
+BASE = audit_dir("cta-curation-20261021-r2")
 
 
 def test_pilot_preserves_existing_candidates_and_never_invents_uncertainty():
@@ -63,9 +65,7 @@ def test_boundary_correction_and_full_report_provenance(historical_cta_input):
                 "oncoref/data/normal-tissue-mappings.csv",
             }:
                 path = (
-                    ROOT
-                    / "docs/audits/normal-tissue-registry-20261021-r2/frozen-inputs"
-                    / Path(name).name
+                    audit_dir("normal-tissue-registry-20261021-r2/frozen-inputs") / Path(name).name
                 )
             elif section != "outputs":
                 path = historical_cta_input(name, expected)

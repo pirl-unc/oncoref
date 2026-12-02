@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncoref.audit_archive import audit_dir
+
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "docs/audits/cta-harmonized-20261027"
+AUDIT = audit_dir("cta-harmonized-20261027")
 
 
 def test_every_reference_locus_has_one_auditable_group_decision():

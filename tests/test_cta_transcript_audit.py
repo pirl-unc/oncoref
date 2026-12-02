@@ -2,12 +2,12 @@
 
 import gzip
 import json
-from pathlib import Path
 
 import pandas as pd
 import pytest
 from audit_cta_transcripts import proposal, support_summary
 
+from oncoref.audit_archive import audit_path
 from oncoref.translation_qualification import records
 
 
@@ -101,9 +101,8 @@ def test_existing_qualification_failures_are_not_promoted(reference, symbol):
 
 
 def test_historical_report_covers_134_ctas_and_retains_alternative_translations():
-    root = Path(__file__).resolve().parents[1]
     audit = json.loads(
-        gzip.decompress((root / "docs/audits/cta-transcripts-20261108/audit.json.gz").read_bytes())
+        gzip.decompress((audit_path("cta-transcripts-20261108/audit.json.gz")).read_bytes())
     )
     # This is the frozen pre-migration audit, not the current selection registry.
     assert len({r["entity_id"] for r in audit["proteins"]}) == 602

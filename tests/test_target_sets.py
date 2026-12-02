@@ -8,10 +8,11 @@ import pandas as pd
 import pytest
 
 from oncoref import target_sets
+from oncoref.audit_archive import audit_dir, audit_path
 from oncoref.reference_identity import ReferenceIdentity
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/target-sets-20261023"
+REPORT = audit_dir("target-sets-20261023")
 
 
 def inputs(r=4.9, n=0.2, status="Retained", ihc=None):
@@ -319,7 +320,7 @@ def test_current_report_and_dataset_checksums(historical_cta_input):
 
 
 def test_historical_normal_cell_report_checksums(historical_cta_input):
-    report = ROOT / "docs/audits/cta-normal-cells-20261023"
+    report = audit_dir("cta-normal-cells-20261023")
     manifest = json.loads((report / "run-manifest.json").read_text())
     assert manifest["forbidden_categories"] == ["Unsafe"]
     for section, root in [("implementation_and_inputs", ROOT), ("outputs", report)]:
@@ -331,7 +332,7 @@ def test_historical_normal_cell_report_checksums(historical_cta_input):
 
 
 def test_historical_neither_review_checksums(historical_cta_input):
-    report = ROOT / "docs/audits/cta-neither-review-20261024"
+    report = audit_dir("cta-neither-review-20261024")
     manifest = json.loads((report / "run-manifest.json").read_text())
     assert manifest["forbidden_categories"] == ["Unsafe"]
     for section, root in [("implementation_and_inputs", ROOT), ("outputs", report)]:
@@ -346,7 +347,7 @@ def _historical_normal_input(path):
     # These two frozen reports used the pre-olfactory registry. Preserve their
     # original digest and bytes rather than rewriting history when sources grow.
     if path == ROOT / "oncoref/data/normal-cell-sources.json":
-        return ROOT / "docs/audits/cta-normal-cells-20261023/normal-cell-sources.snapshot.json"
+        return audit_path("cta-normal-cells-20261023/normal-cell-sources.snapshot.json")
     return path
 
 
@@ -360,7 +361,7 @@ def test_historical_normal_sources_are_preserved_in_current_registry():
 
 
 def test_no_remaining_neither_or_cta_has_high_nonpermitted_measured_rna():
-    report = ROOT / "docs/audits/cta-neither-review-20261024"
+    report = audit_dir("cta-neither-review-20261024")
     genes = target_sets.results()
     maxima = pd.read_csv(report / "rna-context-maxima.csv.gz", low_memory=False)
     high = maxima.loc[~maxima.permitted & maxima.maximum.gt(30)]

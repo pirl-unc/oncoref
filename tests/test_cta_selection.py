@@ -1,12 +1,12 @@
 """One current-selection API preserves species, identity, units and unknowns."""
 
 import json
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from oncoref import canine, cta_selection, human, mouse
+from oncoref.audit_archive import audit_dir, audit_path
 
 
 @pytest.mark.parametrize("module,taxon", [(human, 9606), (canine, 9615), (mouse, 10090)])
@@ -24,7 +24,7 @@ def test_common_selection_schema_species_and_counts(module, taxon):
 
 
 def test_human_current_selection_matches_the_complete_released_funnel():
-    audit = Path(__file__).resolve().parents[1] / "docs/audits/cta-selection-20261028"
+    audit = audit_dir("cta-selection-20261028")
     expected = json.loads((audit / "summary.json").read_text())
     assert human.cta_selection_coverage()["counts"] == expected["categories"]
     selected = human.cta_selection(category="CTA")
@@ -35,8 +35,7 @@ def test_human_current_selection_matches_the_complete_released_funnel():
 
 
 def test_restored_reproductive_protein_route_preserves_old_ctas_and_cancer_gate():
-    root = Path(__file__).resolve().parents[1]
-    old = pd.read_csv(root / "docs/audits/cta-neither-20261030/baseline-1.24.0.csv.gz")
+    old = pd.read_csv(audit_path("cta-neither-20261030/baseline-1.24.0.csv.gz"))
     current = human.cta_selection().set_index("label")
     previous_genes = {
         g for value in old.loc[old.category.eq("CTA"), "member_gene_ids"] for g in json.loads(value)
@@ -47,7 +46,7 @@ def test_restored_reproductive_protein_route_preserves_old_ctas_and_cancer_gate(
     profiles = cta_selection.profiles().set_index("label")
     contained = kept.classification.eq("Other:Contained")
     facts = pd.read_csv(
-        root / "docs/audits/cta-selection-20261028/protein-group-classifications.csv.gz",
+        audit_path("cta-selection-20261028/protein-group-classifications.csv.gz"),
         low_memory=False,
     ).set_index("protein_group_label")
     removed = kept.index[~kept.category.eq("CTA") & ~contained]

@@ -6,9 +6,14 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from oncoref.audit_archive import audit_dir
+
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from audit_target_expression_maxima import OUT, evaluate, maxima  # noqa: E402
+from audit_target_expression_maxima import OUT as _OUT  # noqa: E402
+from audit_target_expression_maxima import evaluate, maxima  # noqa: E402
+
+OUT = audit_dir(_OUT)
 
 from tests import released_inputs  # noqa: E402
 

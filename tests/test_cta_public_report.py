@@ -7,11 +7,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from oncoref import cta_selection
+from oncoref import audit_archive, cta_selection
+from oncoref.audit_archive import audit_dir, audit_path
 from tests import released_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "docs/audits/cta-definition-20261104"
+REPORT = audit_dir("cta-definition-20261104")
 
 
 def _historical_bundle_descriptor() -> dict:
@@ -98,7 +99,7 @@ def test_publication_funnel_preserves_all_sources_overlap_and_unannotated_candid
 
 def test_walkthrough_slide_status_counts_cover_every_classified_group():
     presentation = json.loads(
-        (ROOT / "docs/audits/cta-source-walkthrough-20261028/presentation-data.json").read_text()
+        (audit_path("cta-source-walkthrough-20261028/presentation-data.json")).read_text()
     )
     assert (
         presentation["assessment_statuses"]
@@ -117,11 +118,12 @@ def test_walkthrough_slide_status_counts_cover_every_classified_group():
 
 
 def test_inventory_audit_retains_baseline_and_discloses_restriction_conflicts():
-    audit = ROOT / "docs/audits/cta-inventory-20261105"
+    audit = audit_dir("cta-inventory-20261105")
     receipt = json.loads((audit / "manifest.json").read_text())
     for key, base in [("inputs", ROOT), ("outputs", audit)]:
         for name, expected in receipt[key].items():
-            assert hashlib.sha256((base / name).read_bytes()).hexdigest() == expected, name
+            target = audit_archive.resolve_path(ROOT, name) if base == ROOT else base / name
+            assert hashlib.sha256(target.read_bytes()).hexdigest() == expected, name
     summary = json.loads((audit / "summary.json").read_text())
     assert summary["input_records"] == len(cta_selection.results())
     changes = pd.read_csv(audit / "existing-classification-changes.csv.gz")

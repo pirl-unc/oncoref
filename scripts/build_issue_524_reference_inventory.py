@@ -16,8 +16,10 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from oncoref import audit_archive
+
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DIRECTORY = ROOT / "docs/audits/issue-524-references"
+DEFAULT_DIRECTORY = audit_archive.audit_dir("issue-524-references", root=ROOT)
 FLAGS = {
     "tmb_source_not_revalidated",
     "numeric_source_location_not_verified",
@@ -35,7 +37,7 @@ SOURCE_FILES = (
 
 
 def read_csv(path):
-    with path.open(newline="") as handle:
+    with audit_archive.resolve_path(ROOT, path).open(newline="") as handle:
         return list(csv.DictReader(handle))
 
 
@@ -212,7 +214,7 @@ filter();
 
 
 def build_inventory(root=ROOT, directory=DEFAULT_DIRECTORY):
-    ledger = read_csv(root / SOURCE_FILES[0])
+    ledger = read_csv(audit_archive.resolve_path(root, SOURCE_FILES[0]))
     selected = [row for row in ledger if set(row["findings"].split(";")) & FLAGS]
     if len(selected) != len({(row["dataset"], row["row_key"]) for row in selected}):
         raise ValueError("Duplicate dataset/row keys in the selected audit records")
@@ -355,7 +357,8 @@ def build_inventory(root=ROOT, directory=DEFAULT_DIRECTORY):
             "references_with_pmc_document_links also includes existing source-locator URLs."
         ),
         source_files={
-            name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in SOURCE_FILES
+            name: hashlib.sha256(audit_archive.resolve_path(root, name).read_bytes()).hexdigest()
+            for name in SOURCE_FILES
         },
         snapshot_inputs={
             name: hashlib.sha256((directory / name).read_bytes()).hexdigest()

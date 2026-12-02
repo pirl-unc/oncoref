@@ -8,10 +8,11 @@ import pandas as pd
 import pytest
 
 from oncoref import cta_policy, cta_research_policy
+from oncoref.audit_archive import audit_dir, audit_path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESEARCH = ROOT / "docs/audits/cta-research-20261026"
-BREADTH = ROOT / "docs/audits/normal-breadth-20261026"
+RESEARCH = audit_dir("cta-research-20261026")
+BREADTH = audit_dir("normal-breadth-20261026")
 
 
 def digest(path):
@@ -30,7 +31,7 @@ def test_pinned_implementations_inputs_and_outputs(report, historical_cta_input)
 
 
 def test_shipped_selection_rebuilds_and_retains_every_expression_decision():
-    facts = pd.read_csv(ROOT / "docs/audits/cta-policy-20261025/decision-facts.csv.gz")
+    facts = pd.read_csv(audit_path("cta-policy-20261025/decision-facts.csv.gz"))
     findings = cta_policy.findings()
     rebuilt = cta_research_policy.classify(facts, findings, cta_research_policy.clinical_evidence())
     shipped = cta_research_policy.results()

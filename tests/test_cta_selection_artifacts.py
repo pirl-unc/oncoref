@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncoref.audit_archive import audit_dir
+
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "docs/audits/cta-release-1.21.0"
+AUDIT = audit_dir("cta-release-1.21.0")
 
 
 def test_release_receipts_verify_all_owned_evidence(historical_cta_input):

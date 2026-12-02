@@ -1,11 +1,11 @@
 """Evidence matching and tumor recurrence must not silently change meaning."""
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 from scripts.cta_quantitative_threshold_report import bulk_limits, tumor_comparison
+
+from oncoref.audit_archive import audit_dir
 
 
 def test_sample_maximum_can_admit_rare_tumors_without_prevalence_or_unit_conversion():
@@ -109,7 +109,7 @@ def test_unusable_local_ihc_never_earns_relaxation(kind):
 
 
 def test_genome_context_revision_preserves_coverage_and_independent_critical_signals():
-    root = Path(__file__).resolve().parents[1] / "docs/audits/cta-tissue-context-20261027"
+    root = audit_dir("cta-tissue-context-20261027")
     genes = pd.read_csv(root / "gene-comparison.csv.gz")
     assert len(genes) == 20097 and genes.gene_id.is_unique
     complete = genes[genes.cell_records.eq(426)]
@@ -137,7 +137,7 @@ def test_genome_context_revision_preserves_coverage_and_independent_critical_sig
 
 
 def test_linked_audit_recovers_immune_candidates_without_hidden_uniform_caps():
-    root = Path(__file__).resolve().parents[1] / "docs/audits/cta-linked-thresholds-20261027"
+    root = audit_dir("cta-linked-thresholds-20261027")
     genes = pd.read_csv(root / "gene-comparison.csv.gz")
     assert len(genes) == 20097 and genes.gene_id.is_unique
     assert genes.linked_recurrence_selected.sum() == 244

@@ -11,10 +11,11 @@ import pytest
 from build_cta_candidate_evidence import count_samples, replay_updates, tumor_tables
 
 from oncoref import gene_knowledge
+from oncoref.audit_archive import audit_dir, audit_path
 from tests import released_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "docs/audits/cta-candidate-evidence-20261108"
+AUDIT = audit_dir("cta-candidate-evidence-20261108")
 
 
 def test_pending_curations_are_explicit_and_ambiguous_assays_cannot_exclude():
@@ -34,7 +35,7 @@ def test_pending_curations_are_explicit_and_ambiguous_assays_cannot_exclude():
 
 def test_complete_funnel_replay_preserves_holds_and_resolves_superseded_findings():
     baseline = pd.read_csv(
-        ROOT / "docs/audits/cta-selection-20261028/protein-group-classifications.csv.gz",
+        audit_path("cta-selection-20261028/protein-group-classifications.csv.gz"),
         low_memory=False,
     )
     result = replay_updates(baseline).classifications

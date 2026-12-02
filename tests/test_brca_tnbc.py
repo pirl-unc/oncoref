@@ -13,6 +13,7 @@ from scripts.build_brca_tnbc import (
 )
 
 from oncoref import cancer_types, ici, source_matrices
+from oncoref.audit_archive import audit_dir
 
 
 @pytest.mark.parametrize(
@@ -160,7 +161,7 @@ def test_registry_and_response_populations_stay_distinct():
 
 
 def test_checked_in_membership_audit_reconciles_with_registry_and_tmb():
-    root = Path(__file__).resolve().parents[1] / "docs/audits"
+    root = audit_dir()
     audit = pd.read_csv(root / "brca-receptor-membership.csv")
     assert len(audit) == 1099
     primary = audit[audit["sample_type"].eq("primary")]
