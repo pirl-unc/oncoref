@@ -13,7 +13,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from oncoref import curation, host_context, reference_data, target_selection  # noqa: E402
+from oncoref import (  # noqa: E402
+    audit_archive,
+    curation,
+    host_context,
+    reference_data,
+    target_selection,
+)
 
 OUT = ROOT / "docs/audits/target-selection-20261110/rebuild"
 
@@ -54,19 +60,20 @@ def build():
     inputs = {}
 
     def read(path, *, source_key=None, pin=None, **kwargs):
-        path = Path(path)
-        with path.open("rb") as handle:
+        logical = Path(path)
+        resolved = audit_archive.resolve_path(ROOT, logical)
+        with resolved.open("rb") as handle:
             checksum = hashlib.sha256()
             for chunk in iter(lambda: handle.read(1024 * 1024), b""):
                 checksum.update(chunk)
             digest = checksum.hexdigest()
-        if pin and (digest != pin["sha256"] or path.stat().st_size != pin["bytes"]):
+        if pin and (digest != pin["sha256"] or resolved.stat().st_size != pin["bytes"]):
             raise ValueError(f"Host source does not match its immutable pin: {source_key}")
         key = source_key or (
-            str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+            str(logical.relative_to(ROOT)) if logical.is_relative_to(ROOT) else str(logical)
         )
         inputs[key] = digest
-        return pd.read_csv(path, **kwargs)
+        return pd.read_csv(resolved, **kwargs)
 
     catalog = target_selection.results()
     observations = read(OUT / "reproductive-comparison.csv.gz", low_memory=False)

@@ -206,3 +206,98 @@ def test_audit_archive_resolves_cached_and_verifies_sha256(tmp_path, monkeypatch
     audit_archive.clear_manifest_cache()
     with pytest.raises(ValueError, match="checksum mismatch"):
         audit_archive.resolve_path(tmp_path, bad_rel)
+
+
+def test_audit_archive_http_retries_and_repairs_tampered_same_size_cache(tmp_path, monkeypatch):
+    import hashlib
+    import json
+
+    import requests
+
+    from oncoref import audit_archive
+
+    body = b"expected-archived-data"
+    sha = hashlib.sha256(body).hexdigest()
+    rev = "c" * 40
+    manifest = {
+        "schema": "oncoref.audit-archive.v1",
+        "repo": "pirl-unc/oncoref",
+        "revision": rev,
+        "files": {
+            "docs/audits/sample/retry.csv.gz": {"bytes": len(body), "sha256": sha},
+        },
+    }
+    (tmp_path / "docs" / "audits" / "sample").mkdir(parents=True)
+    (tmp_path / "docs" / "audits" / "archive-manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
+    monkeypatch.setenv(audit_archive.CACHE_DIR_ENV_KEY, str(tmp_path / "cache"))
+    monkeypatch.setattr(audit_archive, "_fetch_from_git", lambda root, r, rel: None)
+    monkeypatch.setattr(audit_archive.time, "sleep", lambda _: None)
+    audit_archive.clear_manifest_cache()
+
+    calls = []
+
+    class FakeSession:
+        def get(self, url, timeout=120):
+            calls.append(url)
+            resp = requests.Response()
+            resp.url = url
+            if len(calls) == 1:
+                resp.status_code = 503
+                resp._content = b"unavailable"
+            elif len(calls) == 2:
+                resp.status_code = 429
+                resp.headers["Retry-After"] = "0"
+                resp._content = b"rate limited"
+            else:
+                resp.status_code = 200
+                resp._content = body
+            return resp
+
+    monkeypatch.setattr(audit_archive, "_get_http_session", lambda: FakeSession())
+
+    resolved = audit_archive.resolve_path(tmp_path, "docs/audits/sample/retry.csv.gz")
+    assert resolved.read_bytes() == body
+    assert len(calls) == 3
+
+    # Tamper with cached file keeping exact byte length; clear in-process verification
+    # cache to simulate a fresh process and verify self-healing re-fetch.
+    resolved.write_bytes(b"X" * len(body))
+    audit_archive.clear_manifest_cache()
+    healed = audit_archive.resolve_path(tmp_path, "docs/audits/sample/retry.csv.gz")
+    assert healed.read_bytes() == body
+    assert len(calls) == 4
+
+
+def test_mkdocs_hook_rewrites_archived_js_fetch_urls(tmp_path):
+    import json
+
+    docs = tmp_path / "docs"
+    (docs / "audits" / "explorer-run").mkdir(parents=True)
+    rev = "d" * 40
+    manifest = {
+        "schema": "oncoref.audit-archive.v1",
+        "repo": "pirl-unc/oncoref",
+        "revision": rev,
+        "files": {
+            "docs/audits/explorer-run/data.json.gz": {"bytes": 500_000, "sha256": "0" * 64},
+            "docs/audits/other-run/review.json": {"bytes": 200_000, "sha256": "1" * 64},
+        },
+    }
+    (docs / "audits" / "archive-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    hooks._ARCHIVE_CACHE.clear()
+
+    js = (
+        'const r=fetch("../other-run/review.json");\n'
+        "async function readGzip(path){const response=await fetch(path+'?v=1');return response;}\n"
+    )
+    out = hooks.rewrite_archived_js(js, "audits/explorer-run/explorer.js", docs)
+    assert (
+        f'fetch("https://raw.githubusercontent.com/pirl-unc/oncoref/{rev}/docs/audits/other-run/review.json")'
+        in out
+    )
+    assert (
+        f'fetch("https://raw.githubusercontent.com/pirl-unc/oncoref/{rev}/docs/audits/explorer-run/"+path+'
+        in out
+    )

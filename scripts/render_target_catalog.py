@@ -21,9 +21,10 @@ import render_curation_summary  # noqa: E402
 import render_normal_rna_sources  # noqa: E402
 
 from oncoref import cta_literature, gene_knowledge, target_selection, tissue_tiers  # noqa: E402
+from oncoref.audit_archive import audit_path  # noqa: E402
 
 OUT = ROOT / "docs/audits/target-selection-20261110/rebuild"
-DRAFT = ROOT / "docs/audits/target-selection-20261109/rebuild/protein-decisions.csv.gz"
+DRAFT = audit_path("target-selection-20261109/rebuild/protein-decisions.csv.gz", root=ROOT)
 
 
 def funnel(data):

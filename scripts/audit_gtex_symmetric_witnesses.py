@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 from cta_report_common import sha256, write_csv
 
-from oncoref import target_selection
+from oncoref import audit_archive, target_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/audits/gtex-reproductive-witnesses"
@@ -17,7 +17,7 @@ def main():
     observed = pd.read_csv(OUT / "testis-samples.csv.gz")
     catalog = target_selection.results()
     source = json.loads((OUT / "baseline.json").read_text())
-    path = OUT / source["projection"]
+    path = audit_archive.resolve_path(ROOT, OUT / source["projection"])
     if sha256(path) != source["projection_sha256"]:
         raise ValueError("Unexpected pre-GTEx catalog projection")
     previous = pd.read_csv(path).set_index("entity_id")
@@ -47,7 +47,9 @@ def main():
     output["disposable_tpm"] = rows.disposable_max_tpm
     output["threshold_tpm"] = bound * target_selection.ENRICHMENT_FOLD
     inventory = pd.read_csv(
-        ROOT / "docs/audits/target-selection-20261110/rebuild/gtex-library-qc.csv.gz",
+        audit_archive.audit_path(
+            "target-selection-20261110/rebuild/gtex-library-qc.csv.gz", root=ROOT
+        ),
         keep_default_na=False,
     )
     good = inventory.loc[

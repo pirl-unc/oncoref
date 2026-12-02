@@ -47,13 +47,14 @@ from oncoref import (  # noqa: E402
 from oncoref import (  # noqa: E402
     samples as sample_api,
 )
+from oncoref.audit_archive import audit_dir, audit_path  # noqa: E402
 from oncoref.gene_matching import (  # noqa: E402
     harmonize_reference_expression,
     match_reference_genes,
 )
 
-BASE = ROOT / "docs/audits/cta-selection-20261028"
-FROZEN = ROOT / "docs/audits/cta-transcript-selection-20261108/inputs/frozen"
+BASE = audit_dir("cta-selection-20261028", root=ROOT)
+FROZEN = audit_dir("cta-transcript-selection-20261108/inputs/frozen", root=ROOT)
 OUT = ROOT / "docs/audits/target-selection-20261110/rebuild"
 CACHE = ROOT / "tmp/target-catalog-cache"
 COMPARISON_ID = "oncoref.native-gene-tpm-normal-reference.2026-11-20.1"
@@ -791,7 +792,7 @@ def tumors(facts):
     combined.to_parquet(CACHE / "tumor-comparison.parquet", compression="zstd")
     write_csv(sample_meta, OUT / "tumor-samples.csv.gz")
     historical = read(
-        ROOT / "docs/audits/cta-expanded-funnel-20261027/tumor-union/cohort-availability.csv"
+        audit_path("cta-expanded-funnel-20261027/tumor-union/cohort-availability.csv", root=ROOT)
     )
     coverage += historical[~historical.cancer_code.isin(available.cancer_code)].to_dict("records")
     write_csv(pd.DataFrame(coverage), OUT / "tumor-source-coverage.csv")

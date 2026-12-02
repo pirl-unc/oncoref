@@ -32,6 +32,10 @@ _ARCHIVE_CACHE: dict[str, tuple[dict[str, str], Path]] = {}
 
 _MD_LINK_RE = re.compile(r"(\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 _HTML_ATTR_RE = re.compile(r"(\b(?:href|src)\s*=\s*)([\"'])(.*?)(\2)", re.IGNORECASE)
+_JS_FETCH_LITERAL_RE = re.compile(r"(\bfetch\s*\(\s*)([\"'])([^\"']+)(\2)")
+_JS_READ_GZIP_RE = re.compile(
+    r"(function\s+readGzip\s*\(\s*path\s*\)\s*\{\s*const\s+response\s*=\s*await\s+fetch\s*\()(\s*path\b)"
+)
 
 if sys.platform == "darwin":
     try:
@@ -208,6 +212,62 @@ def _rewrite_static_html_reports(site_dir: Path, docs_dir: Path) -> None:
             page.write_text(rewritten_text, encoding="utf-8")
 
 
+def _archive_manifest_meta(docs_dir: Path) -> tuple[str, str]:
+    manifest_path = docs_dir / "audits" / "archive-manifest.json"
+    if not manifest_path.is_file():
+        return "", ""
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    return manifest.get("repo", ""), manifest.get("revision", "")
+
+
+def rewrite_archived_js(script_text: str, js_rel: str, docs_dir: Path) -> str:
+    """Rewrite relative JS ``fetch()`` calls targeting archived audit files."""
+    archive_urls, _ = _archive_urls_for_docs(docs_dir)
+    if not archive_urls:
+        return script_text
+    js_dir = posixpath.dirname(js_rel)
+
+    def replace_fetch(match: re.Match[str]) -> str:
+        raw = match.group(3)
+        rewritten = _resolve_archived_target(raw, js_dir, archive_urls)
+        if rewritten is None:
+            return match.group(0)
+        return match.group(1) + match.group(2) + rewritten + match.group(4)
+
+    updated = _JS_FETCH_LITERAL_RE.sub(replace_fetch, script_text)
+
+    data_gz_rel = posixpath.normpath(posixpath.join(js_dir, "data.json.gz"))
+    if data_gz_rel in archive_urls:
+        repo, revision = _archive_manifest_meta(docs_dir)
+        if repo and revision:
+            base_url = (
+                f"https://raw.githubusercontent.com/{repo}/{revision}/"
+                f"{quote('docs/' + js_dir.rstrip('/') + '/', safe='/')}"
+            )
+            updated = _JS_READ_GZIP_RE.sub(
+                lambda m: f"{m.group(1)}{json.dumps(base_url)}+{m.group(2)}",
+                updated,
+            )
+    return updated
+
+
+def _rewrite_static_js_assets(site_dir: Path, docs_dir: Path) -> None:
+    archive_urls, _ = _archive_urls_for_docs(docs_dir)
+    if not archive_urls:
+        return
+    audits_site = site_dir / "audits"
+    if not audits_site.is_dir():
+        return
+    for script in sorted(audits_site.rglob("*.js")):
+        rel = script.relative_to(site_dir).as_posix()
+        if not (docs_dir / rel).is_file():
+            continue
+        original = script.read_text(encoding="utf-8")
+        rewritten_text = rewrite_archived_js(original, rel, docs_dir)
+        if rewritten_text != original:
+            script.write_text(rewritten_text, encoding="utf-8")
+
+
 def on_pre_build(config) -> None:
     from mkdocs import utils as mkdocs_utils
 
@@ -235,7 +295,10 @@ def _restore_copy_file() -> None:
 def on_post_build(config) -> None:
     try:
         if config is not None:
-            _rewrite_static_html_reports(Path(config["site_dir"]), Path(config["docs_dir"]))
+            site_dir = Path(config["site_dir"])
+            docs_dir = Path(config["docs_dir"])
+            _rewrite_static_html_reports(site_dir, docs_dir)
+            _rewrite_static_js_assets(site_dir, docs_dir)
     finally:
         _restore_copy_file()
 

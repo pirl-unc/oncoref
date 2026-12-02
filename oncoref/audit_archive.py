@@ -22,22 +22,34 @@ immutable raw URL for that commit SHA) and verifies its SHA-256 digest.
 
 from __future__ import annotations
 
+import fnmatch
 import functools
 import hashlib
 import json
 import os
 import subprocess
 import tempfile
+import threading
+import time
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import quote
 
 import requests
 from filelock import FileLock
+from requests.adapters import HTTPAdapter
 
 ARCHIVE_MANIFEST_REL = "docs/audits/archive-manifest.json"
 CACHE_DIR_ENV_KEY = "ONCOREF_AUDIT_ARCHIVE_CACHE"
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+_RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+_HTTP_MAX_ATTEMPTS = 4
+_HTTP_BACKOFF_BASE_SECONDS = 0.5
+_HTTP_SESSION_LOCK = threading.Lock()
+_HTTP_SESSION: requests.Session | None = None
+_VERIFIED_CACHE_LOCK = threading.Lock()
+_VERIFIED_CACHE: dict[Path, tuple[int, int, str]] = {}
 
 
 def _normalize_rel(rel: str | os.PathLike[str], root: Path) -> str:
@@ -62,6 +74,8 @@ def load_manifest(root: Path = DEFAULT_REPO_ROOT) -> dict[str, Any]:
 
 def clear_manifest_cache() -> None:
     load_manifest.cache_clear()
+    with _VERIFIED_CACHE_LOCK:
+        _VERIFIED_CACHE.clear()
 
 
 def cache_root(revision: str) -> Path:
@@ -90,6 +104,29 @@ def public_url(rel_path: str, manifest: dict[str, Any]) -> str:
     return raw_url(rel_path, manifest)
 
 
+def _get_http_session() -> requests.Session:
+    global _HTTP_SESSION
+    with _HTTP_SESSION_LOCK:
+        if _HTTP_SESSION is None:
+            session = requests.Session()
+            adapter = HTTPAdapter(pool_connections=8, pool_maxsize=8)
+            session.mount("https://", adapter)
+            session.mount("http://", adapter)
+            _HTTP_SESSION = session
+        return _HTTP_SESSION
+
+
+def _retry_delay(attempt: int, response: requests.Response | None = None) -> float:
+    if response is not None:
+        header = response.headers.get("Retry-After")
+        if header is not None:
+            try:
+                return max(0.0, min(float(header), 30.0))
+            except ValueError:
+                pass
+    return _HTTP_BACKOFF_BASE_SECONDS * (2**attempt)
+
+
 def _fetch_from_git(root: Path, revision: str, rel_path: str) -> bytes | None:
     if not (root / ".git").exists():
         return None
@@ -105,9 +142,31 @@ def _fetch_from_git(root: Path, revision: str, rel_path: str) -> bytes | None:
 
 def _fetch_from_http(rel_path: str, manifest: dict[str, Any]) -> bytes:
     url = raw_url(rel_path, manifest)
-    response = requests.get(url, timeout=120)
-    response.raise_for_status()
-    return response.content
+    session = _get_http_session()
+    last_error: Exception | None = None
+    for attempt in range(_HTTP_MAX_ATTEMPTS):
+        try:
+            response = session.get(url, timeout=120)
+            if response.status_code in _RETRYABLE_STATUS_CODES and attempt + 1 < _HTTP_MAX_ATTEMPTS:
+                time.sleep(_retry_delay(attempt, response))
+                continue
+            response.raise_for_status()
+            return response.content
+        except requests.RequestException as exc:
+            last_error = exc
+            resp = getattr(exc, "response", None)
+            if (
+                resp is not None
+                and resp.status_code not in _RETRYABLE_STATUS_CODES
+                and 400 <= resp.status_code < 500
+            ):
+                raise
+            if attempt + 1 < _HTTP_MAX_ATTEMPTS:
+                time.sleep(_retry_delay(attempt, resp))
+                continue
+            raise
+    assert last_error is not None
+    raise last_error
 
 
 def _sha256_file(path: Path) -> str:
@@ -116,6 +175,23 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _is_verified_cached_file(cached: Path, expected_bytes: int, expected_sha: str) -> bool:
+    if not cached.is_file():
+        return False
+    stat = cached.stat()
+    if stat.st_size != expected_bytes:
+        return False
+    key = (stat.st_mtime_ns, stat.st_size, expected_sha)
+    with _VERIFIED_CACHE_LOCK:
+        if _VERIFIED_CACHE.get(cached) == key:
+            return True
+    if _sha256_file(cached) != expected_sha:
+        return False
+    with _VERIFIED_CACHE_LOCK:
+        _VERIFIED_CACHE[cached] = key
+    return True
 
 
 def resolve_path(root: Path, rel_or_path: str | os.PathLike[str]) -> Path:
@@ -138,13 +214,13 @@ def resolve_path(root: Path, rel_or_path: str | os.PathLike[str]) -> Path:
     expected_bytes = entry["bytes"]
 
     cached = cache_root(revision) / rel
-    if cached.is_file() and cached.stat().st_size == expected_bytes:
+    if _is_verified_cached_file(cached, expected_bytes, expected_sha):
         return cached
 
     cached.parent.mkdir(parents=True, exist_ok=True)
     lock_path = cached.with_name(cached.name + ".lock")
     with FileLock(str(lock_path)):
-        if cached.is_file() and cached.stat().st_size == expected_bytes:
+        if _is_verified_cached_file(cached, expected_bytes, expected_sha):
             return cached
         data = _fetch_from_git(root_resolved, revision, rel)
         if data is None:
@@ -164,6 +240,9 @@ def resolve_path(root: Path, rel_or_path: str | os.PathLike[str]) -> Path:
         finally:
             if os.path.exists(tmp_name):
                 os.unlink(tmp_name)
+        stat = cached.stat()
+        with _VERIFIED_CACHE_LOCK:
+            _VERIFIED_CACHE[cached] = (stat.st_mtime_ns, stat.st_size, expected_sha)
     return cached
 
 
@@ -196,8 +275,6 @@ class AuditPath(os.PathLike[str]):
         return AuditPath(joined, self._root)
 
     def glob(self, pattern: str) -> list[AuditPath]:
-        import fnmatch
-
         seen: set[str] = set()
         results: list[AuditPath] = []
         if self._local.is_dir():
@@ -216,8 +293,6 @@ class AuditPath(os.PathLike[str]):
         return results
 
     def rglob(self, pattern: str) -> list[AuditPath]:
-        import fnmatch
-
         seen: set[str] = set()
         results: list[AuditPath] = []
         if self._local.is_dir():
