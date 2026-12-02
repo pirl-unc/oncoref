@@ -4,6 +4,7 @@ OncoRef pins every dataset, classification rule, and output artifact by SHA-256 
 
 ## Recent releases
 
+- [Release 1.59.1](cta-release-1.59.1.md) — Externalized historical audit blobs (`oncoref.audit_archive`, `1.7 GB → 63 MB` docs), copy-on-write MkDocs builds, and whitepaper/preprint assay, literature-overlap, and clinical-AE updates (#818–#835).
 - [Release 1.59.0](cta-release-1.59.0.md) — Stable released antigen labels, dated pending reviews, threshold distributions and a clinical clearance replay.
 
 - [Release 1.58.2](cta-release-1.58.2.md) — Eligible-study ICI regimen selection, reliable feature identifiers and counts in annotation joins, and portable export of missing numeric annotations.
