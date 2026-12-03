@@ -135,3 +135,17 @@ def test_all_isoform_and_selenoprotein_aa21_sequence_lookup():
     alt_sha20, expected_eids = next(iter(d_idx.alt_isoform_sha20_to_entities.items()))
     seq_hits = d_idx.synonyms_for_sequence(alt_sha20)
     assert {h["entity_id"] for h in seq_hits} >= set(expected_eids)
+
+    # Returned records are defensive copies (mutations must not corrupt the cached index)
+    rec1 = m_idx.synonyms_for("Olfr1507")
+    assert rec1 is not None
+    rec1["mutated"] = True
+    rec2 = m_idx.synonyms_for("Olfr1507")
+    assert rec2 is not None and "mutated" not in rec2
+
+    # 20-char prefix of representative SHA-256 resolves in O(1) via rep_sha20_to_entities
+    rep_sha = rec2["representative_sequence_sha256s"][0]
+    assert m_idx.synonyms_for_sequence(rep_sha[:20])[0]["entity_id"] == rec2["entity_id"]
+
+    # Repeated trailing stops (**) are rejected cleanly
+    assert m_idx.synonyms_for_sequence("MACDEF**") == ()

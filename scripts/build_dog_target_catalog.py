@@ -1953,7 +1953,7 @@ def load_dog_tumor_cohorts(
 
     def _qc_cols(tpm_frame: pd.DataFrame, cols: list[str]) -> list[str]:
         sh = _or_share_ge5(tpm_frame[cols], or_gids)
-        return [c for c in cols if pd.notna(sh.get(c)) and float(sh.get(c)) <= 0.025]
+        return [c for c in cols if _passes_or_qc(sh, c)]
 
     # 1. OSA_NCI (GSE238110, primary & metastatic canine osteosarcoma, SYM_3 raw counts -> TPM)
     p238 = dog_in / "GSE238110_RawCountFile_combined.csv.gz"

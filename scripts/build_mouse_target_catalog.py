@@ -1430,7 +1430,6 @@ def load_mouse_immune_panels(
     never trigger false exclusions.
     """
     exonic_series = pd.Series(exonic_bp, dtype=float)
-    sym_universe = pd.Index(sorted(set(sym_to_ens.values())), name="_gid")
     olfr_gids = {
         gid
         for gid, sym in symbol_by_gene.items()
@@ -2047,7 +2046,6 @@ def load_mouse_tumor_cohorts(
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
     """Load 14 strain-explicit in-vivo murine tumor cohorts + 9 pure in-vitro cancer cell lines in linear TPM."""
     exonic_series = pd.Series(exonic_bp, dtype=float)
-    sym_universe = pd.Index(sorted(set(sym_to_ens.values())), name="_gid")
     olfr_gids = _mouse_olfr_gene_ids(symbol_by_gene)
     cohort_registry: list[dict] = []
     cell_line_registry: list[dict] = []
@@ -2057,7 +2055,7 @@ def load_mouse_tumor_cohorts(
 
     def _qc_cols(tpm_frame: pd.DataFrame, cols: list[str]) -> list[str]:
         sh = _olfr_share_ge5(tpm_frame[cols], olfr_gids)
-        return [c for c in cols if pd.notna(sh.get(c)) and float(sh.get(c)) <= 0.025]
+        return [c for c in cols if _passes_olfr_qc(sh, c)]
 
     # 1. MC38 (C57BL/6 colorectal carcinoma, GSE355313, n=4 in-vivo subcutaneous tumors A1..A4)
     p_mc38 = input_dir / "GSE355313_gene_count.csv.gz"

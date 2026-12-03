@@ -55,6 +55,7 @@ class SpeciesSynonymIndex:
     gene_to_entity: dict[str, str]
     entity_records: dict[str, dict]
     seq_sha_to_entities: dict[str, tuple[str, ...]]
+    rep_sha20_to_entities: dict[str, tuple[str, ...]]
     alt_isoform_sha20_to_entities: dict[str, tuple[str, ...]]
     # Resolution maps: input -> (canonical_gene_id, tier)
     gene_id_map: dict[str, tuple[str, str]]
@@ -112,7 +113,7 @@ class SpeciesSynonymIndex:
         return [(str(x), *self.resolve_one(x)) for x in identifiers]
 
     def synonyms_for_sequence(self, seq_or_sha: str) -> tuple[dict, ...]:
-        """Return all PEG records encoding a protein sequence (raw AA21 string or 20/64-char SHA-256).
+        """Return defensive copies of all PEG records encoding a protein sequence (AA21 or 20/64-char SHA-256).
 
         Searches both representative sequences and all AA21 alternate splice isoforms (including
         selenoproteins containing ``U``). Returns multiple records when an alternate splice
@@ -126,7 +127,7 @@ class SpeciesSynonymIndex:
             sha64 = ql if len(ql) == 64 else ""
             sha20 = ql[:20]
         else:
-            clean = q.rstrip("*").upper()
+            clean = "".join(q.split()).removesuffix("*").upper()
             if not clean or (set(clean) - _AA21):
                 return ()
             sha64 = hashlib.sha256(clean.encode("ascii")).hexdigest()
@@ -134,23 +135,21 @@ class SpeciesSynonymIndex:
         hits: list[str] = []
         if sha64 and sha64 in self.seq_sha_to_entities:
             hits.extend(self.seq_sha_to_entities[sha64])
-        elif not sha64:
-            for full_sha, eids in self.seq_sha_to_entities.items():
-                if full_sha.startswith(sha20):
-                    hits.extend(eids)
+        elif not sha64 and sha20 in self.rep_sha20_to_entities:
+            hits.extend(self.rep_sha20_to_entities[sha20])
         if sha20 in self.alt_isoform_sha20_to_entities:
             for eid in self.alt_isoform_sha20_to_entities[sha20]:
                 if eid not in hits:
                     hits.append(eid)
-        return tuple(self.entity_records[eid] for eid in hits)
+        return tuple(dict(self.entity_records[eid]) for eid in hits)
 
     def synonyms_for(self, query: str) -> dict | None:
-        """Return the full sequence-anchored synonym record for a PEG, sequence SHA-256, gene ID, or symbol."""
+        """Return a defensive copy of the sequence-anchored synonym record for a PEG, SHA-256, gene ID, or symbol."""
         q = str(query).strip()
         if not q:
             return None
         if q in self.entity_records:
-            return self.entity_records[q]
+            return dict(self.entity_records[q])
         if _RE_HEX_SHA.fullmatch(q.lower()):
             seq_hits = self.synonyms_for_sequence(q)
             if len(seq_hits) == 1:
@@ -158,7 +157,7 @@ class SpeciesSynonymIndex:
             return None
         _gid, eid, _tier = self.resolve_one(q)
         if eid and eid in self.entity_records:
-            return self.entity_records[eid]
+            return dict(self.entity_records[eid])
         return None
 
 
@@ -183,6 +182,7 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
     gene_to_entity: dict[str, str] = {}
     entity_records: dict[str, dict] = {}
     seq_sha_map: dict[str, list[str]] = {}
+    rep_sha20_map: dict[str, list[str]] = {}
     alt_sha20_map: dict[str, list[str]] = {}
     gene_id_map: dict[str, tuple[str, str]] = {}
     entrez_map: dict[str, tuple[str, str]] = {}
@@ -258,6 +258,9 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
         alt_sha20s = tuple(ent.get("aq", ()))
         for sha in rep_shas:
             seq_sha_map.setdefault(sha, []).append(eid)
+            bucket = rep_sha20_map.setdefault(sha[:20], [])
+            if eid not in bucket:
+                bucket.append(eid)
         for sha20 in alt_sha20s:
             alt_sha20_map.setdefault(sha20, []).append(eid)
 
@@ -290,6 +293,7 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
         gene_to_entity=gene_to_entity,
         entity_records=entity_records,
         seq_sha_to_entities={k: tuple(v) for k, v in seq_sha_map.items()},
+        rep_sha20_to_entities={k: tuple(v) for k, v in rep_sha20_map.items()},
         alt_isoform_sha20_to_entities={k: tuple(v) for k, v in alt_sha20_map.items()},
         gene_id_map=gene_id_map,
         entrez_map=entrez_map,

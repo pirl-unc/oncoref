@@ -15,8 +15,8 @@ TPM normalization (without zero-filling unmapped genes), and frozen species scre
 
 ## Sequence-Anchored Crosswalk Improvements
 
-- Built deterministic `sequence-synonyms.json.gz` indexes for **mouse** (`mm9` Ensembl 67 + `mm10` Ensembl 102 -> `GRCm39` Ensembl 115 + MGI `MRK_List1`/`MRK_ENSEMBL`/`MGI_EntrezGene`) and **dog** (`CanFam3.1` Ensembl 85 + `ROS_Cfam_1.0` Ensembl 115 + `RefSeq 106` `UU_Cfam_GSD_1.0` -> `CanFam3.1` Ensembl 98 + NCBI `Canis_familiaris.gene_info`).
-- On mm9 `GSE150928`, canonical gene mapping rose from **16,212 -> 18,747**, mapped OR/`Olfr` genes rose from **1 -> 1,093** (restoring gDNA QC across all 49 distinct-mouse primary tumors, max OR share `0.0018`), and complete RA-only PEG coverage rose from **172/303 -> 213/303**.
+- Built deterministic AA21 (`U` selenocysteine-aware) + all-isoform `sequence-synonyms.json.gz` indexes for **mouse** (`mm9` Ensembl 67 + `mm10` Ensembl 102 -> `GRCm39` Ensembl 115 + MGI `MRK_List1`/`MRK_ENSEMBL`/`MGI_EntrezGene`) and **dog** (`CanFam3.1` Ensembl 85 + `ROS_Cfam_1.0` Ensembl 115 + `RefSeq 106` `UU_Cfam_GSD_1.0` -> `CanFam3.1` Ensembl 98 + NCBI `Canis_familiaris.gene_info`).
+- On mm9 `GSE150928`, canonical gene mapping rose from **16,212 -> 18,699**, mapped OR/`Olfr` genes rose from **1 -> 1,082** (restoring gDNA QC across all 49 distinct-mouse primary tumors, max OR share `0.0018`), and complete RA-only PEG coverage rose from **172/303 -> 215/303**.
 - Fixed silent builder bugs in `scripts/build_mouse_target_catalog.py` and `scripts/build_dog_target_catalog.py`: low-OR-panel cohorts now return `NaN` (failing gDNA QC explicitly instead of passing vacuously as `0.0`), and unmapped genes in symbol-keyed mouse tumor cohorts are no longer zero-filled via `.reindex(..., fill_value=0.0)`.
 
 ## Deduplication & QC Holds
