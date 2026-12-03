@@ -441,8 +441,14 @@ def _project_peg_matrix(gene_tpm: pd.DataFrame, groups_df: pd.DataFrame) -> pd.D
 def _or_share_ge5(gene_tpm: pd.DataFrame, or_gids: set[str]) -> pd.Series:
     or_sub = gene_tpm.loc[gene_tpm.index.isin(or_gids)]
     if len(or_sub) < 150:
-        return pd.Series(0.0, index=gene_tpm.columns, dtype=float)
+        # Never pass gDNA QC vacuously when fewer than 150 OR genes are measured.
+        return pd.Series(np.nan, index=gene_tpm.columns, dtype=float)
     return (or_sub >= 5.0).mean(axis=0)
+
+
+def _passes_or_qc(or_share: pd.Series, col: str, max_share: float = 0.025) -> bool:
+    val = or_share.get(col, np.nan)
+    return bool(pd.notna(val) and float(val) <= max_share)
 
 
 def load_ensembl98_dog_reference(
@@ -995,7 +1001,7 @@ def load_dog_normal_and_repro_panels(
             lid
             for lid, (_sc, t_ctx, *_rest) in keep_libs.items()
             if lid in piv.columns
-            and (t_ctx in {"olfactory epithelium", "testis"} or float(or_sh.get(lid, 0.0)) <= 0.025)
+            and (t_ctx in {"olfactory epithelium", "testis"} or _passes_or_qc(or_sh, lid))
         ]
         if not qc_cols:
             continue
@@ -1056,9 +1062,8 @@ def load_dog_normal_and_repro_panels(
         if mapped is None:
             continue
         scope, target_ctx = mapped
-        if (
-            target_ctx not in {"olfactory epithelium", "testis"}
-            and float(g219_or.get(col_name, 0.0)) > 0.025
+        if target_ctx not in {"olfactory epithelium", "testis"} and not _passes_or_qc(
+            g219_or, col_name
         ):
             continue
         col_ser = g219_peg[col_name]
@@ -1106,7 +1111,7 @@ def load_dog_normal_and_repro_panels(
     norm_mam_cols = [c for c in df119.columns if str(c).endswith("-normal")]
     tpm119 = _fpkm_to_tpm(df119[norm_mam_cols])
     or119 = _or_share_ge5(tpm119, or_gids)
-    qc_mam_cols = [c for c in norm_mam_cols if float(or119.get(c, 0.0)) <= 0.025]
+    qc_mam_cols = [c for c in norm_mam_cols if _passes_or_qc(or119, c)]
     milk_gids = [
         g
         for g in (
@@ -1157,7 +1162,7 @@ def load_dog_normal_and_repro_panels(
             nac_cols = [c for c in df196_n.columns if c.startswith("NAC")]
             tpm196_n = _counts_to_tpm(df196_n[nac_cols], exonic_series_norm)
             or196_n = _or_share_ge5(tpm196_n, or_gids)
-            qc_nac = [c for c in nac_cols if float(or196_n.get(c, 0.0)) <= 0.025]
+            qc_nac = [c for c in nac_cols if _passes_or_qc(or196_n, c)]
             if qc_nac:
                 peg196_n = _project_peg_matrix(tpm196_n[qc_nac], groups_df)
                 for c in qc_nac:
@@ -1172,7 +1177,7 @@ def load_dog_normal_and_repro_panels(
             bl_bm_cols = [c for c in df345_n.columns if c.startswith(("BL", "BM"))]
             tpm345_n = _counts_to_tpm(df345_n[bl_bm_cols], df345_n["Length"].astype(float))
             or345_n = _or_share_ge5(tpm345_n, or_gids)
-            qc_bl_bm = [c for c in bl_bm_cols if float(or345_n.get(c, 0.0)) <= 0.025]
+            qc_bl_bm = [c for c in bl_bm_cols if _passes_or_qc(or345_n, c)]
             if qc_bl_bm:
                 peg345_n = _project_peg_matrix(tpm345_n[qc_bl_bm], groups_df)
                 for c in qc_bl_bm:
@@ -1188,7 +1193,7 @@ def load_dog_normal_and_repro_panels(
             ging_cols = [c for c in df317_n.columns if str(c).startswith("Gingiva-")]
             tpm317_n = _counts_to_tpm(df317_n[ging_cols], exonic_series_norm)
             or317_n = _or_share_ge5(tpm317_n, or_gids)
-            qc_ging = [c for c in ging_cols if float(or317_n.get(c, 0.0)) <= 0.025]
+            qc_ging = [c for c in ging_cols if _passes_or_qc(or317_n, c)]
             if qc_ging:
                 peg317_n = _project_peg_matrix(tpm317_n[qc_ging], groups_df)
                 for c in qc_ging:
@@ -1211,7 +1216,7 @@ def load_dog_normal_and_repro_panels(
             n288_cols = [c for c in norm_288_map if c in df288_n.columns]
             tpm288_n = _counts_to_tpm(df288_n[n288_cols], exonic_series_norm)
             or288_n = _or_share_ge5(tpm288_n, or_gids)
-            qc_288 = [c for c in n288_cols if float(or288_n.get(c, 0.0)) <= 0.025]
+            qc_288 = [c for c in n288_cols if _passes_or_qc(or288_n, c)]
             if qc_288:
                 peg288_n = _project_peg_matrix(tpm288_n[qc_288], groups_df)
                 for c in qc_288:
@@ -1226,7 +1231,7 @@ def load_dog_normal_and_repro_panels(
             ff_ctrl = [c for c in df160_n.columns if str(c).endswith("_FF_control.bam")]
             tpm160_n = _counts_to_tpm(df160_n[ff_ctrl], df160_n["Length"].astype(float))
             or160_n = _or_share_ge5(tpm160_n, or_gids)
-            qc_160 = [c for c in ff_ctrl if float(or160_n.get(c, 0.0)) <= 0.025]
+            qc_160 = [c for c in ff_ctrl if _passes_or_qc(or160_n, c)]
             if qc_160:
                 peg160_n = _project_peg_matrix(tpm160_n[qc_160], groups_df)
                 for c in qc_160:
@@ -1251,13 +1256,22 @@ def load_dog_normal_and_repro_panels(
                 if sym_s and not sym_s.startswith("ENSCAFG"):
                     sym_cands_n[sym_s.upper()].append(gid_s)
             sym_to_ens_n = {k: v[0] for k, v in sym_cands_n.items() if len(v) == 1}
+            try:
+                from oncoref.species_synonyms import load_species_synonyms
+
+                syn_idx_n = load_species_synonyms("dog")
+                for sym_up, (gid_s, _tier) in syn_idx_n.symbol_ci_map.items():
+                    if gid_s in symbol_by_gene and sym_up not in sym_to_ens_n:
+                        sym_to_ens_n[sym_up] = gid_s
+            except FileNotFoundError:
+                pass
             df283 = pd.read_excel(p283, sheet_name="Sheet 1", engine="openpyxl")
             df283["_gid"] = df283["SYMBOL"].astype(str).str.upper().map(sym_to_ens_n)
             df283 = df283.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
             am_cols = ["140_non", "43_non", "45_non", "48_non"]
             tpm283 = _counts_to_tpm(df283[am_cols].astype(float), exonic_series_norm)
             or283 = _or_share_ge5(tpm283, or_gids)
-            qc_am = [c for c in am_cols if float(or283.get(c, 0.0)) <= 0.025]
+            qc_am = [c for c in am_cols if _passes_or_qc(or283, c)]
             if len(qc_am) >= 2:
                 peg283 = _project_peg_matrix(tpm283[qc_am], groups_df)
                 arr283 = np.sort(
@@ -1920,6 +1934,15 @@ def load_dog_tumor_cohorts(
         if sym and not sym.startswith("ENSCAFG"):
             sym_candidates[sym.upper()].append(gid)
     sym_to_ens = {k: v[0] for k, v in sym_candidates.items() if len(v) == 1}
+    try:
+        from oncoref.species_synonyms import load_species_synonyms
+
+        syn_idx = load_species_synonyms("dog")
+        for sym_up, (gid, _tier) in syn_idx.symbol_ci_map.items():
+            if gid in symbol_by_gene and sym_up not in sym_to_ens:
+                sym_to_ens[sym_up] = gid
+    except FileNotFoundError:
+        pass
 
     cohort_registry: list[dict] = []
     cell_line_registry: list[dict] = []
@@ -1930,7 +1953,7 @@ def load_dog_tumor_cohorts(
 
     def _qc_cols(tpm_frame: pd.DataFrame, cols: list[str]) -> list[str]:
         sh = _or_share_ge5(tpm_frame[cols], or_gids)
-        return [c for c in cols if float(sh.get(c, 0.0)) <= 0.025]
+        return [c for c in cols if _passes_or_qc(sh, c)]
 
     # 1. OSA_NCI (GSE238110, primary & metastatic canine osteosarcoma, SYM_3 raw counts -> TPM)
     p238 = dog_in / "GSE238110_RawCountFile_combined.csv.gz"

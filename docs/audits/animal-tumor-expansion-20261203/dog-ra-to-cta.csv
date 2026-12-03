@@ -1,0 +1,7 @@
+entity_id,label,sex_restriction_code,tumor_support,tumor_activation_mode,total_patients,new_max_tpm,threshold_tpm,top_new_cancer_code,top_new_fold,new_cancer_codes,reproductive_compartments
+PEG:628e5c574af6385db0b3,ENSCAFG00000005292,RA-M-only,replicated,ectopic,7,252.92,25.55,BCL_G112,99.0,BCL_G112,testis
+PEG:da443a734ef8036aa6f0,DCDC2C,RA-M-only,single_sample,ectopic,1,108.21,10.45,LUAD_NCATS,103.5,LUAD_NCATS,testis
+PEG:e0a8655193785ab0e828,SPACA7,RA-M-only,single_sample,ectopic,1,39.2,24.03,LUAD_NCATS,16.3,LUAD_NCATS,testis
+PEG:813e1d68b85cd35d664c,LCN9,RA-M-only,single_sample,ectopic,1,25.73,10.0,LUAD_NCATS,25.7,LUAD_NCATS,testis | epididymis
+PEG:799d540f9957985e0b3b,ENSCAFG00000019376,RA-M-only,single_sample,ectopic,1,23.64,10.0,LUAD_NCATS,23.6,LUAD_NCATS,testis
+PEG:5af9e34b0681da165823,ENSCAFG00000023185,RA-M-only,single_sample,ectopic,1,13.6,10.51,OSA_NCATS,12.9,OSA_NCATS,testis

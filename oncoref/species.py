@@ -331,6 +331,14 @@ class SpeciesDataGroup:
             source_id, target_id, species=self.species, feature_level=feature_level
         )
 
+    def sequence_synonyms(self):
+        """Return the shipped sequence-anchored protein/gene synonym index for this species."""
+        if self.name != "references":
+            raise ValueError("sequence_synonyms() requires the references group")
+        from .species_synonyms import load_species_synonyms
+
+        return load_species_synonyms(self.species.name)
+
     def ensure_reference(self, reference_id, **options):
         if self.name != "references":
             raise ValueError("ensure_reference() requires the references group")
