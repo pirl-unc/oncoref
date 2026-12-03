@@ -704,12 +704,17 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
             or_symbols.update(peg_all_syms)
             or_symbols.update(ps)
 
+        # Compact storage: when a PEG has a single representative sequence whose 20-hex prefix
+        # equals entity_id[4:] (true for >99% of PEGs), omit redundant 64-char "q" hex strings;
+        # loader reconstructs rep_sha20s = (eid[4:],) automatically.
+        rep_prefixes = sorted({h[:20] for h in rep_shas})
         ent_rec: dict = {
             "e": r.entity_id,
             "l": str(r.protein_group_label),
-            "q": rep_shas,
             "m": gene_records,
         }
+        if not (len(rep_prefixes) == 1 and r.entity_id == f"PEG:{rep_prefixes[0]}"):
+            ent_rec["q"] = rep_prefixes
         if alt_prefixes:
             ent_rec["aq"] = alt_prefixes
         if ps:

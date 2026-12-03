@@ -135,7 +135,7 @@ class SpeciesSynonymIndex:
         hits: list[str] = []
         if sha64 and sha64 in self.seq_sha_to_entities:
             hits.extend(self.seq_sha_to_entities[sha64])
-        elif not sha64 and sha20 in self.rep_sha20_to_entities:
+        elif sha20 in self.rep_sha20_to_entities:
             hits.extend(self.rep_sha20_to_entities[sha20])
         if sha20 in self.alt_isoform_sha20_to_entities:
             for eid in self.alt_isoform_sha20_to_entities[sha20]:
@@ -211,7 +211,12 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
 
     for ent in payload["entities"]:
         eid = ent["e"]
-        rep_shas = tuple(ent["q"])
+        if "q" in ent:
+            rep_shas = tuple(ent["q"])
+        elif eid.startswith("PEG:") and len(eid) == 24:
+            rep_shas = (eid[4:],)
+        else:
+            rep_shas = ()
         all_canon_syms: list[str] = []
         all_seq_syms: list[str] = []
         all_withdrawn_syms: list[str] = []
