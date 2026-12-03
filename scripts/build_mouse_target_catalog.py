@@ -709,6 +709,20 @@ def build_mgi_crosswalks(
 
     entrez_to_ens = {k: next(iter(v)) for k, v in entrez_candidates.items() if len(v) == 1}
     sym_to_ens = {k: next(iter(v)) for k, v in sym_candidates.items() if len(v) == 1}
+    # Fold in shipped sequence-anchored protein/gene synonyms (mm9/mm10 exact-sequence + unambiguous MGI history)
+    # without ever overriding canonical official symbols or un-quarantining ambiguous symbols.
+    try:
+        from oncoref.species_synonyms import load_species_synonyms
+
+        syn_idx = load_species_synonyms("mouse")
+        for sym, (gid, _tier) in syn_idx.symbol_exact_map.items():
+            if gid in coding_genes and sym not in sym_to_ens:
+                sym_to_ens[sym] = gid
+        for ez, (gid, _tier) in syn_idx.entrez_map.items():
+            if gid in coding_genes and ez not in entrez_to_ens:
+                entrez_to_ens[ez] = gid
+    except FileNotFoundError:
+        pass
     return dict(mgi_to_ens), entrez_to_ens, sym_to_ens
 
 
@@ -772,8 +786,14 @@ def _mouse_olfr_gene_ids(symbol_by_gene: dict[str, str]) -> set[str]:
 def _olfr_share_ge5(gene_tpm: pd.DataFrame, olfr_gids: set[str]) -> pd.Series:
     olfr_sub = gene_tpm.loc[gene_tpm.index.isin(olfr_gids)]
     if len(olfr_sub) < 200:
-        return pd.Series(0.0, index=gene_tpm.columns, dtype=float)
+        # Never pass gDNA QC vacuously when fewer than 200 Olfr/Or genes are measured.
+        return pd.Series(np.nan, index=gene_tpm.columns, dtype=float)
     return (olfr_sub >= 5.0).mean(axis=0)
+
+
+def _passes_olfr_qc(olfr_share: pd.Series, col: str, max_share: float = 0.025) -> bool:
+    val = olfr_share.get(col, np.nan)
+    return bool(pd.notna(val) and float(val) <= max_share)
 
 
 def load_bgee_and_normal_panels(
@@ -891,9 +911,7 @@ def load_bgee_and_normal_panels(
             lid
             for lid, (_sc, t_ctx, _st) in keep_libs.items()
             if lid in piv.columns
-            and (
-                t_ctx in {"olfactory epithelium", "testis"} or float(olfr_sh.get(lid, 0.0)) <= 0.025
-            )
+            and (t_ctx in {"olfactory epithelium", "testis"} or _passes_olfr_qc(olfr_sh, lid))
         ]
         if not qc_keep_cols:
             continue
@@ -942,9 +960,8 @@ def load_bgee_and_normal_panels(
         if mapped is None:
             continue
         scope, target_ctx = mapped
-        if (
-            target_ctx not in {"olfactory epithelium", "testis"}
-            and float(g219_olfr.get(col_name, 0.0)) > 0.025
+        if target_ctx not in {"olfactory epithelium", "testis"} and not _passes_olfr_qc(
+            g219_olfr, col_name
         ):
             continue
         donor_key = f"gse219045:{sex_tag}:{col_name}"
@@ -984,7 +1001,7 @@ def load_bgee_and_normal_panels(
         df322_c = df322_c.groupby("gene_id", sort=False)[ctrl_cols_322].sum()
         tpm322_c = _fpkm_to_tpm(df322_c)
         olfr322_c = _olfr_share_ge5(tpm322_c, olfr_gids)
-        qc322_c = [c for c in ctrl_cols_322 if float(olfr322_c.get(c, 0.0)) <= 0.025]
+        qc322_c = [c for c in ctrl_cols_322 if _passes_olfr_qc(olfr322_c, c)]
         if qc322_c:
             peg322_c = _project_peg_matrix(tpm322_c[qc322_c], groups_df)
             for c in qc322_c:
@@ -1117,7 +1134,7 @@ def load_bgee_and_normal_panels(
     df324 = pd.read_csv(p324)
     df324["_gid"] = df324["Gene Symbol"].astype(str).map(sym_to_ens)
     df324 = df324.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
-    cnt324 = df324[["PgrFlox1", "PgrFlox2", "PgrFlox3"]].reindex(sym_universe, fill_value=0.0)
+    cnt324 = df324[["PgrFlox1", "PgrFlox2", "PgrFlox3"]]
     tpm324 = _counts_to_tpm(cnt324, exonic_series)
     peg324 = _project_peg_matrix(tpm324, groups_df)
     for c in ("PgrFlox1", "PgrFlox2", "PgrFlox3"):
@@ -1505,11 +1522,11 @@ def load_mouse_immune_panels(
     ]
     sub109 = df109.loc[gid109.notna(), cols109].copy()
     sub109.index = gid109[gid109.notna()].to_numpy()
-    sub109 = sub109[~sub109.index.duplicated(keep="first")].reindex(sym_universe, fill_value=0.0)
+    sub109 = sub109[~sub109.index.duplicated(keep="first")]
     tot109 = sub109.sum(axis=0)
     tpm109 = _counts_to_tpm(sub109, exonic_series)
-    olfr109 = (tpm109.loc[tpm109.index.isin(olfr_gids)] >= 5.0).mean(axis=0)
-    keep109 = [c for c in cols109 if tot109[c] >= 500_000 and olfr109[c] <= 0.025]
+    olfr109 = _olfr_share_ge5(tpm109, olfr_gids)
+    keep109 = [c for c in cols109 if tot109[c] >= 500_000 and _passes_olfr_qc(olfr109, c)]
     peg109 = _project_peg_matrix(tpm109[keep109], groups_df)
     by_pop109: dict[str, list[str]] = defaultdict(list)
     for c in keep109:
@@ -1531,11 +1548,11 @@ def load_mouse_immune_panels(
     cols122 = [c for c in df122.columns if c != "GeneSymbol" and not dev_or_thymic_pat.search(c)]
     sub122 = df122.loc[gid122.notna(), cols122].copy()
     sub122.index = gid122[gid122.notna()].to_numpy()
-    sub122 = sub122[~sub122.index.duplicated(keep="first")].reindex(sym_universe, fill_value=0.0)
+    sub122 = sub122[~sub122.index.duplicated(keep="first")]
     tot122 = sub122.sum(axis=0)
     tpm122 = _counts_to_tpm(sub122, exonic_series)
-    olfr122 = (tpm122.loc[tpm122.index.isin(olfr_gids)] >= 5.0).mean(axis=0)
-    keep122 = [c for c in cols122 if tot122[c] >= 500_000 and olfr122[c] <= 0.025]
+    olfr122 = _olfr_share_ge5(tpm122, olfr_gids)
+    keep122 = [c for c in cols122 if tot122[c] >= 500_000 and _passes_olfr_qc(olfr122, c)]
     peg122 = _project_peg_matrix(tpm122[keep122], groups_df)
     by_pop122: dict[str, list[str]] = defaultdict(list)
     for c in keep122:
@@ -1569,7 +1586,7 @@ def load_mouse_immune_panels(
             df287_nk = df287_nk.drop_duplicates("Ensembl Gene ID").set_index("Ensembl Gene ID")
             tpm287_nk = _counts_to_tpm(df287_nk[nk_cols], exonic_series)
             olfr287_nk = _olfr_share_ge5(tpm287_nk, olfr_gids)
-            qc287_nk = [c for c in nk_cols if float(olfr287_nk.get(c, 0.0)) <= 0.025]
+            qc287_nk = [c for c in nk_cols if _passes_olfr_qc(olfr287_nk, c)]
             if qc287_nk:
                 peg287_nk = _project_peg_matrix(tpm287_nk[qc287_nk], groups_df)
                 for pfx_nk in ("naiveNK", "IL15NK"):
@@ -1600,7 +1617,7 @@ def load_mouse_immune_panels(
             df336_sp = df336_sp.drop_duplicates("X").set_index("X")
             tpm336_sp = df336_sp[wt_sp_cols].astype(float)
             olfr336_sp = _olfr_share_ge5(tpm336_sp, olfr_gids)
-            qc336_sp = [c for c in wt_sp_cols if float(olfr336_sp.get(c, 0.0)) <= 0.025]
+            qc336_sp = [c for c in wt_sp_cols if _passes_olfr_qc(olfr336_sp, c)]
             if len(qc336_sp) >= 2:
                 peg336_sp = _project_peg_matrix(tpm336_sp[qc336_sp], groups_df)
                 pop_summaries["GSE336796:WT_SP_NK"] = (
@@ -1627,7 +1644,7 @@ def load_mouse_immune_panels(
             df336_io = df336_io.drop_duplicates("gene_id").set_index("gene_id")
             tpm336_io = df336_io[io_cols].astype(float)
             olfr336_io = _olfr_share_ge5(tpm336_io, olfr_gids)
-            qc336_io = [c for c in io_cols if float(olfr336_io.get(c, 0.0)) <= 0.025]
+            qc336_io = [c for c in io_cols if _passes_olfr_qc(olfr336_io, c)]
             peg336_io = _project_peg_matrix(tpm336_io[qc336_io], groups_df)
             for lbl_io, cs_io in (
                 ("WT_Vehicle_NK", [c for c in qc336_io if c.startswith("V")]),
@@ -1672,12 +1689,10 @@ def load_mouse_immune_panels(
             ]
             sub302 = df302.loc[gid302.notna(), cols302].copy()
             sub302.index = gid302[gid302.notna()].to_numpy()
-            sub302 = sub302[~sub302.index.duplicated(keep="first")].reindex(
-                sym_universe, fill_value=0.0
-            )
+            sub302 = sub302[~sub302.index.duplicated(keep="first")]
             tpm302 = _counts_to_tpm(sub302, exonic_series)
             olfr302 = _olfr_share_ge5(tpm302, olfr_gids)
-            qc302 = [c for c in cols302 if float(olfr302.get(c, 0.0)) <= 0.025]
+            qc302 = [c for c in cols302 if _passes_olfr_qc(olfr302, c)]
             if qc302:
                 peg302 = _project_peg_matrix(tpm302[qc302], groups_df)
                 by_p302: dict[str, list[str]] = defaultdict(list)
@@ -2042,7 +2057,7 @@ def load_mouse_tumor_cohorts(
 
     def _qc_cols(tpm_frame: pd.DataFrame, cols: list[str]) -> list[str]:
         sh = _olfr_share_ge5(tpm_frame[cols], olfr_gids)
-        return [c for c in cols if float(sh.get(c, 0.0)) <= 0.025]
+        return [c for c in cols if pd.notna(sh.get(c)) and float(sh.get(c)) <= 0.025]
 
     # 1. MC38 (C57BL/6 colorectal carcinoma, GSE355313, n=4 in-vivo subcutaneous tumors A1..A4)
     p_mc38 = input_dir / "GSE355313_gene_count.csv.gz"
@@ -2155,7 +2170,7 @@ def load_mouse_tumor_cohorts(
         "AS1712",
         "AU1855",
     ]
-    tpm_kp = _counts_to_tpm(df_kp[kp_raw_cols].reindex(sym_universe, fill_value=0.0), exonic_series)
+    tpm_kp = _counts_to_tpm(df_kp[kp_raw_cols], exonic_series)
     kp_cols = _qc_cols(tpm_kp, kp_raw_cols)
     peg_kp = _project_peg_matrix(tpm_kp[kp_cols], groups_df)
     kp_sids = [f"KP_{c}" for c in kp_cols]
@@ -2182,9 +2197,7 @@ def load_mouse_tumor_cohorts(
     df_bmpc["_gid"] = df_bmpc.index.astype(str).map(sym_to_ens)
     df_bmpc = df_bmpc.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
     bmpc_raw_cols = ["BMPC_Pri1", "BMPC_Pri2", "BMPC_Pri3", "BMPC_Met1", "BMPC_Met2", "BMPC_Met3"]
-    tpm_bmpc = _counts_to_tpm(
-        df_bmpc[bmpc_raw_cols].reindex(sym_universe, fill_value=0.0), exonic_series
-    )
+    tpm_bmpc = _counts_to_tpm(df_bmpc[bmpc_raw_cols], exonic_series)
     bmpc_cols = _qc_cols(tpm_bmpc, bmpc_raw_cols)
     peg_bmpc = _project_peg_matrix(tpm_bmpc[bmpc_cols], groups_df)
     cohort_matrices.append(
@@ -2344,9 +2357,7 @@ def load_mouse_tumor_cohorts(
             df304["_gid"] = df304["Gene"].astype(str).map(sym_to_ens)
             df304 = df304.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
             b78_raw = ["Sam3", "Sam4", "Sam5"]
-            tpm304 = _counts_to_tpm(
-                df304[b78_raw].reindex(sym_universe, fill_value=0.0), exonic_series
-            )
+            tpm304 = _counts_to_tpm(df304[b78_raw], exonic_series)
             b78_cols = _qc_cols(tpm304, b78_raw)
             if b78_cols:
                 peg304 = _project_peg_matrix(tpm304[b78_cols], groups_df)
@@ -2393,9 +2404,7 @@ def load_mouse_tumor_cohorts(
             df341["_gid"] = df341["Sample"].astype(str).map(sym_to_ens)
             df341 = df341.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
             gli_pbs_cols = [c for c in df341.columns if c != "Sample" and "-PBS-" in c]
-            tpm341 = _counts_to_tpm(
-                df341[gli_pbs_cols].reindex(sym_universe, fill_value=0.0), exonic_series
-            )
+            tpm341 = _counts_to_tpm(df341[gli_pbs_cols], exonic_series)
             qc341 = _qc_cols(tpm341, gli_pbs_cols)
             peg341 = _project_peg_matrix(tpm341[qc341], groups_df)
             for code, tok, mkind, lbl in (
@@ -2721,9 +2730,7 @@ def load_mouse_tumor_cohorts(
                 cnt_moc = np.round(np.power(2.0, df_moc[moc_cols_raw].astype(float)) - 1.0).clip(
                     lower=0.0
                 )
-                tpm_moc = _counts_to_tpm(
-                    cnt_moc.reindex(sym_universe, fill_value=0.0), exonic_series
-                )
+                tpm_moc = _counts_to_tpm(cnt_moc, exonic_series)
                 moc_qc = _qc_cols(tpm_moc, moc_cols_raw)
                 if moc_qc:
                     peg_moc = _project_peg_matrix(tpm_moc[moc_qc], groups_df)

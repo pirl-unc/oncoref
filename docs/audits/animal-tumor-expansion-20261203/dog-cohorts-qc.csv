@@ -1,0 +1,10 @@
+accession,cancer_code,admitted,samples_passed_qc,samples_total,independent_animals,mapped_canonical_genes,or_genes_measured,or_qc_status,or_share_max,ra_pegs_measured,ra_only_hits,other_expr_hits
+NCATS-COP01,BLSA_NCATS,True,15,15,15,17586,347,evaluated,0.0115,313,0,0
+NCATS-COP01,LUAD_NCATS,True,12,12,12,17586,347,evaluated,0.0058,313,4,2
+NCATS-COP01,MEL_NCATS,True,12,12,12,17586,347,evaluated,0.0115,313,0,4
+NCATS-COP01,OSA_NCATS,True,12,12,12,17586,347,evaluated,0.0058,313,1,2
+NCATS-COP01,TLSA_NCATS,True,9,9,9,17586,347,evaluated,0.0144,313,0,2
+GSE223526,PPGL,True,19,19,19,20199,591,evaluated,0.0017,313,0,4
+GSE122916,PRAD_DOG,True,10,10,10,17449,343,evaluated,0.0029,306,0,2
+GSE306810,URO_TIS,False,0,11,0,13808,128,low_or_panel_warn,0.0000,,0,0
+GSE112474,BCL_G112,True,7,7,7,17623,347,evaluated,0.0086,313,1,25

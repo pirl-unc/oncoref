@@ -1,0 +1,43 @@
+entity_id,label,sex_restriction_code,tumor_support,tumor_activation_mode,total_patients,new_max_tpm,threshold_tpm,top_new_cancer_code,top_new_fold,new_cancer_codes,reproductive_compartments
+PEG:44d0a040f36d211c93eb,Csn2,RA-MF-only,replicated,lineage_retained,58,46137.37,23.42,MAMMARY_MM9,19699.3,MAMMARY_MM9 | MAMMARY_MULTI | MAMMARY_PYMT,lactating_mammary | resting_mammary
+PEG:f07c8e611d5aa5fff349,Wap,RA-F-only,replicated,lineage_retained,54,9909.11,21.68,MAMMARY_MULTI,4569.6,MAMMARY_MM9 | MAMMARY_MULTI | MAMMARY_PYMT,lactating_mammary | resting_mammary
+PEG:fd2cef14fa21065c7eb5,Lao1,RA-F-only,replicated,lineage_retained,40,1942.71,23.69,MAMMARY_MULTI,820.1,MAMMARY_MM9 | MAMMARY_MULTI,lactating_mammary | resting_mammary
+PEG:ff99f038f5ec76bf8e70,Il17b,RA-F-only,replicated,lineage_retained,31,751.35,78.45,MAMMARY_MULTI,95.8,MAMMARY_MULTI,lactating_mammary | resting_mammary
+PEG:d469dfe3a323d4f7459f,Vtcn1,RA-MF-only,replicated,lineage_retained,26,177.61,65.64,MAMMARY_MULTI,27.1,MAMMARY_MM9 | MAMMARY_MULTI | MAMMARY_PYMT,placenta | fallopian tube | uterine_horn | endometrium | lactating_mammary
+PEG:f64a97151682d572a16a,Krt42,RA-F-only,replicated,ectopic_and_lineage_retained,17,2303.16,20.81,MAMMARY_MULTI,1106.5,BLCA_BBN | MAMMARY_MULTI | OSCC_4NQO,resting_mammary
+PEG:fa45e5128eea61888b74,Lmx1b,RA-MF-only,replicated,ectopic_and_lineage_retained,17,103.52,31.18,MAMMARY_MULTI,33.2,MAMMARY_MULTI | SCLC_GEMM,embryo | testis | lactating_mammary | resting_mammary
+PEG:c3e1920d30d253d3038c,Sox14,RA-P-only,replicated,ectopic,14,93.34,12.7,MAMMARY_PYMT,73.5,MAMMARY_MM9 | MAMMARY_MULTI | MAMMARY_PYMT,embryo
+PEG:d1a1dcfe72360ad65bb1,Tlx3,RA-M-only,replicated,ectopic,13,142.7,22.08,MAMMARY_MULTI,64.6,MAMMARY_MULTI,embryo | testis
+PEG:6072affa5d7b5ea8ec35,Tal2,RA-P-only,replicated,ectopic,12,71.5,17.94,MAMMARY_MULTI,39.9,MAMMARY_MULTI,embryo
+PEG:111e41f185c5817709e2,Cer1,RA-P-only,replicated,ectopic,10,91.77,13.28,SCLC_GEMM,69.1,SCLC_GEMM,embryo
+PEG:ad805a3b05c5a1c6b837,Bricd5,RA-MF-only,replicated,ectopic,8,154.57,33.11,MAMMARY_MULTI,46.7,MAMMARY_MULTI | MEL_M1M4,endometrium
+PEG:0009fb6c0c8e41b79d77,Gm3173,RA-MF-only,replicated,ectopic,8,71.64,23.68,SCLC_GEMM,30.3,SCLC_GEMM,testis
+PEG:953cee2c2e08bd6284c6,Olah,RA-MF-only,replicated,lineage_retained,6,255.92,23.9,MAMMARY_MULTI,107.1,MAMMARY_MM9 | MAMMARY_MULTI,lactating_mammary
+PEG:c63695d87aa085ed50d6,Rtl3,RA-F-only,replicated,ectopic,6,118.39,46.95,MAMMARY_MULTI,25.2,MAMMARY_MULTI,embryo
+PEG:11394911cd6588ccf5f6,Hoxd12,RA-P-only,replicated,ectopic,6,69.77,18.66,CRC_AOMDSS,37.4,CRC_AOMDSS,embryo
+PEG:303119b69e6ad2cb8acd,Magel2,RA-P-only,replicated,ectopic,5,191.07,24.66,BLCA_BBN,77.5,BLCA_BBN | SCLC_GEMM,embryo
+PEG:173c3b0c47650d945325,Gm49394,RA-MF-only,replicated,ectopic,4,365.74,10.0,BLCA_BBN,365.7,BLCA_BBN,embryo | placenta
+PEG:2055295132f98814d5f1,Dio3,RA-MF-only,replicated,ectopic,4,70.48,22.93,PDAC_KPC,30.7,PDAC_KPC,placenta | uterine_horn
+PEG:22df16b9366909674aa6,Psg23,RA-M-only,replicated,ectopic,4,29.2,14.83,MAMMARY_MM9,19.7,MAMMARY_MM9,placenta | testis
+PEG:a3460bb243a06bdc4a2a,Spink12,RA-MF-only,replicated,ectopic,3,221.63,47.4,MAMMARY_MULTI,46.8,MAMMARY_MULTI | MAMMARY_PYMT,epididymis | uterus | uterine_horn | endometrium
+PEG:ed881f17e83686023916,Ripply1,RA-P-only,replicated,ectopic,3,139.16,102.78,MAMMARY_PYMT,13.5,MAMMARY_MM9 | MAMMARY_PYMT,placenta
+PEG:addb1fdd35e351fe1384,Dll3,RA-M-only,replicated,ectopic,3,58.77,46.4,SCLC_GEMM,12.7,SCLC_GEMM,embryo
+PEG:4f040d978fb6c178bd1a,Ctsr,RA-F-only,replicated,lineage_retained,3,42.36,20.28,MAMMARY_MULTI,20.9,MAMMARY_MM9 | MAMMARY_MULTI,placenta | resting_mammary
+PEG:f73f464045f5d9ca1b7c,T,RA-M-only,replicated,ectopic,3,37.73,30.53,CRC_AOMDSS,12.4,CRC_AOMDSS,embryo
+PEG:4c6e7e0c3c320445dc5b,Alppl2,RA-M-only,replicated,ectopic,2,310.58,21.98,MEL_BP_GEMM,141.3,MEL_BP_GEMM,epididymis
+PEG:f8f719dcc66e75b362ba,Igfbpl1,RA-P-only,replicated,ectopic,2,93.26,20.17,SCLC_GEMM,46.2,SCLC_GEMM,embryo
+PEG:c8a327eaefafa058d773,Ang5,RA-MF-only,replicated,lineage_retained,2,59.77,18.69,MAMMARY_MULTI,32.0,MAMMARY_MULTI,prostate | resting_mammary
+PEG:facc8c6c7f2d88578c58,Serpinb9f,RA-P-only,replicated,ectopic,2,43.01,19.73,HGSOC_INVIVO,21.8,HGSOC_INVIVO,placenta
+PEG:c45b757069b9166c6a9b,Zfp1010,RA-M-only,replicated,ectopic,2,18.43,12.76,MAMMARY_MULTI,14.4,MAMMARY_MULTI,placenta
+PEG:e26ddcd6d8c0ae194cf9,Wnt1,RA-M-only,single_sample,ectopic,1,163.19,16.13,MAMMARY_MULTI,101.2,MAMMARY_MULTI,embryo
+PEG:3ccd48652bea3ba7cbbd,Draxin,RA-P-only,single_sample,ectopic,1,74.03,31.91,OSA_GEMM,23.2,OSA_GEMM,embryo
+PEG:49096bdd31595c5370dc,Serpinb9g,RA-M-only,single_sample,ectopic,1,68.16,27.2,HGSOC_INVIVO,25.1,HGSOC_INVIVO,placenta
+PEG:55e26bc706f80ee7f10c,Ascl4,RA-MF-only,single_sample,ectopic,1,55.39,47.22,CRC_AOMDSS,11.7,CRC_AOMDSS,testis
+PEG:00a5d9dd791a6eed8e86,Rhox12,RA-M-only,single_sample,ectopic,1,52.27,26.83,HGSOC_INVIVO,19.5,HGSOC_INVIVO,placenta
+PEG:92cea48653e909a21fa0,Pate14,RA-M-only,single_sample,ectopic,1,47.61,34.77,MAMMARY_MULTI,13.7,MAMMARY_MULTI,seminal vesicle
+PEG:061ce885c0039d34ebb4,Ifne,RA-F-only,single_sample,ectopic,1,34.75,25.81,BLCA_BBN,13.5,BLCA_BBN,uterine_horn | endometrium
+PEG:a423be807dd53afd5c7e,Prl2a1,RA-M-only,single_sample,ectopic,1,33.82,29.0,MAMMARY_MM9,11.7,MAMMARY_MM9,placenta
+PEG:8d04eb071349cd5de3b9,Rhox6,RA-M-only,single_sample,ectopic,1,30.08,22.24,MAMMARY_MULTI,13.5,MAMMARY_MULTI,placenta
+PEG:aa2977e843004dc9b139,Gdf7,RA-MF-only,single_sample,ectopic,1,25.18,24.2,OSA_GEMM,10.4,OSA_GEMM,ovary | coagulating_gland | uterus | cervix
+PEG:c0784c2b9d151fd725b3,Fev,RA-M-only,single_sample,ectopic,1,22.77,22.0,SCLC_GEMM,10.3,SCLC_GEMM,testis
+PEG:d1335fcc5456369e6480,Vmn1r65,RA-M-only,single_sample,ectopic,1,14.66,10.0,HGSOC_INVIVO,14.7,HGSOC_INVIVO,testis

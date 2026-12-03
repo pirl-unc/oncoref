@@ -1,0 +1,17 @@
+accession,cancer_code,admitted,samples_passed_qc,samples_total,independent_animals,mapped_canonical_genes,or_genes_measured,or_qc_status,or_share_max,ra_pegs_measured,ra_only_hits,other_expr_hits
+GSE89660,SCLC_GEMM,True,14,14,14,21231,1123,evaluated,0.0000,283,7,4
+GSE132289,HGSOC_ORTHO,False,0,28,0,14130,5,insufficient_or_panel,,,0,0
+GSE242835,HGSOC_INVIVO,True,38,38,38,20602,908,evaluated,0.0044,255,4,5
+GSE172221,MPNST_GEMM,True,22,22,22,21604,1197,evaluated,0.0000,300,0,1
+GSE174540,UPS_SARCOMA,False,0,3,0,14051,51,low_or_panel_warn,0.1961,,0,0
+GSE226634,OSA_GEMM,True,6,6,6,21620,1197,evaluated,0.0025,302,2,2
+GSE229289,OSCC_4NQO,True,12,12,12,21630,1197,evaluated,0.0000,303,1,2
+GSE220999,BLCA_BBN,True,24,24,24,21514,1196,evaluated,0.0042,294,4,10
+GSE290898,PDAC_KPC,True,24,24,24,21362,1165,evaluated,0.0009,285,1,3
+GSE179550,NB_MYCN,True,6,6,6,21561,1197,evaluated,0.0000,296,0,1
+GSE151134,MEL_BP_GEMM,True,6,6,6,21087,1164,evaluated,0.0000,280,1,0
+GSE144946,MEL_M1M4,True,29,29,29,19719,1094,evaluated,0.0018,225,1,5
+GSE178145,CRC_AOMDSS,True,6,6,6,21561,1197,evaluated,0.0000,296,3,4
+GSE196626,MAMMARY_PYMT,True,12,12,12,21630,1197,evaluated,0.0000,303,6,3
+GSE124821,MAMMARY_MULTI,True,175,175,175,20744,1128,evaluated,0.0018,275,20,29
+GSE150928,MAMMARY_MM9,True,49,49,49,18710,1093,evaluated,0.0018,215,10,7
