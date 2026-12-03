@@ -4,6 +4,7 @@ OncoRef pins every dataset, classification rule, and output artifact by SHA-256 
 
 ## Recent releases
 
+- [Release 1.60.0](cta-release-1.60.0.md) — Sequence-anchored AA21 + all-isoform mouse/dog synonym indexes (`oncoref.species_synonyms`), fail-closed OR/`Olfr` gDNA QC & zero-fill fixes, verified `#822`/`#823` animal tumor expansion audit (`8 → 50` mouse / `118 → 124` dog CTAs), and academic preprint-styled antigen whitepaper + standalone PDF (#836).
 - [Release 1.59.1](cta-release-1.59.1.md) — Externalized historical audit blobs (`oncoref.audit_archive`, `1.7 GB → 63 MB` docs), copy-on-write MkDocs builds, and whitepaper/preprint assay, literature-overlap, and clinical-AE updates (#818–#835).
 - [Release 1.59.0](cta-release-1.59.0.md) — Stable released antigen labels, dated pending reviews, threshold distributions and a clinical clearance replay.
 

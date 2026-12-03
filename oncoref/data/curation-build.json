@@ -147,6 +147,14 @@
         "scripts/render_antigen_whitepaper.py"
       ]
     },
+    "whitepaper_pdf": {
+      "needs": [
+        "whitepaper"
+      ],
+      "argv": [
+        "scripts/build_antigen_whitepaper_pdf.py"
+      ]
+    },
     "explorer": {
       "needs": [
         "catalog",

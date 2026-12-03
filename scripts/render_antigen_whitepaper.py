@@ -28,6 +28,7 @@ from oncoref import (  # noqa: E402
     target_filters,
     target_selection,
     tcr_trials,
+    version as oncoref_version,
 )
 from oncoref.audit_archive import audit_dir, audit_path  # noqa: E402
 from oncoref.cta_nomination_ledger import REVIEW_FIELDS  # noqa: E402
@@ -2263,6 +2264,7 @@ def build():
     )
     species_vars, species_csvs = build_species_sections()
     values.update(species_vars)
+    values["version"] = oncoref_version.__version__
     outputs.update(species_csvs)
     outputs["antigen-whitepaper.md"] = Template(TEMPLATE.read_text()).substitute(values)
     outputs["species-antigen-whitepaper.md"] = Template(SPECIES_TEMPLATE.read_text()).substitute(

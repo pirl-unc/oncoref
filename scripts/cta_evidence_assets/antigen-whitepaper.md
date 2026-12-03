@@ -1,5 +1,9 @@
 # Cancer-selective and cancer–testis antigens in OncoRef
 
+Quantitative multi-assay definition, adult normal-tissue safety screening, and cross-species classification across human, dog, and mouse
+
+**December 2026** · **OncoRef v$version** · [Download PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Compact LaTeX Preprint PDF](preprint/oncoref-antigen-preprint.pdf) · [Interactive Explorer](antigen-explorer.html) · [Multi-species Whitepaper](species-antigen-whitepaper.md)
+
 ## Abstract
 
 Published studies disagree on which proteins qualify as cancer–testis antigens (CTAs). Some require expression confined to testis and tumors. Others allow expression in ovary or placenta. [Hofmann et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2603434/) · [Comparison of three published lists](#three-published-cta-gene-lists).
@@ -305,7 +309,7 @@ The dog catalog includes **$dog_tumor_samples_n** tumor specimens in **$dog_coho
 
 The mouse catalog includes **$mouse_tumor_samples_n** tumors in **$mouse_cohorts_n** cohorts and **$mouse_cell_lines_n** cultured lines. Of **$mouse_n** groups, **$mouse_cta** qualify on both routes, **$mouse_ca_only** only in cancer and **$mouse_ra_only** only in reproductive tissue. [Mouse cohorts and cross-species comparisons](species-antigen-whitepaper.md#cross-species-cta-orthology-across-human-dog-and-mouse).
 
-Two further studies are available for review. We downloaded canine lymphoma counts and mouse mammary tumor RNA and matched the measurements to the study specimens. [Specimen manifests and expression matrices](audits/animal-tumor-intake-20261130/index.md).
+A parallel expansion audit evaluated 22 additional *in vivo* animal cohorts using OncoRef's shipped AA21 (`U` selenocysteine-aware), all-isoform sequence-anchored cross-assembly synonym indexes (`oncoref.species_synonyms`, spanning `mm9`/`mm10`→`GRCm39` and `CanFam3.1`/`RefSeq 106`/`ROS_Cfam_1.0`→Ensembl 98), strict `≥200` OR/`Olfr` gDNA QC (`NaN` fail-closed on low-OR panels), and zero-fill elimination—projecting mouse CTAs from `8 → 50` (`+42` across `+14` cohorts / `+423` mice; `32` ectopic, `2` mixed, `8` lineage-retained) and dog CTAs from `118 → 124` (`+6` ectopic across `+8` spontaneous cohorts / `+96` dogs) ahead of catalog promotion. [Parallel expansion audit (2026-12-03)](audits/animal-tumor-expansion-20261203/index.md) · [Earlier intake manifests](audits/animal-tumor-intake-20261130/index.md).
 
 ## Methods: protein grouping, sources, and thresholds
 

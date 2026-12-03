@@ -8,6 +8,9 @@ markdown_extensions:
   - md_in_html
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/whitepaper.css
+extra_javascript:
+  - javascripts/whitepaper.js
 hooks:
   - scripts/mkdocs_hooks.py
 nav:
