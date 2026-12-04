@@ -77,9 +77,21 @@ DEFAULT_CENSUS_DIR = Path(
         str(ROOT / "tmp" / "normal-atlas" / "mouse-census-2025-11-08"),
     )
 )
+DEFAULT_ABC_DIR = Path(
+    os.environ.get(
+        "ONCOREF_MOUSE_ABC_DIR",
+        str(ROOT / "tmp" / "normal-atlas" / "mouse-abc"),
+    )
+)
+DEFAULT_ORGANS_DIR = Path(
+    os.environ.get(
+        "ONCOREF_MOUSE_ORGANS_DIR",
+        str(ROOT / "tmp" / "normal-atlas" / "mouse-organs"),
+    )
+)
 
 PRIMARY_CONTIGS = frozenset({*(str(i) for i in range(1, 20)), "X", "Y", "MT"})
-COMPARISON_ID = "oncoref.mouse-grcm39-tpm.2026-12-04.1"
+COMPARISON_ID = "oncoref.mouse-grcm39-tpm.2026-12-04.2"
 
 # 24 adult somatic contexts measured across the 41,233-gene Bgee 15.2 GRCm39 universe
 REQUIRED_BGEE_NORMAL_CONTEXTS = frozenset(
@@ -2246,6 +2258,148 @@ def load_mouse_census_rare_cell_umi(
     return df[cols].copy(), source_rows
 
 
+def load_mouse_abc_brain_umi(
+    abc_dir: Path,
+    coding_genes: set[str],
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Load Allen Brain Cell Atlas WMB-10Xv3 adult whole-mouse-brain UMI rare-cell panel.
+
+    Built deterministically by ``scripts/extract_mouse_abc_brain_umi.py``. Enforces
+    strict integer UMI counts (``n_fractional == 0``), Vital brain tiering, and
+    exclusion of infiltrating ``338 Lymphoid NN`` clusters.
+    """
+    umi_path = abc_dir / "mouse-abc-rare-cell-umi.csv.gz"
+    if not umi_path.is_file():
+        return pd.DataFrame(), []
+    summary_path = abc_dir / "mouse-abc-summary.json"
+    summary = json.loads(summary_path.read_text()) if summary_path.is_file() else {}
+    n_cells_panel = int(summary.get("n_panel_cells", 0))
+    n_regions = int(summary.get("n_regions", 0))
+    n_subclasses = int(summary.get("n_subclasses", 0))
+    source_rows = [
+        {
+            "source_id": "allen-brain-cell-wmb-10xv3",
+            "pillar": "normal_cell_and_rare_umi",
+            "filename": umi_path.name,
+            "unit": "UMI counts",
+            "strain": (
+                f"adult Mus musculus ({n_cells_panel:,} whole-cell 10x v3 brain cells across "
+                f"{n_regions} Allen WMB-10Xv3 regions, {n_subclasses} subclasses; Yao et al. Nature 2023)"
+            ),
+            "bytes": umi_path.stat().st_size,
+            "sha256": _sha256(umi_path),
+        }
+    ]
+    df = pd.read_csv(umi_path, low_memory=False)
+    if df.empty:
+        return df, source_rows
+    df["gene_id"] = df["gene_id"].astype(str).str.split(".").str[0]
+    df = df[df["gene_id"].isin(coding_genes)].copy()
+    if "n_fractional" in df.columns:
+        df = df[pd.to_numeric(df["n_fractional"], errors="coerce").fillna(0).eq(0)].copy()
+    df = df[~df["cell_type"].astype(str).eq("338 Lymphoid NN")].copy()
+    df["source_id"] = df["source_id"].astype(str)
+    df["donor_id"] = df["donor_id"].astype(str)
+    df["tissue"] = "brain"
+    df["tier"] = "vital"
+    cols = [
+        "gene_id",
+        "source_id",
+        "donor_id",
+        "tissue",
+        "cell_type",
+        "tier",
+        "n_cells",
+        "n_positive",
+        "n_multi",
+    ]
+    return df[cols].copy(), source_rows
+
+
+def load_mouse_organ_scrna_umi(
+    organs_dir: Path,
+    coding_genes: set[str],
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Load 16-study healthy adult WT mouse organ 10x scRNA-seq rare-cell UMI panel.
+
+    Built deterministically by ``scripts/build_mouse_organ_scrna_umi.py`` from verified
+    control GSM matrices fetched by ``scripts/fetch_mouse_organ_scrna.py`` across 10
+    adult somatic organs (esophagus, stomach, pituitary gland, adrenal gland, spinal cord,
+    cornea/eye, salivary gland, bone/osteoclasts, bronchus/trachea, and colon).
+    """
+    umi_path = organs_dir / "mouse-organ-scrna-umi.csv.gz"
+    if not umi_path.is_file():
+        return pd.DataFrame(), []
+    summary_path = organs_dir / "mouse-organ-scrna-sources.json"
+    summary = json.loads(summary_path.read_text()) if summary_path.is_file() else {}
+    n_cells_panel = int(summary.get("n_total_non_b_cells", 0))
+    n_studies = int(summary.get("n_studies", 0))
+    n_organs = int(summary.get("n_organs", 0))
+    source_rows = [
+        {
+            "source_id": "mouse-organ-geo-scrna-panel",
+            "pillar": "normal_cell_and_rare_umi",
+            "filename": umi_path.name,
+            "unit": "UMI counts",
+            "strain": (
+                f"adult WT Mus musculus ({n_cells_panel:,} somatic non-B 10x UMI cells across "
+                f"{n_studies} GEO studies and {n_organs} organs)"
+            ),
+            "bytes": umi_path.stat().st_size,
+            "sha256": _sha256(umi_path),
+        }
+    ]
+    df = pd.read_csv(umi_path, low_memory=False)
+    if df.empty:
+        return df, source_rows
+    df["gene_id"] = df["gene_id"].astype(str).str.split(".").str[0]
+    df = df[df["gene_id"].isin(coding_genes)].copy()
+    if "n_fractional" in df.columns:
+        df = df[pd.to_numeric(df["n_fractional"], errors="coerce").fillna(0).eq(0)].copy()
+    df["source_id"] = df["source_id"].astype(str)
+    df["donor_id"] = df["donor_id"].astype(str)
+    df["tissue"] = df["tissue"].astype(str)
+    df["tier"] = df["tier"].astype(str).str.lower()
+    cols = [
+        "gene_id",
+        "source_id",
+        "donor_id",
+        "tissue",
+        "cell_type",
+        "tier",
+        "n_cells",
+        "n_positive",
+        "n_multi",
+    ]
+    return df[cols].copy(), source_rows
+
+
+_ALLEN_MOUSE_BRAIN_SOURCES = frozenset(
+    {
+        "allen_wmb_10xv3",
+        "census:e3aa612b",  # Yao et al. 2021 Allen Isocortex & HPF
+        "census:ae1420fe",  # BICCN MOp mini-atlas sharing Allen 6-digit LIMS mouse IDs
+    }
+)
+_AIBS_LIMS_ID_RE = re.compile(r"(\d{6})$")
+
+
+def resolve_mouse_rare_cell_provenance(source_id: str, donor_id: str) -> tuple[str, str]:
+    """Deduplicate overlapping Allen Institute mouse brain studies & shared 6-digit LIMS mice.
+
+    Mirrors human ``allen_reference_brain`` and mouse ``tabula_muris_consortium`` provenance
+    grouping so overlapping Allen Institute brain datasets (Yao 2021 MOp/Isocortex + Yao 2023
+    WMB-10Xv3) are never double-counted as two independent brain studies.
+    """
+    study = str(source_id).strip()
+    donor = str(donor_id).strip()
+    if study in _ALLEN_MOUSE_BRAIN_SOURCES:
+        m = _AIBS_LIMS_ID_RE.search(donor)
+        canon = m.group(1) if m else donor
+        return "allen_mouse_brain_consortium", f"allen_mouse_brain_consortium:{canon}"
+    return study, f"{study}:{donor}"
+
+
 def _merge_rare_cell_umi_frames(frames: list[pd.DataFrame]) -> pd.DataFrame:
     """Concatenate rare-cell UMI panels without duplicate (gene, study, donor, tissue, cell_type)."""
     non_empty = [f for f in frames if f is not None and not f.empty]
@@ -3817,11 +3971,15 @@ def build_all(
     extra_dir: Path | None = None,
     intake_dir: Path | None = None,
     census_dir: Path | None = None,
+    abc_dir: Path | None = None,
+    organs_dir: Path | None = None,
     exclude_nucleus: bool = False,
 ) -> dict:
     eff_extra = extra_dir if extra_dir is not None else DEFAULT_EXTRA_DIR
     eff_intake = intake_dir if intake_dir is not None else DEFAULT_INTAKE_DIR
     eff_census = census_dir if census_dir is not None else DEFAULT_CENSUS_DIR
+    eff_abc = abc_dir if abc_dir is not None else DEFAULT_ABC_DIR
+    eff_organs = organs_dir if organs_dir is not None else DEFAULT_ORGANS_DIR
     print("1/6 Qualifying Ensembl 115 GRCm39 proteome & 31-mer cDNA mapping risk...", flush=True)
     ref, groups_df, seq_df, exonic_bp, symbol_by_gene, mapping_risk_df, ens_sources = (
         load_ensembl115_mouse_reference(ens_dir)
@@ -3872,11 +4030,14 @@ def build_all(
     census_umi_df, census_sources = load_mouse_census_rare_cell_umi(
         eff_census, coding_genes, exclude_nucleus=exclude_nucleus
     )
-    umi_df = _merge_rare_cell_umi_frames([tm_umi_df, census_umi_df])
-    tm_sources = tm_sources + census_sources
+    abc_umi_df, abc_sources = load_mouse_abc_brain_umi(eff_abc, coding_genes)
+    organ_umi_df, organ_sources = load_mouse_organ_scrna_umi(eff_organs, coding_genes)
+    umi_df = _merge_rare_cell_umi_frames([tm_umi_df, census_umi_df, abc_umi_df, organ_umi_df])
+    tm_sources = tm_sources + census_sources + abc_sources + organ_sources
     print(
         f"    imm_gates={len(imm_gates):,}, gxd_gates={len(gxd_gates):,}, "
-        f"tm_umi={len(tm_umi_df):,}, census_umi={len(census_umi_df):,}, merged_umi={len(umi_df):,}",
+        f"tm_umi={len(tm_umi_df):,}, census_umi={len(census_umi_df):,}, "
+        f"abc_umi={len(abc_umi_df):,}, organ_umi={len(organ_umi_df):,}, merged_umi={len(umi_df):,}",
         flush=True,
     )
 
@@ -3913,10 +4074,11 @@ def build_all(
         reference=ref,
         policy_id=POLICY_SCHEMA_ID,
         comparison_id=COMPARISON_ID,
-        comparability_reference="oncoref.mouse-grcm39-panel.2026-12-04.1",
+        comparability_reference="oncoref.mouse-grcm39-panel.2026-12-04.2",
         comparison_unit="TPM",
         required_normal_contexts=REQUIRED_BGEE_NORMAL_CONTEXTS,
         anatomy=anatomy_for_species("mouse"),
+        rare_cell_provenance_resolver=resolve_mouse_rare_cell_provenance,
     )
     res = evaluate_species_catalog(
         spec,
@@ -4142,6 +4304,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--input-dir", type=Path, default=DEFAULT_INPUT_DIR)
     parser.add_argument("--extra-dir", type=Path, default=DEFAULT_EXTRA_DIR)
     parser.add_argument("--census-dir", type=Path, default=DEFAULT_CENSUS_DIR)
+    parser.add_argument("--abc-dir", type=Path, default=DEFAULT_ABC_DIR)
+    parser.add_argument("--organs-dir", type=Path, default=DEFAULT_ORGANS_DIR)
     parser.add_argument("--exclude-nucleus", action="store_true")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
@@ -4151,6 +4315,8 @@ def main(argv: list[str] | None = None) -> int:
         args.root,
         args.extra_dir,
         census_dir=args.census_dir,
+        abc_dir=args.abc_dir,
+        organs_dir=args.organs_dir,
         exclude_nucleus=args.exclude_nucleus,
     )
     return 0

@@ -147,14 +147,15 @@ def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
     cta_f = antigen_sets.proteins("CTA-F", species="mouse")
     cta_mf = antigen_sets.proteins("CTA-MF", species="mouse")
     total_cta = antigen_sets.proteins("CTA", species="mouse")
-    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 190
+    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 175
     assert {"Sbp", "Plac1", "Tex19.1", "Magea13", "Dmrt1"} <= set(cta_m.protein_group_label)
     assert {"Serpinb9e", "Pramel13", "Magea8"} <= set(cta_e.protein_group_label)
 
     # Sorted & activated immune gates (ImmGen ULI/MNP + LPS BMDM + IL-15/IL-2/LAK NK) and
-    # expanded 3.43M-cell adult mouse CELLxGENE Census screening exclude cytokines, host LAK/NK
-    # granzymes (Gzmd/e/f/g), and rare-cell somatic traps (Purkinje Sycp1, gut-stem Hmga2,
-    # DRG Dll3, pancreatic-duct Vtcn1, brain Gli3/Magel2/Lhx5/Skor1)
+    # expanded 5.14M-cell adult mouse single-cell screening (Tabula Muris + Census + Allen WMB-10Xv3
+    # + 16 GEO organ atlases) exclude cytokines, host LAK/NK granzymes (Gzmd/e/f/g), and rare-cell
+    # somatic traps (Purkinje Sycp1, gut-stem Hmga2, DRG Dll3, thalamus Gbx2, midbrain/gut Lmx1a,
+    # cornea/airway Muc21, brain Gli3/Magel2/Lhx5/Skor1)
     by_lbl = mouse.target_selection().set_index("protein_group_label")
     for imm_unsafe in (
         "Csf3",
@@ -179,15 +180,19 @@ def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
         "Sycp1",
         "Hmga2",
         "Dll3",
-        "Vtcn1",
+        "Gbx2",
+        "Lmx1a",
+        "Muc21",
+        "Drgx",
+        "Tlx3",
         "Gli3",
         "Magel2",
         "Lhx5",
         "Skor1",
     ):
         assert by_lbl.loc[imm_unsafe, "classification"] == "Unsafe"
-    for drg_review in ("Drgx", "Tlx3", "Prdm12"):
-        assert by_lbl.loc[drg_review, "classification"] == "Other:Review"
+    for rare_review in ("Prdm12", "Foxb1", "Olig3"):
+        assert by_lbl.loc[rare_review, "classification"] == "Other:Review"
 
     # Pure HostContext protection of non-pregnant, non-lactating female adult organs keeps all CTA-M eligible,
     # while TargetFilter additionally requires 10x tumor fold over max(H0, protected female TPM)
@@ -276,7 +281,30 @@ def test_mouse_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-mouse-20261204" in prov["url"]
+        assert "reference-mouse-20261204-2" in prov["url"]
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha
+
+
+def test_mouse_allen_abc_and_16_organ_scrna_catches():
+    cat = mouse.target_selection().set_index("protein_group_label")
+    # Verified adult somatic single-cell catches from Allen WMB-10Xv3 & 16-study GEO organ atlas
+    for sym in ("Sycp1", "Hmga2", "Gbx2", "Lmx1a", "Fev", "Sox14", "Muc21", "Tmprss11e", "Sprr2h"):
+        assert cat.loc[sym, "category"] == "Unsafe", f"Expected {sym} Unsafe"
+        assert cat.loc[sym, "rare_cell_status"] == "established", (
+            f"Expected {sym} established rare-cell"
+        )
+    # Canonical clean mouse CTAs remain protected (including Ccna1 restored by Allen consortium dedup)
+    for sym in (
+        "Ccna1",
+        "Plac1",
+        "Magea8",
+        "Magea13",
+        "Tex19.1",
+        "Pramel13",
+        "Dmrt1",
+        "Btn1a1",
+        "Csn2",
+    ):
+        assert cat.loc[sym, "category"] == "CTA", f"Expected {sym} CTA"

@@ -33,7 +33,7 @@ def test_antigens_top_level_export_and_summary():
     assert by_sp.loc["dog", "CTA"] == 122
     assert by_sp.loc["dog", "tumor_cohorts"] == 19
     assert by_sp.loc["dog", "cell_lines"] == 12
-    assert by_sp.loc["mouse", "CTA"] == 190
+    assert by_sp.loc["mouse", "CTA"] == 175
     assert by_sp.loc["mouse", "tumor_cohorts"] == 32
     assert by_sp.loc["mouse", "cell_lines"] == 7
 
@@ -99,7 +99,7 @@ def test_antigens_ectopic_and_replicated_filters_across_species():
     assert set(dog_rep["tumor_activation_mode"]) <= {"ectopic", "ectopic_and_lineage_retained"}
 
     mouse_ect = antigens.table("CTA", species="mouse", ectopic_only=True)
-    assert len(mouse_ect) == 170
+    assert len(mouse_ect) == 155
     assert "Svs5" not in set(mouse_ect["protein_group_label"])
     assert "Plac1" in set(mouse_ect["protein_group_label"])
     assert "Tex19.1" in set(mouse_ect["protein_group_label"])

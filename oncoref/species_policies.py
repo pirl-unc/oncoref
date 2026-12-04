@@ -541,12 +541,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "normal_cell_and_rare_umi",
-                "tabula_muris_consortium + cellxgene_census_mouse_2025_11_08",
-                "Tabula Muris 10x droplet + CZ CELLxGENE Census 2025-11-08 mus_musculus (3,433,124 adult somatic UMI cells across 20 independent studies and 19 Vital/Protected organs: brain, cerebellum, retina, DRG/TG nerve, kidney, pancreas, heart, lung, liver, gut, marrow, muscle, skin, spleen, blood, lymph node, bladder, tongue, bronchus)",
+                "tabula_muris_consortium + cellxgene_census_mouse_2025_11_08 + allen_wmb_10xv3 + mouse_organ_geo_16gse",
+                "Tabula Muris 10x droplet + CZ CELLxGENE Census 2025-11-08 (3.43M cells) + Allen Brain Cell Atlas WMB-10Xv3 (1.41M whole cells across 9 subcortical/brainstem/cerebellar regions, 176 donors) + 16 healthy adult WT mouse GEO 10x organ atlases (298k non-B somatic cells across esophagus, stomach, pituitary, adrenal, spinal cord, cornea, salivary gland, bone, trachea, colon) = 5,137,122 adult somatic UMI cells across 26 Vital/Protected organs",
                 "UMI counts",
                 "active_in_catalog",
-                "Enters assess_rare_cell_rna (strict integer UMI counts, excluding Manageable B/plasma lineages, deduplicating overlapping 3-month Tabula Muris / Tabula Muris Senis donors under shared study identity tabula_muris_consortium, preferring whole-cell over nucleus on paired donors) with Ensembl 115 31-mer/host mapping-risk flags",
-                "Whole-body adult mouse single-cell coverage spans 19 Vital/Protected organs; specialized unmeasured home tissues (hair follicle, enamel organ, inner ear cochlea) remain protected via Other:Unscreened tissue holds.",
+                "Enters assess_rare_cell_rna (strict integer UMI counts, excluding Manageable B/plasma lineages, shotgun gDNA droplets, and pelvic accessory-gland co-dissections; deduplicating overlapping Tabula Muris donors under tabula_muris_consortium and Allen Institute brain mice across Yao 2021/2023 & BICCN MOp under allen_mouse_brain_consortium; preferring whole-cell over nucleus on paired donors) with Ensembl 115 31-mer/host mapping-risk flags",
+                "Whole-body adult mouse single-cell coverage spans 26 Vital/Protected organs; specialized unmeasured home tissues (hair follicle, enamel organ, inner ear cochlea) remain protected via Other:Unscreened tissue holds.",
             ),
             SpeciesDatasetBinding(
                 "normal_protein",
