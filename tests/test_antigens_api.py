@@ -30,10 +30,10 @@ def test_antigens_top_level_export_and_summary():
         + by_sp.loc["human", "CTA_MF"]
         == 322
     )
-    assert by_sp.loc["dog", "CTA"] == 118
+    assert by_sp.loc["dog", "CTA"] == 122
     assert by_sp.loc["dog", "tumor_cohorts"] == 19
     assert by_sp.loc["dog", "cell_lines"] == 12
-    assert by_sp.loc["mouse", "CTA"] == 251
+    assert by_sp.loc["mouse", "CTA"] == 190
     assert by_sp.loc["mouse", "tumor_cohorts"] == 32
     assert by_sp.loc["mouse", "cell_lines"] == 7
 
@@ -99,10 +99,10 @@ def test_antigens_ectopic_and_replicated_filters_across_species():
     assert set(dog_rep["tumor_activation_mode"]) <= {"ectopic", "ectopic_and_lineage_retained"}
 
     mouse_ect = antigens.table("CTA", species="mouse", ectopic_only=True)
-    assert len(mouse_ect) == 227
+    assert len(mouse_ect) == 170
     assert "Svs5" not in set(mouse_ect["protein_group_label"])
-    assert "Hmga2" in set(mouse_ect["protein_group_label"])
-    assert "Sycp1" in set(mouse_ect["protein_group_label"])
+    assert "Plac1" in set(mouse_ect["protein_group_label"])
+    assert "Tex19.1" in set(mouse_ect["protein_group_label"])
 
     gids = antigens.gene_ids("CTA-P")
     assert len(gids) >= 48
@@ -137,9 +137,12 @@ def test_antigens_explain_and_funnel():
     assert magea4["host"]["pass_host"] is True
     assert magea4["host"]["keep"] is True
 
+    tex19 = antigens.explain("Tex19.1", species="mouse")
+    assert tex19["category"] == "CTA"
+    assert tex19["cell_line_peak_tpm"] is not None and tex19["cell_line_peak_tpm"] > 10.0
+
     hmga2 = antigens.explain("Hmga2", species="mouse")
-    assert hmga2["category"] == "CTA"
-    assert hmga2["cell_line_peak_tpm"] is not None and hmga2["cell_line_peak_tpm"] > 10.0
+    assert hmga2["category"] == "Unsafe"
 
     fun = antigens.funnel("human", sex="female", ectopic_only=True, replicated_only=True)
     rem = list(fun["remaining"])

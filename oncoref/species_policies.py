@@ -406,11 +406,11 @@ def _policies() -> dict[int, SpeciesPolicy]:
         overview=(
             "Complete 8-pillar genome-wide quantitative canine oncology evaluation across the "
             "SHA-256-pinned Ensembl 98 CanFam3.1 host proteome (20,199 coding genes), 24 required "
-            "(36 evaluated) adult somatic normal contexts, GSE225599 healthy companion-dog "
-            "circulating leukocyte 10x scRNA-seq (7 donors), Pfizer 38-tissue quantitative TMT "
-            "proteomics (MSV000099744), comparative canine reproductive/embryonic compartments, "
-            "19 spontaneous canine patient tumor cohorts across 13 histologies, and 12 canine "
-            "cancer cell lines."
+            "(36 evaluated) adult somatic normal contexts, 6 healthy adult canine 10x scRNA-seq "
+            "atlases (lung, duodenum, bone marrow + CD34+ HSPCs, two independent PBMC cohorts, "
+            "and Beagle T cells), Pfizer 38-tissue quantitative TMT proteomics (MSV000099744), "
+            "comparative canine reproductive/embryonic compartments, 19 spontaneous canine patient "
+            "tumor cohorts across 13 histologies, and 12 canine cancer cell lines."
         ),
         datasets=(
             SpeciesDatasetBinding(
@@ -442,12 +442,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "normal_cell_and_rare_umi",
-                "gse225599_healthy_dog_pbmc_10x",
-                "GSE225599 healthy companion-dog circulating leukocyte 10x single-cell UMI atlas (7 healthy donors H_1..H_7)",
+                "gse225599_pbmc + emtab14296_lung + gse254005_duodenum + gse291209_marrow + gse301630_pbmc2 + gse218355_tcells",
+                "6 healthy adult canine 10x scRNA-seq UMI atlases: E-MTAB-14296 lung (4 dogs), GSE254005 healthy duodenum controls (3 dogs), GSE291209 bone marrow + CD34+ HSPCs (3 dogs), GSE225599 PBMC #1 (7 dogs), GSE301630 PBMC #2 (6 dogs), and GSE218355 Beagle T cells (3 verified dogs)",
                 "UMI counts",
                 "active_in_catalog",
-                "Evaluates donor-resolved circulating T/NK lymphocytes, monocytes, neutrophils (Protected) and platelets (Vital) on native CanFam3.1 ENSCAFG IDs via assess_rare_cell_rna",
-                "Covers circulating hematopoietic & platelet populations; solid-organ adult canine normal scRNA atlases remain future additions.",
+                "Evaluates donor-resolved Vital parenchymal/HSPC/platelet and Protected immune/ciliated/epithelial populations (excluding Manageable B/plasma lineages) on CanFam3.1 ENSCAFG IDs via assess_rare_cell_rna (1.88M multi-UMI rows; 7,368 established PEGs)",
+                "Covers lung, small intestine, bone marrow, and three independent circulating leukocyte atlases; adult canine brain, heart, kidney, and liver single-cell UMI atlases remain future additions.",
             ),
             SpeciesDatasetBinding(
                 "normal_protein",
@@ -504,10 +504,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             "GRCm39 host proteome (66,668 proteins), 24 required adult somatic normal contexts "
             "(Bgee 15.2 + GSE322844 WT liver under dual-point Olfr gDNA QC after quarantining the "
             "organ-swapped GSE219045 mouse table), ImmGen + IL-15/IL-2/ionomycin NK & Treg sorted "
-            "immune gates, Tabula Muris 10x single-cell UMI, MGI GXD 6.27 adult protein staining, "
-            "all 16 murine reproductive/embryonic compartments (including GSE66582 preimplantation "
-            "embryos and GSE347412 WT vaginal RNA), 32 QC-passing in-vivo syngeneic/GEMM/carcinogen "
-            "tumor cohorts (608 tumors), and 7 pure in-vitro cancer cell lines."
+            "immune gates, Tabula Muris + CZ CELLxGENE Census 2025-11-08 (3.43M adult somatic UMI "
+            "cells across 20 studies and 19 Vital/Protected organs), MGI GXD 6.27 adult protein "
+            "staining, all 16 murine reproductive/embryonic compartments (including GSE66582 "
+            "preimplantation embryos and GSE347412 WT vaginal RNA), 32 QC-passing in-vivo "
+            "syngeneic/GEMM/carcinogen tumor cohorts (608 tumors), and 7 pure in-vitro cancer "
+            "cell lines."
         ),
         datasets=(
             SpeciesDatasetBinding(
@@ -539,12 +541,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "normal_cell_and_rare_umi",
-                "tabula_muris_10x",
-                "Tabula Muris 10x droplet single-cell UMI atlas across 10 adult Vital/Protected somatic organs",
+                "tabula_muris_consortium + cellxgene_census_mouse_2025_11_08",
+                "Tabula Muris 10x droplet + CZ CELLxGENE Census 2025-11-08 mus_musculus (3,433,124 adult somatic UMI cells across 20 independent studies and 19 Vital/Protected organs: brain, cerebellum, retina, DRG/TG nerve, kidney, pancreas, heart, lung, liver, gut, marrow, muscle, skin, spleen, blood, lymph node, bladder, tongue, bronchus)",
                 "UMI counts",
                 "active_in_catalog",
-                "Enters assess_rare_cell_rna (>=10 cells, >=5% single-study or bulk/GXD-confirmed >=1% >=2-UMI in Vital, 2x in Protected) with Ensembl 115 31-mer/host mapping-risk flags",
-                "Single-study 10x UMI signals between 1% and 5% without bulk or GXD confirmation await a second independent murine UMI atlas.",
+                "Enters assess_rare_cell_rna (strict integer UMI counts, excluding Manageable B/plasma lineages, deduplicating overlapping 3-month Tabula Muris / Tabula Muris Senis donors under shared study identity tabula_muris_consortium, preferring whole-cell over nucleus on paired donors) with Ensembl 115 31-mer/host mapping-risk flags",
+                "Whole-body adult mouse single-cell coverage spans 19 Vital/Protected organs; specialized unmeasured home tissues (hair follicle, enamel organ, inner ear cochlea) remain protected via Other:Unscreened tissue holds.",
             ),
             SpeciesDatasetBinding(
                 "normal_protein",

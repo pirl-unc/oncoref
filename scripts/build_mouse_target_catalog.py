@@ -71,9 +71,15 @@ DEFAULT_EXTRA_DIR = Path(
 DEFAULT_INTAKE_DIR = Path(
     os.environ.get("ONCOREF_MOUSE_INTAKE_DIR", str(ROOT / "tmp" / "cohort-intake"))
 )
+DEFAULT_CENSUS_DIR = Path(
+    os.environ.get(
+        "ONCOREF_MOUSE_CENSUS_DIR",
+        str(ROOT / "tmp" / "normal-atlas" / "mouse-census-2025-11-08"),
+    )
+)
 
 PRIMARY_CONTIGS = frozenset({*(str(i) for i in range(1, 20)), "X", "Y", "MT"})
-COMPARISON_ID = "oncoref.mouse-grcm39-tpm.2026-12-03.1"
+COMPARISON_ID = "oncoref.mouse-grcm39-tpm.2026-12-04.1"
 
 # 24 adult somatic contexts measured across the 41,233-gene Bgee 15.2 GRCm39 universe
 REQUIRED_BGEE_NORMAL_CONTEXTS = frozenset(
@@ -1998,7 +2004,7 @@ def load_tabula_muris_rare_cell_umi(
     sym_sig = hashlib.sha256(
         "\n".join(f"{k}={v}" for k, v in sorted(sym_to_ens.items())).encode("utf-8")
     ).hexdigest()[:12]
-    cache_path = input_dir / f".tabula-muris-umi-{zip_sha[:12]}-{ann_sha[:12]}-{sym_sig}.csv.gz"
+    cache_path = input_dir / f".tabula-muris-umi-v2-{zip_sha[:12]}-{ann_sha[:12]}-{sym_sig}.csv.gz"
     if cache_path.is_file():
         return pd.read_csv(cache_path), source_rows
 
@@ -2111,7 +2117,7 @@ def load_tabula_muris_rare_cell_umi(
             umi_rows.append(
                 {
                     "gene_id": gid,
-                    "source_id": "tabula_muris_10x",
+                    "source_id": "tabula_muris_consortium",
                     "donor_id": donor_id,
                     "tissue": organ,
                     "cell_type": cell_type,
@@ -2129,7 +2135,7 @@ def load_tabula_muris_rare_cell_umi(
         umi_rows.append(
             {
                 "gene_id": gid,
-                "source_id": "tabula_muris_10x",
+                "source_id": "tabula_muris_consortium",
                 "donor_id": s_donor,
                 "tissue": s_organ,
                 "cell_type": s_ct,
@@ -2143,6 +2149,127 @@ def load_tabula_muris_rare_cell_umi(
     umi_df = pd.DataFrame(umi_rows)
     umi_df.to_csv(cache_path, index=False)
     return umi_df, source_rows
+
+
+_MOUSE_MANAGEABLE_B_PLASMA_RE = re.compile(
+    r"(?:\b(?:naive |memory |immature |mature |germinal center |follicular |marginal zone |"
+    r"transitional |precursor |late pro-|pro-|pre-)?b cell\b|\bplasma cell\b|\bplasmablast\b)",
+    re.IGNORECASE,
+)
+
+
+def load_mouse_census_rare_cell_umi(
+    census_dir: Path,
+    coding_genes: set[str],
+    *,
+    exclude_nucleus: bool = False,
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Load adult somatic CZ CELLxGENE Census mus_musculus UMI rare-cell panel.
+
+    Built deterministically by ``scripts/extract_mouse_census_rare_cell.py``. Enforces:
+    - integer raw UMI counts only (``n_fractional == 0``)
+    - exclusion of Manageable B-cell / plasma-cell lineages (keeping stromal reticular cells)
+    - alignment of ``trachea`` -> ``bronchus`` (vital) with Tabula Muris & bulk tiers
+    - preference for whole-cell ``scRNA-seq`` over ``snRNA-seq`` when the exact same donor
+      and cell type were profiled by both suspension types.
+    """
+    umi_path = census_dir / "mouse-census-rare-cell-umi.csv.gz"
+    if not umi_path.is_file():
+        return pd.DataFrame(), []
+    summary_path = census_dir / "rare-cell-summary.json"
+    summary = json.loads(summary_path.read_text()) if summary_path.is_file() else {}
+    release = summary.get("census_release", "2025-11-08")
+    n_cells_panel = summary.get("n_panel_cells", 0)
+    n_studies_panel = summary.get("n_studies", 0)
+    source_rows = [
+        {
+            "source_id": f"cellxgene-census-mouse-{release}",
+            "pillar": "normal_cell_and_rare_umi",
+            "filename": umi_path.name,
+            "unit": "UMI counts",
+            "strain": (
+                f"adult Mus musculus ({n_cells_panel:,} somatic UMI cells across "
+                f"{n_studies_panel} Census {release} studies)"
+            ),
+            "bytes": umi_path.stat().st_size,
+            "sha256": _sha256(umi_path),
+        }
+    ]
+    df = pd.read_csv(umi_path, low_memory=False)
+    if df.empty:
+        return df, source_rows
+    df["gene_id"] = df["gene_id"].astype(str).str.split(".").str[0]
+    df = df[df["gene_id"].isin(coding_genes)].copy()
+    if "n_fractional" in df.columns:
+        df = df[pd.to_numeric(df["n_fractional"], errors="coerce").fillna(0).eq(0)].copy()
+    if exclude_nucleus and "suspension_type" in df.columns:
+        df = df[~df["suspension_type"].astype(str).eq("nucleus")].copy()
+    ct_str = df["cell_type"].astype(str)
+    is_b_plasma = ct_str.str.contains(_MOUSE_MANAGEABLE_B_PLASMA_RE, na=False) & ~ct_str.str.contains(
+        "reticular cell", case=False, na=False
+    )
+    df = df[~is_b_plasma].copy()
+    # Strip redundant "<source_id>:" prefix if present so donor_id matches Tabula Muris 10x
+    df["source_id"] = df["source_id"].astype(str)
+    df["donor_id"] = [
+        did[len(sid) + 1 :] if did.startswith(f"{sid}:") else did
+        for sid, did in zip(df["source_id"], df["donor_id"].astype(str))
+    ]
+    df["tissue"] = df["tissue"].astype(str).replace({"trachea": "bronchus"})
+    df["tier"] = df["tier"].astype(str).str.lower()
+    df.loc[df["tissue"].eq("bronchus"), "tier"] = "vital"
+    # Prefer whole-cell ("cell") over "nucleus" when the exact same donor+organ+cell_type has both
+    df["_is_nuc"] = (
+        df["suspension_type"].astype(str).eq("nucleus").astype(int)
+        if "suspension_type" in df.columns
+        else 0
+    )
+    df = (
+        df.sort_values(
+            ["gene_id", "source_id", "donor_id", "tissue", "cell_type", "_is_nuc", "n_cells"],
+            ascending=[True, True, True, True, True, True, False],
+        )
+        .drop_duplicates(["gene_id", "source_id", "donor_id", "tissue", "cell_type"], keep="first")
+        .reset_index(drop=True)
+    )
+    cols = [
+        "gene_id",
+        "source_id",
+        "donor_id",
+        "tissue",
+        "cell_type",
+        "tier",
+        "n_cells",
+        "n_positive",
+        "n_multi",
+    ]
+    return df[cols].copy(), source_rows
+
+
+def _merge_rare_cell_umi_frames(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """Concatenate rare-cell UMI panels without duplicate (gene, study, donor, tissue, cell_type)."""
+    non_empty = [f for f in frames if f is not None and not f.empty]
+    if not non_empty:
+        return pd.DataFrame()
+    combined = pd.concat(non_empty, ignore_index=True)
+    combined["tier"] = combined["tier"].astype(str).str.lower()
+    # Keep real multi-UMI observations ahead of zero-witness rows, and larger populations on overlap
+    combined = (
+        combined.sort_values(
+            ["gene_id", "source_id", "donor_id", "tissue", "cell_type", "n_multi", "n_cells"],
+            ascending=[True, True, True, True, True, False, False],
+        )
+        .drop_duplicates(["gene_id", "source_id", "donor_id", "tissue", "cell_type"], keep="first")
+        .reset_index(drop=True)
+    )
+    # Drop redundant zero-witness rows for genes that already have >=1 real multi-UMI row
+    genes_with_multi = set(combined.loc[combined["n_multi"] > 0, "gene_id"])
+    # For genes with only zero-witness rows, keep one witness row per gene
+    out_pos = combined[combined["n_multi"].gt(0)]
+    out_zero = combined[~combined["gene_id"].isin(genes_with_multi)].drop_duplicates(
+        ["gene_id"], keep="first"
+    )
+    return pd.concat([out_pos, out_zero], ignore_index=True)
 
 
 def _map_matrix_via_synonyms(
@@ -3689,9 +3816,12 @@ def build_all(
     out_root: Path,
     extra_dir: Path | None = None,
     intake_dir: Path | None = None,
+    census_dir: Path | None = None,
+    exclude_nucleus: bool = False,
 ) -> dict:
     eff_extra = extra_dir if extra_dir is not None else DEFAULT_EXTRA_DIR
     eff_intake = intake_dir if intake_dir is not None else DEFAULT_INTAKE_DIR
+    eff_census = census_dir if census_dir is not None else DEFAULT_CENSUS_DIR
     print("1/6 Qualifying Ensembl 115 GRCm39 proteome & 31-mer cDNA mapping risk...", flush=True)
     ref, groups_df, seq_df, exonic_bp, symbol_by_gene, mapping_risk_df, ens_sources = (
         load_ensembl115_mouse_reference(ens_dir)
@@ -3729,7 +3859,7 @@ def build_all(
     )
 
     print(
-        "4/6 Evaluating ImmGen/splenic/IL-15/IL-2 immune RNA, MGI GXD TS28 protein & Tabula Muris 10x UMI...",
+        "4/6 Evaluating ImmGen/splenic/IL-15/IL-2 immune RNA, MGI GXD TS28 protein, Tabula Muris & Census 10x UMI...",
         flush=True,
     )
     imm_gates, imm_sources = load_mouse_immune_panels(
@@ -3738,9 +3868,15 @@ def build_all(
     gxd_gates, gxd_sources = load_mgi_gxd_protein_gates(
         input_dir, groups_df, mgi_to_ens, confirmed_organs
     )
-    umi_df, tm_sources = load_tabula_muris_rare_cell_umi(input_dir, sym_to_ens)
+    tm_umi_df, tm_sources = load_tabula_muris_rare_cell_umi(input_dir, sym_to_ens)
+    census_umi_df, census_sources = load_mouse_census_rare_cell_umi(
+        eff_census, coding_genes, exclude_nucleus=exclude_nucleus
+    )
+    umi_df = _merge_rare_cell_umi_frames([tm_umi_df, census_umi_df])
+    tm_sources = tm_sources + census_sources
     print(
-        f"    imm_gates={len(imm_gates):,}, gxd_gates={len(gxd_gates):,}, umi_rows={len(umi_df):,}",
+        f"    imm_gates={len(imm_gates):,}, gxd_gates={len(gxd_gates):,}, "
+        f"tm_umi={len(tm_umi_df):,}, census_umi={len(census_umi_df):,}, merged_umi={len(umi_df):,}",
         flush=True,
     )
 
@@ -3777,7 +3913,7 @@ def build_all(
         reference=ref,
         policy_id=POLICY_SCHEMA_ID,
         comparison_id=COMPARISON_ID,
-        comparability_reference="oncoref.mouse-grcm39-panel.2026-12-03.1",
+        comparability_reference="oncoref.mouse-grcm39-panel.2026-12-04.1",
         comparison_unit="TPM",
         required_normal_contexts=REQUIRED_BGEE_NORMAL_CONTEXTS,
         anatomy=anatomy_for_species("mouse"),
@@ -4005,9 +4141,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ens-dir", type=Path, default=DEFAULT_ENS_DIR)
     parser.add_argument("--input-dir", type=Path, default=DEFAULT_INPUT_DIR)
     parser.add_argument("--extra-dir", type=Path, default=DEFAULT_EXTRA_DIR)
+    parser.add_argument("--census-dir", type=Path, default=DEFAULT_CENSUS_DIR)
+    parser.add_argument("--exclude-nucleus", action="store_true")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
-    build_all(args.ens_dir, args.input_dir, args.root, args.extra_dir)
+    build_all(
+        args.ens_dir,
+        args.input_dir,
+        args.root,
+        args.extra_dir,
+        census_dir=args.census_dir,
+        exclude_nucleus=args.exclude_nucleus,
+    )
     return 0
 
 

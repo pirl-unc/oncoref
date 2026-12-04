@@ -550,7 +550,7 @@ def draw_ectopic_vs_lineage_and_cell_lines(
     used_lbls: set[str] = set()
     ect_offsets_by_lbl = {
         "Tex19.1": (-44, 8),
-        "Hmga2": (8, -10),
+        "Magea13": (8, -10),
         "Wfdc13": (-48, -11),
         "Pramel13": (8, 8),
         "Plac1": (-42, 10),

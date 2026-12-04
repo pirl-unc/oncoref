@@ -5,7 +5,7 @@
   "scientific_name": "Canis lupus familiaris",
   "selection_status": "evaluated",
   "policy_id": "oncoref.species-screening-policy.2026-11-21.1",
-  "comparison_id": "oncoref.dog-canfam31-tpm.2026-11-26.2",
+  "comparison_id": "oncoref.dog-canfam31-tpm.2026-12-04.1",
   "comparison_unit": "TPM",
   "symbol_index": "species/dog/symbol-index.csv.gz",
   "reference": {
@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "00e26878b0ea5c76ec15538d3dee591c3b32af87f051323707df502df4d46e15",
-  "data_bytes": 3651714,
+  "data_sha256": "fe1134c8ebeae1781615549906327febf581551271767e69c51cb998cd03eb11",
+  "data_bytes": 3768691,
   "host_exposure_sha256": "b85ad5ce5b88d46f20f5fa9788f286ccd849388b2e4cbb73e885ab48e5cd7886",
   "host_exposure_bytes": 1848200,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -97,7 +97,7 @@
     "THCA",
     "LEUK"
   ],
-  "tumor_samples": 935,
+  "tumor_samples": 936,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -118,31 +118,31 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 118,
+      "CTA": 122,
       "Cancer Antigen only": 127,
-      "Reproductive Antigen only": 313,
-      "Other": 2201,
-      "Unsafe": 17323
+      "Reproductive Antigen only": 309,
+      "Other": 2197,
+      "Unsafe": 17327
     },
     "classifications": {
-      "CTA": 118,
+      "CTA": 122,
       "Cancer Antigen only": 127,
-      "Other:Expression": 628,
-      "Other:Review": 1551,
+      "Other:Expression": 626,
+      "Other:Review": 1549,
       "Other:Sequence": 2,
       "Other:Unscreened tissue": 20,
-      "Reproductive Antigen only": 313,
-      "Unsafe": 17323
+      "Reproductive Antigen only": 309,
+      "Unsafe": 17327
     },
     "sex_restriction_codes": {
       "CTA-F": 1,
-      "CTA-M": 100,
+      "CTA-M": 105,
       "CTA-MF": 10,
-      "CTA-P": 7,
+      "CTA-P": 6,
       "RA-F-only": 5,
-      "RA-M-only": 300,
+      "RA-M-only": 295,
       "RA-MF-only": 7,
-      "RA-P-only": 1
+      "RA-P-only": 2
     },
     "sex_restriction_classes": {
       "Female-restricted": 6,
@@ -151,7 +151,7 @@
       "Shared male & female": 17
     },
     "cta_activation_modes": {
-      "ectopic": 112,
+      "ectopic": 116,
       "ectopic_and_lineage_retained": 2,
       "lineage_retained": 4
     }
