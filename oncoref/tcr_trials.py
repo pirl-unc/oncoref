@@ -114,7 +114,7 @@ def _specificity_block(event: dict) -> bool:
 def evidence() -> dict:
     """Return a validated, detached snapshot with linked primary sources, offline."""
     record = json.loads(
-        files("oncoref").joinpath("data", EVIDENCE_FILE).read_text(encoding="utf-8")
+        files("oncoref").joinpath("data").joinpath(EVIDENCE_FILE).read_text(encoding="utf-8")
     )
     validate(record)
     return record
@@ -327,13 +327,21 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
         if bool(r.potency_proven):
             if r.clinical_stratum == "excluded_not_potency_proven":
                 raise ValueError(f"Potency-proven row {r.benchmark_id!r} cannot be excluded")
-            if pd.isna(r.patients_treated) or int(r.patients_treated) <= 0:
+            if (
+                pd.isna(r.patients_treated)
+                or int(
+                    r.patients_treated
+                    if isinstance(r.patients_treated, (int, float))
+                    else float(str(r.patients_treated))
+                )
+                <= 0
+            ):
                 raise ValueError(
                     f"Potency-proven row {r.benchmark_id!r} needs patients_treated > 0"
                 )
             # Potency requires either objective clinical tumor responses (ORR > 0) or
             # rapid lethal in vivo cytolysis that precluded radiologic staging (magea3_a3a).
-            has_orr = pd.notna(r.orr_pct) and float(r.orr_pct) > 0.0
+            has_orr = pd.notna(r.orr_pct) and float(str(r.orr_pct)) > 0.0
             if not has_orr and not bool(r.severe_specificity_toxicity):
                 raise ValueError(
                     f"Row {r.benchmark_id!r} marked potency_proven without ORR > 0 or lethal in vivo lysis"
@@ -357,7 +365,7 @@ def gold_standard(*, potency_proven_only: bool = False) -> pd.DataFrame:
     """
     from io import StringIO
 
-    raw = files("oncoref").joinpath("data", GOLD_STANDARD_FILE).read_text(encoding="utf-8")
+    raw = files("oncoref").joinpath("data").joinpath(GOLD_STANDARD_FILE).read_text(encoding="utf-8")
     df = pd.read_csv(
         StringIO(raw), dtype={"potency_proven": object, "severe_specificity_toxicity": object}
     )
@@ -388,9 +396,9 @@ def evaluate_against_gold_standard(
     cat = target_selection.results() if catalog_df is None else catalog_df
     by_eid = cat.set_index("entity_id", drop=False)
     by_gid: dict[str, pd.Series] = {}
-    for row in cat.itertuples(index=False):
-        s = pd.Series(row._asdict())
-        for gid in json.loads(row.member_gene_ids):
+    for rec in cat.to_dict("records"):
+        s = pd.Series(rec)
+        for gid in json.loads(str(rec["member_gene_ids"])):
             by_gid[gid] = s
 
     gs = gold_standard(potency_proven_only=potency_proven_only).copy()

@@ -26,14 +26,14 @@ _AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWY")
 _SEQUENCE_INPUT = _AMINO_ACIDS | frozenset("acdefghiklmnpqrstvwy*" + string.whitespace)
 
 
-def normalize_protein_sequence(sequence: str) -> str:
+def normalize_protein_sequence(sequence: object) -> str:
     """v1: validate ASCII AA20 input, remove ASCII whitespace/one final *, uppercase.
 
     I/L remain distinct. Reject ambiguity codes, U/O, internal stops, empty input,
     non-ASCII whitespace and Unicode lookalikes BEFORE any case conversion. This
     identifies sequence only; callers establish translation completeness separately.
     """
-    if not _text(sequence):
+    if not isinstance(sequence, str) or not _text(sequence):
         raise ValueError("missing or non-string protein sequence")
     invalid = sorted(set(sequence) - _SEQUENCE_INPUT)
     if invalid:

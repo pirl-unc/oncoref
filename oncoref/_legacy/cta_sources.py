@@ -308,12 +308,14 @@ def add_publication_candidates(table: pd.DataFrame, membership: pd.DataFrame) ->
         .groupby("Ensembl_Gene_ID")["source_tag"]
         .agg(set)
     )
-    for idx, row in result.iterrows():
-        added = tags_by_id.get(str(row.Ensembl_Gene_ID).split(".")[0], set())
+    for idx, raw_gid, raw_sources in zip(
+        result.index, result["Ensembl_Gene_ID"], result["source_databases"]
+    ):
+        added = tags_by_id.get(str(raw_gid).split(".")[0], set())
         if added:
             old = (
-                {t.strip() for t in row.source_databases.split(";") if t.strip()}
-                if pd.notna(row.source_databases)
+                {t.strip() for t in str(raw_sources).split(";") if t.strip()}
+                if pd.notna(raw_sources)
                 else set()
             )
             result.at[idx, "source_databases"] = ";".join(sorted(old | added))

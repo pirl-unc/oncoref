@@ -164,24 +164,34 @@ class GtexSpec:
             raise ValueError(f"sex must be None, 'XX', or 'XY'; got {self.sex!r}")
 
     @property
+    def _qc_ops(self) -> frozenset[str]:
+        assert isinstance(self.qc, frozenset)
+        return self.qc
+
+    @property
+    def _cleanup_ops(self) -> frozenset[str]:
+        assert isinstance(self.cleanup, frozenset)
+        return self.cleanup
+
+    @property
     def drop_cell_lines(self) -> bool:
-        return "cell_lines" in self.qc
+        return "cell_lines" in self._qc_ops
 
     @property
     def quarantine_swaps(self) -> bool:
-        return "swaps" in self.qc
+        return "swaps" in self._qc_ops
 
     @property
     def reject_splash(self) -> bool:
-        return "splash" in self.qc
+        return "splash" in self._qc_ops
 
     @property
     def subtract_index_hopping(self) -> bool:
-        return "index_hopping" in self.cleanup
+        return "index_hopping" in self._cleanup_ops
 
     @property
     def nnls_deconvolution(self) -> bool:
-        return "deconvolution" in self.cleanup
+        return "deconvolution" in self._cleanup_ops
 
     @property
     def clean_tpm(self) -> bool:
@@ -190,8 +200,8 @@ class GtexSpec:
     @property
     def is_raw_default(self) -> bool:
         return (
-            not self.qc
-            and not self.cleanup
+            not self._qc_ops
+            and not self._cleanup_ops
             and self.normalize is None
             and self.sex is None
             and self.include_subcompartments
@@ -200,8 +210,8 @@ class GtexSpec:
 
     def to_dict(self) -> dict:
         return {
-            "qc": [x for x in ALL_QC if x in self.qc],
-            "cleanup": [x for x in ALL_CLEANUP if x in self.cleanup],
+            "qc": [x for x in ALL_QC if x in self._qc_ops],
+            "cleanup": [x for x in ALL_CLEANUP if x in self._cleanup_ops],
             "normalize": self.normalize,
             "sex": self.sex,
             "include_subcompartments": self.include_subcompartments,
@@ -219,12 +229,29 @@ def resolve_spec(
     hpa_unique_tissues_only: object = _UNSET,
 ) -> GtexSpec:
     """Construct and validate a :class:`GtexSpec` from ``qc``, ``cleanup``, and ``normalize``."""
+    cleanup_arg: frozenset[str] | str | bool | Iterable[str] | None = (
+        None
+        if cleanup is _UNSET
+        else (
+            cleanup
+            if (cleanup is None or isinstance(cleanup, (str, bool, Iterable)))
+            else str(cleanup)
+        )
+    )
+    norm_arg: str | None = (
+        None
+        if normalize is _UNSET or normalize is None
+        else str(normalize)
+        if not isinstance(normalize, bool)
+        else ("clean_tpm" if normalize else None)
+    )
+    sex_arg: str | None = None if sex is _UNSET or sex is None else str(sex)
     if isinstance(qc, GtexSpec):
         return GtexSpec(
             qc=qc.qc,
-            cleanup=qc.cleanup if cleanup is _UNSET else cleanup,  # type: ignore[arg-type]
-            normalize=qc.normalize if normalize is _UNSET else normalize,  # type: ignore[arg-type]
-            sex=qc.sex if sex is _UNSET else sex,  # type: ignore[arg-type]
+            cleanup=qc.cleanup if cleanup is _UNSET else cleanup_arg,
+            normalize=qc.normalize if normalize is _UNSET else norm_arg,
+            sex=qc.sex if sex is _UNSET else sex_arg,
             include_subcompartments=(
                 qc.include_subcompartments
                 if include_subcompartments is _UNSET
@@ -238,9 +265,9 @@ def resolve_spec(
         )
     return GtexSpec(
         qc=qc,
-        cleanup=None if cleanup is _UNSET else cleanup,  # type: ignore[arg-type]
-        normalize=None if normalize is _UNSET else normalize,  # type: ignore[arg-type]
-        sex=None if sex is _UNSET else sex,  # type: ignore[arg-type]
+        cleanup=cleanup_arg,
+        normalize=norm_arg,
+        sex=sex_arg,
         include_subcompartments=(
             True if include_subcompartments is _UNSET else bool(include_subcompartments)
         ),

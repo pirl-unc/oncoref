@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from http.client import HTTPException
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 from filelock import FileLock
@@ -134,7 +135,7 @@ def available_cohorts() -> list[str]:
 
 
 def _registry_index() -> dict[str, dict]:
-    return {str(r["cancer_code"]): dict(r) for _, r in registry().iterrows()}
+    return {str(r["cancer_code"]): r for r in registry().to_dict("records")}
 
 
 def _resolve(code: str) -> str:
@@ -597,7 +598,7 @@ def sample_qc(
     """
     from . import expression
 
-    kwargs = {
+    kwargs: dict[str, Any] = {
         "auto_fetch": auto_fetch,
     }
     if min_detected_genes is not None:

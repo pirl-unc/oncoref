@@ -261,12 +261,12 @@ def legacy_api_migration(surface: str) -> dict[str, str] | None:
         token in LEGACY_CTA_TOP_LEVEL_EXPORTS
         or token.removeprefix("oncoref.") in LEGACY_CTA_TOP_LEVEL_EXPORTS
     ):
-        return legacy_api_migrations().iloc[0].to_dict()
+        return {str(k): str(v) for k, v in legacy_api_migrations().iloc[0].to_dict().items()}
     frame = legacy_api_migrations()
     for row in frame.to_dict(orient="records"):
-        parts = [p.strip() for p in row["legacy_surface"].split("/")]
+        parts = [p.strip() for p in str(row["legacy_surface"]).split("/")]
         if token in parts or f"oncoref.{token}" in parts:
-            return row
+            return {str(k): str(v) for k, v in row.items()}
     return None
 
 

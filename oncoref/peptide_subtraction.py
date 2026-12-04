@@ -199,8 +199,8 @@ def apply_coding_variants(
         if extra_rows
         else base
     )
+    out.attrs.update(records.attrs)
     out.attrs.update(
-        records.attrs,
         coding_variant_min_af=min_af,
         coding_variants_applied=applied,
     )
@@ -498,9 +498,8 @@ class PeptideIndex:
                             }
                         )
         result = pd.DataFrame(rows, columns=self._result_columns)
-        result.attrs.update(
-            self.metadata, match_policy=self.policy.as_dict(), background_lengths=self.lengths
-        )
+        result.attrs.update(self.metadata)
+        result.attrs.update(match_policy=self.policy.as_dict(), background_lengths=self.lengths)
         return result
 
     def subtract(self, sequence: str, *, lengths=range(8, 16)) -> pd.DataFrame:
@@ -516,9 +515,8 @@ class PeptideIndex:
             if cache[peptide]:
                 rows.append({"peptide": peptide, "start": start, "end": end})
         result = pd.DataFrame(rows, columns=["peptide", "start", "end"])
-        result.attrs.update(
-            self.metadata, match_policy=self.policy.as_dict(), background_lengths=self.lengths
-        )
+        result.attrs.update(self.metadata)
+        result.attrs.update(match_policy=self.policy.as_dict(), background_lengths=self.lengths)
         return result
 
     def with_coding_variants(

@@ -43,7 +43,7 @@ UNSAFE = True
 
 
 def provenance() -> dict:
-    return json.loads(files("oncoref").joinpath("data", PROVENANCE).read_text())
+    return json.loads(files("oncoref").joinpath("data").joinpath(PROVENANCE).read_text())
 
 
 def screen_table() -> pd.DataFrame:
@@ -80,9 +80,9 @@ def annotate(facts: pd.DataFrame, *, member_column: str = "member_gene_ids") -> 
     chosen = members.map(best)
     has = chosen.map(lambda g: isinstance(g, str))
     out = facts.copy()
-    out["rare_cell_screened"] = members.map(lambda ids: any(g in screened for g in ids)).astype(
-        bool
-    )
+    out["rare_cell_screened"] = members.map(
+        lambda ids: isinstance(ids, list) and any(g in screened for g in ids)
+    ).astype(bool)
     out["rare_cell_max_pct"] = chosen.map(
         lambda g: top.pct_expressing[g] if isinstance(g, str) else float("nan")
     )
@@ -98,5 +98,7 @@ def annotate(facts: pd.DataFrame, *, member_column: str = "member_gene_ids") -> 
     )
     out["rare_cell_flag"] = (has & out.rare_cell_max_pct.ge(FLAG_PCT)).astype(bool)
     protected_genes = set(protected.gene_id)
-    out["rare_cell_hold"] = members.map(lambda ids: bool(protected_genes.intersection(ids)))
+    out["rare_cell_hold"] = members.map(
+        lambda ids: isinstance(ids, list) and bool(protected_genes.intersection(ids))
+    )
     return out

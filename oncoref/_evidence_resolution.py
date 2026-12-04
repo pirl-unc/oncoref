@@ -86,7 +86,9 @@ def resolve_evidence(
     # hits, and lookups with inheritance disabled. Accepting a provider keeps that
     # comparatively expensive index lazy while preserving support for callers that
     # already have a mapping.
-    parents = parent_by_code() if callable(parent_by_code) else parent_by_code
+    parents: Mapping[str, object] = (
+        parent_by_code if isinstance(parent_by_code, Mapping) else parent_by_code()
+    )
     current = parent_code(requested_code, parents)
     seen = {requested_code}
     while current and current not in seen:

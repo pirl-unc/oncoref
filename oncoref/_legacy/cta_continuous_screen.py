@@ -285,10 +285,10 @@ def assess_joint_expression(
     rows = point.loc[point.screening_tier.isin(SCREENED_NORMAL_TISSUE_TIERS)].set_index("tissue")
     if set(rows.index) - set(normal):
         raise ValueError("Independent panel omits screened audit tissues")
-    hard = set(hard_exclusions)
+    hard: set[str] = set(hard_exclusions)
     if rows.disallowed_positive_ihc.any():
         hard.add("positive_ihc")
-    reasons = set(review_reasons)
+    reasons: set[str] = set(review_reasons)
     if other_gates_passed is not True:
         reasons.add("other_gene_gates_not_confirmed")
     if rows.unresolved_positive_ihc.any():

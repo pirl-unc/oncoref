@@ -10,10 +10,14 @@ import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from .reference_identity import ReferenceIdentity, _label, _string_map
 from .species import DATA_GROUPS, resolve_species
+
+if TYPE_CHECKING:
+    from .expression_contract import ReferenceCrosswalk
 
 _MANIFEST_ROOT = Path(__file__).parent / "data" / "species"
 DEFAULT_MAX_BYTES = 100 * 1024 * 1024
@@ -150,10 +154,15 @@ def registered_references(species) -> tuple[dict, ...]:
     return tuple(_manifest(species)["references"])
 
 
-_CROSSWALK_CACHE: dict[tuple[str, int, int], tuple[tuple[dict, ...], tuple[object, ...]]] = {}
+_CROSSWALK_CACHE: dict[
+    tuple[str, int, int],
+    tuple[tuple[dict, ...], dict[tuple[str, str, str], ReferenceCrosswalk]],
+] = {}
 
 
-def _load_crosswalks(species) -> tuple[tuple[dict, ...], dict[tuple[str, str, str], object]]:
+def _load_crosswalks(
+    species,
+) -> tuple[tuple[dict, ...], dict[tuple[str, str, str], ReferenceCrosswalk]]:
     from .expression_contract import ReferenceCrosswalk
 
     selected = resolve_species(species)

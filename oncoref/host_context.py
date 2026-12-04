@@ -440,12 +440,13 @@ def assess(table, host: HostContext | None, *, evidence=None) -> pd.DataFrame:
     for row in table.itertuples():
         rejected, unknown, observed = [], [], []
         for tissue in () if host is None else host.protected:
+            assert host is not None
             item = evidence.get(row.entity_id, {}).get(tissue)
             if not isinstance(item, dict) or item.get("coverage") != "measured":
                 unknown.append(tissue)
                 continue
             value = item.get("max_tpm")
-            if tissue in {"resting_breast", "resting_mammary"} and host is not None:
+            if tissue in {"resting_breast", "resting_mammary"}:
                 if is_female_host and item.get("female_max_tpm") is not None:
                     value = item.get("female_max_tpm")
                 elif is_male_host and item.get("male_max_tpm") is not None:
@@ -462,6 +463,7 @@ def assess(table, host: HostContext | None, *, evidence=None) -> pd.DataFrame:
             ihc_mult = (
                 float(host.negative_ihc_multiplier)
                 if item.get("protein_status") == "not_detected"
+                and host.negative_ihc_multiplier is not None
                 else 1.0
             )
             eff_max_tpm = host.max_tpm * ihc_mult

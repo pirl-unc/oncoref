@@ -105,8 +105,9 @@ def annotate_legacy_longest(facts: pd.DataFrame, table: pd.DataFrame | None = No
     by_gene = dict(iter(longest.groupby("gene_id")))
     qualified, reasons, hashes = [], [], []
     for ids in facts.member_gene_ids.map(json.loads):
-        selections = [by_gene.get(g) for g in ids]
-        if any(t is None or t.empty for t in selections):
+        raw_selections = [by_gene.get(g) for g in ids]
+        selections = [t for t in raw_selections if t is not None and not t.empty]
+        if len(selections) != len(raw_selections):
             qualified.append(False)
             reasons.append("missing_primary_translation")
             hashes.append("[]")

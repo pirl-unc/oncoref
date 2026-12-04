@@ -139,6 +139,7 @@ def pan_cancer_expression(
             drop_zero_panel_values=True,
             warn_on_unreliable=True,
         )
+        assert hk is not None
         hk_data: dict[str, pd.Series] = {}
         for col in hk_input_cols:
             target = col.rsplit("_", 1)[0] + "_hk"

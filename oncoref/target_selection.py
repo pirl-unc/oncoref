@@ -15,6 +15,7 @@ from collections.abc import Callable
 from copy import deepcopy
 from functools import lru_cache
 from importlib.resources import files
+from typing import overload
 
 import numpy as np
 import pandas as pd
@@ -97,6 +98,26 @@ CTA_TIERS = ("core", "core_with_extended_exposure", "extended_only")
 NORMAL_TISSUE_STATISTICS = ("p95", "mean_plus_2std")
 
 
+@overload
+def summarize_normal_tissue_tpm(
+    values: pd.DataFrame,
+    *,
+    method: str = "p95",
+    quantile: float = 0.95,
+    n_std: float = 2.0,
+) -> pd.Series: ...
+
+
+@overload
+def summarize_normal_tissue_tpm(
+    values: pd.Series,
+    *,
+    method: str = "p95",
+    quantile: float = 0.95,
+    n_std: float = 2.0,
+) -> float: ...
+
+
 def summarize_normal_tissue_tpm(
     values: pd.DataFrame | pd.Series,
     *,
@@ -114,17 +135,19 @@ def summarize_normal_tissue_tpm(
       deviations (``ddof=1``; single-observation tissues contribute ``std=0``).
     """
     if method == "p95":
-        return values.quantile(quantile, interpolation="linear")
+        q = values.quantile(quantile, interpolation="linear")
+        return q if isinstance(q, pd.Series) else float(q)
     if method == "mean_plus_2std":
-        mean = values.mean()
         if isinstance(values, pd.DataFrame):
+            mean = values.mean()
             std = values.std(ddof=1).fillna(0.0).where(values.count().gt(0))
-        else:
-            count = int(values.notna().sum())
-            if count == 0:
-                return np.nan
-            std = float(values.std(ddof=1)) if count > 1 else 0.0
-        return mean + n_std * std
+            return mean + n_std * std
+        count = int(values.notna().sum())
+        if count == 0:
+            return np.nan
+        mean_val = float(values.mean())
+        std = float(values.std(ddof=1)) if count > 1 else 0.0
+        return mean_val + n_std * std
     raise ValueError(
         f"Unknown normal tissue statistic {method!r}; choose from {NORMAL_TISSUE_STATISTICS}"
     )
@@ -442,7 +465,7 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
         from .protein_equivalence import readable_group_ids
 
         insert_pos = (
-            base.columns.get_loc("protein_group_label") + 1
+            list(base.columns).index("protein_group_label") + 1
             if "protein_group_label" in base.columns
             else 1
         )
@@ -859,10 +882,14 @@ def assess_reproductive_rna(
                     "Developmental observations require a known stage and lineage context"
                 )
         required = pd.Series(0, index=reproductive.index)
-        required.loc[developmental] = [
-            developmental_donor_requirement(row.cells, row.positive_cells)
-            for row in reproductive[developmental].itertuples()
-        ]
+        required.loc[developmental] = pd.Series(
+            [
+                developmental_donor_requirement(row.cells, row.positive_cells)
+                for row in reproductive[developmental].itertuples()
+            ],
+            index=reproductive.index[developmental],
+            dtype=int,
+        )
         supported = reproductive.participant_id.map(
             lambda v: isinstance(v, str) and bool(v.strip())
         )
@@ -1142,7 +1169,11 @@ def assess_rare_cell_rna(
         )
     rank = {"established": 0, "unresolved": 1, "dismissed": 2}
     findings.sort(
-        key=lambda f: (rank[f["status"]], not f["replicated"], -f["top_multi_molecule_pct"])
+        key=lambda f: (
+            rank[str(f["status"])],
+            not bool(f["replicated"]),
+            -float(f["top_multi_molecule_pct"]),
+        )
     )
     receipt["assessable_donor_populations"] = len(d)
     receipt["max_detection_pct"] = float(d.detection_pct.max())

@@ -97,11 +97,11 @@ def signatures(
     ``gene_ids``/``symbols`` (aligned to ``raw``) are given. Versions are ignored.
     Cohort medians decide which tissues are the cohort's own, so pass a whole cohort.
     """
-    gene_ids = (raw["Ensembl_Gene_ID"] if gene_ids is None else gene_ids).astype(str)
-    gene_ids = gene_ids.str.split(".").str[0].to_numpy()
+    gene_id_series = (raw["Ensembl_Gene_ID"] if gene_ids is None else gene_ids).astype(str)
+    gene_id_index = gene_id_series.str.split(".").str[0].to_numpy()
     symbols = (raw["Symbol"] if symbols is None else symbols).astype(str)
     values = raw[sample_cols].apply(pd.to_numeric, errors="coerce")
-    values.index = gene_ids
+    values.index = gene_id_index
 
     receptors = values[symbols.str.match(OLFACTORY_PATTERN).to_numpy()]
     measured = receptors.notna().sum()
@@ -119,7 +119,7 @@ def signatures(
         content[panel] = level.div(reference.loc[level.index], axis=0).min(skipna=False)
     content = pd.DataFrame(content, index=sample_cols)
 
-    others = [p for p in content if p != "testis"]
+    others = [str(p) for p in content if p != "testis"]
     native = content[others].median().ge(NATIVE_TISSUE_MEDIAN)
     present = content[others].ge(UNRELATED_TISSUE_CONTENT) & ~native
     out = pd.DataFrame(index=pd.Index(sample_cols, name="sample_id"))
@@ -357,7 +357,9 @@ def _protected_reproductive_and_cta_gene_ids() -> frozenset[str]:
 
     cspace = canonical_gene_space()
     sym_col = cspace["symbol"].fillna("").astype(str).str.upper()
-    prefix_hit = sym_col.map(lambda s: s.startswith(_ONCOFETAL_AND_TROPHOBLAST_SYMBOL_PREFIXES))
+    prefix_hit = sym_col.map(
+        lambda s: str(s).startswith(_ONCOFETAL_AND_TROPHOBLAST_SYMBOL_PREFIXES)
+    )
     exact_hit = sym_col.isin(_ONCOFETAL_AND_TROPHOBLAST_EXACT_SYMBOLS)
     protected.update(
         cspace.loc[prefix_hit | exact_hit, "ensembl_gene_id"].astype(str).str.split(".").str[0]

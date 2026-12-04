@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import zipfile
+from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -121,8 +122,10 @@ def metadata_samples(
         for key, value in zip(headers, row):
             if value is None or str(value).strip() in {"", "NA"}:
                 record[key] = None
-            elif hasattr(value, "isoformat"):
+            elif isinstance(value, datetime):
                 record[key] = value.date().isoformat()
+            elif isinstance(value, date):
+                record[key] = value.isoformat()
             else:
                 record[key] = value
         records.append(record)

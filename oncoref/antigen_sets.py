@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, replace
+from typing import Any
 
 import pandas as pd
 
@@ -284,7 +285,7 @@ def proteins(
     resolved = resolve_species(species)
     # Omitted convenience arguments must preserve a caller's TargetFilter.
     # Explicit False/()/"all" remain valid overrides of that filter.
-    overrides = {
+    overrides: dict[str, Any] = {
         key: value
         for key, value in {
             "host_profile": profile,
@@ -802,7 +803,11 @@ def _sequences(
         if ensembl_spec is None:
             raise ValueError(f"Species {resolved.name!r} requires an explicit sequences_table")
         expected_release, _py_species, expected_latins, expected_ref = ensembl_spec
-    if genome.release != expected_release or genome.species.latin_name not in expected_latins:
+    if (
+        genome.release != expected_release
+        or genome.species is None
+        or genome.species.latin_name not in expected_latins
+    ):
         raise ValueError(f"Current antigen sets require {resolved.name} Ensembl {expected_release}")
 
     row_specs = list(_iter_protein_row_fields(protein_rows))

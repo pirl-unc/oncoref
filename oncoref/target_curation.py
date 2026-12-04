@@ -66,7 +66,11 @@ def _entries() -> pd.DataFrame:
     ]
     frame = pd.DataFrame(_literature()["entries"])
     frame["sources"] = frame.evidence.map(
-        lambda items: " | ".join(dict.fromkeys(x["url"] for x in items if x.get("url")))
+        lambda items: (
+            " | ".join(dict.fromkeys(x["url"] for x in items if x.get("url")))
+            if isinstance(items, list)
+            else ""
+        )
     )
     return frame[[*columns, "sources"]].fillna("")
 
@@ -111,7 +115,8 @@ def compartments() -> pd.DataFrame:
 
 @cache
 def _readthrough() -> pd.DataFrame:
-    return pd.read_csv(_DATA / "readthrough-loci.csv", keep_default_na=False)
+    with (_DATA / "readthrough-loci.csv").open("rb") as handle:
+        return pd.read_csv(handle, keep_default_na=False)
 
 
 def rna_ihc_calibration() -> dict:
@@ -135,7 +140,8 @@ def nose_skin(protein: str | None = None) -> pd.DataFrame:
     scalp and tongue. ``recorded_tissue`` is set when several people or datasets
     agree; :func:`nose_skin_provenance` gives sources, rules and limits.
     """
-    d = pd.read_csv(_DATA / "nose-skin-reference.csv", keep_default_na=False)
+    with (_DATA / "nose-skin-reference.csv").open("rb") as handle:
+        d = pd.read_csv(handle, keep_default_na=False)
     return (d[d.protein == protein] if protein else d).reset_index(drop=True)
 
 

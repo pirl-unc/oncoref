@@ -542,7 +542,7 @@ def _synthesize_atlas(universe: pd.DataFrame, tables: dict[str, pd.DataFrame]) -
         warnings = []
         if out["somatic_ihc_detected_rows"]:
             warnings.append("somatic_protein_detected")
-        if out["somatic_rna_max_ntpm"] > 0:
+        if float(out["somatic_rna_max_ntpm"]) > 0:
             warnings.append("somatic_rna_estimate")
             # Keyed on the absence of detection rather than on a clean negative:
             # somatic IHC is never surveyed across every tissue, so requiring
@@ -555,7 +555,7 @@ def _synthesize_atlas(universe: pd.DataFrame, tables: dict[str, pd.DataFrame]) -
                     warnings.append("rna_ihc_discordance_partial_survey")
         unsurveyed: dict[str, set[str]] = {}
         for group in SAFETY_TISSUE_GROUPS:
-            for modality, stats in (("rna", _rna_stats), ("ihc", _ihc_stats)):
+            for modality in ("rna", "ihc"):
                 # Both modalities go through their own resolution. Matching the
                 # conceptual names against the source directly would count only
                 # the labels that happen to coincide and call that the group.
@@ -572,15 +572,15 @@ def _synthesize_atlas(universe: pd.DataFrame, tables: dict[str, pd.DataFrame]) -
                 _add_stats(
                     out,
                     prefix,
-                    stats(subset, in_scope, "Tissue")
+                    _rna_stats(subset, in_scope, "Tissue")
                     if modality == "rna"
-                    else stats(subset, in_scope),
+                    else _ihc_stats(subset, in_scope),
                 )
                 out[f"{prefix}_mapping_coverage"] = resolution.coverage_state
                 out[f"{prefix}_mapped_tissues"] = ";".join(resolution.source_tissues)
                 out[f"{prefix}_unmapped_tissues"] = ";".join(resolution.unavailable_tissues)
                 unsurveyed[prefix] = mapped - surveyed
-            if out[f"{group}_rna_max_ntpm"] >= SAFETY_NTPM_THRESHOLD:
+            if float(out[f"{group}_rna_max_ntpm"]) >= SAFETY_NTPM_THRESHOLD:
                 warnings.append(f"{group}_rna_ge_{SAFETY_NTPM_THRESHOLD:g}_ntpm")
         # Per-gene gaps only. The fixed mapping limitation of the release is the
         # same for every gene, so listing it here would leave the field never

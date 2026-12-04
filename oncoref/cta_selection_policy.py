@@ -537,7 +537,9 @@ def classify(
         contained = eligible & overlap.ge(CONTAINED_FLOOR)
         eligible = eligible & ~contained
     other = ~unsafe & ~eligible
-    result = facts.drop(columns=[c for c in facts if c.startswith(("hold:", "unsafe:"))]).copy()
+    result = facts.drop(
+        columns=[c for c in facts if str(c).startswith(("hold:", "unsafe:"))]
+    ).copy()
     result["category"] = pd.Series(pd.NA, index=facts.index, dtype="string")
     for label, mask in [
         ("CTA", eligible),

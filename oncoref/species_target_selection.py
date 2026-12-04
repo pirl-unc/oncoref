@@ -145,6 +145,18 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
 }
 
 
+def _to_int(value: object) -> int:
+    if isinstance(value, (int, float, np.number, str)):
+        return int(value)
+    return int(str(value))
+
+
+def _to_float(value: object) -> float:
+    if isinstance(value, (int, float, np.number, str)):
+        return float(value)
+    return float(str(value))
+
+
 def classify_tumor_support(
     *,
     is_cancer_antigen: bool,
@@ -155,12 +167,14 @@ def classify_tumor_support(
     if not is_cancer_antigen:
         return ""
     patients = (
-        int(independent_patients_at_tenfold)
+        _to_int(independent_patients_at_tenfold)
         if pd.notna(independent_patients_at_tenfold) and independent_patients_at_tenfold != ""
         else 0
     )
     samples = (
-        int(samples_at_tenfold) if pd.notna(samples_at_tenfold) and samples_at_tenfold != "" else 0
+        _to_int(samples_at_tenfold)
+        if pd.notna(samples_at_tenfold) and samples_at_tenfold != ""
+        else 0
     )
     return "replicated" if (patients >= 2 or samples >= 2) else "single_sample"
 
@@ -570,7 +584,7 @@ def _project_complete_group_matrix(
             raise ValueError("feature_to_gene maps multiple source features to the same gene_id")
     sample_cols = list(values.columns)
     gene_to_entity = {
-        g: r.entity_id for r in proteins.itertuples() for g in json.loads(r.member_gene_ids)
+        g: r.entity_id for r in proteins.itertuples() for g in json.loads(str(r.member_gene_ids))
     }
     expected_members = proteins.set_index("entity_id").member_count
     sub = values[values.index.isin(gene_to_entity)].copy()
@@ -988,7 +1002,7 @@ def classify_sex_restriction(
         max_tpm=max_tpm,
         max_ntpm=max_ntpm,
         negative_ihc_multiplier=negative_ihc_multiplier,
-        species=resolved,
+        species=resolved.name,
     )
     cols = [
         "entity_id",
@@ -1075,6 +1089,10 @@ def classify_sex_restriction(
         protect_tissues=anatomy.male_sex_compartments,
         species=resolved,
     )
+    assert f_all_host is not None
+    assert f_sex_host is not None
+    assert m_all_host is not None
+    assert m_sex_host is not None
     eff_ihc_mult = ref_host.negative_ihc_multiplier
     f_all_host = replace(
         f_all_host,
@@ -1270,7 +1288,7 @@ def peripartum_antigen_ids(
         max_tpm=max_tpm,
         max_ntpm=max_ntpm,
         negative_ihc_multiplier=negative_ihc_multiplier,
-        species=resolved,
+        species=resolved.name,
     )
     ra = frame[frame.is_reproductive_antigen.astype(bool)]
     if ra.empty:
@@ -1282,7 +1300,9 @@ def peripartum_antigen_ids(
     exposures = (
         _packaged_species_host_exposure_ref(resolved) if host_evidence is None else host_evidence
     )
-    eff_ihc_mult = ref_host.negative_ihc_multiplier
+    eff_ihc_mult = (
+        1.0 if ref_host.negative_ihc_multiplier is None else float(ref_host.negative_ihc_multiplier)
+    )
 
     matched: set[str] = set()
     for r in ra.itertuples():
@@ -1433,12 +1453,15 @@ def evaluate_species_catalog(
     if "home_tissue" not in d:
         d["home_tissue"] = ""
     d["home_tissue"] = d["home_tissue"].fillna("").astype(str)
+    anatomy = spec.anatomy
+    assert anatomy is not None
     if "home_tissue_unmeasured" in d:
         d["home_tissue_unmeasured"] = d["home_tissue_unmeasured"].fillna(False).astype(bool)
     else:
+        unmeasured_homes = anatomy.unmeasured_home_tissues
         d["home_tissue_unmeasured"] = d["home_tissue"].map(
             lambda text: any(
-                part.strip() in spec.anatomy.unmeasured_home_tissues
+                part.strip() in unmeasured_homes
                 for chunk in text.split(";")
                 for part in chunk.split("|")
                 if part.strip()
@@ -1454,13 +1477,14 @@ def evaluate_species_catalog(
         if missing := need_gate - set(normal_gates):
             raise ValueError(f"normal_gates missing columns: {sorted(missing)}")
         for row in normal_gates.itertuples(index=False):
-            if row.entity_id not in unsafe_reasons_by_entity:
+            eid_str = str(row.entity_id)
+            if eid_str not in unsafe_reasons_by_entity:
                 continue
             label = str(getattr(row, "reason", "") or row.layer)
             if bool(row.unsafe):
-                unsafe_reasons_by_entity[row.entity_id].append(label)
+                unsafe_reasons_by_entity[eid_str].append(label)
             elif bool(row.hold):
-                hold_reasons_by_entity[row.entity_id].append(label)
+                hold_reasons_by_entity[eid_str].append(label)
         gate_unsafe = d.entity_id.map(lambda e: bool(unsafe_reasons_by_entity[e]))
         gate_hold = d.entity_id.map(lambda e: bool(hold_reasons_by_entity[e]))
 
@@ -1981,7 +2005,7 @@ def evaluate_species_catalog(
         rep_supp.append(r_supp if r_supp is not None else np.nan)
         rep_fold.append(r_ratio)
         rep_qual_comps.append(
-            " | ".join(c for c in spec.anatomy.reproductive_compartments if c in qual_comps)
+            " | ".join(c for c in anatomy.reproductive_compartments if c in qual_comps)
             or " | ".join(sorted(set(qual_comps)))
         )
         bounds_pass.append(bool(b_ok))
@@ -2028,8 +2052,8 @@ def evaluate_species_catalog(
         for r in classified.itertuples(index=False)
     ]
 
-    core_set = set(spec.anatomy.core_reproductive_compartments)
-    ext_set = set(spec.anatomy.extended_reproductive_compartments)
+    core_set = set(anatomy.core_reproductive_compartments)
+    ext_set = set(anatomy.extended_reproductive_compartments)
     tiers = []
     for row in classified.itertuples(index=False):
         if not row.is_cta:
@@ -2038,13 +2062,17 @@ def evaluate_species_catalog(
         comps = {c for c in str(row.reproductive_qualifying_compartments).split(" | ") if c}
         has_core = bool(comps & core_set)
         ext_max = max(
-            (host_exposure[row.entity_id].get(c, {}).get("max_tpm", 0.0) or 0.0 for c in ext_set),
+            (
+                host_exposure[str(row.entity_id)].get(c, {}).get("max_tpm", 0.0) or 0.0
+                for c in ext_set
+            ),
             default=0.0,
         )
         if not has_core:
             tiers.append("extended_only")
         elif ext_max > spec.disposable_cap or (
-            pd.notna(row.tumor_max_tpm) and ext_max > row.tumor_max_tpm / spec.enrichment_fold
+            pd.notna(row.tumor_max_tpm)
+            and ext_max > _to_float(row.tumor_max_tpm) / spec.enrichment_fold
         ):
             tiers.append("core_with_extended_exposure")
         else:
@@ -2088,7 +2116,7 @@ def evaluate_species_catalog(
             {
                 g
                 for r in classified.itertuples(index=False)
-                for g in json.loads(r.member_gene_ids)
+                for g in json.loads(str(r.member_gene_ids))
                 if g not in set(seq_df["gene_id"])
             }
         ),
@@ -2149,7 +2177,7 @@ def _resolve_packaged_species_asset(
 
     rel = meta.get(path_key)
     if rel:
-        direct = Path(str(files("oncoref").joinpath("data", rel)))
+        direct = Path(str(files("oncoref").joinpath("data").joinpath(rel)))
         if direct.is_file():
             return direct
         return reference_data.bundled_or_managed_path(
@@ -2277,7 +2305,7 @@ def _load_packaged_species_catalog_cached(
     if "protein_group_id" not in df.columns and "protein_group_label" in df.columns:
         from .protein_equivalence import readable_group_ids
 
-        insert_pos = df.columns.get_loc("protein_group_label") + 1
+        insert_pos = list(df.columns).index("protein_group_label") + 1
         df.insert(
             insert_pos,
             "protein_group_id",
@@ -2374,7 +2402,10 @@ def _symbol_index_for_species(species_name: str, dataset_name: str) -> dict[str,
         from .load_dataset import get_data
 
         if dataset_name.endswith((".csv", ".csv.gz")):
-            cat = pd.read_csv(files("oncoref").joinpath("data", dataset_name)).fillna("")
+            from importlib.resources import as_file
+
+            with as_file(files("oncoref").joinpath("data").joinpath(dataset_name)) as path:
+                cat = pd.read_csv(path).fillna("")
         else:
             cat = get_data(dataset_name, copy=False).fillna("")
         gid_col = "ensembl_gene_id" if "ensembl_gene_id" in cat.columns else "gene_id"
@@ -2416,7 +2447,7 @@ def _packaged_species_host_exposure_ref(
             )
         if receipt_rel := meta.get("host_exposure_receipt_path"):
             receipt = json.loads(
-                files("oncoref").joinpath("data", receipt_rel).read_text(encoding="utf-8")
+                files("oncoref").joinpath("data").joinpath(receipt_rel).read_text(encoding="utf-8")
             )
             if (
                 receipt["policy_id"] != host_context.POLICY_ID
@@ -2505,7 +2536,8 @@ def packaged_species_screening_sources(species: Species | str | int = "mouse") -
         return pd.DataFrame(
             columns=["source_id", "pillar", "filename", "unit", "strain", "bytes", "sha256"]
         )
-    return pd.read_csv(path)
+    with path.open("rb") as handle:
+        return pd.read_csv(handle)
 
 
 def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd.DataFrame:
@@ -2528,7 +2560,8 @@ def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd
                 "quantification",
             ]
         )
-    return pd.read_csv(path)
+    with path.open("rb") as handle:
+        return pd.read_csv(handle)
 
 
 def packaged_species_cell_lines(species: Species | str | int = "mouse") -> pd.DataFrame:
@@ -2551,7 +2584,8 @@ def packaged_species_cell_lines(species: Species | str | int = "mouse") -> pd.Da
                 "quantification",
             ]
         )
-    return pd.read_csv(path)
+    with path.open("rb") as handle:
+        return pd.read_csv(handle)
 
 
 def packaged_species_results(
@@ -2647,7 +2681,7 @@ def packaged_species_results(
             evaluated.protein_group_label.eq(gene)
             | evaluated.entity_id.eq(gene)
             | evaluated.entity_id.str.endswith(f":{gene}")
-            | evaluated.member_gene_ids.map(lambda ids: gene in json.loads(ids))
+            | evaluated.member_gene_ids.map(lambda ids: gene in json.loads(str(ids)))
         ]
     if category is not None:
         evaluated = evaluated[evaluated.category.eq(category)]

@@ -114,7 +114,7 @@ class Threshold:
     """
 
     kind: str
-    value: int
+    value: int | float
 
     def __post_init__(self) -> None:
         kind = str(self.kind).strip().lower()
@@ -299,7 +299,7 @@ def _gene_set_from_file(path: Path) -> tuple[str, set[str]]:
     return path.stem, ids
 
 
-_ANTIGEN_SET_LOOKUP = {s.lower(): s for s in antigen_sets.CANDIDATE_SETS}
+_ANTIGEN_SET_LOOKUP: dict[str, str] = {s.lower(): s for s in antigen_sets.CANDIDATE_SETS}
 
 
 def resolve_gene_set(name: str) -> tuple[str, set[str]]:
@@ -781,7 +781,7 @@ def _selected_coverage_codes(
         return cached
     target = str(source_id).strip().lower()
     allowed: set[str] = set()
-    for _, row in reg.iterrows():
+    for row in reg.to_dict("records"):
         code = str(row.get("cancer_code", ""))
         candidates = {
             str(row.get("source_id", "")).strip().lower(),
@@ -804,7 +804,7 @@ def _coverage_source_metadata(
 
     code_list = list(dict.fromkeys(str(c) for c in codes))
     registry = source_matrices.registry()
-    registry_rows = {str(row["cancer_code"]): row for _, row in registry.iterrows()}
+    registry_rows = {str(row["cancer_code"]): row for row in registry.to_dict("records")}
     known_codes = [code for code in code_list if code in registry_rows]
     owner = pd.DataFrame()
     if known_codes:
@@ -879,7 +879,7 @@ def _threshold_values(mode: str, thresholds: Iterable[float] | None) -> tuple[in
         thresholds = DEFAULT_TPM_THRESHOLDS if mode == "tpm" else DEFAULT_PERCENTILE_THRESHOLDS
     values: list[int] = []
     for value in thresholds:
-        normalized = Threshold(mode, value).value
+        normalized = int(Threshold(mode, value).value)
         if normalized not in values:
             values.append(normalized)
     return tuple(values)
@@ -961,7 +961,7 @@ def _coverage_frame(
             continue
         source = metadata[code]
         values = sub[samples].to_numpy(dtype=float)
-        for i, r in sub.iterrows():
+        for i, id_vals in enumerate(sub[id_cols].itertuples(index=False, name=None)):
             vals = values[i]
             n_available = int(np.isfinite(vals).sum())
             rec = {
@@ -977,8 +977,8 @@ def _coverage_frame(
                 "n_available": n_available,
                 "n_patients": n,
             }
-            for col in id_cols:
-                rec[col] = r[col]
+            for col, val in zip(id_cols, id_vals):
+                rec[col] = val
             any_hit = False
             for threshold in thresholds:
                 count = int(threshold.compare(vals).sum())
@@ -1337,7 +1337,7 @@ def render_patient_coverage(
     mode = _resolve_threshold_mode(threshold_mode or "auto", metadata)
     requested_plot_value = threshold if threshold is not None else (25 if mode == "tpm" else 95)
     plot_threshold = Threshold(mode, requested_plot_value)
-    plot_value = plot_threshold.value
+    plot_value = int(plot_threshold.value)
     table_thresholds = list(_threshold_values(mode, thresholds))
     if plot_value not in table_thresholds:
         table_thresholds.append(plot_value)
@@ -1498,7 +1498,7 @@ def covering_set_matrix(
     frame_ids = (
         df["Ensembl_Gene_ID"]
         .astype(str)
-        .map(lambda g: member_to_identity.get(_clean_id(g), str(g)))
+        .map(lambda g: member_to_identity.get(_clean_id(str(g)), str(g)))
         .replace(group_ids)
     )
     selected = frame_ids.isin(panel_ids)

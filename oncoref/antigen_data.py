@@ -42,7 +42,8 @@ def gene_lists() -> pd.DataFrame:
     papers = cta_literature.publication_registry()["sources"]
     rows = [("benchmark/" + key, "classification control", "") for key in controls.list_id.unique()]
     rows.extend(
-        ("table/" + r.source_tag, r.evidence_scope, r.source_url) for r in tables.itertuples()
+        ("table/" + str(r.source_tag), str(r.evidence_scope), str(r.source_url))
+        for r in tables.itertuples()
     )
     rows.extend(("paper/" + r["source_id"], r["title"], r["url"]) for r in papers)
     rows.append(

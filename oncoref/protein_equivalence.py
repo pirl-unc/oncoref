@@ -171,7 +171,7 @@ def sum_context_observations(
     members = {
         gid: r.protein_equivalence_group_id
         for r in groups.itertuples()
-        for gid in json.loads(r.member_gene_ids)
+        for gid in json.loads(str(r.member_gene_ids))
     }
     d = observations[observations[gene_column].isin(members)].copy()
     d["protein_equivalence_group_id"] = d[gene_column].map(members)
@@ -275,7 +275,7 @@ def collapse_reference_expression(
     metadata, coverage = [], []
     for row in collapsed.itertuples():
         key = row.proteoform_key
-        expected = groups.get(key, (row.Ensembl_Gene_ID,))
+        expected = tuple(str(x) for x in groups.get(key, (row.Ensembl_Gene_ID,)))
         observed = sorted(set(expected) & set(genes.index))
         missing = sorted(set(expected) - set(observed))
         n_measured = genes.loc[observed, sample_cols].notna().sum(axis=0)

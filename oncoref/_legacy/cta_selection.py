@@ -398,7 +398,8 @@ def profiles(*, species: SpeciesLike = "human") -> pd.DataFrame:
                 "representative_selection_policy",
                 "representative_selection_reasons",
             }:
-                evidence[column] = evidence[column].astype("string").replace("", pd.NA)
+                series = evidence[column].astype("string")
+                evidence[column] = series.mask(series.eq(""), pd.NA)
             elif (
                 column.endswith(("_tpm", "_ntpm", "_ptpm", "_cp10k", "_pct"))
                 or column == "tumor_samples_ge10"

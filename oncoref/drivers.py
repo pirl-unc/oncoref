@@ -36,7 +36,7 @@ def _driver_symbol_index() -> tuple[dict[str, frozenset[str]], dict[str, frozens
     candidates: dict[str, set[str]] = {}
     for row in canonical_gene_space().itertuples(index=False):
         if pd.notna(row.symbol) and str(row.symbol).strip():
-            candidates.setdefault(str(row.symbol).strip(), set()).add(row.ensembl_gene_id)
+            candidates.setdefault(str(row.symbol).strip(), set()).add(str(row.ensembl_gene_id))
     # Resolve synonym targets against canonical symbols only: alias order must
     # not create chains or let a synonym overwrite an unrelated current symbol.
     canonical = {symbol: frozenset(ids) for symbol, ids in candidates.items()}
@@ -65,7 +65,7 @@ def _validate_gene_identities(frame: pd.DataFrame, dataset: str) -> None:
     for row in frame.itertuples(index=False):
         if pd.isna(row.gene_symbol) or not str(row.gene_symbol).strip():
             raise ValueError(f"{dataset} record {row.record_id} is missing its source gene symbol")
-        candidates = _symbol_gene_ids(row.gene_symbol)
+        candidates = _symbol_gene_ids(str(row.gene_symbol))
         identity = f"{dataset} record {row.record_id}: {row.gene_symbol}/{row.ensembl_gene_id}"
         if candidates:
             if row.ensembl_gene_id not in candidates:
@@ -196,8 +196,8 @@ def _driver_source_symbol_index(
         for symbol in [row.gene_symbol, *aliases]:
             symbol = str(symbol).strip()
             if symbol:
-                exact.setdefault(symbol, set()).add(row.ensembl_gene_id)
-                folded.setdefault(symbol.upper(), set()).add(row.ensembl_gene_id)
+                exact.setdefault(symbol, set()).add(str(row.ensembl_gene_id))
+                folded.setdefault(symbol.upper(), set()).add(str(row.ensembl_gene_id))
     return (
         {symbol: frozenset(ids) for symbol, ids in exact.items()},
         {symbol: frozenset(ids) for symbol, ids in folded.items()},
@@ -243,6 +243,8 @@ def _filter_gene(frame: pd.DataFrame, gene: str | None, *, dataset: str) -> pd.D
     query = str(gene).strip()
     if is_ensembl_gene_id(query) or query.isdigit():
         ensembl_id = canonical_gene_id(query)
+        if ensembl_id is None:
+            return frame.iloc[0:0]
         return frame.loc[frame["ensembl_gene_id"].eq(ensembl_id)]
 
     # Source labels/aliases are scoped to these validated records. Do not add
@@ -364,7 +366,7 @@ def driver_legacy_migration_audit_df(dataset: str | None = None) -> pd.DataFrame
                 )
             migrated = record_id in destinations.index
             destination_row = destinations.loc[record_id] if migrated else None
-            if migrated and legacy_name == "cancer-driver-genes":
+            if destination_row is not None and legacy_name == "cancer-driver-genes":
                 observed = (
                     str(destination_row["gene_symbol"]),
                     str(destination_row["ensembl_gene_id"]),
@@ -381,7 +383,7 @@ def driver_legacy_migration_audit_df(dataset: str | None = None) -> pd.DataFrame
                     raise ValueError(
                         f"{destination_name} record {record_id} does not match its legacy row"
                     )
-            elif migrated:
+            elif destination_row is not None:
                 observed = (
                     str(destination_row["gene_symbol"]),
                     str(destination_row["ensembl_gene_id"]),
@@ -406,8 +408,10 @@ def driver_legacy_migration_audit_df(dataset: str | None = None) -> pd.DataFrame
                     "migration_status": "migrated" if migrated else "awaiting_source",
                     "destination_dataset": destination_name if migrated else "",
                     "destination_record_id": record_id if migrated else "",
-                    "source": destination_row["pmid"] if migrated else "",
-                    "source_locator": destination_row["source_locator"] if migrated else "",
+                    "source": destination_row["pmid"] if destination_row is not None else "",
+                    "source_locator": (
+                        destination_row["source_locator"] if destination_row is not None else ""
+                    ),
                     "reason": (
                         "source-identical pinned row with publication locator"
                         if migrated

@@ -219,7 +219,7 @@ def adaptive_normal_rna_limits(
         elif not local.ihc_reliability.isin(_RELIABILITY).all():
             status = "unknown_reliability"
         else:
-            reliability = min(local.ihc_reliability, key=_RELIABILITY.get)
+            reliability = min(local.ihc_reliability, key=lambda rel: _RELIABILITY[rel])
             ceiling = config["negative_ihc_rna_limits"][reliability][tier]
             status = "negative_" + reliability.lower()
         score = minimum = float("nan")

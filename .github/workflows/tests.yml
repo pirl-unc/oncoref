@@ -132,6 +132,9 @@ jobs:
       - name: Check formatting with ruff
         run: ruff format --check oncoref tests scripts/*cta*.py scripts/*tcr*.py scripts/target_sets_report.py scripts/audit_other_*.py scripts/build_other_literature_report.py scripts/build_tissue_tier_report.py scripts/build_ca_only_functional_review.py scripts/build_antigen_preprint.py
 
+      - name: Type check with ty
+        run: python -m ty check --python "$(python -c 'import sys; print(sys.executable)')" --error-on-warning
+
   test:
     runs-on: ubuntu-latest
     env:

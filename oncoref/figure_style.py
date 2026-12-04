@@ -33,6 +33,8 @@ the chatty labelling for interactive work.
 
 from __future__ import annotations
 
+from typing import Any, TypedDict
+
 #: Whether :func:`finalize` strips in-figure titles and other redundant chrome.
 _MINIMAL = True
 
@@ -59,7 +61,7 @@ WEAK = PALETTE[2]
 ACCENT = PALETTE[3]
 THRESHOLD = PALETTE[4]
 
-_RC = {
+_RC: dict[Any, Any] = {
     # Opaque white everywhere, including the saved raster.
     "figure.facecolor": "white",
     "figure.edgecolor": "white",
@@ -217,10 +219,17 @@ def tick_fontsize(density, base=8.0):
 # Presets never change what the data says. A slide figure shows the top slice and
 # says so on the axis; it does not re-rank, re-scale, or quietly drop outliers.
 
+
 #: Per-preset knobs. ``font_scale`` multiplies every text size (and, through it, row
 #: spacing and marker area); ``max_inches`` caps any figure dimension; ``max_items``
 #: is the row/point budget a plot trims to (``None`` = no trimming).
-PRESETS = {
+class _PresetSpec(TypedDict):
+    font_scale: float
+    max_inches: float
+    max_items: int | None
+
+
+PRESETS: dict[str, _PresetSpec] = {
     "print": {"font_scale": 1.0, "max_inches": 20.0, "max_items": None},
     # 1.7 is the scale pirlygenes settled on for projected figures.
     "slide": {"font_scale": 1.7, "max_inches": 12.0, "max_items": 12},
@@ -288,7 +297,7 @@ def use(name: str) -> None:
     apply(force=True)
 
 
-def _params() -> dict:
+def _params() -> _PresetSpec:
     return PRESETS[_PRESET]
 
 
