@@ -103,8 +103,8 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     for sym in cta_f:
         assert f"\\texttt{{{sym}}}" in tex_text
 
-    # Mouse in vivo tumor sample count matches mouse.tumor_cohorts() (57, never 201)
-    assert "`57` tumors across `H-2b`" in md_text
+    # Mouse in vivo tumor sample count matches mouse.tumor_cohorts() (608 across 32 cohorts)
+    assert "(`608` tumors across syngeneic grafts" in md_text
     assert "`201` tumors" not in md_text
 
     # Section 5 & Section 6 verified metrics and typo regression checks

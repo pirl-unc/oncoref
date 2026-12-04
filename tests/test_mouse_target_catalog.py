@@ -61,24 +61,33 @@ def test_mouse_sources_and_strain_explicit_tumor_cohorts():
     assert (sources["bytes"] > 0).all()
 
     cohorts = mouse.tumor_cohorts()
-    assert set(cohorts.cancer_code) == {
+    assert len(cohorts) == 32
+    assert {
         "MC38",
         "B16F10",
         "CT26",
         "LLC",
         "KP_LUAD",
-        "BMPC_PRAD",
         "EMT6",
         "RM1",
-        "B78_MEL",
         "GL261_TUMOR",
         "CT2A_TUMOR",
         "SB28_TUMOR",
         "MADR_GLIOMA",
-        "DEN_HCC",
-    }
-    assert set(cohorts.strain) == {"C57BL/6", "BALB/c", "FVB"}
-    assert int(cohorts.n_samples.sum()) == 57
+        "SCLC_GEMM",
+        "HGSOC_INVIVO",
+        "BLCA_BBN",
+        "MAMMARY_MULTI",
+        "SS_SNF5_GEMM",
+        "SS18SSX_GEMM",
+        "NEPC_GEMM",
+        "CCRCC_VHL_GEMM",
+        "RMS_GEMM",
+        "CSCC_GEMM",
+        "STS_TWIST2_GEMM",
+    } <= set(cohorts.cancer_code)
+    assert (cohorts.n_samples >= 3).all()
+    assert int(cohorts.n_samples.sum()) == 608
 
     cell_lines = mouse.cell_lines()
     assert set(cell_lines.model_id) == {
@@ -89,10 +98,8 @@ def test_mouse_sources_and_strain_explicit_tumor_cohorts():
         "ID8",
         "GL261_LINE",
         "MB49",
-        "MOC1",
-        "MOC22",
     }
-    assert int(cell_lines.n_samples.sum()) == 30
+    assert int(cell_lines.n_samples.sum()) == 24
 
 
 def test_p1a_trap1a_alias_resolution_and_legacy_cta_snapshot_continuity():
@@ -140,9 +147,11 @@ def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
     cta_f = antigen_sets.proteins("CTA-F", species="mouse")
     cta_mf = antigen_sets.proteins("CTA-MF", species="mouse")
     total_cta = antigen_sets.proteins("CTA", species="mouse")
-    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 8
-    assert {"Pbsn", "Sbp", "Tex19.1"} <= set(cta_m.protein_group_label)
-    assert {"Serpinb9e", "Pramel13"} <= set(cta_e.protein_group_label)
+    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 251
+    assert {"Sbp", "Sycp1", "Plac1", "Tex19.1", "Magea13", "Dmrt1"} <= set(
+        cta_m.protein_group_label
+    )
+    assert {"Serpinb9e", "Pramel13", "Magea8"} <= set(cta_e.protein_group_label)
 
     # Sorted & activated immune gates (ImmGen ULI/MNP + LPS BMDM + IL-15/IL-2/LAK NK) exclude
     # cytokines, myeloid markers, and host LAK/NK granzymes Gzmd/e/f/g
@@ -257,7 +266,7 @@ def test_mouse_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-mouse-20261126-2" in prov["url"]
+        assert "reference-mouse-20261203" in prov["url"]
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha

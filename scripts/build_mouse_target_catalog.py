@@ -50,6 +50,7 @@ if str(ROOT) not in sys.path:
 from oncoref import mouse, target_selection  # noqa: E402
 from oncoref.reference_identity import ReferenceIdentity  # noqa: E402
 from oncoref.species_policies import POLICY_SCHEMA_ID  # noqa: E402
+from oncoref.species_synonyms import SpeciesSynonymIndex, load_species_synonyms  # noqa: E402
 from oncoref.species_target_selection import (  # noqa: E402
     SpeciesScreeningSpec,
     anatomy_for_species,
@@ -67,9 +68,12 @@ DEFAULT_INPUT_DIR = Path(
 DEFAULT_EXTRA_DIR = Path(
     os.environ.get("ONCOREF_MOUSE_EXTRA_DIR", str(DEFAULT_INPUT_DIR.parent / "mouse_153_extra"))
 )
+DEFAULT_INTAKE_DIR = Path(
+    os.environ.get("ONCOREF_MOUSE_INTAKE_DIR", str(ROOT / "tmp" / "cohort-intake"))
+)
 
 PRIMARY_CONTIGS = frozenset({*(str(i) for i in range(1, 20)), "X", "Y", "MT"})
-COMPARISON_ID = "oncoref.mouse-grcm39-tpm.2026-11-26.2"
+COMPARISON_ID = "oncoref.mouse-grcm39-tpm.2026-12-03.1"
 
 # 24 adult somatic contexts measured across the 41,233-gene Bgee 15.2 GRCm39 universe
 REQUIRED_BGEE_NORMAL_CONTEXTS = frozenset(
@@ -553,7 +557,15 @@ def load_ensembl115_mouse_reference(
         lambda s: "ENSMUSG00000051257" in json.loads(s)
     )
 
-    # 3. Compute 31-mer cDNA paralog ambiguity across distinct PEGs (stride-4 sampling for speed & exactness)
+    # 3. Compute 31-mer cDNA paralog ambiguity across distinct PEGs (cached by Ensembl provenance SHA-256)
+    cache_key = hashlib.sha256(
+        json.dumps(dict(ref.content_provenance), sort_keys=True).encode("utf-8")
+    ).hexdigest()[:16]
+    risk_cache = ens_dir / f".mapping-risk-{cache_key}.csv.gz"
+    if risk_cache.is_file():
+        mapping_risk_df = pd.read_csv(risk_cache)
+        return ref, groups_df, seq_df, exonic_bp, symbol_by_gene, mapping_risk_df, source_rows
+
     gene_to_entity = {
         g: r.entity_id
         for r in groups_df.itertuples(index=False)
@@ -661,6 +673,7 @@ def load_ensembl115_mouse_reference(
             }
         )
     mapping_risk_df = pd.DataFrame(risk_rows)
+    mapping_risk_df.to_csv(risk_cache, index=False)
     return ref, groups_df, seq_df, exonic_bp, symbol_by_gene, mapping_risk_df, source_rows
 
 
@@ -791,9 +804,28 @@ def _olfr_share_ge5(gene_tpm: pd.DataFrame, olfr_gids: set[str]) -> pd.Series:
     return (olfr_sub >= 5.0).mean(axis=0)
 
 
-def _passes_olfr_qc(olfr_share: pd.Series, col: str, max_share: float = 0.025) -> bool:
+def _olfr_share_ge2(gene_tpm: pd.DataFrame, olfr_gids: set[str]) -> pd.Series:
+    olfr_sub = gene_tpm.loc[gene_tpm.index.isin(olfr_gids)]
+    if len(olfr_sub) < 200:
+        return pd.Series(np.nan, index=gene_tpm.columns, dtype=float)
+    return (olfr_sub >= 2.0).mean(axis=0)
+
+
+def _passes_olfr_qc(
+    olfr_share: pd.Series,
+    col: str,
+    max_share: float = 0.025,
+    olfr_share_ge2: pd.Series | None = None,
+    max_share_ge2: float = 0.05,
+) -> bool:
     val = olfr_share.get(col, np.nan)
-    return bool(pd.notna(val) and float(val) <= max_share)
+    if not (pd.notna(val) and float(val) <= max_share):
+        return False
+    if olfr_share_ge2 is not None:
+        v2 = olfr_share_ge2.get(col, np.nan)
+        if not (pd.notna(v2) and float(v2) <= max_share_ge2):
+            return False
+    return True
 
 
 def load_bgee_and_normal_panels(
@@ -907,11 +939,15 @@ def load_bgee_and_normal_panels(
         sub = pd.concat(chunks, ignore_index=True)
         piv = sub.pivot(index="Gene ID", columns="Library ID", values="TPM")
         olfr_sh = _olfr_share_ge5(piv, olfr_gids)
+        olfr_sh2 = _olfr_share_ge2(piv, olfr_gids)
         qc_keep_cols = [
             lid
             for lid, (_sc, t_ctx, _st) in keep_libs.items()
             if lid in piv.columns
-            and (t_ctx in {"olfactory epithelium", "testis"} or _passes_olfr_qc(olfr_sh, lid))
+            and (
+                t_ctx in {"olfactory epithelium", "testis"}
+                or _passes_olfr_qc(olfr_sh, lid, olfr_share_ge2=olfr_sh2)
+            )
         ]
         if not qc_keep_cols:
             continue
@@ -933,53 +969,14 @@ def load_bgee_and_normal_panels(
                     (f"bgee-{exp.lower()}", lid, donor_key, scope, target_ctx, col)
                 )
 
-    # 2. GSE219045 sex-stratified preclinical mouse atlas (85 columns on native ENSMUSG; FPKM -> exact within-library TPM)
-    g219_path = input_dir / "GSE219045_Mouse_FPKM_table_Mar22.xlsx"
-    source_rows.append(
-        {
-            "source_id": "gse219045-mouse-atlas",
-            "pillar": "healthy_baseline_rna",
-            "filename": g219_path.name,
-            "unit": "TPM (normalized from within-sample FPKM)",
-            "strain": "C57BL/6 & CD-1 preclinical reference",
-            "bytes": g219_path.stat().st_size,
-            "sha256": _sha256(g219_path),
-        }
-    )
-    g219_df = pd.read_excel(g219_path, sheet_name="Mouse_FPKM_table_March22", engine="openpyxl")
-    g219_df["GeneID"] = g219_df["GeneID"].astype(str).str.split(".").str[0]
-    g219_df = g219_df.set_index("GeneID")
-    g219_tpm = _fpkm_to_tpm(g219_df)
-    g219_olfr = _olfr_share_ge5(g219_tpm, olfr_gids)
-    g219_peg = _project_peg_matrix(g219_tpm, groups_df)
-
-    for col_name in g219_peg.columns:
-        suffix = col_name.removeprefix("Mouse_Female_").removeprefix("Mouse_Male_")
-        sex_tag = "F" if col_name.startswith("Mouse_Female_") else "M"
-        mapped = GSE219045_COL_MAP.get(suffix)
-        if mapped is None:
-            continue
-        scope, target_ctx = mapped
-        if target_ctx not in {"olfactory epithelium", "testis"} and not _passes_olfr_qc(
-            g219_olfr, col_name
-        ):
-            continue
-        donor_key = f"gse219045:{sex_tag}:{col_name}"
-        if scope == "normal":
-            somatic_peg_cols[target_ctx][donor_key] = g219_peg[col_name]
-        elif scope == "thymic":
-            thymic_peg_cols[donor_key] = g219_peg[col_name]
-        elif scope == "reproductive":
-            repro_records.append(
-                (
-                    "gse219045-mouse-atlas",
-                    col_name,
-                    donor_key,
-                    "reproductive",
-                    target_ctx,
-                    g219_peg[col_name],
-                )
-            )
+    # 2. GSE219045_Mouse_FPKM_table_Mar22.xlsx is QUARANTINED (2026-12-03 organ-column swap audit):
+    # Over 15 of 85 organ columns in the published GEO Excel table carry scrambled organ headers
+    # (e.g. Mouse_Female_Esophagus is Testis [Prm2=10,113, Akap4=1,095, Mael=1,048 TPM], wiping out
+    # 598 genuine mouse testis/germline genes; Mouse_Female_Duodenum is Seminal Vesicle [Sbp=42,784];
+    # Mouse_Male_Testis and Mouse_Male_Prostate are Colon [Muc2=19,389]; Mouse_Female_Cecum is Ovary;
+    # Mouse_Male_Skin is Stomach; Mouse_Female_MammaryTissue is Skeletal Muscle). All 24 required
+    # somatic organs and 16 reproductive compartments remain 100% covered natively by Bgee 15.2 plus
+    # dedicated per-compartment GEO cohorts below.
 
     # 2b. GSE322844 untreated WT murine liver controls (Control1..5, ENSMUSG FPKM -> exact linear TPM)
     p322_ctrl = extra_dir / "GSE322844_Control_FPKM.csv.gz"
@@ -1051,10 +1048,12 @@ def load_bgee_and_normal_panels(
     )
     df287 = pd.read_csv(p287, index_col=0)
     df287["_gid"] = df287.index.astype(str).map(sym_to_ens)
-    df287 = df287.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
-    cnt287 = df287[["FVB1A", "FVB2A", "FVB3A", "FVB1V", "FVB2V", "FVB3V"]].reindex(
-        sym_universe, fill_value=0.0
+    df287 = (
+        df287.dropna(subset=["_gid"])
+        .groupby("_gid", sort=False)[["FVB1A", "FVB2A", "FVB3A", "FVB1V", "FVB2V", "FVB3V"]]
+        .sum()
     )
+    cnt287 = df287.reindex(sym_universe, fill_value=0.0)
     tpm287 = _counts_to_tpm(cnt287, exonic_series)
     peg287 = _project_peg_matrix(tpm287, groups_df)
     for c in ("FVB1A", "FVB2A", "FVB3A"):
@@ -1133,8 +1132,12 @@ def load_bgee_and_normal_panels(
     )
     df324 = pd.read_csv(p324)
     df324["_gid"] = df324["Gene Symbol"].astype(str).map(sym_to_ens)
-    df324 = df324.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
-    cnt324 = df324[["PgrFlox1", "PgrFlox2", "PgrFlox3"]]
+    df324 = (
+        df324.dropna(subset=["_gid"])
+        .groupby("_gid", sort=False)[["PgrFlox1", "PgrFlox2", "PgrFlox3"]]
+        .sum()
+    )
+    cnt324 = df324.reindex(exonic_series.index, fill_value=0.0)
     tpm324 = _counts_to_tpm(cnt324, exonic_series)
     peg324 = _project_peg_matrix(tpm324, groups_df)
     for c in ("PgrFlox1", "PgrFlox2", "PgrFlox3"):
@@ -1272,6 +1275,90 @@ def load_bgee_and_normal_panels(
                     peg604[c],
                 )
             )
+
+    # 3i. GSE66582 Wu et al. Nature 2016 preimplantation mouse embryos (zygote, early 2-cell,
+    # 2-cell, 4-cell, 8-cell, ICM; excludes cultured mESC line) for murine ZGA / cleavage RA-P support.
+    p665 = DEFAULT_INTAKE_DIR / "mouse_v2" / "GSE66582" / "GSE66582_stage_FPKM.txt.gz"
+    if p665.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse66582-preimplantation-embryo",
+                "pillar": "reproductive_and_developmental_rna",
+                "filename": p665.name,
+                "unit": "TPM (within-stage normalized from FPKM)",
+                "strain": "C57BL/6N x DBA/2N preimplantation embryos",
+                "bytes": p665.stat().st_size,
+                "sha256": _sha256(p665),
+            }
+        )
+        m_syn = load_species_synonyms("mouse")
+        df665 = pd.read_csv(p665, sep="\t")
+        gcol665 = df665.columns[0]
+        emb_cols = [
+            c
+            for c in ("zygote", "early_2cell", "2cell", "4cell", "8cell", "ICM")
+            if c in df665.columns
+        ]
+        df665 = df665.set_index(gcol665)[emb_cols]
+        tpm665 = _map_matrix_via_synonyms(df665, m_syn, is_counts=False)
+        peg665 = _project_peg_matrix(tpm665, groups_df)
+        for c in emb_cols:
+            if c in peg665.columns:
+                repro_records.append(
+                    (
+                        "gse66582-preimplantation-embryo",
+                        c,
+                        f"gse66582:{c}",
+                        "developmental",
+                        "embryo",
+                        peg665[c],
+                    )
+                )
+
+    # 3j. GSE347412 WT adult mouse vaginal tissue (3 sham-control libraries; native ENSMUSG raw
+    # counts). Replaces quarantined GSE219045 Mouse_Female_Vagina (which was mislabeled skeletal
+    # muscle), completing all 16/16 mouse reproductive/developmental compartments so sex-restricted
+    # CTA-M and CTA-P partitioning is measured cleanly across every female reproductive organ.
+    p347 = DEFAULT_INTAKE_DIR / "mouse_v2" / "GSE347412" / "GSE347412_gene_processed_data.xlsx"
+    if p347.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse347412-vagina",
+                "pillar": "reproductive_and_developmental_rna",
+                "filename": p347.name,
+                "unit": "TPM (from native ENSMUSG raw counts)",
+                "strain": "C57BL/6 wild-type adult sham-control vaginal tissue",
+                "bytes": p347.stat().st_size,
+                "sha256": _sha256(p347),
+            }
+        )
+        df347 = pd.read_excel(
+            p347,
+            usecols=["gene_id", "count.Control_1", "count.Control_2", "count.Control_3"],
+        )
+        df347["gene_id"] = df347["gene_id"].astype(str).str.split(".").str[0]
+        df347 = df347.drop_duplicates("gene_id").set_index("gene_id")
+        vag_cols = ["count.Control_1", "count.Control_2", "count.Control_3"]
+        cnt347 = df347[vag_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+        # Restore 0.0 across canonical Ensembl 115 coding loci omitted as unexpressed in the sheet.
+        cnt347 = cnt347.reindex(exonic_series.index, fill_value=0.0)
+        tpm347 = _counts_to_tpm(cnt347, exonic_series)
+        olfr347_5 = _olfr_share_ge5(tpm347, olfr_gids)
+        olfr347_2 = _olfr_share_ge2(tpm347, olfr_gids)
+        qc347 = [c for c in vag_cols if _passes_olfr_qc(olfr347_5, c, olfr_share_ge2=olfr347_2)]
+        if qc347:
+            peg347 = _project_peg_matrix(tpm347[qc347], groups_df)
+            for c in qc347:
+                repro_records.append(
+                    (
+                        "gse347412-vagina",
+                        c,
+                        f"gse347412:{c}",
+                        "reproductive",
+                        "vagina",
+                        peg347[c],
+                    )
+                )
 
     # Summarize somatic normal contexts by donor P95 -> comparison_normals + normal_gates + confirmed_rare_cell_organs
     normal_rows = []
@@ -1521,7 +1608,7 @@ def load_mouse_immune_panels(
     ]
     sub109 = df109.loc[gid109.notna(), cols109].copy()
     sub109.index = gid109[gid109.notna()].to_numpy()
-    sub109 = sub109[~sub109.index.duplicated(keep="first")]
+    sub109 = sub109.groupby(level=0, sort=False).sum()
     tot109 = sub109.sum(axis=0)
     tpm109 = _counts_to_tpm(sub109, exonic_series)
     olfr109 = _olfr_share_ge5(tpm109, olfr_gids)
@@ -1547,7 +1634,7 @@ def load_mouse_immune_panels(
     cols122 = [c for c in df122.columns if c != "GeneSymbol" and not dev_or_thymic_pat.search(c)]
     sub122 = df122.loc[gid122.notna(), cols122].copy()
     sub122.index = gid122[gid122.notna()].to_numpy()
-    sub122 = sub122[~sub122.index.duplicated(keep="first")]
+    sub122 = sub122.groupby(level=0, sort=False).sum()
     tot122 = sub122.sum(axis=0)
     tpm122 = _counts_to_tpm(sub122, exonic_series)
     olfr122 = _olfr_share_ge5(tpm122, olfr_gids)
@@ -1688,7 +1775,7 @@ def load_mouse_immune_panels(
             ]
             sub302 = df302.loc[gid302.notna(), cols302].copy()
             sub302.index = gid302[gid302.notna()].to_numpy()
-            sub302 = sub302[~sub302.index.duplicated(keep="first")]
+            sub302 = sub302.groupby(level=0, sort=False).sum()
             tpm302 = _counts_to_tpm(sub302, exonic_series)
             olfr302 = _olfr_share_ge5(tpm302, olfr_gids)
             qc302 = [c for c in cols302 if _passes_olfr_qc(olfr302, c)]
@@ -1885,6 +1972,8 @@ def load_tabula_muris_rare_cell_umi(
     """Parse Tabula Muris 10x droplet UMI matrices across adult Vital & Protected somatic organs."""
     zip_path = input_dir / "tabula_muris_droplet.zip"
     ann_path = input_dir / "annotations_droplet.csv"
+    zip_sha = _sha256(zip_path)
+    ann_sha = _sha256(ann_path)
     source_rows = [
         {
             "source_id": "tabula-muris-10x-droplet",
@@ -1893,7 +1982,7 @@ def load_tabula_muris_rare_cell_umi(
             "unit": "UMI counts",
             "strain": "C57BL/6JN (3-month adult)",
             "bytes": zip_path.stat().st_size,
-            "sha256": _sha256(zip_path),
+            "sha256": zip_sha,
         },
         {
             "source_id": "tabula-muris-10x-annotations",
@@ -1902,9 +1991,16 @@ def load_tabula_muris_rare_cell_umi(
             "unit": "cell ontology annotations",
             "strain": "C57BL/6JN (3-month adult)",
             "bytes": ann_path.stat().st_size,
-            "sha256": _sha256(ann_path),
+            "sha256": ann_sha,
         },
     ]
+
+    sym_sig = hashlib.sha256(
+        "\n".join(f"{k}={v}" for k, v in sorted(sym_to_ens.items())).encode("utf-8")
+    ).hexdigest()[:12]
+    cache_path = input_dir / f".tabula-muris-umi-{zip_sha[:12]}-{ann_sha[:12]}-{sym_sig}.csv.gz"
+    if cache_path.is_file():
+        return pd.read_csv(cache_path), source_rows
 
     ann = pd.read_csv(ann_path, low_memory=False)
     ann = ann[ann["tissue"].isin(TM_TISSUE_MAP) & ann["cell_ontology_class"].notna()].copy()
@@ -1940,11 +2036,14 @@ def load_tabula_muris_rare_cell_umi(
             with zf.open(f"{folder}/genes.tsv") as gfh:
                 raw_genes = [ln.decode("utf-8").rstrip("\n").split("\t")[0] for ln in gfh]
             gene_map: dict[int, str] = {}
+            gid_freq: dict[str, int] = defaultdict(int)
             for idx1, sym in enumerate(raw_genes, start=1):
                 gid = sym_to_ens.get(sym)
                 if gid:
                     gene_map[idx1] = gid
+                    gid_freq[gid] += 1
                     assayed_genes.add(gid)
+            dup_gids = {gid for gid, cnt in gid_freq.items() if cnt > 1}
 
             with zf.open(f"{folder}/barcodes.tsv") as bfh:
                 raw_bcs = [ln.decode("utf-8").strip().split("-")[0] for ln in bfh]
@@ -1958,7 +2057,9 @@ def load_tabula_muris_rare_cell_umi(
                 continue
 
             with zf.open(mtx_name) as mfh:
-                # Skip MatrixMarket comments and dimensions line
+                # Only aggregate per (gid, c_idx) for the tiny set of legacy multi-symbol genes
+                # mapping to one canonical gene so 99.9%+ of rows stay O(1) without double-counting.
+                dup_cell_umi: dict[tuple[str, int], int] = defaultdict(int)
                 dims_seen = False
                 for raw_ln in mfh:
                     if raw_ln.startswith(b"%"):
@@ -1978,11 +2079,20 @@ def load_tabula_muris_rare_cell_umi(
                     if gid is None:
                         continue
                     val = int(float(parts[2]))
-                    if val >= 1:
+                    if val < 1:
+                        continue
+                    if gid in dup_gids:
+                        dup_cell_umi[(gid, c_idx)] += val
+                    else:
                         key = (gid, *pop)
                         pos_counts[key] += 1
                         if val >= 2:
                             multi_counts[key] += 1
+                for (gid, c_idx), total_umi in dup_cell_umi.items():
+                    key = (gid, *col_pop[c_idx])
+                    pos_counts[key] += 1
+                    if total_umi >= 2:
+                        multi_counts[key] += 1
 
     valid_pops = {pop: n for pop, n in pop_n_cells.items() if n >= 10}
     sample_pop = next(iter(sorted(valid_pops)))
@@ -2030,7 +2140,89 @@ def load_tabula_muris_rare_cell_umi(
             }
         )
 
-    return pd.DataFrame(umi_rows), source_rows
+    umi_df = pd.DataFrame(umi_rows)
+    umi_df.to_csv(cache_path, index=False)
+    return umi_df, source_rows
+
+
+def _map_matrix_via_synonyms(
+    df: pd.DataFrame,
+    syn_idx: SpeciesSynonymIndex,
+    *,
+    is_counts: bool,
+    lengths_bp: pd.Series | None = None,
+    custom_lengths: pd.Series | None = None,
+    already_tpm: bool = False,
+) -> pd.DataFrame:
+    """Normalize on full measured transcriptome first, then map to canonical GRCm39 ENSMUSG without zero-filling."""
+    num = df.apply(pd.to_numeric, errors="coerce").clip(lower=0.0)
+    raw_ids = [str(x).strip() for x in num.index]
+    resolved = syn_idx.resolve_many(raw_ids)
+
+    if already_tpm:
+        tpm_raw = num
+    elif is_counts:
+        gids = [g for _, g, _, _ in resolved]
+        if custom_lengths is not None:
+            lens = pd.to_numeric(custom_lengths, errors="coerce").reindex(num.index)
+        else:
+            assert lengths_bp is not None
+            lens = pd.Series(
+                [lengths_bp.get(g, np.nan) if g else np.nan for g in gids], index=num.index
+            )
+        valid = lens.notna() & lens.gt(0)
+        sub = num.loc[valid]
+        kb = lens.loc[valid] / 1000.0
+        rpk = sub.div(kb, axis=0)
+        denom = rpk.sum(axis=0).replace(0.0, np.nan)
+        tpm_raw = rpk.div(denom, axis=1) * 1e6
+        resolved = [r for r, ok in zip(resolved, valid.tolist()) if ok]
+    else:
+        denom = num.sum(axis=0).replace(0.0, np.nan)
+        tpm_raw = num.div(denom, axis=1) * 1e6
+
+    tier_priority = {
+        "canonical_gene_id": 0,
+        "exact_protein_sequence_gene_id": 1,
+        "entrez_gene_id": 2,
+        "canonical_symbol": 3,
+        "exact_protein_sequence_symbol": 4,
+        "registry_history_symbol": 5,
+    }
+    best_row_for_gid: dict[str, tuple[int, int]] = {}
+    for pos, (_, gid, _, tier) in enumerate(resolved):
+        if gid is None:
+            continue
+        pr = tier_priority.get(tier, 99)
+        prev = best_row_for_gid.get(gid)
+        if prev is None or pr < prev[0]:
+            best_row_for_gid[gid] = (pr, pos)
+
+    sel_gids = list(best_row_for_gid.keys())
+    sel_pos = [best_row_for_gid[g][1] for g in sel_gids]
+    gene_tpm = tpm_raw.iloc[sel_pos].copy()
+    gene_tpm.index = pd.Index(sel_gids, name="gene_id")
+    return gene_tpm
+
+
+def _parse_geo_series_matrix(path: Path) -> pd.DataFrame:
+    rows: dict[str, list[str]] = {}
+    chars: list[list[str]] = []
+    with gzip.open(path, "rt", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("!Sample_geo_accession\t"):
+                rows["gsm"] = [x.strip('"') for x in line.rstrip("\r\n").split("\t")[1:]]
+            elif line.startswith("!Sample_title\t"):
+                rows["title"] = [x.strip('"') for x in line.rstrip("\r\n").split("\t")[1:]]
+            elif line.startswith("!Sample_source_name_ch1\t"):
+                rows["source"] = [x.strip('"') for x in line.rstrip("\r\n").split("\t")[1:]]
+            elif line.startswith("!Sample_characteristics_ch1\t"):
+                chars.append([x.strip('"') for x in line.rstrip("\r\n").split("\t")[1:]])
+    df = pd.DataFrame(rows)
+    for i, c in enumerate(chars):
+        if len(c) == len(df):
+            df[f"c{i}"] = c
+    return df
 
 
 def load_mouse_tumor_cohorts(
@@ -2043,8 +2235,9 @@ def load_mouse_tumor_cohorts(
     sym_to_ens: dict[str, str],
     risk_gids: set[str],
     unsafe_eids: set[str],
+    intake_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
-    """Load 14 strain-explicit in-vivo murine tumor cohorts + 9 pure in-vitro cancer cell lines in linear TPM."""
+    """Load strain-explicit in-vivo murine tumor cohorts + 9 pure in-vitro cancer cell lines in linear TPM."""
     exonic_series = pd.Series(exonic_bp, dtype=float)
     olfr_gids = _mouse_olfr_gene_ids(symbol_by_gene)
     cohort_registry: list[dict] = []
@@ -2054,8 +2247,9 @@ def load_mouse_tumor_cohorts(
     cell_line_matrices: list[tuple[str, str, str, list[str], pd.DataFrame]] = []
 
     def _qc_cols(tpm_frame: pd.DataFrame, cols: list[str]) -> list[str]:
-        sh = _olfr_share_ge5(tpm_frame[cols], olfr_gids)
-        return [c for c in cols if _passes_olfr_qc(sh, c)]
+        sh5 = _olfr_share_ge5(tpm_frame[cols], olfr_gids)
+        sh2 = _olfr_share_ge2(tpm_frame[cols], olfr_gids)
+        return [c for c in cols if _passes_olfr_qc(sh5, c, olfr_share_ge2=sh2)]
 
     # 1. MC38 (C57BL/6 colorectal carcinoma, GSE355313, n=4 in-vivo subcutaneous tumors A1..A4)
     p_mc38 = input_dir / "GSE355313_gene_count.csv.gz"
@@ -2155,7 +2349,6 @@ def load_mouse_tumor_cohorts(
     )
     df_kp = pd.read_csv(p_kp, sep="\t", index_col=0)
     df_kp["_gid"] = df_kp.index.astype(str).map(sym_to_ens)
-    df_kp = df_kp.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
     kp_raw_cols = [
         "AF1567",
         "AH1551",
@@ -2168,6 +2361,7 @@ def load_mouse_tumor_cohorts(
         "AS1712",
         "AU1855",
     ]
+    df_kp = df_kp.dropna(subset=["_gid"]).groupby("_gid", sort=False)[kp_raw_cols].sum()
     tpm_kp = _counts_to_tpm(df_kp[kp_raw_cols], exonic_series)
     kp_cols = _qc_cols(tpm_kp, kp_raw_cols)
     peg_kp = _project_peg_matrix(tpm_kp[kp_cols], groups_df)
@@ -2197,23 +2391,24 @@ def load_mouse_tumor_cohorts(
     bmpc_raw_cols = ["BMPC_Pri1", "BMPC_Pri2", "BMPC_Pri3", "BMPC_Met1", "BMPC_Met2", "BMPC_Met3"]
     tpm_bmpc = _counts_to_tpm(df_bmpc[bmpc_raw_cols], exonic_series)
     bmpc_cols = _qc_cols(tpm_bmpc, bmpc_raw_cols)
-    peg_bmpc = _project_peg_matrix(tpm_bmpc[bmpc_cols], groups_df)
-    cohort_matrices.append(
-        ("gse287166", "BMPC_PRAD", bmpc_cols, [f"GSE287166:{c}" for c in bmpc_cols], peg_bmpc)
-    )
-    cohort_registry.append(
-        {
-            "cancer_code": "BMPC_PRAD",
-            "label": "BMPC MYC;Pten primary & metastatic prostate adenocarcinoma GEMM",
-            "model_kind": "primary_gemm",
-            "strain": "FVB",
-            "mhc_haplotype": "H-2q",
-            "source_accession": "GSE287166",
-            "n_samples": len(bmpc_cols),
-            "native_feature_space": "MGI/Ensembl official symbol -> ENSMUSG",
-            "quantification": "linear TPM from normalized counts and Ensembl 115 exonic_bp",
-        }
-    )
+    if bmpc_cols:
+        peg_bmpc = _project_peg_matrix(tpm_bmpc[bmpc_cols], groups_df)
+        cohort_matrices.append(
+            ("gse287166", "BMPC_PRAD", bmpc_cols, [f"GSE287166:{c}" for c in bmpc_cols], peg_bmpc)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "BMPC_PRAD",
+                "label": "BMPC MYC;Pten primary & metastatic prostate adenocarcinoma GEMM",
+                "model_kind": "primary_gemm",
+                "strain": "FVB",
+                "mhc_haplotype": "H-2q",
+                "source_accession": "GSE287166",
+                "n_samples": len(bmpc_cols),
+                "native_feature_space": "MGI/Ensembl official symbol -> ENSMUSG",
+                "quantification": "linear TPM from normalized counts and Ensembl 115 exonic_bp",
+            }
+        )
 
     # Pure in-vitro cell lines moved out of in-vivo CA admission: 4T1 & P815
     p_4t1 = input_dir / "GSE332912_TPM_values.csv.gz"
@@ -2400,8 +2595,8 @@ def load_mouse_tumor_cohorts(
             )
             df341 = pd.read_csv(p341, sep="\t")
             df341["_gid"] = df341["Sample"].astype(str).map(sym_to_ens)
-            df341 = df341.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
             gli_pbs_cols = [c for c in df341.columns if c != "Sample" and "-PBS-" in c]
+            df341 = df341.dropna(subset=["_gid"]).groupby("_gid", sort=False)[gli_pbs_cols].sum()
             tpm341 = _counts_to_tpm(df341[gli_pbs_cols], exonic_series)
             qc341 = _qc_cols(tpm341, gli_pbs_cols)
             peg341 = _project_peg_matrix(tpm341[qc341], groups_df)
@@ -2747,6 +2942,631 @@ def load_mouse_tumor_cohorts(
                         }
                     )
 
+    # 15–35. Expanded in-vivo primary GEMM, carcinogen, and syngeneic mouse cohorts (+21 cohorts)
+    # mapped via shipped AA21 all-isoform sequence-anchored synonym index (oncoref.species_synonyms)
+    eff_intake = intake_dir if intake_dir is not None else DEFAULT_INTAKE_DIR
+    if eff_intake.is_dir():
+        syn_idx = load_species_synonyms("mouse")
+
+        def _admit_cohort(
+            src_id: str,
+            acc: str,
+            code: str,
+            label: str,
+            model_kind: str,
+            strain: str,
+            mhc: str,
+            feature_space: str,
+            quant: str,
+            gene_tpm: pd.DataFrame,
+            file_paths: list[Path],
+            sample_to_patient: dict[str, str] | None = None,
+        ) -> None:
+            all_cols = list(gene_tpm.columns)
+            qc_cols = _qc_cols(gene_tpm, all_cols)
+            if not qc_cols:
+                return
+            for fp in file_paths:
+                if fp.is_file():
+                    source_rows.append(
+                        {
+                            "source_id": src_id if len(file_paths) == 1 else f"{src_id}-{fp.stem}",
+                            "pillar": "tumor_rna",
+                            "filename": fp.name,
+                            "unit": quant,
+                            "strain": f"{strain} ({mhc})",
+                            "bytes": fp.stat().st_size,
+                            "sha256": _sha256(fp),
+                        }
+                    )
+            peg_m = _project_peg_matrix(gene_tpm[qc_cols], groups_df)
+            p_ids = [
+                (sample_to_patient.get(c, f"{acc}:{c}") if sample_to_patient else f"{acc}:{c}")
+                for c in qc_cols
+            ]
+            cohort_matrices.append((src_id, code, qc_cols, p_ids, peg_m))
+            cohort_registry.append(
+                {
+                    "cancer_code": code,
+                    "label": label,
+                    "model_kind": model_kind,
+                    "strain": strain,
+                    "mhc_haplotype": mhc,
+                    "source_accession": acc,
+                    "n_samples": len(qc_cols),
+                    "native_feature_space": feature_space,
+                    "quantification": quant,
+                }
+            )
+
+        ms_dir = eff_intake / "mouse"
+        ms2_dir = eff_intake / "mouse_v2"
+
+        # 15. SCLC_GEMM (GSE89660, n=14 primary RPM & RPR2 SCLC GEMMs)
+        p896 = ms_dir / "GSE89660" / "GSE89660_RPM_RPR2_fpkm.txt.gz"
+        if p896.is_file():
+            df896 = pd.read_csv(p896, sep="\t", index_col=0)
+            df896.columns = [c.strip() for c in df896.columns]
+            tpm896 = _map_matrix_via_synonyms(df896, syn_idx, is_counts=False)
+            _admit_cohort(
+                "gse89660-sclc-gemm",
+                "GSE89660",
+                "SCLC_GEMM",
+                "Primary Rb1;Trp53;Myc / Rbl2 small-cell lung cancer GEMM",
+                "primary_gemm",
+                "Mixed C57BL/6;129",
+                "H-2b",
+                "Sequence-anchored symbol -> ENSMUSG",
+                "linear TPM from full-transcriptome FPKM",
+                tpm896,
+                [p896],
+            )
+
+        # 16. HGSOC_INVIVO (GSE242835, n=38 in-vivo IB/IP high-grade serous ovarian tumors, excluding 65 cell lines)
+        p242 = ms_dir / "GSE242835" / "GSE242835_tpm_matrix_mouse.csv.gz"
+        p242_ann = ms_dir / "GSE242835" / "GSE242835_mouse_sample_annotation.csv.gz"
+        if p242.is_file() and p242_ann.is_file():
+            ann242 = pd.read_csv(p242_ann)
+            inv242 = ann242[ann242["Tissue type"].isin(["IB tumour", "IP tumour"])][
+                "Sample code"
+            ].tolist()
+            df242 = pd.read_csv(p242, index_col=0)
+            inv242 = [c for c in inv242 if c in df242.columns]
+            tpm242 = _map_matrix_via_synonyms(
+                df242[inv242], syn_idx, is_counts=False, already_tpm=True
+            )
+            _admit_cohort(
+                "gse242835-hgsoc-invivo",
+                "GSE242835",
+                "HGSOC_INVIVO",
+                "High-grade serous ovarian carcinoma orthotopic/IP in-vivo tumors",
+                "syngeneic_graft",
+                "C57BL/6",
+                "H-2b",
+                "Sequence-anchored symbol -> ENSMUSG",
+                "author linear TPM",
+                tpm242,
+                [p242],
+            )
+
+        # 17. MPNST_GEMM (GSE172221, n=22 primary mouse MPNST GEMMs on GPL24247)
+        p172_tar = ms_dir / "GSE172221" / "GSE172221_RAW.tar"
+        p172_sm = ms_dir / "GSE172221" / "GSE172221-GPL24247_series_matrix.txt.gz"
+        if p172_tar.is_file() and p172_sm.is_file():
+            sm172 = _parse_geo_series_matrix(p172_sm)
+            mouse_gsms_172 = set(sm172["gsm"])
+            cols172 = {}
+            with tarfile.open(p172_tar) as tf:
+                for name in tf.getnames():
+                    gsm = Path(name).name.split("_")[0]
+                    if gsm not in mouse_gsms_172:
+                        continue
+                    mem = tf.extractfile(name)
+                    if not mem:
+                        continue
+                    with gzip.open(mem, "rt") as gfh:
+                        tdf = pd.read_csv(gfh, sep="\t", usecols=["geneID", "TPM"])
+                    tdf["geneID"] = tdf["geneID"].astype(str).str.split(".").str[0]
+                    cols172[gsm] = tdf.drop_duplicates("geneID").set_index("geneID")["TPM"]
+            if cols172:
+                tpm172 = _map_matrix_via_synonyms(
+                    pd.DataFrame(cols172), syn_idx, is_counts=False, already_tpm=True
+                )
+                _admit_cohort(
+                    "gse172221-mpnst-gemm",
+                    "GSE172221",
+                    "MPNST_GEMM",
+                    "Primary malignant peripheral nerve sheath tumor GEMM",
+                    "primary_gemm",
+                    "C57BL/6",
+                    "H-2b",
+                    "Ensembl gene (ENSMUSG)",
+                    "author RSEM linear TPM",
+                    tpm172,
+                    [p172_tar],
+                )
+
+        # 18. OSA_GEMM (GSE226634, n=6 primary Osx1-Cre;Rb1;Trp53 osteosarcoma GEMMs)
+        p226 = ms_dir / "GSE226634" / "GSE226634_counts_allsamples.csv.gz"
+        if p226.is_file():
+            df226 = pd.read_csv(p226, index_col=0)
+            tpm226 = _map_matrix_via_synonyms(
+                df226, syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse226634-osa-gemm",
+                "GSE226634",
+                "OSA_GEMM",
+                "Primary Osx1-Cre;Rb1;Trp53 osteosarcoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm226,
+                [p226],
+            )
+
+        # 19. OSCC_4NQO (GSE229289, n=12 primary 4NQO oral squamous cell carcinomas)
+        p229 = ms_dir / "GSE229289" / "GSE229289_readcount_table.txt.gz"
+        p229_sm = ms_dir / "GSE229289" / "GSE229289_series_matrix.txt.gz"
+        if p229.is_file() and p229_sm.is_file():
+            sm229 = _parse_geo_series_matrix(p229_sm)
+            oscc_cols = []
+            for r in sm229.itertuples(index=False):
+                if "carcinoma" in str(getattr(r, "c1", "")).lower():
+                    m_tok = re.search(r"\(([A-Z]\d+)\)", str(r.title))
+                    if m_tok:
+                        oscc_cols.append(m_tok.group(1))
+            df229 = pd.read_csv(p229, sep="\t", index_col=0)
+            oscc_cols = [c for c in oscc_cols if c in df229.columns]
+            tpm229 = _map_matrix_via_synonyms(
+                df229[oscc_cols], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse229289-oscc-4nqo",
+                "GSE229289",
+                "OSCC_4NQO",
+                "Primary 4NQO carcinogen-induced oral squamous cell carcinoma",
+                "carcinogen_primary",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm229,
+                [p229],
+            )
+
+        # 20. BLCA_BBN (GSE220999, n=24 BBN-induced urothelial bladder tumors)
+        p220 = ms_dir / "GSE220999" / "GSE220999_BURP_rsem.gene.estimated.counts.csv.gz"
+        if p220.is_file():
+            df220 = pd.read_csv(p220, index_col=0)
+            tpm220 = _map_matrix_via_synonyms(
+                df220, syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse220999-blca-bbn",
+                "GSE220999",
+                "BLCA_BBN",
+                "BBN carcinogen-induced urothelial bladder carcinoma in-vivo tumors",
+                "carcinogen_primary",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from RSEM counts and Ensembl 115 exonic_bp",
+                tpm220,
+                [p220],
+            )
+
+        # 21. PDAC_KPC (GSE290898, n=24 autochthonous KPC pancreatic ductal adenocarcinoma)
+        p290 = ms_dir / "GSE290898" / "GSE290898_normCounts_Pancreata_KPC_Controls.txt.gz"
+        if p290.is_file():
+            df290 = pd.read_csv(p290, sep="\t").set_index("ENSMUSG")
+            kpc_cols = [c for c in df290.columns if c.startswith("KPC_")]
+            tpm290 = _map_matrix_via_synonyms(
+                df290[kpc_cols], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse290898-pdac-kpc",
+                "GSE290898",
+                "PDAC_KPC",
+                "Primary autochthonous KPC pancreatic ductal adenocarcinoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from normalized counts and Ensembl 115 exonic_bp",
+                tpm290,
+                [p290],
+            )
+
+        # 22. NB_MYCN (GSE179550, n=6 vehicle-treated primary TH-MYCN neuroblastoma GEMMs)
+        p179 = ms_dir / "GSE179550" / "GSE179550_RAW.tar"
+        if p179.is_file():
+            cols179 = {}
+            with tarfile.open(p179) as tf:
+                for name in tf.getnames():
+                    if "veh" not in name.lower():
+                        continue
+                    mem = tf.extractfile(name)
+                    if not mem:
+                        continue
+                    with gzip.open(mem, "rt") as gfh:
+                        tdf = pd.read_csv(gfh, sep="\t")
+                    cols179[Path(name).name.replace(".txt.gz", "")] = tdf.set_index(tdf.columns[0])[
+                        tdf.columns[1]
+                    ]
+            if cols179:
+                tpm179 = _map_matrix_via_synonyms(pd.DataFrame(cols179), syn_idx, is_counts=False)
+                _admit_cohort(
+                    "gse179550-nb-mycn",
+                    "GSE179550",
+                    "NB_MYCN",
+                    "Primary TH-MYCN neuroblastoma GEMM (vehicle)",
+                    "primary_gemm",
+                    "129X1/SvJ",
+                    "H-2b",
+                    "Ensembl gene (ENSMUSG)",
+                    "linear TPM from full-transcriptome FPKM",
+                    tpm179,
+                    [p179],
+                )
+
+        # 23. MEL_BP_GEMM (GSE151134, n=6 primary Braf;Pten cutaneous melanoma GEMMs)
+        p151 = ms_dir / "GSE151134" / "GSE151134_RawCounts_6samples.xlsx"
+        if p151.is_file():
+            df151 = pd.read_excel(p151).dropna(subset=["Geneid"]).set_index("Geneid")
+            mel_cols = [
+                c
+                for c in ("KO_9", "KO_10", "KO_11", "WT_12", "WT_13", "WT_14")
+                if c in df151.columns
+            ]
+            tpm151 = _map_matrix_via_synonyms(
+                df151[mel_cols], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse151134-mel-bp-gemm",
+                "GSE151134",
+                "MEL_BP_GEMM",
+                "Primary 4-OHT Braf;Pten cutaneous melanoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm151,
+                [p151],
+            )
+
+        # 24. MEL_M1M4 (GSE144946, n=29 untreated/isotype in-vivo M1–M4 melanoma allografts)
+        p144 = ms_dir / "GSE144946" / "GSE144946_GEO_GlennRNAseq46_rpkm.txt.gz"
+        p144_sm = ms_dir / "GSE144946" / "GSE144946_series_matrix.txt.gz"
+        if p144.is_file() and p144_sm.is_file():
+            sm144 = _parse_geo_series_matrix(p144_sm)
+            keep144 = []
+            for r in sm144.itertuples(index=False):
+                if "cell line" in str(r.source).lower():
+                    continue
+                tr = str(getattr(r, "c2", "")).lower()
+                if "untreated" in tr or "isotype" in tr:
+                    keep144.append(str(r.title).strip().split()[-1])
+            df144 = pd.read_csv(p144, sep="\t", index_col=0)
+            keep144 = [c for c in keep144 if c in df144.columns]
+            tpm144 = _map_matrix_via_synonyms(df144[keep144], syn_idx, is_counts=False)
+            _admit_cohort(
+                "gse144946-mel-m1m4",
+                "GSE144946",
+                "MEL_M1M4",
+                "M1–M4 genetically diverse melanoma in-vivo allografts (untreated/isotype)",
+                "syngeneic_graft",
+                "C57BL/6 & FVB",
+                "H-2b/H-2q",
+                "Sequence-anchored symbol -> ENSMUSG",
+                "linear TPM from full-transcriptome RPKM",
+                tpm144,
+                [p144],
+            )
+
+        # 25. CRC_AOMDSS (GSE178145, n=6 primary AOM/DSS colorectal tumors)
+        p178 = ms_dir / "GSE178145" / "GSE178145_count_table.txt.gz"
+        p178_sm = ms_dir / "GSE178145" / "GSE178145_series_matrix.txt.gz"
+        if p178.is_file() and p178_sm.is_file():
+            sm178 = _parse_geo_series_matrix(p178_sm)
+            crc_pref = []
+            for r in sm178.itertuples(index=False):
+                tp = str(getattr(r, "c1", "")).lower()
+                if "week-7" in tp or "week-10" in tp:
+                    m_tok = re.search(r"\[([^\]]+)\]", str(r.title))
+                    if m_tok:
+                        crc_pref.append(m_tok.group(1))
+            df178 = pd.read_csv(p178, sep="\t", index_col=0)
+            crc_cols = [c for c in df178.columns if any(c.startswith(p) for p in crc_pref)]
+            tpm178 = _map_matrix_via_synonyms(
+                df178[crc_cols], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse178145-crc-aomdss",
+                "GSE178145",
+                "CRC_AOMDSS",
+                "Primary AOM/DSS carcinogen-induced colorectal carcinoma",
+                "carcinogen_primary",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm178,
+                [p178],
+            )
+
+        # 26. MAMMARY_PYMT (GSE196626, n=12 primary MMTV-PyMT mammary GEMMs)
+        p196 = ms_dir / "GSE196626" / "GSE196626_Gene_Raw_Counts.txt.gz"
+        if p196.is_file():
+            df196 = pd.read_csv(p196, sep="\t").set_index("Gene_ID")
+            jmg_cols = [c for c in df196.columns if c.startswith("JMG")]
+            tpm196 = _map_matrix_via_synonyms(
+                df196[jmg_cols], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse196626-mammary-pymt",
+                "GSE196626",
+                "MAMMARY_PYMT",
+                "Primary MMTV-PyMT mammary carcinoma GEMM",
+                "primary_gemm",
+                "FVB/N",
+                "H-2q",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm196,
+                [p196],
+            )
+
+        # 27. MAMMARY_MULTI (GSE124821, n=175 untreated in-vivo multi-GEMM mammary/TNBC tumors)
+        p124 = ms_dir / "GSE124821" / "GSE124821_In_Vivo_Normalized_Matrix.txt.gz"
+        if p124.is_file():
+            with gzip.open(p124, "rt", errors="replace") as fh:
+                meta124 = {}
+                for _ in range(25):
+                    ln = fh.readline().rstrip("\r\n")
+                    if ln:
+                        p_tok = ln.split("\t")
+                        meta124[p_tok[0]] = p_tok[1:]
+            df124 = pd.read_csv(p124, sep="\t", skiprows=25, index_col=0, low_memory=False)
+            untreated_124 = [
+                bs
+                for bs, tr in zip(
+                    meta124.get("biosample_accession", []), meta124.get("Treatment", [])
+                )
+                if tr.strip().lower() in {"no", "untreated", "none"} and bs in df124.columns
+            ]
+            tpm124 = _map_matrix_via_synonyms(
+                df124[untreated_124], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse124821-mammary-multi",
+                "GSE124821",
+                "MAMMARY_MULTI",
+                "Multi-GEMM untreated in-vivo mammary / TNBC tumor atlas",
+                "primary_gemm",
+                "FVB/BALB/c/C57BL/6",
+                "H-2q/H-2d/H-2b",
+                "Sequence-anchored symbol -> ENSMUSG",
+                "linear TPM from UQ-normalized counts and Ensembl 115 exonic_bp",
+                tpm124,
+                [p124],
+            )
+
+        # 28. MAMMARY_MM9 (GSE150928, n=49 primary mammary GEMMs across 49 distinct mice)
+        p150 = eff_intake / "GSE150928" / "GSE150928_metomic.RNASeq335Final.anno_rpkm.txt.gz"
+        p150_spec = (
+            ROOT / "docs" / "audits" / "animal-tumor-intake-20261130" / "mouse-specimens.csv"
+        )
+        if p150.is_file() and p150_spec.is_file():
+            ms_spec = pd.read_csv(p150_spec)
+            staged_150 = ms_spec[ms_spec["status"] == "staged"]
+            df150 = pd.read_csv(p150, sep="\t", index_col=0)
+            prim_map_150 = {
+                r.source_id: f"GSE150928:{r.animal_id}"
+                for r in staged_150.itertuples(index=False)
+                if r.source_id in df150.columns
+            }
+            if prim_map_150:
+                tpm150 = _map_matrix_via_synonyms(
+                    df150[list(prim_map_150.keys())], syn_idx, is_counts=False
+                )
+                _admit_cohort(
+                    "gse150928-mammary-mm9",
+                    "GSE150928",
+                    "MAMMARY_MM9",
+                    "Primary MMTV-PyMT/Myc/Neu mammary GEMM cohort (49 distinct mice)",
+                    "primary_gemm",
+                    "FVB/N",
+                    "H-2q",
+                    "AA21 sequence-anchored mm9 symbol -> GRCm39 ENSMUSG",
+                    "linear TPM from full-transcriptome RPKM",
+                    tpm150,
+                    [p150],
+                    sample_to_patient=prim_map_150,
+                )
+
+        # 29. SS_SNF5_GEMM (GSE153856, n=22 primary SS18-SSX synovial sarcoma & Smarcb1-/- tumors)
+        p153 = ms2_dir / "GSE153856" / "GSE153856_hSS2_Snf5_counts.txt.gz"
+        if p153.is_file():
+            df153 = pd.read_csv(p153, sep="\t", index_col=0)
+            tpm153 = _map_matrix_via_synonyms(
+                df153, syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse153856-ss-snf5-gemm",
+                "GSE153856",
+                "SS_SNF5_GEMM",
+                "Primary SS18-SSX synovial sarcoma and Smarcb1-/- mouse tumor GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm153,
+                [p153],
+            )
+
+        # 30. SS18SSX_GEMM (GSE269772, n=46 primary SS18::SSX1/2 synovial sarcoma GEMMs)
+        p269_a = ms2_dir / "GSE269772" / "GSE269772_21411_counts.txt.gz"
+        p269_b = ms2_dir / "GSE269772" / "GSE269772_22643_counts.txt.gz"
+        if p269_a.is_file() and p269_b.is_file():
+            df269_a = pd.read_csv(p269_a, sep="\t", index_col=0)
+            df269_b = pd.read_csv(p269_b, sep="\t", index_col=0)
+            df269 = df269_a.join(df269_b, how="inner")
+            tpm269 = _map_matrix_via_synonyms(
+                df269, syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse269772-ss18ssx-gemm",
+                "GSE269772",
+                "SS18SSX_GEMM",
+                "Primary SS18::SSX1/2 synovial sarcoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm269,
+                [p269_a, p269_b],
+            )
+
+        # 31. NEPC_GEMM (GSE271053, n=43 primary NPp53SBT2 neuroendocrine prostate cancer GEMMs)
+        p271 = ms2_dir / "GSE271053" / "GSE271053_raw_counts.txt.gz"
+        if p271.is_file():
+            df271 = pd.read_csv(p271, sep=r"\s+")
+            tpm271 = _map_matrix_via_synonyms(
+                df271, syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse271053-nepc-gemm",
+                "GSE271053",
+                "NEPC_GEMM",
+                "Primary NPp53SBT2 neuroendocrine prostate cancer GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Sequence-anchored symbol -> ENSMUSG",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm271,
+                [p271],
+            )
+
+        # 32. CCRCC_VHL_GEMM (GSE275231, n=10 primary Vhl-deficient clear-cell kidney tumors Mus_T1..10)
+        p275 = ms2_dir / "GSE275231" / "GSE275231_Raw_gene_count.txt.gz"
+        if p275.is_file():
+            df275 = pd.read_csv(p275, sep="\t").set_index("gene_id")
+            t_cols_275 = [c for c in df275.columns if c.startswith("Mus_T")]
+            len275 = df275["gene_length"] if "gene_length" in df275.columns else None
+            tpm275 = _map_matrix_via_synonyms(
+                df275[t_cols_275],
+                syn_idx,
+                is_counts=True,
+                lengths_bp=exonic_series,
+                custom_lengths=len275,
+            )
+            _admit_cohort(
+                "gse275231-ccrcc-vhl-gemm",
+                "GSE275231",
+                "CCRCC_VHL_GEMM",
+                "Primary Vhl-deficient clear-cell renal cell carcinoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and gene_length",
+                tpm275,
+                [p275],
+            )
+
+        # 33. RMS_GEMM (GSE283870, n=8 primary aP2-Cre;SmoM2 & Ptch-/- rhabdomyosarcoma bulk tumors)
+        p283 = (
+            ms2_dir
+            / "GSE283870"
+            / "GSE283870_HATLE-304077-STRANDED_RSEM_gene_TPM.2023-09-07_01-48-33.txt.gz"
+        )
+        if p283.is_file():
+            df283 = pd.read_csv(p283, sep="\t").set_index("geneID")
+            rms_cols = [
+                "2630539_MEH689",
+                "2630540_MEH690",
+                "2630541_MEH691",
+                "2630542_MEH692",
+                "2630543_MEH693",
+                "2630544_MEH694",
+                "2630545_MEH695",
+                "2630546_MEH696",
+            ]
+            rms_cols = [c for c in rms_cols if c in df283.columns]
+            tpm283 = _map_matrix_via_synonyms(
+                df283[rms_cols], syn_idx, is_counts=False, already_tpm=True
+            )
+            _admit_cohort(
+                "gse283870-rms-gemm",
+                "GSE283870",
+                "RMS_GEMM",
+                "Primary aP2-Cre;SmoM2 and Ptch1-/- rhabdomyosarcoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "author stranded RSEM linear TPM",
+                tpm283,
+                [p283],
+            )
+
+        # 34. CSCC_GEMM (GSE300269, n=6 primary K14-Cre;Trp53 & Wwox;Trp53 cutaneous SCC tumors)
+        p300 = ms2_dir / "GSE300269" / "GSE300269_raw_counts.txt.gz"
+        if p300.is_file():
+            df300 = pd.read_csv(p300, sep="\t", index_col=0)
+            scc_cols = [c for c in df300.columns if "scc" in c.lower()]
+            tpm300 = _map_matrix_via_synonyms(
+                df300[scc_cols], syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse300269-cscc-gemm",
+                "GSE300269",
+                "CSCC_GEMM",
+                "Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm300,
+                [p300],
+            )
+
+        # 35. STS_TWIST2_GEMM (GSE344298, n=9 primary Twist2+ FN-RMS & UPS soft-tissue sarcomas)
+        p344_a = ms2_dir / "GSE344298" / "GSE344298_TPKT_counts_renamed.csv.gz"
+        p344_b = ms2_dir / "GSE344298" / "GSE344298_TPMT_counts_renamed.csv.gz"
+        if p344_a.is_file() and p344_b.is_file():
+            df344_a = (
+                pd.read_csv(p344_a).set_index("Geneid").drop(columns=["gene_name"], errors="ignore")
+            )
+            df344_b = (
+                pd.read_csv(p344_b).set_index("Geneid").drop(columns=["gene_name"], errors="ignore")
+            )
+            df344 = df344_a.join(df344_b, how="inner")
+            tpm344 = _map_matrix_via_synonyms(
+                df344, syn_idx, is_counts=True, lengths_bp=exonic_series
+            )
+            _admit_cohort(
+                "gse344298-sts-twist2-gemm",
+                "GSE344298",
+                "STS_TWIST2_GEMM",
+                "Primary Twist2+ fusion-negative rhabdomyosarcoma & UPS soft-tissue sarcoma GEMM",
+                "primary_gemm",
+                "C57BL/6",
+                "H-2b",
+                "Ensembl gene (ENSMUSG)",
+                "linear TPM from raw counts and Ensembl 115 exonic_bp",
+                tpm344,
+                [p344_a, p344_b],
+            )
+
     eids_list = groups_df["entity_id"].tolist()
     non_unsafe_mask = np.array([eid not in unsafe_eids for eid in eids_list], dtype=bool)
     best_below10: dict[str, tuple[float, str, str, str, str]] = {}
@@ -2864,9 +3684,14 @@ def load_mouse_tumor_cohorts(
 
 
 def build_all(
-    ens_dir: Path, input_dir: Path, out_root: Path, extra_dir: Path | None = None
+    ens_dir: Path,
+    input_dir: Path,
+    out_root: Path,
+    extra_dir: Path | None = None,
+    intake_dir: Path | None = None,
 ) -> dict:
     eff_extra = extra_dir if extra_dir is not None else DEFAULT_EXTRA_DIR
+    eff_intake = intake_dir if intake_dir is not None else DEFAULT_INTAKE_DIR
     print("1/6 Qualifying Ensembl 115 GRCm39 proteome & 31-mer cDNA mapping risk...", flush=True)
     ref, groups_df, seq_df, exonic_bp, symbol_by_gene, mapping_risk_df, ens_sources = (
         load_ensembl115_mouse_reference(ens_dir)
@@ -2922,7 +3747,10 @@ def build_all(
     all_gates = pd.concat([rna_gates, imm_gates, gxd_gates], ignore_index=True)
     unsafe_eids = set(all_gates.loc[all_gates["unsafe"].astype(bool), "entity_id"].astype(str))
 
-    print("5/6 Loading 14 in-vivo murine tumor cohorts & 9 pure cancer cell lines...", flush=True)
+    print(
+        "5/6 Loading in-vivo murine tumor cohorts (baseline + 21 expanded GEMM/carcinogen cohorts) & 9 pure cell lines...",
+        flush=True,
+    )
     comp_tumors, comp_cell_lines, cohort_df, cell_line_df, tumor_sources = load_mouse_tumor_cohorts(
         input_dir,
         eff_extra,
@@ -2933,6 +3761,7 @@ def build_all(
         sym_to_ens,
         risk_gids,
         unsafe_eids,
+        intake_dir=eff_intake,
     )
     print(
         f"    tumor_obs={len(comp_tumors):,}, cohorts={len(cohort_df)} ({int(cohort_df['n_samples'].sum())} in-vivo samples), cell_lines={len(cell_line_df)}",
@@ -2948,7 +3777,7 @@ def build_all(
         reference=ref,
         policy_id=POLICY_SCHEMA_ID,
         comparison_id=COMPARISON_ID,
-        comparability_reference="oncoref.mouse-grcm39-panel.2026-11-26.2",
+        comparability_reference="oncoref.mouse-grcm39-panel.2026-12-03.1",
         comparison_unit="TPM",
         required_normal_contexts=REQUIRED_BGEE_NORMAL_CONTEXTS,
         anatomy=anatomy_for_species("mouse"),

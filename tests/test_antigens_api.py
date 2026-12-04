@@ -33,9 +33,9 @@ def test_antigens_top_level_export_and_summary():
     assert by_sp.loc["dog", "CTA"] == 118
     assert by_sp.loc["dog", "tumor_cohorts"] == 19
     assert by_sp.loc["dog", "cell_lines"] == 12
-    assert by_sp.loc["mouse", "CTA"] == 8
-    assert by_sp.loc["mouse", "tumor_cohorts"] == 14
-    assert by_sp.loc["mouse", "cell_lines"] == 9
+    assert by_sp.loc["mouse", "CTA"] == 251
+    assert by_sp.loc["mouse", "tumor_cohorts"] == 32
+    assert by_sp.loc["mouse", "cell_lines"] == 7
 
 
 def test_antigens_sex_protection_differs_from_empty_legacy_profile():
@@ -99,9 +99,10 @@ def test_antigens_ectopic_and_replicated_filters_across_species():
     assert set(dog_rep["tumor_activation_mode"]) <= {"ectopic", "ectopic_and_lineage_retained"}
 
     mouse_ect = antigens.table("CTA", species="mouse", ectopic_only=True)
-    assert len(mouse_ect) == 6
-    assert "Pbsn" not in set(mouse_ect["protein_group_label"])
+    assert len(mouse_ect) == 227
+    assert "Svs5" not in set(mouse_ect["protein_group_label"])
     assert "Hmga2" in set(mouse_ect["protein_group_label"])
+    assert "Sycp1" in set(mouse_ect["protein_group_label"])
 
     gids = antigens.gene_ids("CTA-P")
     assert len(gids) >= 48

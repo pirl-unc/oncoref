@@ -4,6 +4,7 @@ OncoRef pins every dataset, classification rule, and output artifact by SHA-256 
 
 ## Recent releases
 
+- [Release 1.61.0](cta-release-1.61.0.md) — 31.4× expansion of *in vivo* mouse CTAs (`8 → 251` CTAs across `32` cohorts / `608` mice; `reference-mouse-20261203`), quarantining the organ-swapped `GSE219045` mouse table, dual-point `Olfr` gDNA QC, complete 16/16 mouse reproductive/embryo compartments (`GSE66582` embryos, `GSE347412` vagina, zero-restored `GSE324827` oviduct), and `39 / 650` conserved multi-species mammalian CTA families (`22` shared human–mouse CTAs).
 - [Release 1.60.2](cta-release-1.60.2.md) — Simpler preprint title (*Defining Cancer–Testis Antigens in Humans, Dogs, and Mice*), 12 standalone single-panel preprint figures, and plain-language, undergraduate-readable prose across the compact preprint and full technical whitepaper/PDFs.
 - [Release 1.60.1](cta-release-1.60.1.md) — Peer-reviewed preprint revision (Palatino/Helvetica Neue XeLaTeX PDF, `5×/10×/20×` sensitivity & replication stratification, cohort-size scaling, honest clinical calibration + `CTAG2` ablation, paralog-cautioned surface stratification, and six verified PubMed citation fixes).
 - [Release 1.60.0](cta-release-1.60.0.md) — Sequence-anchored AA21 + all-isoform mouse/dog synonym indexes (`oncoref.species_synonyms`), fail-closed OR/`Olfr` gDNA QC & zero-fill fixes, verified `#822`/`#823` animal tumor expansion audit (`8 → 50` mouse / `118 → 124` dog CTAs), and academic preprint-styled antigen whitepaper + standalone PDF (#836).

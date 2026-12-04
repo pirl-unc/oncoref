@@ -896,7 +896,7 @@ def draw_comparative_species_funnel_and_cohorts(
         handles=[
             Patch(facecolor="#0f766e", label="Syngeneic / orthotopic graft"),
             Patch(facecolor="#7b2cbf", label="Primary autochthonous GEMM"),
-            Patch(facecolor="#d97706", label="Carcinogen primary (DEN)"),
+            Patch(facecolor="#d97706", label="Carcinogen primary"),
         ],
         loc="lower right",
         frameon=True,

@@ -612,19 +612,20 @@ def render_figures(
     ax1.set_xticks(x_sp)
     ax1.set_xticklabels(sp_labels, fontsize=9.2)
     ax1.set_ylabel("Candidate protein groups")
-    ax1.set_ylim(0, 415)
+    ymax_sp = max(cta_counts + ca_only_counts + ra_only_counts)
+    ax1.set_ylim(0, ymax_sp * 1.18)
     ax1.set_title("Released Candidate Antigens Across Human, Dog, and Mouse", loc="left", pad=8)
-    ax1.legend(frameon=False, fontsize=9.0, loc="upper center", ncol=3)
+    ax1.legend(frameon=False, fontsize=9.0, loc="upper left", ncol=3)
     for bars in (b1, b2, b3):
         for bar in bars:
             hv = int(bar.get_height())
             ax1.text(
                 bar.get_x() + bar.get_width() / 2,
-                hv + 6,
-                str(hv),
+                hv + ymax_sp * 0.015,
+                f"{hv:,}",
                 ha="center",
                 va="bottom",
-                fontsize=8.8,
+                fontsize=8.6,
                 fontweight="bold",
             )
     fig.tight_layout()
@@ -636,35 +637,43 @@ def render_figures(
     ax2.scatter(
         m_ctas["cell_line_max_tpm"].fillna(0.05).clip(lower=0.05),
         m_ctas["tumor_max_tpm"].fillna(0.05).clip(lower=0.05),
-        s=68,
+        s=34,
+        alpha=0.72,
         color=PALETTE["cta"],
         edgecolor="#0f172a",
-        linewidth=0.75,
-        label="Released in-vivo mouse CTAs (n = 8)",
+        linewidth=0.55,
+        label=f"Released in-vivo mouse CTAs (n = {len(m_ctas)})",
         zorder=4,
     )
     m_offsets = {
-        "Sbp": (7, -9),
-        "Pbsn": (7, -9),
-        "Plac1": (-16, -12),
-        "Pramel13": (7, 4),
-        "Serpinb9e": (-12, 9),
-        "Wfdc13": (7, -9),
-        "Tex19.1": (7, 4),
-        "Hmga2": (7, 4),
+        "Svs5": (7, -3),
+        "Csn2": (7, -3),
+        "Hmga2": (-44, 7),
+        "Sycp1": (7, 4),
+        "Magea13": (7, 4),
+        "Tex19.1": (7, -11),
+        "Plac1": (7, 3),
+        "Pramel13": (7, -11),
+        "Magea8": (-44, -10),
+        "Wfdc13": (-42, 4),
+        "Ctag2l1": (7, -9),
     }
     for r in m_ctas.itertuples(index=False):
+        lbl = str(r.protein_group_label)
+        if lbl not in m_offsets:
+            continue
         cx = max(float(r.cell_line_max_tpm or 0.05), 0.05)
         cy = max(float(r.tumor_max_tpm or 0.05), 0.05)
-        ox, oy = m_offsets.get(str(r.protein_group_label), (6, 4))
+        ox, oy = m_offsets[lbl]
         ax2.annotate(
-            r.protein_group_label,
+            lbl,
             (cx, cy),
             xytext=(ox, oy),
             textcoords="offset points",
-            fontsize=8.5,
+            fontsize=8.4,
             color="#0f766e",
             fontweight="bold",
+            bbox={"boxstyle": "round,pad=0.14", "fc": "white", "ec": "none", "alpha": 0.82},
         )
 
     gzm_pts = [
@@ -698,8 +707,8 @@ def render_figures(
     ax2.axhline(10.0, ls="--", lw=1.0, color="#94a3b8")
     ax2.set_xscale("log")
     ax2.set_yscale("log")
-    ax2.set_xlim(0.03, 3000)
-    ax2.set_ylim(1.0, 5000)
+    ax2.set_xlim(0.03, 5000)
+    ax2.set_ylim(2.0, 140000)
     ax2.set_xlabel("Pure cultured mouse cancer cell-line peak (TPM, log scale)")
     ax2.set_ylabel("Real in-vivo mouse tumor peak (TPM, log scale)")
     ax2.set_title("Real Mouse Tumors vs. Pure Cultured Cell Lines", loc="left", pad=8)
@@ -763,7 +772,9 @@ def render_figures(
     ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=9.0)
     ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.24)
     ax3.set_xlabel(f"Mammalian CTA gene families (n = {len(orth)})")
-    ax3.set_title("Evolutionary Fate of 433 Mammalian CTA Gene Families", loc="left", pad=8)
+    ax3.set_title(
+        f"Evolutionary Fate of {len(orth):,} Mammalian CTA Gene Families", loc="left", pad=8
+    )
     for yp, (_, cnt, _) in zip(yo, orth_cats):
         ax3.text(
             cnt + 4,
@@ -1328,9 +1339,36 @@ def build_preprint_texts(
     """Build synchronized Markdown (index.md) and academic LaTeX (.tex) manuscripts."""
     d_coh = canine.tumor_cohorts()
     m_coh = mouse.tumor_cohorts()
+    m_cl = mouse.cell_lines()
 
     d_samples = int(pd.to_numeric(d_coh["n_samples"], errors="coerce").sum())
     m_samples = int(pd.to_numeric(m_coh["n_samples"], errors="coerce").sum())
+    m_n_cohorts = len(m_coh)
+    m_n_lines = len(m_cl)
+
+    m_ctas = m_ts[m_ts["is_cta"].astype(bool)]
+    m_cta_n = len(m_ctas)
+    m_cta_rep = int(m_ctas["tumor_support"].eq("replicated").sum())
+    m_cta_ectopic_any = int(
+        m_ctas["tumor_activation_mode"].isin(["ectopic", "ectopic_and_lineage_retained"]).sum()
+    )
+    m_cta_ectopic_pct = 100.0 * m_cta_ectopic_any / max(m_cta_n, 1)
+    m_cta_m = int(m_ctas["sex_restriction_code"].eq("CTA-M").sum())
+    m_cta_p = int(m_ctas["sex_restriction_code"].eq("CTA-P").sum())
+    m_cta_f = int(m_ctas["sex_restriction_code"].eq("CTA-F").sum())
+    m_cta_mf = int(m_ctas["sex_restriction_code"].eq("CTA-MF").sum())
+    m_ca_only = int(m_ts["category"].eq("Cancer Antigen only").sum())
+    m_ra_only = int(m_ts["category"].eq("Reproductive Antigen only").sum())
+    m_other = int(m_ts["category"].eq("Other").sum())
+    m_unsafe = int(m_ts["category"].eq("Unsafe").sum())
+
+    orth = pd.read_csv(ROOT / "docs/antigen-whitepaper/cross-species-orthologs.csv")
+    orth_total = len(orth)
+    orth_h = orth["human_classification"].eq("CTA")
+    orth_d = orth["dog_classification"].eq("CTA")
+    orth_m = orth["mouse_classification"].eq("CTA")
+    orth_2plus = int(((orth_h.astype(int) + orth_d.astype(int) + orth_m.astype(int)) >= 2).sum())
+    orth_hm = int((orth_h & orth_m).sum())
 
     ca_topo = topo_df[topo_df["category"].isin(["CTA", "Cancer Antigen only"])].copy()
     wit_lookup = h_ts.set_index("entity_id")[
@@ -1428,12 +1466,12 @@ def build_preprint_texts(
             "Ensembl 115 (GRCm39)",
             "21,433 (21,760)",
             "8 / 8",
-            f"14 cohorts ({m_samples} tumors) + 9 lines",
-            "8 (5 M / 2 P / 0 F / 1 MF)",
-            "30",
-            "303",
-            "2,514",
-            "18,578",
+            f"{m_n_cohorts} cohorts ({m_samples} tumors) + {m_n_lines} lines",
+            f"{m_cta_n} ({m_cta_m} M / {m_cta_p} P / {m_cta_f} F / {m_cta_mf} MF)",
+            f"{m_ca_only:,}",
+            f"{m_ra_only:,}",
+            f"{m_other:,}",
+            f"{m_unsafe:,}",
         ],
     ]
 
@@ -1580,7 +1618,7 @@ def build_preprint_texts(
         "",
         "**Methods:** We built **OncoRef** (policy `oncoref.target-selection.2026-11-27.1`), a four-stage screening pipeline that applies the same rules to any mammal using that species' own data. First, it groups duplicate genes that encode the exact same protein into one **protein-equivalence group (`PEG`)** while keeping all splice isoforms to check whether a candidate shares 9-amino-acid peptides with unsafe normal proteins. Second, it scores each healthy tissue and immune dataset in its own original units (bulk RNA, single-cell RNA, antibody staining, or mass spectrometry) using four clinical organ-safety tiers (`Vital`, `Protected`, `Manageable`, and `Disposable`). Third, it requires a gene to be at least **10-fold higher** than its healthy adult baseline (**H₀ = max(Normal, Disposable, 1 TPM)**) in real patient or animal tumors (**Cancer Antigens, `CA`**) and in reproductive or early-embryo tissues (**Reproductive Antigens, `RA`**), defining **`CTA = CA ∩ RA`** while keeping lab-grown cancer cell lines separate. Fourth, it tailors reproductive-organ safety to the patient (`HostContext`), filters out peptides that match healthy proteins within 0–1 amino acids, and maps which proteins sit on the cell surface.",
         "",
-        f"**Results:** Applying all 8 evidence pillars natively to **19,893** human, **20,082** dog, and **21,433** mouse protein groups identifies **322 human** (**{h_cta_wit2}** seen in `≥2` independent tumors, **{h_cta_n1}** in a single tumor), **118 dog** (`73` replicated), and **8 mouse** (`6` replicated) released `CTAs` (**96.6%**, **96.6%**, and **75.0%** active outside their normal reproductive organ). Because screening across more tumors finds more rare genes (`135` human cohorts vs. `19` dog / `935` tumors vs. `14` mouse / `57` tumors), a staged replay adding `+423` mouse tumors using sequence-matched gene crosswalks (`oncoref.species_synonyms`) raises mouse CTAs from `8 → 50` (`36` replicated) and dog CTAs from `118 → 124`. Even after correcting for cohort size, evolution still matters: only `15` of `433` gene families qualify as `CTAs` in two or more species. Keeping cultured cell lines separate exposes host immune-cell granzymes (`Gzmd–g`) in mouse tumor grafts as infiltrating killer cells rather than tumor genes. In humans, **78.8% (`1,760 / 2,233`)** of published nominations fail healthy-tissue safety checks (and only `10 / 45` genes shared by three major CTA surveys remain `CTA`), while our rules discover **77** new `CTAs`. Breaking targets down by sex explains why male-only `CTA-M` (`222`) outnumbers female-only `CTA-F` (`12`) by **18.5 to 1**, alongside **48** pregnancy/placenta-only `CTA-P` targets (`270` pass the female host-organ screen vs. `60` for the male host-organ screen). Reviewing primary biology papers for all **66** baseline `CA only` proteins moves **7** hidden vital-cell proteins (`GALP`, `BHLHE23`, `IL36B`, `ZACN`, `HES3`, `OCSTAMP`, `PROKR1`) to `Unsafe` and **6** sensory or close-paralog genes to `Other:Review`, sorting all **53** remaining `CA only` proteins into five clear biological groups. Against **16** past clinical `TCR-T`/`ImmTAC` trials, gene-level gates flag both trials that caused fatal off-target organ injury (two distinct receptors targeting one gene, `MAGEA3`) and all four on-target gut or eye/ear toxicity targets (`CEACAM5`, `MLANA`, `PMEL`, `TYR`), while keeping all **5** safe, active `CTA` trials (ablation shows `CTAG2` relies on curated clinical and `Xq28` attribution records). Finally, mapping protein location across all **375** human Cancer Antigens shows **84.0% (`315`)** stay inside the cell (requiring `TCR-T`/`ImmTAC`) and **9.6% (`36`)** are secreted. Only **24 (`6.4%`)** expose a domain on the cell surface—**11** replicated in `≥5` tumors (`ADAM2`, `FMR1NB`, `ADAM18`, `CT83`, `ERVV-2`, `IZUMO1R`, `CIROP`, `ZP4`, `KCNU1`, `BTN1A1`, `SPACA1`) and the rest exploratory or flagged for paralog risk (`CRIPTO3`). By contrast, **24/24** conventional `ADC`/`CAR-T`/radioligand targets are marked `Unsafe` at TCR sensitivity because those therapies rely on higher antigen density on tumors than on normal organs.",
+        f"**Results:** Applying all 8 evidence pillars natively to **19,893** human, **20,082** dog, and **21,433** mouse protein groups identifies **322 human** (**{h_cta_wit2}** seen in `≥2` independent tumors, **{h_cta_n1}** in a single tumor), **118 dog** (`73` replicated), and **{m_cta_n} mouse** (`{m_cta_rep}` replicated) released `CTAs` (**96.6%**, **96.6%**, and **{m_cta_ectopic_pct:.1f}%** active outside their normal reproductive organ). Auditing the mouse normal atlases exposed two hidden public-data errors that had previously suppressed mouse discovery to just `8` `CTAs`: scrambled organ headers in `GSE219045` (where `Mouse_Female_Esophagus` was mislabeled testis, falsely excluding `598` pure testis genes as `Unsafe`) and sub-threshold `gDNA` contamination in `Bgee` `SRP199494`. Quarantining that mouse table, tightening dual-point `Olfr` `gDNA` checks, completing all `16` mouse reproductive/embryo compartments, and expanding *in vivo* mouse cohorts to `{m_n_cohorts}` (`{m_samples}` tumors) via sequence-matched crosswalks (`oncoref.species_synonyms`) lifts mouse `CTAs` from `8 → {m_cta_n}` and raises conserved `≥2`-species `CTA` families to `{orth_2plus} / {orth_total}` (`{orth_hm}` shared between humans and mice, including `SYCP1`, `PLAC1`, `TBXT`/`T`, `MAGEA8`, `MAGEA9`, `TEX19`/`Tex19.1`, `DMRT1`, and `BTN1A1`). Keeping cultured cell lines separate exposes host immune-cell granzymes (`Gzmd–g`) in mouse tumor grafts as infiltrating killer cells rather than tumor genes. In humans, **78.8% (`1,760 / 2,233`)** of published nominations fail healthy-tissue safety checks (and only `10 / 45` genes shared by three major CTA surveys remain `CTA`), while our rules discover **77** new `CTAs`. Breaking targets down by sex explains why male-only `CTA-M` (`222`) outnumbers female-only `CTA-F` (`12`) by **18.5 to 1**, alongside **48** pregnancy/placenta-only `CTA-P` targets (`270` pass the female host-organ screen vs. `60` for the male host-organ screen). Reviewing primary biology papers for all **66** baseline `CA only` proteins moves **7** hidden vital-cell proteins (`GALP`, `BHLHE23`, `IL36B`, `ZACN`, `HES3`, `OCSTAMP`, `PROKR1`) to `Unsafe` and **6** sensory or close-paralog genes to `Other:Review`, sorting all **53** remaining `CA only` proteins into five clear biological groups. Against **16** past clinical `TCR-T`/`ImmTAC` trials, gene-level gates flag both trials that caused fatal off-target organ injury (two distinct receptors targeting one gene, `MAGEA3`) and all four on-target gut or eye/ear toxicity targets (`CEACAM5`, `MLANA`, `PMEL`, `TYR`), while keeping all **5** safe, active `CTA` trials (ablation shows `CTAG2` relies on curated clinical and `Xq28` attribution records). Finally, mapping protein location across all **375** human Cancer Antigens shows **84.0% (`315`)** stay inside the cell (requiring `TCR-T`/`ImmTAC`) and **9.6% (`36`)** are secreted. Only **24 (`6.4%`)** expose a domain on the cell surface—**11** replicated in `≥5` tumors (`ADAM2`, `FMR1NB`, `ADAM18`, `CT83`, `ERVV-2`, `IZUMO1R`, `CIROP`, `ZP4`, `KCNU1`, `BTN1A1`, `SPACA1`) and the rest exploratory or flagged for paralog risk (`CRIPTO3`). By contrast, **24/24** conventional `ADC`/`CAR-T`/radioligand targets are marked `Unsafe` at TCR sensitivity because those therapies rely on higher antigen density on tumors than on normal organs.",
         "",
         "---",
         "",
@@ -1684,23 +1722,23 @@ def build_preprint_texts(
         "",
         "- **Human (`9606`, `GRCh38` Ensembl 115):** `19,893` `PEGs` (`20,099` genes) screened across deconvolved `GTEx v11` (`52` tissues, including reproductive-age `20–49` female stratification), `HPA v23/v25.1` tissues, brain regions, and `150+` single-cell types, `DICE`/`Monaco`/`HPA` sorted immune cells, `452` `CELLxGENE` + `Siletti` brain single-cell atlases, adult cornea, specialized smell/taste/tooth/bone/hair panels, adult human eggs and granulosa cells (`GSE107746`, `128` libraries), preimplantation (`Petropoulos`) and gastrulation (`Tyser`, `CS7`) embryos, and **135** QC-passing patient tumor cohorts.",
         f"- **Domestic Dog (`9615`, `CanFam3.1` Ensembl 98 + `RefSeq 106`):** Companion dogs naturally develop osteosarcoma, lymphoma, hemangiosarcoma, bladder cancer, oral melanoma, mammary cancer, glioma, and sarcoma with intact immune systems. Anatomically, dogs have no seminal vesicles, bulbourethral glands, or appendix (the prostate is the only male accessory gland, and many female pets are spayed). Across `20,082` `PEGs`, all `8/8` pillars run natively: `Bgee 15.2` (`25` SRA studies), the `300`-sample `GSE219045` healthy atlas, `64` normal mammary biopsies (`GSE119810`, split into nursing vs. resting), primary dog blood/marrow/organ cohorts, `GSE225599` 7-dog PBMC single-cell RNA (`150,155` donor × cell checks), `MSV000099744` 38-tissue mass spectrometry (corrected for `10%` channel bleed), **19** spontaneous dog tumor cohorts (`{d_samples}` tumors), and **12** cultured dog cell lines—yielding **118 released `CTAs`** (`73` in `≥2` dogs; `114/118 = 96.6%` ectopic), **127 `CA only`**, and **313 `RA only`**. Of `14` dog CTAs previously proposed by RT-PCR (`Hindriks 2025`, `Nemec 2019`), only `PRAME` and `SSX6` pass, while `6` (`AKR1E2`, `IGF2BP3`, `NT5C1B`, `PAGE3-like`, `SPECC1`, `TPX2`) are `Unsafe` in healthy dog blood, marrow, lung, or brain.",
-        f"- **Laboratory Mouse (`10090`, `GRCm39` Ensembl 115):** Mice have a `coagulating_gland` alongside seminal vesicles and prostate, lack tonsils and an appendix, and lose male mammary buds before birth (adult male mice have no resting breast tissue). Across `21,433` `PEGs` (`66,037` proteins), `Bgee 15.2` + `GSE219045` + `ImmGen` + activated `NK`/Treg/macrophage RNA, `Tabula Muris` single-cell RNA, `MGI GXD 6.27` adult protein staining, **14** *in vivo* mouse tumor cohorts (`{m_samples}` tumors across `H-2b`, `H-2d`, `H-2q`), and **9** pure cell lines yield **8 released `CTAs`** (`6` replicated; `Hmga2`, `Tex19.1`, `Wfdc13`, `Pramel13`, `Gm4969`, `4930558J18Rik` ectopic; `Pbsn`, `Sbp` prostate lineage-retained), **30 `CA only`**, and **303 `RA only`**. Comparing *in vivo* grafts against pure cultured cells (`MC38`, `CT26`, `B16-F10`, `4T1`, `P815`, `EO771`) catches granzymes `Gzmd–g` (`443–2,138 TPM` in grafts vs. `0.08–2.26 TPM` in pure tumor cells) as infiltrating host `NK` killer cells, while the classic mouse tumor antigen `P1A` (`Trap1a`) is held in `Other:Review` due to reported healthy-tissue expression in BALB/c mice [15].",
+        f"- **Laboratory Mouse (`10090`, `GRCm39` Ensembl 115):** Mice have a `coagulating_gland` alongside seminal vesicles and prostate, lack tonsils and an appendix, and lose male mammary buds before birth (adult male mice have no resting breast tissue). Across `21,433` `PEGs` (`66,037` proteins), clean `Bgee 15.2` somatic RNA (under dual-point `Olfr` `gDNA` QC after quarantining the organ-swapped `GSE219045` mouse spreadsheet) + `ImmGen` + activated `NK`/Treg/macrophage RNA, `Tabula Muris` single-cell RNA, `MGI GXD 6.27` adult protein staining, all `16` reproductive/embryo compartments (including `GSE66582` preimplantation embryos and `GSE347412` WT adult vagina), **{m_n_cohorts}** QC-passing *in vivo* mouse tumor cohorts (`{m_samples}` tumors across syngeneic grafts, orthotopic gliomas, primary GEMMs, and carcinogen models), and **{m_n_lines}** pure cell lines yield **{m_cta_n} released `CTAs`** (`{m_cta_rep}` replicated in `≥2` mice; `{m_cta_ectopic_any}/{m_cta_n} = {m_cta_ectopic_pct:.1f}%` ectopic; `{m_cta_m} CTA-M`, `{m_cta_p} CTA-P`, `{m_cta_mf} CTA-MF`, `{m_cta_f} CTA-F`—including `Sycp1`, `Plac1`, `Magea8`, `Magea13`, `Tex19.1`, `Tex13b`, `Pramel13`, `Tdrd1`, `Dmrt1`, `Piwil1`, `Ctag2l1`, `Hmga2`), **{m_ca_only} `CA only`**, and **{m_ra_only:,} `RA only`**. Comparing *in vivo* grafts against pure cultured cells (`MC38`, `CT26`, `B16-F10`, `4T1`, `P815`, `EO771`) catches granzymes `Gzmd–g` (`443–2,138 TPM` in grafts vs. `0.08–2.26 TPM` in pure tumor cells) as infiltrating host `NK` killer cells, while the classic mouse tumor antigen `P1A` (`Trap1a`) is held in `Other:Review` due to reported healthy-tissue expression in BALB/c mice [15].",
         "",
         "![Real mouse tumors vs. pure cultured cell lines](figures/fig4-mouse-invivo-vs-cell-lines.png)",
         "",
-        "*Figure 4.* Comparing real *in vivo* mouse tumors against pure cultured mouse cancer cell lines separates true tumor `CTAs` (`Hmga2`, `Tex19.1`, `Wfdc13`, `Pramel13`) from infiltrating host `NK`-cell granzymes (`Gzmd–g`).",
+        f"*Figure 4.* Comparing real *in vivo* mouse tumors against pure cultured mouse cancer cell lines across all **{m_cta_n}** released mouse `CTAs` (teal; canonical germline/CTA icons labeled) separates true tumor `CTAs` from infiltrating host `NK`-cell granzymes (`Gzmd–g`, red triangles).",
         "",
-        "### 3.2 Sample Size Versus Evolutionary Divergence",
+        "### 3.2 Normal-Atlas Forensics, Cohort Depth, and Evolutionary Divergence",
         "",
-        "Raw `CTA` totals (`322` human vs. `118` dog vs. `8` mouse) mix **three separate effects**: *(i)* **how many tumors were screened** (taking the maximum over `>10,000` human tumors naturally finds more hits than `935` dog tumors or `57` baseline mouse tumors), *(ii)* **how deeply healthy tissues were profiled** (humans have far more single-cell and antibody data than dogs or mice), and *(iii)* **real evolutionary differences** in germline gene families.",
+        f"Comparing `CTA` counts across mammals (`322` human vs. `118` dog vs. `{m_cta_n}` mouse) depends on **three separate factors**: *(i)* **normal-atlas data quality**, *(ii)* **how many tumors and healthy single-cell atlases are screened**, and *(iii)* **real evolutionary differences** in germline gene families.",
         "",
-        "To measure sample-size effects directly—and fix shifting gene names across older genome builds (`mm9`/`mm10` vs. `GRCm39`; `CanFam3.1` vs. `RefSeq 106`/`ROS_Cfam_1.0`)—OncoRef `v1.60` ships **21-amino-acid (selenocysteine-aware), all-isoform sequence-matched synonym indexes** (`oncoref.species_synonyms`). Replaying 22 extra animal tumor cohorts under the exact same safety rules and strict `gDNA` checks ([parallel expansion audit](../audits/animal-tumor-expansion-20261203/index.md)) raises projected mouse `CTAs` from **`8 → 50`** (`+42` across `+14` cohorts / `+423` mice: `36/50` replicated, `32` newly ectopic) and dog `CTAs` from **`118 → 124`** (`+6` ectopic across `+8` cohorts / `+96` dogs). In other words, small baseline sample size—not a lack of tumor reactivation in mice—caused most of the `8`-CTA mouse gap.",
+        f"Mouse discovery illustrates the first two effects dramatically. Earlier OncoRef builds (`v1.53–v1.60`) found only `8` mouse `CTAs` across `57` baseline tumors. Auditing why canonical germline genes like `Akap4`, `Sycp1`, `Hormad1`, and `Mael` were flagged `Unsafe` uncovered two hidden errors in widely used public mouse normal atlases: *(1)* the GEO spreadsheet `GSE219045_Mouse_FPKM_table_Mar22.xlsx` has scrambled organ column headers (`Mouse_Female_Esophagus` is actually testis, with `Prm2 = 10,113 TPM` and `Akap4 = 1,095 TPM`, falsely marking `598` pure testis/germline genes `Unsafe`, while `Mouse_Female_Vagina` is skeletal muscle and `Mouse_Male_Testis` is colon—no such swap appears in the companion dog table); and *(2)* `Bgee` study `SRP199494` contained `gDNA`-contaminated somatic libraries sitting at `3.5–4.9 TPM` right below the `5 TPM` `Olfr` cutoff (`10%–29%` of `Olfr` genes `≥ 2 TPM`). Quarantining the scrambled `GSE219045` mouse table, enforcing dual-point `Olfr` `gDNA` QC (`≤ 2.5%` at `≥ 5 TPM` and `≤ 5.0%` at `≥ 2 TPM`), adding clean preimplantation embryo (`GSE66582`) and adult vaginal (`GSE347412`) controls plus zero-restored oviduct (`GSE324827`), and promoting `21` additional *in vivo* GEMM/carcinogen cohorts (`{m_n_cohorts}` cohorts, `{m_samples}` mice) using OncoRef's 21-amino-acid sequence-matched crosswalk (`oncoref.species_synonyms`) lifts mouse `CTAs` **31.6-fold from `8 → {m_cta_n}`** (`{m_cta_rep}` replicated in `≥2` mice; `{m_cta_ectopic_pct:.1f}%` ectopic). In dogs, a staged replay of `+8` extra spontaneous cohorts (`+96` dogs; [parallel expansion audit](../audits/animal-tumor-expansion-20261203/index.md)) similarly lifts projected dog `CTAs` from `118 → 124`.",
         "",
-        "Evolution still drives big differences. Across **433** mammalian gene families, **nearly half of human `CTAs` have no 1-to-1 counterpart in dogs or mice** (`NY-ESO-1`, `CTAG2`, `GAGE*`, `XAGE*`, `SPANX*`, `VCX/VCY`, `CT45A*`, `CT47A*`, `DUX4`, `PRAMEF*`), because primate X-chromosome and early-embryo gene arrays expanded after humans, dogs, and mice diverged (~95 million years ago), while rodents expanded their own `Pramel*` and `Mageb*` families. Only **15** gene families independently qualify as released `CTAs` in `≥2` species (such as `PRAME`, `SSX`, `MAGEB`, `CSN2`, `LALBA`, `HMGA2`, `LIN28B`, `WFDC`), alongside shared reproductive genes (`ADAM2`, `AKAP4`, `DPPA5`, `MAGEB18`, `MEIOSIN`, `TBXT`). Even when a 1-to-1 ortholog exists (`HORMAD1`, `CLDN6`, `DDX43`, `IGF2BP1`), some pass dog panels yet fail deeper human single-cell or cornea screens—proving that safety must be checked in each species directly.",
+        f"Even with `{m_cta_n}` mouse `CTAs`, evolution still drives large gaps across mammals. Across **{orth_total}** mammalian gene families, **nearly half of human `CTAs` have no 1-to-1 counterpart in dogs or mice** (`NY-ESO-1`, `CTAG2`, `GAGE*`, `XAGE*`, `SPANX*`, `VCX/VCY`, `CT45A*`, `CT47A*`, `DUX4`, `PRAMEF*`), because primate X-chromosome and early-embryo gene arrays expanded after humans, dogs, and mice diverged (~95 million years ago), while rodents expanded their own `Pramel*`, `Rhox*`, and `Mageb*` families. Overall, **{orth_2plus} / {orth_total}** gene families independently qualify as released `CTAs` in `≥2` species—including **{orth_hm} shared human–mouse `CTAs`** (`SYCP1`, `PLAC1`, `TBXT`/`T`, `MAGEA8`, `MAGEA9`, `TEX19`/`Tex19.1`, `DMRT1`, `BTN1A1`, `CER1`, `ESX1`, `H2BC1`, `FSCN3`, `ODF4`) and 3-species `CSN2`—alongside shared human–dog `CTAs` (`PRAME`, `ADAM2`, `LUZP4`, `PASD1`, `DPPA5`). Even when a 1-to-1 ortholog exists (`HORMAD1`, `CLDN6`, `DDX43`, `IGF2BP1`), some pass dog or mouse panels yet fail deeper human single-cell or cornea screens—proving that safety must always be checked in each species directly.",
         "",
-        "![Evolutionary fate of 433 mammalian CTA gene families](figures/fig5-mammalian-cta-orthology.png)",
+        f"![Evolutionary fate of {orth_total} mammalian CTA gene families](figures/fig5-mammalian-cta-orthology.png)",
         "",
-        "*Figure 5.* Evolutionary fate of **433** mammalian `CTA` gene families across human, dog, and mouse.",
+        f"*Figure 5.* Evolutionary fate of **{orth_total}** mammalian `CTA` gene families across human, dog, and mouse.",
         "",
         "---",
         "",
@@ -2071,7 +2109,7 @@ def build_preprint_texts(
         r"\vspace{0.15em}{\footnotesize\sffamily\bfseries\color{accent}ABSTRACT}\\[0.25em]",
         r"\small\textbf{Background:} Cancer--testis antigens (\texttt{CTAs}) are proteins normally made only in germ cells or the placenta and switched back on in tumors. Because healthy adult organs usually do not make them, they are prime targets for engineered T-cell therapies (\texttt{TCR-T}), soluble TCR drugs (\texttt{ImmTACs}), vaccines, and antibody-based therapies. Across \textbf{149} published studies proposing \textbf{2,233} human protein groups, gene lists rarely agree because past screens mixed incompatible RNA units, hid rare vital cell types inside bulk biopsies, treated patient-specific organs as fixed yes/no rules, and copied human gene names onto dogs and mice without checking animal tissues.\\[0.25em]",
         r"\textbf{Methods:} We built \texttt{OncoRef} (policy \texttt{2026-11-27.1}), a four-stage screening pipeline that runs the same rules natively in any mammal. It (i) merges duplicate genes that encode the exact same protein into one protein-equivalence group (\texttt{PEG}) while screening all splice isoforms for $\ge 95\%$ 9-mer overlap with \texttt{Unsafe} proteins; (ii) tests each healthy tissue and immune dataset in its own native units (bulk RNA, single-cell RNA, antibody staining, or mass spectrometry) across four organ-safety tiers (\texttt{Vital}, \texttt{Protected}, \texttt{Manageable}, \texttt{Disposable}); (iii) requires $\ge 10 \times H_0$ enrichment over $H_0 = \max(N, D, 1\text{ TPM})$ in real tumors (\texttt{CA}) and reproductive or early-embryo tissues (\texttt{RA}), defining $\text{CTA} = \text{CA} \cap \text{RA}$ while keeping cultured cell lines separate; and (iv) tailors reproductive-organ safety to the patient (\texttt{HostContext}), subtracts 0/1-mismatch self-peptides (\texttt{PeptideIndex}), and maps cell-surface domains.\\[0.25em]",
-        rf"\textbf{{Results:}} Across \textbf{{19,893}} human (\texttt{{GRCh38}}), \textbf{{20,082}} dog (\texttt{{CanFam3.1}}), and \textbf{{21,433}} mouse (\texttt{{GRCm39}}) \texttt{{PEGs}} (all 8 evidence pillars active natively per species), OncoRef identifies \textbf{{322 human}} ({h_cta_wit2} in $\ge 2$ tumors, {h_cta_n1} single-tumor), \textbf{{118 dog}} (73 replicated), and \textbf{{8 mouse}} (6 replicated) released \texttt{{CTAs}} (96.6\%, 96.6\%, and 75.0\% active outside their home reproductive organ). Because screening more tumors finds more rare hits, a staged replay adding +423 mouse tumors via sequence-matched gene crosswalks (\texttt{{oncoref.species\_synonyms}}) raises mouse \texttt{{CTAs}} from $8 \rightarrow 50$ (36 replicated) and dog \texttt{{CTAs}} from $118 \rightarrow 124$. Even after adjusting for sample size, evolution matters: only 15/433 gene families qualify as \texttt{{CTAs}} in $\ge 2$ species. Keeping pure cell lines separate exposes host \texttt{{NK}}-cell granzymes (\texttt{{Gzmd--g}}) in mouse tumor grafts. In humans, \textbf{{78.8\% (1,760/2,233)}} of published nominations fail healthy-tissue safety (only 10/45 genes shared by three major surveys stay \texttt{{CTA}}) while our rules discover \textbf{{77}} new \texttt{{CTAs}}; male-only \texttt{{CTA-M}} (222) outnumbers female-only \texttt{{CTA-F}} (12) by \textbf{{18.5:1}} alongside \textbf{{48}} pregnancy-only \texttt{{CTA-P}} targets (270 pass the female host-organ screen vs.\ 60 for the male screen). Literature review of all \textbf{{66}} baseline \texttt{{CA only}} proteins moves \textbf{{7}} hidden vital-cell proteins to \texttt{{Unsafe}} and \textbf{{6}} sensory or close-paralog hits to \texttt{{Other:Review}}, sorting all \textbf{{53}} kept proteins into five clear groups. Against \textbf{{16}} past clinical \texttt{{TCR-T}}/\texttt{{ImmTAC}} trials, gene-level gates flag both fatal off-target trials (two receptors targeting one gene, \texttt{{MAGEA3}}) and all four on-target toxicity targets (\texttt{{CEACAM5}}, \texttt{{MLANA}}, \texttt{{PMEL}}, \texttt{{TYR}}) while keeping all \textbf{{5}} safe, active \texttt{{CTA}} trials (ablation shows \texttt{{CTAG2}} depends on curated clinical and \texttt{{Xq28}} attribution records). Across all \textbf{{375}} human \texttt{{CAs}}, \textbf{{84.0\% (315)}} stay inside the cell and \textbf{{9.6\% (36)}} are secreted; only \textbf{{24 (6.4\%)}} sit on the cell surface---\textbf{{11}} replicated in $\ge 5$ tumors (\texttt{{ADAM2}}, \texttt{{FMR1NB}}, \texttt{{ADAM18}}, \texttt{{CT83}}, \texttt{{ERVV-2}}, \texttt{{IZUMO1R}}, \texttt{{CIROP}}, \texttt{{ZP4}}, \texttt{{KCNU1}}, \texttt{{BTN1A1}}, \texttt{{SPACA1}}) and 13 exploratory or paralog-cautioned (\texttt{{CRIPTO3}})---whereas \textbf{{24/24}} conventional clinical surface targets are \texttt{{Unsafe}} at TCR sensitivity.\vspace{{0.2em}}",
+        rf"\textbf{{Results:}} Across \textbf{{19,893}} human (\texttt{{GRCh38}}), \textbf{{20,082}} dog (\texttt{{CanFam3.1}}), and \textbf{{21,433}} mouse (\texttt{{GRCm39}}) \texttt{{PEGs}} (all 8 evidence pillars active natively per species), OncoRef identifies \textbf{{322 human}} ({h_cta_wit2} in $\ge 2$ tumors, {h_cta_n1} single-tumor), \textbf{{118 dog}} (73 replicated), and \textbf{{{m_cta_n} mouse}} ({m_cta_rep} replicated) released \texttt{{CTAs}} (96.6\%, 96.6\%, and {m_cta_ectopic_pct:.1f}\% active outside their home reproductive organ). Auditing mouse normal atlases uncovered scrambled organ headers in \texttt{{GSE219045}} (\texttt{{Mouse\_Female\_Esophagus}} was mislabeled testis, falsely excluding 598 pure testis genes) and sub-threshold \texttt{{gDNA}} in \texttt{{Bgee}} \texttt{{SRP199494}}; fixing both alongside dual-point \texttt{{Olfr}} QC, complete 16-compartment reproductive coverage, and {m_n_cohorts} \emph{{in vivo}} mouse cohorts ({m_samples} tumors via \texttt{{oncoref.species\_synonyms}}) raises mouse \texttt{{CTAs}} from $8 \rightarrow {m_cta_n}$ and conserved $\ge 2$-species \texttt{{CTA}} families to {orth_2plus}/{orth_total} ({orth_hm} shared human--mouse, including \texttt{{SYCP1}}, \texttt{{PLAC1}}, \texttt{{TBXT}}/\texttt{{T}}, \texttt{{MAGEA8}}, \texttt{{MAGEA9}}, \texttt{{TEX19}}, \texttt{{DMRT1}}, \texttt{{BTN1A1}}). Keeping pure cell lines separate exposes host \texttt{{NK}}-cell granzymes (\texttt{{Gzmd--g}}) in mouse tumor grafts. In humans, \textbf{{78.8\% (1,760/2,233)}} of published nominations fail healthy-tissue safety (only 10/45 genes shared by three major surveys stay \texttt{{CTA}}) while our rules discover \textbf{{77}} new \texttt{{CTAs}}; male-only \texttt{{CTA-M}} (222) outnumbers female-only \texttt{{CTA-F}} (12) by \textbf{{18.5:1}} alongside \textbf{{48}} pregnancy-only \texttt{{CTA-P}} targets (270 pass the female host-organ screen vs.\ 60 for the male screen). Literature review of all \textbf{{66}} baseline \texttt{{CA only}} proteins moves \textbf{{7}} hidden vital-cell proteins to \texttt{{Unsafe}} and \textbf{{6}} sensory or close-paralog hits to \texttt{{Other:Review}}, sorting all \textbf{{53}} kept proteins into five clear groups. Against \textbf{{16}} past clinical \texttt{{TCR-T}}/\texttt{{ImmTAC}} trials, gene-level gates flag both fatal off-target trials (two receptors targeting one gene, \texttt{{MAGEA3}}) and all four on-target toxicity targets (\texttt{{CEACAM5}}, \texttt{{MLANA}}, \texttt{{PMEL}}, \texttt{{TYR}}) while keeping all \textbf{{5}} safe, active \texttt{{CTA}} trials (ablation shows \texttt{{CTAG2}} depends on curated clinical and \texttt{{Xq28}} attribution records). Across all \textbf{{375}} human \texttt{{CAs}}, \textbf{{84.0\% (315)}} stay inside the cell and \textbf{{9.6\% (36)}} are secreted; only \textbf{{24 (6.4\%)}} sit on the cell surface---\textbf{{11}} replicated in $\ge 5$ tumors (\texttt{{ADAM2}}, \texttt{{FMR1NB}}, \texttt{{ADAM18}}, \texttt{{CT83}}, \texttt{{ERVV-2}}, \texttt{{IZUMO1R}}, \texttt{{CIROP}}, \texttt{{ZP4}}, \texttt{{KCNU1}}, \texttt{{BTN1A1}}, \texttt{{SPACA1}}) and 13 exploratory or paralog-cautioned (\texttt{{CRIPTO3}})---whereas \textbf{{24/24}} conventional clinical surface targets are \texttt{{Unsafe}} at TCR sensitivity.\vspace{{0.2em}}",
         r"\end{tabular}\vspace{0.6em}",
         "",
         r"\section{Introduction}",
@@ -2109,19 +2147,19 @@ def build_preprint_texts(
         r"\label{fig:species-counts}",
         r"\end{figure}",
         "",
-        r"Running all eight screening pillars natively in humans (\texttt{GRCh38}), companion dogs (\texttt{CanFam3.1}; no seminal vesicles or appendix; screened across Bgee 15.2, 300-sample \texttt{GSE219045}, 64 mammary biopsies \texttt{GSE119810}, 7-dog PBMC single-cell \texttt{GSE225599}, 38-tissue bleed-corrected mass spectrometry, and 19 spontaneous dog tumor cohorts), and laboratory mice (\texttt{GRCm39}; with coagulating gland, no tonsil/appendix or adult male mammary ducts; screened across Bgee 15.2, \texttt{GSE219045}, ImmGen + activated NK/Treg/macrophage RNA, Tabula Muris, MGI GXD protein staining, and 14 \emph{in vivo} cohorts) yields \textbf{322}, \textbf{118} (73 replicated), and \textbf{8} (6 replicated) released \texttt{CTAs} (Table~\ref{tab:species}, Fig.~\ref{fig:species-counts}). Comparing real mouse tumor grafts against pure cultured cell lines exposes granzymes \texttt{Gzmd--g} ($443\text{--}2,138\text{ TPM}$ in grafts vs.\ $0.08\text{--}2.26\text{ TPM}$ in pure cancer cells) as infiltrating host \texttt{NK} cells (Fig.~\ref{fig:mouse-lines}).",
+        rf"Running all eight screening pillars natively in humans (\texttt{{GRCh38}}), companion dogs (\texttt{{CanFam3.1}}; no seminal vesicles or appendix; screened across Bgee 15.2, 300-sample \texttt{{GSE219045}}, 64 mammary biopsies \texttt{{GSE119810}}, 7-dog PBMC single-cell \texttt{{GSE225599}}, 38-tissue bleed-corrected mass spectrometry, and 19 spontaneous dog tumor cohorts), and laboratory mice (\texttt{{GRCm39}}; with coagulating gland, no tonsil/appendix or adult male mammary ducts; screened across clean Bgee 15.2 somatic RNA, ImmGen + activated NK/Treg/macrophage RNA, Tabula Muris, MGI GXD protein staining, all 16 reproductive/embryo compartments including \texttt{{GSE66582}} preimplantation embryos and \texttt{{GSE347412}} vagina, and {m_n_cohorts} \emph{{in vivo}} cohorts totaling {m_samples} tumors) yields \textbf{{322}}, \textbf{{118}} (73 replicated), and \textbf{{{m_cta_n}}} ({m_cta_rep} replicated; {m_cta_ectopic_pct:.1f}\% ectopic) released \texttt{{CTAs}} (Table~\ref{{tab:species}}, Fig.~\ref{{fig:species-counts}}). Comparing real mouse tumor grafts against pure cultured cell lines exposes granzymes \texttt{{Gzmd--g}} ($443\text{{--}}2,138\text{{ TPM}}$ in grafts vs.\ $0.08\text{{--}}2.26\text{{ TPM}}$ in pure cancer cells) as infiltrating host \texttt{{NK}} cells (Fig.~\ref{{fig:mouse-lines}}).",
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.84\textwidth]{figures/fig4-mouse-invivo-vs-cell-lines.pdf}",
-        r"\caption{\textbf{Real mouse tumors vs.\ pure cultured cell lines.} Peak RNA in real \emph{in vivo} mouse tumors versus pure cultured cancer cell lines separates true tumor \texttt{CTAs} from infiltrating host \texttt{NK}-cell granzymes (\texttt{Gzmd--g}).}",
+        rf"\caption{{\textbf{{Real mouse tumors vs.\ pure cultured cell lines.}} Peak RNA in real \emph{{in vivo}} mouse tumors versus pure cultured cancer cell lines across all {m_cta_n} released mouse \texttt{{CTAs}} separates true tumor \texttt{{CTAs}} from infiltrating host \texttt{{NK}}-cell granzymes (\texttt{{Gzmd--g}}).}}",
         r"\label{fig:mouse-lines}",
         r"\end{figure}",
         "",
-        r"\textbf{Sample size versus evolutionary divergence.} Raw \texttt{CTA} counts depend heavily on how many tumors are screened ($>10,000$ human vs.\ 935 dog vs.\ 57 baseline mouse tumors) and how deeply healthy tissues are profiled. Using OncoRef's shipped 21-amino-acid, all-isoform sequence-matched synonym indexes (\texttt{oncoref.species\_synonyms}, bridging \texttt{mm9}/\texttt{mm10} $\rightarrow$ \texttt{GRCm39} and \texttt{CanFam3.1}/\texttt{RefSeq 106}/\texttt{ROS\_Cfam\_1.0} $\rightarrow$ Ensembl 98) with strict $\ge 200$-OR \texttt{gDNA} checks, a staged replay of 22 extra animal tumor cohorts lifts mouse \texttt{CTAs} from \textbf{$8 \rightarrow 50$} (+423 mice; 36 replicated, 32 newly ectopic) and dog \texttt{CTAs} from \textbf{$118 \rightarrow 124$} (+96 dogs; +6 ectopic). Evolution still drives major differences: across \textbf{433} mammalian gene families (Fig.~\ref{fig:orthology}), nearly half of human \texttt{CTAs} have no 1-to-1 ortholog in dogs or mice due to primate X-chromosome and early-embryo gene expansion (\texttt{NY-ESO-1}, \texttt{GAGE}, \texttt{SPANX}, \texttt{XAGE}, \texttt{VCX/Y}, \texttt{DUX4}), only \textbf{15/433} families qualify as released \texttt{CTAs} in $\ge 2$ species, and several shared orthologs (\texttt{HORMAD1}, \texttt{CLDN6}, \texttt{DDX43}, \texttt{IGF2BP1}) pass dog panels yet fail deeper human single-cell or cornea screens.",
+        rf"\textbf{{Normal-atlas forensics, cohort depth, and evolutionary divergence.}} Earlier mouse builds (\texttt{{v1.53--v1.60}}) found only 8 \texttt{{CTAs}} across 57 tumors. Auditing why canonical germline genes (\texttt{{Akap4}}, \texttt{{Sycp1}}, \texttt{{Hormad1}}, \texttt{{Mael}}) failed exposed two public-data bugs: scrambled organ headers in \texttt{{GSE219045\_Mouse\_FPKM\_table\_Mar22.xlsx}} (\texttt{{Mouse\_Female\_Esophagus}} was mislabeled testis, falsely excluding 598 pure testis genes, while \texttt{{Mouse\_Female\_Vagina}} was skeletal muscle; the dog spreadsheet shows no such swap) and sub-threshold \texttt{{gDNA}} in \texttt{{Bgee}} \texttt{{SRP199494}} (10\%--29\% of \texttt{{Olfr}} genes $\ge 2\text{{ TPM}}$). Quarantining the scrambled mouse table, enforcing dual-point \texttt{{Olfr}} \texttt{{gDNA}} QC ($\le 2.5\%$ $\ge 5\text{{ TPM}}$ and $\le 5\%$ $\ge 2\text{{ TPM}}$), completing all 16 reproductive compartments, and promoting {m_n_cohorts} \emph{{in vivo}} cohorts ({m_samples} tumors) via OncoRef's 21-amino-acid sequence-matched synonym index (\texttt{{oncoref.species\_synonyms}}) lifts mouse \texttt{{CTAs}} \textbf{{31.6-fold ($8 \rightarrow {m_cta_n}$)}}; a staged dog replay similarly projects $118 \rightarrow 124$ (+96 dogs). Evolution still drives major differences: across \textbf{{{orth_total}}} mammalian gene families (Fig.~\ref{{fig:orthology}}), nearly half of human \texttt{{CTAs}} have no 1-to-1 ortholog in dogs or mice due to primate X-chromosome and early-embryo gene expansion (\texttt{{NY-ESO-1}}, \texttt{{GAGE}}, \texttt{{SPANX}}, \texttt{{XAGE}}, \texttt{{VCX/Y}}, \texttt{{DUX4}}), \textbf{{{orth_2plus}/{orth_total}}} families qualify as released \texttt{{CTAs}} in $\ge 2$ species ({orth_hm} shared human--mouse including \texttt{{SYCP1}}, \texttt{{PLAC1}}, \texttt{{TBXT}}/\texttt{{T}}, \texttt{{MAGEA8}}, \texttt{{MAGEA9}}, \texttt{{TEX19}}, \texttt{{DMRT1}}, \texttt{{BTN1A1}}, plus 3-species \texttt{{CSN2}}), and several shared orthologs (\texttt{{HORMAD1}}, \texttt{{CLDN6}}, \texttt{{DDX43}}, \texttt{{IGF2BP1}}) pass dog or mouse panels yet fail deeper human single-cell or cornea screens.",
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.88\textwidth]{figures/fig5-mammalian-cta-orthology.pdf}",
-        r"\caption{\textbf{Evolutionary fate of 433 mammalian \texttt{CTA} gene families.} Breakdown across human, dog, and mouse showing lineage-specific expansions versus conserved multi-species \texttt{CTAs}.}",
+        rf"\caption{{\textbf{{Evolutionary fate of {orth_total} mammalian \texttt{{CTA}} gene families.}} Breakdown across human, dog, and mouse showing lineage-specific expansions versus conserved multi-species \texttt{{CTAs}}.}}",
         r"\label{fig:orthology}",
         r"\end{figure}",
         "",

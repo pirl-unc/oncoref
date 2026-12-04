@@ -2,7 +2,7 @@
 
 Species-invariant antigen screening definitions parameterized natively across human (9606), domestic dog (9615), and laboratory mouse (10090)
 
-**December 2026** · **OncoRef v1.60.2** · [Main CTA Whitepaper PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Main CTA Whitepaper](antigen-whitepaper.md) · [Interactive Explorer](antigen-explorer.html) · [Compact Preprint](preprint/index.md)
+**December 2026** · **OncoRef v1.61.0** · [Main CTA Whitepaper PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Main CTA Whitepaper](antigen-whitepaper.md) · [Interactive Explorer](antigen-explorer.html) · [Compact Preprint](preprint/index.md)
 
 *[Dataset bindings (CSV)](antigen-whitepaper/species-datasets.csv) · [Non-human nominations (CSV)](antigen-whitepaper/species-nominations.csv) · [Cross-species orthologs (CSV)](antigen-whitepaper/cross-species-orthologs.csv) · [Species & data groups API](species.md)*
 
@@ -12,7 +12,7 @@ Species-invariant antigen screening definitions parameterized natively across hu
 
 Translational cancer immunotherapy moves vaccine constructs, T-cell receptor designs, and preclinical safety benchmarks across humans, outbred companion dogs with spontaneous cancers, and syngeneic or genetically engineered mouse models. Treating "cancer–testis antigen (`CTA`)" as a human gene list projected onto animals by symbol orthology fails in both directions: `CT-X` and zygotic-genome-activation (`ZGA`) gene arrays evolve rapidly across mammals (`NY-ESO-1`, `SPANX`, `VCX/Y`, `GAGE`, `XAGE`, `DUX4`, `PRAMEF` vs. murine `Mageb`, `Pramel`, `Sbp`, `Pbsn`), accessory reproductive and disposable lymphoid organs differ anatomically across species, and heterogeneous assay scales (`TPM`, `nTPM`, `TMM-CPM`, droplet `UMI`, `IHC`, pooled `TMT-iBAQ`) cannot be merged or converted by rule of thumb.
 
-OncoRef solves comparative antigen discovery by separating **species-invariant mathematical definitions** from **per-species genome, anatomical, dataset, and threshold parameterizations** (`oncoref.species_policies`, `oncoref.species_target_selection`). Across **human (`9606`, `19,893` PEGs, `322` CTAs)**, **domestic dog (`9615`, `20,082` PEGs, `118` CTAs)**, and **laboratory mouse (`10090`, `21,433` PEGs, `8` CTAs)**, **all `8/8` canonical screening pillars are active in every species** with zero cross-species label borrowing.
+OncoRef solves comparative antigen discovery by separating **species-invariant mathematical definitions** from **per-species genome, anatomical, dataset, and threshold parameterizations** (`oncoref.species_policies`, `oncoref.species_target_selection`). Across **human (`9606`, `19,893` PEGs, `322` CTAs)**, **domestic dog (`9615`, `20,082` PEGs, `118` CTAs)**, and **laboratory mouse (`10090`, `21,433` PEGs, `251` CTAs)**, **all `8/8` canonical screening pillars are active in every species** with zero cross-species label borrowing.
 
 ## Goals and species-invariant architecture
 
@@ -41,8 +41,8 @@ Within any mammalian species *S* with SHA-256-verified proteome reference `R_S`,
 
 Harmonizing target discovery across human, dog, and mouse uncovered three cross-cutting methodological requirements that apply identically across species:
 
-1. **Tracking `tumor_activation_mode` without discarding homologous-organ targets:** Across all three species, **75%–97%** of biological CTAs exhibit true **ectopic** activation in non-homologous somatic cancers (**311/322 = 96.6%** in human; **114/118 = 96.6%** in dog; **6/8 = 75.0%** in mouse). Retaining homologous-organ witnesses (`SEMG2` in human `PRAD`, `CSN2`/`CSN3` in canine `CMT`, `Pbsn`/`Sbp` in murine `BMPC_PRAD`) inside `CTA` with `tumor_activation_mode = "lineage_retained"` preserves valid clinical/preclinical targets for hosts where the homologous organ is absent or expendable (`HostContext`), while letting pan-cancer callers filter directly on `tumor_activation_mode != "lineage_retained"`.
-2. **Separating *in vivo* tumors from pure *in vitro* cancer cell lines diagnoses host `TIL` contamination:** *In vivo* tumors mix malignant cells with host leukocytes, whereas pure *in vitro* cell lines lack host stroma but acquire culture-specific drift. Requiring *in vivo* tumor witnesses for `CA`/`CTA` while evaluating **12** canine and **9** murine pure cancer cell lines separately as an experimental model reference immediately unmasks host `LAK`/`NK` cytolytic granzymes (`Gzmd`, `Gzme`, `Gzmf`, `Gzmg`), which reach `443–2,138 TPM` inside *in vivo* `MC38`/`CT26`/`B16F10` grafts (via infiltrating host NK cells) yet collapse to `0.05–2.26 TPM` in pure cultured tumor cells—confirming their exclusion as activated-NK `Unsafe` host transcripts while simultaneously identifying which genuine CTAs (`Hmga2`, `Tex19.1`, `Wfdc13`, `Pramel13`, canine `HORMAD1`) have ready-to-use syngeneic or canine *in vitro* target lines (`qualifying_cell_lines`).
+1. **Tracking `tumor_activation_mode` without discarding homologous-organ targets:** Across all three species, **90%–97%** of biological CTAs exhibit true **ectopic** activation in non-homologous somatic cancers (**311/322 = 96.6%** in human; **114/118 = 96.6%** in dog; **227/251 = 90.4%** in mouse). Retaining homologous-organ witnesses (`SEMG2` in human `PRAD`, `CSN2`/`CSN3` in canine `CMT`, `Svs5`/`Sbp` in murine `NEPC_GEMM`, `Wap`/`Csn2` in murine `MAMMARY_MULTI`) inside `CTA` with `tumor_activation_mode = "lineage_retained"` preserves valid clinical/preclinical targets for hosts where the homologous organ is absent or expendable (`HostContext`), while letting pan-cancer callers filter directly on `tumor_activation_mode != "lineage_retained"`.
+2. **Separating *in vivo* tumors from pure *in vitro* cancer cell lines diagnoses host `TIL` contamination:** *In vivo* tumors mix malignant cells with host leukocytes, whereas pure *in vitro* cell lines lack host stroma but acquire culture-specific drift. Requiring *in vivo* tumor witnesses for `CA`/`CTA` while evaluating **12** canine and **7** murine pure cancer cell lines separately as an experimental model reference immediately unmasks host `LAK`/`NK` cytolytic granzymes (`Gzmd`, `Gzme`, `Gzmf`, `Gzmg`), which reach `443–2,138 TPM` inside *in vivo* `MC38`/`CT26`/`B16F10` grafts (via infiltrating host NK cells) yet collapse to `0.05–2.26 TPM` in pure cultured tumor cells—confirming their exclusion as activated-NK `Unsafe` host transcripts while simultaneously identifying which genuine CTAs (`Hmga2`, `Tex19.1`, `Wfdc13`, `Pramel13`, canine `HORMAD1`) have ready-to-use syngeneic or canine *in vitro* target lines (`qualifying_cell_lines`).
 3. **Uniform monogenic chemosensory GPCR hold (`0 CA / 0 CTA`):** Singular-receptor choice in `~0.1%` of olfactory sensory neurons and taste/solitary chemosensory cells dilutes `OR*`/`COR*`/`Olfr*`, `TAS1R*`, `TAS2R*`, and `VN1R*`/`Vmn*r*` `~1,000×` in whole-mucosa RNA. Enforcing `home_tissue_unmeasured = True` across all three species prevents `29` human `CA only` GPCRs and `3` human `CTA` ORs (as well as canine `COR*` and murine `Olfr*`/`Vmn*r*` loci) from entering `CA` or `CTA`.
 
 ![Ectopic and lineage-retained tumor expression by species](antigen-whitepaper/tumor-lineage-activation.png)
@@ -51,7 +51,7 @@ Harmonizing target discovery across human, dog, and mouse uncovered three cross-
 
 ![Mouse expression in tumors compared with pure cancer cell lines](antigen-whitepaper/mouse-tumors-and-cell-lines.png)
 
-*Figure 4.* High expression in a graft paired with low expression in cultured cancer cells can reflect infiltrating immune cells. The comparison includes nine pure mouse cancer cell lines.
+*Figure 4.* High expression in a graft paired with low expression in cultured cancer cells can reflect infiltrating immune cells. The comparison includes `7` pure mouse cancer cell lines.
 
 ![Chemosensory receptor classifications in three species](antigen-whitepaper/chemosensory-receptor-calls.png)
 
@@ -84,7 +84,7 @@ Comparative anatomy directly shapes both enrichment denominators and host protec
 
 ![Tumor specimens in each mouse cohort](antigen-whitepaper/mouse-tumor-cohorts.png)
 
-*Figure 7.* The released mouse catalog includes 57 tumor specimens in 14 cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
+*Figure 7.* The released mouse catalog includes 608 tumor specimens in 32 cohorts. The cohorts include grafts, genetically engineered tumors and carcinogen-induced tumors.
 
 ![Reproductive organ profiles of CTAs by species](antigen-whitepaper/species-cta-organ-profiles.png)
 
@@ -97,12 +97,12 @@ All **8/8** canonical screening pillars are active across human (`9606`), domest
 | Screening pillar | Human (9606) | Domestic dog (9615) | Laboratory mouse (10090) |
 | --- | --- | --- | --- |
 | **Reference proteome & identical-sequence protein-equivalence groups (PEG)** | ensembl115 (amino-acid sequence) — *active_in_catalog* | ensembl98 + refseq106 (amino-acid sequence) — *active_in_catalog* | ensembl115 (amino-acid sequence) — *active_in_catalog* |
-| **Healthy non-thymic, non-reproductive baseline (N) & Disposable maximum (D)** | gtex_v11 + hpa_v23_biopsies + sorted_immune (TPM) — *active_in_catalog* | bgee_v15_2_dog_25exps + gse219045_dog_atlas + companion_normal_5gse (TPM) — *active_in_catalog* | bgee_v15_2_mouse_12exps + gse219045_mouse_atlas + gse322844_wt_liver (TPM) — *active_in_catalog* |
-| **Normal somatic bulk & sorted immune RNA safety ceilings** | hpa_rna_consensus + gtex_tissue_rna + hpa_brain + dice + monaco (TPM; nTPM) — *active_in_catalog* | bgee_v15_2_dog_somatic + gse219045_dog_atlas + gse283373_alveolar_mac (TPM) — *active_in_catalog* | bgee_v15_2_mouse_somatic + gse219045 + immgen_gse109125_gse122108 + gse181223_bmdm + gse287306_gse336796_gse302070_nk_treg + sarma1999 (TPM; qualitative RT-PCR/Southern) — *active_in_catalog* |
+| **Healthy non-thymic, non-reproductive baseline (N) & Disposable maximum (D)** | gtex_v11 + hpa_v23_biopsies + sorted_immune (TPM) — *active_in_catalog* | bgee_v15_2_dog_25exps + gse219045_dog_atlas + companion_normal_5gse (TPM) — *active_in_catalog* | bgee_v15_2_mouse_12exps + gse322844_wt_liver (TPM) — *active_in_catalog* |
+| **Normal somatic bulk & sorted immune RNA safety ceilings** | hpa_rna_consensus + gtex_tissue_rna + hpa_brain + dice + monaco (TPM; nTPM) — *active_in_catalog* | bgee_v15_2_dog_somatic + gse219045_dog_atlas + gse283373_alveolar_mac (TPM) — *active_in_catalog* | bgee_v15_2_mouse_somatic + immgen_gse109125_gse122108 + gse181223_bmdm + gse287306_gse336796_gse302070_nk_treg + sarma1999 (TPM; qualitative RT-PCR/Southern) — *active_in_catalog* |
 | **Single-cell cluster & donor-resolved rare-cell UMI safety screens** | cellxgene_census + siletti_brain + hpa_single_cell + collin_cornea (UMI counts; nTPM; CP10K) — *active_in_catalog* | gse225599_healthy_dog_pbmc_10x (UMI counts) — *active_in_catalog* | tabula_muris_10x (UMI counts) — *active_in_catalog* |
 | **Normal-tissue protein staining (IHC) or mass-spectrometry proteomics** | hpa_normal_tissue + external_ihc (categorical IHC grade + reliability) — *active_in_catalog* | pfizer-dog-protein (within-plex bleed-corrected molar ppm (from rIBAQ)) — *active_in_catalog* | mgi_gxd_6_27 (curated adult IHC/Immunoblot detections) — *active_in_catalog* |
-| **Adult reproductive & embryonic/placental enrichment (RA) and host exposure** | gtex_repro + hpa_repro + petropoulos + tyser + mole (TPM; UMI/staining context) — *active_in_catalog* | bgee_repro_embryo + gse219045_dog_repro + gse119810_normal_mammary + pfizer_fallopian_endometrium (TPM; molar ppm (Fallopian_Tube)) — *active_in_catalog* | bgee_repro_embryo + gse219045 + accessory_tract_lactation_7gse (TPM) — *active_in_catalog* |
-| **QC-passing tumor cohorts for cancer enrichment (CA)** | oncoref_tumor_union_135_cohorts (TPM) — *active_in_catalog* | dog_19_spontaneous_cohorts_plus_12_cell_lines (TPM) — *active_in_catalog* | mouse_14_invivo_cohorts_plus_9_cell_lines (TPM) — *active_in_catalog* |
+| **Adult reproductive & embryonic/placental enrichment (RA) and host exposure** | gtex_repro + hpa_repro + petropoulos + tyser + mole (TPM; UMI/staining context) — *active_in_catalog* | bgee_repro_embryo + gse219045_dog_repro + gse119810_normal_mammary + pfizer_fallopian_endometrium (TPM; molar ppm (Fallopian_Tube)) — *active_in_catalog* | bgee_repro_embryo + gse66582_embryo + gse347412_vagina + accessory_tract_lactation_7gse (TPM) — *active_in_catalog* |
+| **QC-passing tumor cohorts for cancer enrichment (CA)** | oncoref_tumor_union_135_cohorts (TPM) — *active_in_catalog* | dog_19_spontaneous_cohorts_plus_12_cell_lines (TPM) — *active_in_catalog* | mouse_32_invivo_cohorts_plus_7_cell_lines (TPM) — *active_in_catalog* |
 | **Curated normal counterevidence, unscreened adult homes & published nominations** | normal_expression_literature + rare_cell_attribution_reviews + cta_literature_149 (curated verdicts & citations) — *active_in_catalog* | hindriks2025 + nemec2019 + canine_til_effector_gates (curated RT-qPCR & cross-reference index) — *active_in_catalog* | vandeneynde1991 + sarma1999 + lak_granzyme_counterevidence (curated primary-source XMLs & GenBank records) — *active_in_catalog* |
 
 ## *Homo sapiens* (human · taxon 9606)
@@ -231,29 +231,29 @@ Evaluating all **14** published canine RT-PCR nominations (`hindriks2025`, `neme
 
 Preclinical vaccine, TCR, and bispecific studies in mice require host-proteome peptide subtraction and endogenous normal-tissue screening on mouse-native coordinates rather than human-to-mouse symbol projection—especially across X-linked CTA families (`Magea`, `Mageb`, `Xlr`, `Trap1a`, `Pramef`) where copy number and tissue regulation diverge sharply from primates.
 
-Murine target selection is evaluated genome-wide across **21,433** Ensembl 115 `GRCm39` protein-equivalence groups (**21,760** primary-assembly coding loci, **8/8** evidence pillars active under harmonized `≤ 2.5%` ectopic `Olfr` gDNA library QC and monogenic chemosensory GPCR holds): **8** <span class="cat cat-cta">CTA</span> (`6/8 = 75.0%` with ectopic activation; `3` also ≥10× in pure murine cancer cell lines), **30** <span class="cat cat-ca">CA only</span>, **303** <span class="cat cat-ra">RA only</span> (**341** total candidates), **2,514** <span class="cat cat-other">Other</span>, and **18,578** <span class="cat cat-unsafe">Unsafe</span>. Across the **311** murine Reproductive Antigens (**8** CTAs), 16-compartment `HostContext` partitioning yields **159** `RA-M` (**5** `CTA-M`), **76** `RA-P` (**2** `CTA-P`), **26** `RA-F` (**0** `CTA-F`), and **50** `RA-MF` (**1** `CTA-MF`).
+Murine target selection is evaluated genome-wide across **21,433** Ensembl 115 `GRCm39` protein-equivalence groups (**21,760** primary-assembly coding loci, **8/8** evidence pillars active under harmonized `≤ 2.5%` ectopic `Olfr` gDNA library QC and monogenic chemosensory GPCR holds): **251** <span class="cat cat-cta">CTA</span> (`227/251 = 90.4%` with ectopic activation; `29` also ≥10× in pure murine cancer cell lines), **157** <span class="cat cat-ca">CA only</span>, **1,042** <span class="cat cat-ra">RA only</span> (**1,450** total candidates), **2,423** <span class="cat cat-other">Other</span>, and **17,560** <span class="cat cat-unsafe">Unsafe</span>. Across the **1,293** murine Reproductive Antigens (**251** CTAs), 16-compartment `HostContext` partitioning yields **827** `RA-M` (**129** `CTA-M`), **205** `RA-P` (**47** `CTA-P`), **70** `RA-F` (**23** `CTA-F`), and **191** `RA-MF` (**52** `CTA-MF`).
 
 ### Murine dataset and threshold parameterization
 
 | Canonical role | Dataset(s) | Native unit | Status | Threshold / screening rule |
 | --- | --- | --- | --- | --- |
 | Reference proteome & identical-sequence protein-equivalence groups (PEG) | `ensembl115` — Mouse Ensembl 115 GRCm39 (GCA_000001635.9, C57BL/6J, 66,668 proteins) | amino-acid sequence | `active_in_catalog` | Complete GTF/cDNA/ncRNA/peptide FASTA pins; identical translations collapse into murine PEG:<sha256>; >=95% murine 9-mer Unsafe containment |
-| Healthy non-thymic, non-reproductive baseline (N) & Disposable maximum (D) | `bgee_v15_2_mouse_12exps + gse219045_mouse_atlas + gse322844_wt_liver` — Bgee 15.2 adult murine multi-organ RNA-seq (12 experiments), GSE219045 sex-stratified preclinical organ atlas & GSE322844 WT liver | TPM | `active_in_catalog` | Within-organ donor P95 across 30 non-thymic adult somatic contexts sets N; H0 = max(N, D, 1 TPM); thymus stays in thymic scope |
-| Normal somatic bulk & sorted immune RNA safety ceilings | `bgee_v15_2_mouse_somatic + gse219045 + immgen_gse109125_gse122108 + gse181223_bmdm + gse287306_gse336796_gse302070_nk_treg + sarma1999` — Bgee 15.2 somatic RNA, GSE219045 organ atlas, ImmGen sorted/activated immune, LPS BMDMs, splenic/IL-15/IL-2/ionomycin NK & Treg panels & LAK granzyme/Sarma 1999 gates | TPM; qualitative RT-PCR/Southern | `active_in_catalog` | Quantitative somatic & sorted/activated immune panels apply Vital <=4, Protected <=8, Manageable <=16 (Unsafe >128) TPM without negative-IHC multipliers; excludes LAK cytolytic granzymes Gzmd/e/f/g and holds Trap1a |
+| Healthy non-thymic, non-reproductive baseline (N) & Disposable maximum (D) | `bgee_v15_2_mouse_12exps + gse322844_wt_liver` — Bgee 15.2 adult murine multi-organ RNA-seq (12 experiments, dual-point Olfr gDNA QC) & GSE322844 WT liver (GSE219045 mouse table quarantined due to organ-column swaps) | TPM | `active_in_catalog` | Within-organ donor P95 across 24 required non-thymic adult somatic contexts sets N; H0 = max(N, D, 1 TPM); dual-point Olfr QC (<=2.5% >=5 TPM & <=5% >=2 TPM); thymus stays in thymic scope |
+| Normal somatic bulk & sorted immune RNA safety ceilings | `bgee_v15_2_mouse_somatic + immgen_gse109125_gse122108 + gse181223_bmdm + gse287306_gse336796_gse302070_nk_treg + sarma1999` — Bgee 15.2 somatic RNA (dual-point Olfr QC), ImmGen sorted/activated immune, LPS BMDMs, splenic/IL-15/IL-2/ionomycin NK & Treg panels & LAK granzyme/Sarma 1999 gates | TPM; qualitative RT-PCR/Southern | `active_in_catalog` | Quantitative somatic & sorted/activated immune panels apply Vital <=4, Protected <=8, Manageable <=16 (Unsafe >128) TPM without negative-IHC multipliers; excludes LAK cytolytic granzymes Gzmd/e/f/g and holds Trap1a |
 | Single-cell cluster & donor-resolved rare-cell UMI safety screens | `tabula_muris_10x` — Tabula Muris 10x droplet single-cell UMI atlas across 10 adult Vital/Protected somatic organs | UMI counts | `active_in_catalog` | Enters assess_rare_cell_rna (>=10 cells, >=5% single-study or bulk/GXD-confirmed >=1% >=2-UMI in Vital, 2x in Protected) with Ensembl 115 31-mer/host mapping-risk flags |
 | Normal-tissue protein staining (IHC) or mass-spectrometry proteomics | `mgi_gxd_6_27` — MGI Gene Expression Database (GXD 6.27) TS28 adult Immunohistochemistry (MMO:0000498) & Immunoblot (MMO:0000672) | curated adult IHC/Immunoblot detections | `active_in_catalog` | >=2 independent publications in Vital/Protected adult somatic organs -> Unsafe; 1 publication -> Other:Review hold; never grants negative-IHC RNA ceiling multipliers |
-| Adult reproductive & embryonic/placental enrichment (RA) and host exposure | `bgee_repro_embryo + gse219045 + accessory_tract_lactation_7gse` — Bgee 15.2 & GSE219045 gonads/placenta/embryo plus WT anterior prostate (coagulating_gland), ventral prostate, seminal vesicle, oviduct, uterine horn, endometrium, cervix, vagina & lactating mammary | TPM | `active_in_catalog` | RA qualifies at >=10 x H0 across all 16 murine compartments (including coagulating_gland, seminal vesicle, uterine_horn, lactating_mammary) and populates 16-organ HostContext |
-| QC-passing tumor cohorts for cancer enrichment (CA) | `mouse_14_invivo_cohorts_plus_9_cell_lines` — 14 strain-explicit in-vivo murine tumor cohorts (MC38, CT26, B16F10, B78_MEL, LLC, EMT6, RM1, GL261_TUMOR, CT2A_TUMOR, SB28_TUMOR, MADR_GLIOMA, KP_LUAD, BMPC_PRAD, DEN_HCC) + 9 pure cancer cell lines (4T1, P815, EO771, Hepa1-6, ID8, GL261_LINE, MB49, MOC1, MOC22) | TPM | `active_in_catalog` | CA qualifies strictly in >=1 QC-passing in-vivo tumor sample at >=10 x H0 on Ensembl 115 TPM; pure cell lines populate cell_line_* purity/model-selection reference only |
+| Adult reproductive & embryonic/placental enrichment (RA) and host exposure | `bgee_repro_embryo + gse66582_embryo + gse347412_vagina + accessory_tract_lactation_7gse` — Bgee 15.2 gonads/placenta/embryo, GSE66582 preimplantation embryos, GSE347412 WT adult vagina, plus WT anterior prostate (coagulating_gland), ventral prostate, seminal vesicle, oviduct (zero-restored), uterine horn, endometrium, cervix & lactating mammary | TPM | `active_in_catalog` | RA qualifies at >=10 x H0 across all 16 murine compartments (including coagulating_gland, seminal vesicle, uterine_horn, lactating_mammary, vagina, preimplantation embryo) and populates 16-organ HostContext |
+| QC-passing tumor cohorts for cancer enrichment (CA) | `mouse_32_invivo_cohorts_plus_7_cell_lines` — 32 QC-passing strain-explicit in-vivo murine tumor cohorts (608 tumors across syngeneic grafts, orthotopic gliomas, primary GEMMs including synovial sarcoma, NEPC, mammary, SCLC, MPNST, OSA, PDAC, ccRCC, RMS, cSCC, STS, and carcinogen-induced OSCC/BLCA/CRC) + 7 pure cancer cell lines (4T1, P815, EO771, Hepa1-6, ID8, GL261_LINE, MB49) | TPM | `active_in_catalog` | CA qualifies strictly in >=1 QC-passing (>=200 measured Olfr, dual-point gDNA QC) in-vivo tumor sample at >=10 x H0 on Ensembl 115 TPM via sequence-anchored species_synonyms; pure cell lines populate cell_line_* purity/model-selection reference only |
 | Curated normal counterevidence, unscreened adult homes & published nominations | `vandeneynde1991 + sarma1999 + lak_granzyme_counterevidence` — Van den Eynde 1991 (P1A DBA/2 P815 clone 211), Sarma 1999 normal-tissue follow-up & IL-2/IL-12/IL-18 LAK granzyme counterevidence | curated primary-source XMLs & GenBank records | `active_in_catalog` | Preserves exact 224-aa AAA40475.1 / ENSMUSP00000059448.4 protein equivalence alongside BALB/c somatic counterevidence and host TIL granzyme exclusions |
 
 Key murine methodological rules enforced in code (`oncoref.mouse`, `oncoref.species_target_selection`, `scripts/build_mouse_target_catalog.py`):
 
 - **Complete pinned Ensembl 115 GRCm39 host proteome:** `mouse.references.ensure_reference("ensembl115")` verifies SHA-256-pinned GTF, cDNA, ncRNA, and protein FASTAs (**66,037** qualified primary-assembly coding translations across **21,433** `PEG`s and **21,760** coding loci), enabling full murine `PEG` grouping, 9-mer <span class="cat cat-unsafe">Unsafe</span> containment, and offline `PeptideIndex` self-proteome subtraction (`mouse-proteome-sequences`).
-- ***In vivo* tumor cohorts vs. pure *in vitro* murine cancer cell lines:** Reference coordinates belong to **C57BL/6J** (`GRCm39`), while **14** *in vivo* cohorts (`57` samples) span **C57BL/6 (`H-2b`)** (`MC38`, `B16F10`, `B78_MEL`, `LLC`, `RM1`, `KP_LUAD`, `GL261_TUMOR`, `CT2A_TUMOR`, `SB28_TUMOR`, `MADR_GLIOMA`, `DEN_HCC`), **BALB/c (`H-2d`)** (`CT26`, `EMT6`), and **FVB (`H-2q`)** (`BMPC_PRAD`), paired with **9** pure *in vitro* cancer cell lines (`4T1`, `P815`, `EO771`, `Hepa1-6`, `ID8`, `GL261_LINE`, `MB49`, `MOC1`, `MOC22` in `mouse.cell_lines()`). Importantly, whereas expanding outbred spontaneous companion-dog cohorts (`7 → 19` cohorts, `935` patients) more than doubled canine CTAs (`54 → 118`), expanding *in vivo* murine models (`6 → 14` cohorts) while stripping out `4` host `TIL` NK granzymes (`Gzmd–g`) and evaluating pure *in vitro* `4T1`/`P815` separately in `mouse.cell_lines()` yields **8** *in vivo* murine CTAs—reflecting both the absence of primate `CT-X` gene arrays in rodents and the rapid single-oncogene kinetics of inbred `GEMM`/syngeneic models compared with multi-year epigenetic hypomethylation in spontaneous human and canine cancers.
-- **Multi-modal normal & cytokine-activated NK/Treg/macrophage safety without negative-IHC inflation:** Adult somatic bulk RNA (`Bgee 15.2` + `GSE219045` + `GSE322844` untreated WT liver), sorted & activated immune populations (`ImmGen` ULI `GSE109125`, `ImmGen` MNP `GSE122108`, WT `LPS`/`IL-4` primary BMDMs `GSE181223`, splenic/IL-15 NK `GSE287306`, IL-2/ionomycin Treg `GSE336796`, splenic CD4/B `GSE302070`, and curated `IL-2`/`IL-12`/`IL-18` `LAK`/`NK` cytolytic granzymes `Gzmd–g`), `Tabula Muris` 10x droplet UMI (`assess_rare_cell_rna`), and `MGI GXD 6.27` adult `TS28` immunohistochemistry/immunoblot detections gate safety in their native units with zero negative-IHC RNA ceiling multipliers, while mapped-universe zero-count completion resolves all 16 murine `HostContext` compartments.
-- **Sequence-anchored cross-assembly synonym indexes & staged expansion audit (`oncoref.species_synonyms`):** Starting in `v1.60.0`, OncoRef ships deterministic AA21 (`U` selenocysteine-aware), all-isoform exact-protein-sequence synonym indexes for mouse (`mm9`/`mm10` → `GRCm39` + MGI unambiguous fallback) and dog (`CanFam3.1` Ensembl 85 / `RefSeq 106` / `ROS_Cfam_1.0` → Ensembl 98 + NCBI Gene fallback), paired with strict `≥200` OR/`Olfr` gDNA QC (`NaN` fail-closed rather than vacuous `0.0`) and zero-fill elimination across unmapped tumor symbols. Replaying 22 newly verified *in vivo* cohorts under these guards projects mouse CTAs from `8 → 50` (`+42` across `+14` cohorts / `+423` mice) and dog CTAs from `118 → 124` (`+6` ectopic across `+8` spontaneous cohorts / `+96` dogs) ahead of catalog promotion ([parallel expansion audit](audits/animal-tumor-expansion-20261203/index.md)).
+- ***In vivo* tumor cohorts vs. pure *in vitro* murine cancer cell lines:** Reference coordinates belong to **C57BL/6J** (`GRCm39`), while **32** QC-passing *in vivo* cohorts (`608` tumors) span **C57BL/6 (`H-2b`)**, **BALB/c (`H-2d`)**, **FVB (`H-2q`)**, and **129X1/SvJ** across syngeneic grafts (`MC38`, `CT26`, `B16F10`, `LLC`, `EMT6`, `RM1`, `HGSOC_INVIVO`, `MEL_M1M4`), orthotopic gliomas (`GL261_TUMOR`, `CT2A_TUMOR`, `SB28_TUMOR`), primary `GEMM`s (`KP_LUAD`, `MADR_GLIOMA`, `SCLC_GEMM`, `MPNST_GEMM`, `OSA_GEMM`, `PDAC_KPC`, `NB_MYCN`, `MEL_BP_GEMM`, `MAMMARY_PYMT`, `MAMMARY_MULTI`, `MAMMARY_MM9`, `SS_SNF5_GEMM`, `SS18SSX_GEMM`, `NEPC_GEMM`, `CCRCC_VHL_GEMM`, `RMS_GEMM`, `CSCC_GEMM`, `STS_TWIST2_GEMM`), and carcinogen-induced tumors (`OSCC_4NQO`, `BLCA_BBN`, `CRC_AOMDSS`), paired with **7** pure *in vitro* cancer cell lines (`4T1`, `P815`, `EO771`, `Hepa1-6`, `ID8`, `GL261_LINE`, `MB49` in `mouse.cell_lines()`). Four older author-prefiltered matrices with `<200` measured `Olfr` genes fail closed under gDNA QC.
+- **Normal-atlas forensics & dual-point `Olfr` gDNA QC:** Two major data-quality bugs in public mouse normal atlases previously suppressed murine CTA discovery (`8` CTAs before `v1.61.0` → **`251` CTAs**): (1) the GEO mouse table `GSE219045_Mouse_FPKM_table_Mar22.xlsx` has scrambled organ column headers (`Mouse_Female_Esophagus` is mislabeled `Testis` with `Prm2 = 10,113 TPM` and `Akap4 = 1,095 TPM`, falsely excluding `598` pure testis/germline genes as `Unsafe`, while `Mouse_Female_Vagina` is skeletal muscle and `Mouse_Male_Testis` is colon) and is now quarantined (note that the companion dog table `GSE219045_Dog_FPKM_table_Jun22.xlsx` shows no such swap); and (2) `Bgee` study `SRP199494` contained gDNA-contaminated somatic libraries sitting at `3.5–4.9 TPM` right below the `5 TPM` `Olfr` threshold (`10%–29%` of `Olfr` genes `≥ 2 TPM`), now removed by dual-point gDNA QC (`Olfr ≥ 5 TPM ≤ 2.5%` and `Olfr ≥ 2 TPM ≤ 5.0%`, `≥ 200` measured `Olfr` genes). Adding `GSE66582` preimplantation embryos (`zygote` through `ICM`), `GSE347412` sham-control adult mouse vaginal tissue (`reproductive:vagina`), and restoring omitted all-zero counts in `GSE324827` oviduct (`fallopian tube`) cleanly resolves all `16/16` murine `HostContext` compartments alongside `ImmGen` / activated `NK` / `Treg` / `BMDM` immune gates, `Tabula Muris` 10x droplet UMI, and `MGI GXD 6.27` adult `TS28` protein staining.
+- **Sequence-anchored cross-assembly synonym indexes (`oncoref.species_synonyms`):** All promoted `mm9`/`mm10` and symbol-keyed mouse cohorts map onto `GRCm39` Ensembl 115 using OncoRef's deterministic AA21 (`U` selenocysteine-aware), all-isoform exact-protein-sequence synonym index with unambiguous MGI fallback, zero-fill elimination across unmapped tumor symbols, and strict `≥ 200` `Olfr` fail-closed gDNA QC—yielding **`251` *in vivo* murine CTAs** (`129` `CTA-M`, `47` `CTA-P`, `52` `CTA-MF`, `23` `CTA-F`) including canonical germline and CTA families (`Sycp1`, `Plac1`, `Magea8`, `Magea9`, `Magea13`, `Pramel13`, `Pramel24`, `Pramel34`, `Tex13b`, `Tex19.1`, `Tex36`, `Tdrd1`, `Dmrt1`, `Piwil1`, `Rhox4d`, `Rhox6`, `Rhox12`, `Ctag2l1`, `Dppa4`, `Hmga2`).
 
-### Murine *in vivo* syngeneic, GEMM, and carcinogen tumor cohorts (14 cohorts, 57 samples)
+### Murine *in vivo* syngeneic, GEMM, and carcinogen tumor cohorts (32 cohorts, 608 samples)
 
 | Cohort | Model | Host strain (MHC) | Accession | Samples | Quantification |
 | --- | --- | --- | --- | --- | --- |
@@ -262,17 +262,35 @@ Key murine methodological rules enforced in code (`oncoref.mouse`, `oncoref.spec
 | `CT26` — CT26 subcutaneous colon carcinoma | syngeneic_graft | BALB/c (`H-2d`) | `GSE334005` | 4 | author linear TPM |
 | `LLC` — Lewis lung carcinoma (LLC) subcutaneous graft | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE334005` | 3 | author linear TPM |
 | `KP_LUAD` — Primary Kras;Trp53 lung adenocarcinoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE277076` | 10 | linear TPM from raw counts and Ensembl 115 exonic_bp |
-| `BMPC_PRAD` — BMPC MYC;Pten primary & metastatic prostate adenocarcinoma GEMM | primary_gemm | FVB (`H-2q`) | `GSE287166` | 6 | linear TPM from normalized counts and Ensembl 115 exonic_bp |
 | `EMT6` — EMT6 mammary carcinoma in-vivo graft | syngeneic_graft | BALB/c (`H-2d`) | `GSE334006` | 3 | author linear TPM |
 | `RM1` — RM1 prostate carcinoma in-vivo graft | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE334006` | 3 | author linear TPM |
-| `B78_MEL` — B78 amelanotic melanoma subcutaneous graft | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE304809` | 3 | linear TPM from raw counts and Ensembl 115 exonic_bp |
 | `GL261_TUMOR` — GL261 orthotopic intracranial glioma | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE341165` | 3 | linear TPM from STAR raw counts and Ensembl 115 exonic_bp |
 | `CT2A_TUMOR` — CT-2A orthotopic high-grade astrocytoma | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE341165` | 3 | linear TPM from STAR raw counts and Ensembl 115 exonic_bp |
 | `SB28_TUMOR` — SB28 orthotopic poorly immunogenic glioblastoma | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE341165` | 3 | linear TPM from STAR raw counts and Ensembl 115 exonic_bp |
 | `MADR_GLIOMA` — MADR-mEGFRvIII autochthonous glioma | primary_gemm | C57BL/6 (`H-2b`) | `GSE341165` | 3 | linear TPM from STAR raw counts and Ensembl 115 exonic_bp |
-| `DEN_HCC` — Diethylnitrosamine (DEN) carcinogen-induced primary hepatocellular carcinoma | carcinogen_primary | C57BL/6 (`H-2b`) | `GSE322844` | 6 | within-sample linear TPM from FPKM |
+| `SCLC_GEMM` — Primary Rb1;Trp53;Myc / Rbl2 small-cell lung cancer GEMM | primary_gemm | Mixed C57BL/6;129 (`H-2b`) | `GSE89660` | 14 | linear TPM from full-transcriptome FPKM |
+| `HGSOC_INVIVO` — High-grade serous ovarian carcinoma orthotopic/IP in-vivo tumors | syngeneic_graft | C57BL/6 (`H-2b`) | `GSE242835` | 38 | author linear TPM |
+| `MPNST_GEMM` — Primary malignant peripheral nerve sheath tumor GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE172221` | 22 | author RSEM linear TPM |
+| `OSA_GEMM` — Primary Osx1-Cre;Rb1;Trp53 osteosarcoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE226634` | 6 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `OSCC_4NQO` — Primary 4NQO carcinogen-induced oral squamous cell carcinoma | carcinogen_primary | C57BL/6 (`H-2b`) | `GSE229289` | 12 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `BLCA_BBN` — BBN carcinogen-induced urothelial bladder carcinoma in-vivo tumors | carcinogen_primary | C57BL/6 (`H-2b`) | `GSE220999` | 24 | linear TPM from RSEM counts and Ensembl 115 exonic_bp |
+| `PDAC_KPC` — Primary autochthonous KPC pancreatic ductal adenocarcinoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE290898` | 24 | linear TPM from normalized counts and Ensembl 115 exonic_bp |
+| `NB_MYCN` — Primary TH-MYCN neuroblastoma GEMM (vehicle) | primary_gemm | 129X1/SvJ (`H-2b`) | `GSE179550` | 6 | linear TPM from full-transcriptome FPKM |
+| `MEL_BP_GEMM` — Primary 4-OHT Braf;Pten cutaneous melanoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE151134` | 6 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `MEL_M1M4` — M1–M4 genetically diverse melanoma in-vivo allografts (untreated/isotype) | syngeneic_graft | C57BL/6 & FVB (`H-2b/H-2q`) | `GSE144946` | 29 | linear TPM from full-transcriptome RPKM |
+| `CRC_AOMDSS` — Primary AOM/DSS carcinogen-induced colorectal carcinoma | carcinogen_primary | C57BL/6 (`H-2b`) | `GSE178145` | 6 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `MAMMARY_PYMT` — Primary MMTV-PyMT mammary carcinoma GEMM | primary_gemm | FVB/N (`H-2q`) | `GSE196626` | 12 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `MAMMARY_MULTI` — Multi-GEMM untreated in-vivo mammary / TNBC tumor atlas | primary_gemm | FVB/BALB/c/C57BL/6 (`H-2q/H-2d/H-2b`) | `GSE124821` | 175 | linear TPM from UQ-normalized counts and Ensembl 115 exonic_bp |
+| `MAMMARY_MM9` — Primary MMTV-PyMT/Myc/Neu mammary GEMM cohort (49 distinct mice) | primary_gemm | FVB/N (`H-2q`) | `GSE150928` | 49 | linear TPM from full-transcriptome RPKM |
+| `SS_SNF5_GEMM` — Primary SS18-SSX synovial sarcoma and Smarcb1-/- mouse tumor GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE153856` | 22 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `SS18SSX_GEMM` — Primary SS18::SSX1/2 synovial sarcoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE269772` | 46 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `NEPC_GEMM` — Primary NPp53SBT2 neuroendocrine prostate cancer GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE271053` | 43 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `CCRCC_VHL_GEMM` — Primary Vhl-deficient clear-cell renal cell carcinoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE275231` | 10 | linear TPM from raw counts and gene_length |
+| `RMS_GEMM` — Primary aP2-Cre;SmoM2 and Ptch1-/- rhabdomyosarcoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE283870` | 8 | author stranded RSEM linear TPM |
+| `CSCC_GEMM` — Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE300269` | 5 | linear TPM from raw counts and Ensembl 115 exonic_bp |
+| `STS_TWIST2_GEMM` — Primary Twist2+ fusion-negative rhabdomyosarcoma & UPS soft-tissue sarcoma GEMM | primary_gemm | C57BL/6 (`H-2b`) | `GSE344298` | 9 | linear TPM from raw counts and Ensembl 115 exonic_bp |
 
-### Pure *in vitro* murine cancer cell-line purity & model-selection panel (9 lines)
+### Pure *in vitro* murine cancer cell-line purity & model-selection panel (7 lines)
 
 | Cell line | Histology | Strain (MHC) | Accession | Samples | Quantification |
 | --- | --- | --- | --- | --- | --- |
@@ -283,21 +301,26 @@ Key murine methodological rules enforced in code (`oncoref.mouse`, `oncoref.spec
 | `ID8` — ID8 ovarian surface epithelial carcinoma cell line (vehicle) | `OV` | C57BL/6 (`H-2b`) | `GSE349387` | 3 | linear TPM from expected counts and Ensembl 115 exonic_bp |
 | `GL261_LINE` — GL261 glioma cell line (in-vitro untreated controls) | `GLIOMA` | C57BL/6 (`H-2b`) | `GSE349688` | 3 | author linear TPM |
 | `MB49` — MB49 urothelial bladder carcinoma cell line (control medium) | `BLCA` | C57BL/6 (`H-2b`) | `GSE350232` | 3 | author linear TPM |
-| `MOC1` — MOC1 indolent immunogenic oral squamous carcinoma cell line | `HNSCC` | C57BL/6 (`H-2b`) | `GSE326892` | 3 | linear TPM from HTSeq raw counts and Ensembl 115 exonic_bp |
-| `MOC22` — MOC22 aggressive oral squamous carcinoma cell line | `HNSCC` | C57BL/6 (`H-2b`) | `GSE326892` | 3 | linear TPM from HTSeq raw counts and Ensembl 115 exonic_bp |
 
 ### Top murine CTAs by peak *in vivo* tumor expression
 
 | Rank | Protein | Sex subset | Mode | Cancer type at peak | Tumor TPM | N TPM | RA peak TPM | Cell lines ≥10× | Qualifying reproductive compartments |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | *Hmga2* | `CTA-MF` | `ectopic` | `SB28_TUMOR` | 763.71 | 6.93 | 350.18 | `4T1`, `GL261_LINE`, `MOC1` (+1) | embryo |
-| 2 | *Sbp* | `CTA-M` | `lineage_retained` | `BMPC_PRAD` | 729.12 | 3.94 | 320,740.64 | — | prostate  /  coagulating_gland  /  seminal vesicle |
-| 3 | *Pbsn* | `CTA-M` | `lineage_retained` | `BMPC_PRAD` | 312.65 | 2.67 | 60,870.76 | — | prostate  /  coagulating_gland  /  seminal vesicle |
-| 4 | *Tex19.1* | `CTA-M` | `ectopic` | `GL261_TUMOR` | 117.81 | 6 | 98.1 | `EO771`, `GL261_LINE`, `P815` | placenta |
-| 5 | *Wfdc13* | `CTA-M` | `ectopic` | `GL261_TUMOR` | 91.32 | 2.31 | 3,012.95 | `GL261_LINE` | testis  /  epididymis |
-| 6 | *Serpinb9e* | `CTA-P` | `ectopic` | `BMPC_PRAD` | 30.81 | 1.21 | 1,088.84 | — | placenta |
-| 7 | *Pramel13* | `CTA-P` | `ectopic` | `MC38` | 29.86 | 2.78 | 183.89 | — | placenta |
-| 8 | *Plac1* | `CTA-M` | `ectopic` | `LLC` | 27.6 | 2.15 | 486.25 | — | embryo  /  placenta |
+| 1 | *Svs5* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 61,850.95 | 2.68 | 289,142.91 | — | coagulating_gland  /  seminal vesicle |
+| 2 | *Svs4* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 60,907.5 | 1.98 | 121,222.44 | — | coagulating_gland  /  seminal vesicle |
+| 3 | *Csn2* | `CTA-MF` | `lineage_retained` | `MAMMARY_MM9` | 46,137.37 | 1.25 | 122,488.06 | — | testis  /  lactating_mammary  /  resting_mammary |
+| 4 | *Svs6* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 11,146.21 | 2.94 | 62,269.5 | — | seminal vesicle |
+| 5 | *Wap* | `CTA-F` | `lineage_retained` | `MAMMARY_MULTI` | 9,909.11 | 1.22 | 120,292.37 | — | lactating_mammary  /  resting_mammary |
+| 6 | *H2bc18* | `CTA-MF` | `ectopic` | `SS_SNF5_GEMM` | 8,768.12 | 7.28 | 387.54 | — | embryo  /  prostate  /  coagulating_gland  /  uterus  /  endometrium |
+| 7 | *Aoc1l3* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 7,626.65 | 0.22 | 46,412.63 | — | epididymis  /  seminal vesicle |
+| 8 | *Sbp* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 6,033.11 | 1.98 | 279,428.94 | — | prostate  /  coagulating_gland  /  seminal vesicle |
+| 9 | *Svs3a* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 6,029.9 | 1.05 | 26,996.47 | — | seminal vesicle |
+| 10 | *Svs3b* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 4,456.99 | 1.14 | 30,490.95 | — | seminal vesicle |
+| 11 | *Sva* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 4,440.13 | 9.02 | 40,116.56 | — | seminal vesicle |
+| 12 | *Spinkl* | `CTA-M` | `lineage_retained` | `NEPC_GEMM` | 2,488.76 | 3.47 | 17,851.58 | — | epididymis  /  seminal vesicle |
+| 13 | *Krt42* | `CTA-F` | `ectopic_and_lineage_retained` | `MAMMARY_MULTI` | 2,303.16 | 1.46 | 180.21 | — | lactating_mammary  /  resting_mammary |
+| 14 | *Lao1* | `CTA-F` | `lineage_retained` | `MAMMARY_MULTI` | 1,942.71 | 1.32 | 5,365.19 | — | lactating_mammary  /  resting_mammary |
+| 15 | *Rtl3* | `CTA-F` | `ectopic` | `SS_SNF5_GEMM` | 1,553.9 | 4.72 | 97.15 | — | embryo |
 
 ### Historical murine nomination check (`P1A` / `Trap1a`)
 
@@ -309,119 +332,196 @@ Key murine methodological rules enforced in code (`oncoref.mouse`, `oncoref.spec
 
 ## Cross-species CTA orthology across human, dog, and mouse
 
-With independent genome-wide catalogs evaluated natively across **human (`322` CTAs)**, **dog (`118` CTAs)**, and **mouse (`8` CTAs)**, OncoRef quantifies directly how often a `CTA` in one mammal maps to a `CTA` in another ([download full `433`-family ortholog concordance table](antigen-whitepaper/cross-species-orthologs.csv)):
+With independent genome-wide catalogs evaluated natively across **human (`322` CTAs)**, **dog (`118` CTAs)**, and **mouse (`251` CTAs)**, OncoRef quantifies directly how often a `CTA` in one mammal maps to a `CTA` in another ([download full `650`-family ortholog concordance table](antigen-whitepaper/cross-species-orthologs.csv)):
 
 | Cross-species orthology regime (union of human, dog & mouse CTAs) | Ortholog families | Biological mechanism |
 | --- | --- | --- |
-| **Conserved multi-species CTA** | 15 | Independently passes Stage 1 somatic safety AND 10× cancer + reproductive enrichment in ≥2 species (`ADAM2`, `ANTXRL`, `C3orf22`, `CCDC166`, `CSN2`, `DPPA5`, `LUZP4`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIML1`) |
-| **CTA + conserved RA-only ortholog** | 76 | Conserved germline/reproductive restriction (`RA`) in ≥2 species, with ≥10× tumor reactivation observed in the broader cohort panel of one species (`DPPA5`, `MAGEB18`, `CYLC1`, `ACTL8`, `ADAM2`, `AKAP4`) |
-| **Divergent somatic / review gate** | 177 | 1:1 ortholog exists across species, but somatic expression diverges evolutionary or is caught by deeper human single-cell/IHC screens (`HORMAD1`, `DDX43`, `CLDN6`, `IGF2BP1`) |
-| **Lineage-specific / paralog-diverged CTA** | 165 | Primate-amplified CT-X/subtelomeric families (`NY-ESO-1`, `SPANX*`, `VCX/Y`, `GAGE*`, `XAGE*`, `CT45A*`, `CT47A*`, `PRAMEF*`, `DUX4`), canine-specific loci, or murine `Gm*`/`Pramel*`/`Mageb*`/`Pbsn`/`Sbp` expansions |
+| **Conserved multi-species CTA** | 39 | Independently passes Stage 1 somatic safety AND 10× cancer + reproductive enrichment in ≥2 species (`ADAM2`, `ANTXRL`, `BTN1A1`/`Btn1a1`, `C3orf22`, `CCDC166`, `CCDC182`/`Ccdc182`, `CER1`/`Cer1`, `CHRNG`/`Chrng`, `CSN2`/`Csn2`, `DDI1`/`Ddi1`, `DMRT1`/`Dmrt1`, `DPPA5`, `ENTHD1`/`Enthd1`, `ESX1`/`Esx1`, `FOXL3`/`Foxl3`, `FSCN3`/`Fscn3`, `GK2`/`Gk2`, `H2AP`/`H2ap`, `H2BC1`/`H2bc1`, `LRCOL1`/`Lrcol1`, `LUZP4`, `MAGEA8`/`Magea8`, `MAGEA9/B`/`Magea9`, `ODF4`/`Odf4`, `OLIG3`/`Olig3`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `SYCP1`/`Sycp1`, `TBXT`/`T`, `TCP11X2`/`Tcp11x2`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIM43B`/`Trim43b`, `TRIML1`, `TTLL8`/`Ttll8`, `WBP2NL`/`Wbp2nl`) |
+| **CTA + conserved RA-only ortholog** | 129 | Conserved germline/reproductive restriction (`RA`) in ≥2 species, with ≥10× tumor reactivation observed in the broader cohort panel of one species (`DPPA5`, `MAGEB18`, `CYLC1`, `ACTL8`, `ADAM2`, `AKAP4`) |
+| **Divergent somatic / review gate** | 214 | 1:1 ortholog exists across species, but somatic expression diverges evolutionary or is caught by deeper human single-cell/IHC screens (`HORMAD1`, `DDX43`, `CLDN6`, `IGF2BP1`) |
+| **Lineage-specific / paralog-diverged CTA** | 268 | Primate-amplified CT-X/subtelomeric families (`NY-ESO-1`, `SPANX*`, `VCX/Y`, `GAGE*`, `XAGE*`, `CT45A*`, `CT47A*`, `PRAMEF*`, `DUX4`), canine-specific loci, or murine `Gm*`/`Pramel*`/`Mageb*`/`Pbsn`/`Sbp` expansions |
 
-Why do only **15** of **433** mammalian `CTA` ortholog families independently qualify as `CTA` in two or more species (and **91** as conserved `CTA` or `RA-only`)? Three evolutionary and experimental mechanisms govern cross-species mapping:
+Why do only **39** of **650** mammalian `CTA` ortholog families independently qualify as `CTA` in two or more species (and **168** as conserved `CTA` or `RA-only`)? Three evolutionary and experimental mechanisms govern cross-species mapping:
 
 1. **Rapid mammalian lineage amplification of CT-X and ZGA arrays:** Nearly half of human CTAs—including `NY-ESO-1` (`CTAG1A/B`), `SPANXA/B/C/D/N`, `VCX/VCY`, `GAGE*`, `XAGE1A/B`, `CT45A*`, `CT47A*`, `DUX4` (`D4Z4`), `PRAMEF1–26`, `MBD3L2–5`, and `SSU72L1–5`—originated or amplified in primates after boreoeutherian divergence and have **no 1:1 coding ortholog** in dog or mouse (`human_cta_with_dog_orth_n = 131 / 322`, `human_cta_with_mouse_orth_n = 160 / 322`), while rodents independently expanded `Pramel*`, `Mageb*`, and `Sbp`/`Pbsn` (`CTA-M` in mouse).
-2. **Conserved boreoeutherian germline/lactation core (`91` families):** Single-copy autosomal and ancient X-linked germline, placental, and milk genes conserve reproductive restriction across 95 million years of mammalian evolution—yielding **conserved multi-species CTAs** (`ADAM2`, `ANTXRL`, `C3orf22`, `CCDC166`, `CSN2`, `DPPA5`, `LUZP4`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIML1`), alongside conserved `RA`s (`DPPA5`, `CIMIP4`/`TEX33`, `SPMIP9`/`TEX37`, `MEIOSIN`/`BHMG1`, `TBXT`/`T`, `DEFB123`/`Defb23`, `MAGEB18`, `CYLC1`, `ACTL8`, `ADAM2`, `AKAP4`) whose tumor reactivation tracks histology breadth (`135` human cohorts vs. `19` canine cohorts vs. `14` murine models).
+2. **Conserved boreoeutherian germline/lactation core (`168` families):** Single-copy autosomal and ancient X-linked germline, placental, and milk genes conserve reproductive restriction across 95 million years of mammalian evolution—yielding **conserved multi-species CTAs** (`ADAM2`, `ANTXRL`, `BTN1A1`/`Btn1a1`, `C3orf22`, `CCDC166`, `CCDC182`/`Ccdc182`, `CER1`/`Cer1`, `CHRNG`/`Chrng`, `CSN2`/`Csn2`, `DDI1`/`Ddi1`, `DMRT1`/`Dmrt1`, `DPPA5`, `ENTHD1`/`Enthd1`, `ESX1`/`Esx1`, `FOXL3`/`Foxl3`, `FSCN3`/`Fscn3`, `GK2`/`Gk2`, `H2AP`/`H2ap`, `H2BC1`/`H2bc1`, `LRCOL1`/`Lrcol1`, `LUZP4`, `MAGEA8`/`Magea8`, `MAGEA9/B`/`Magea9`, `ODF4`/`Odf4`, `OLIG3`/`Olig3`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `SYCP1`/`Sycp1`, `TBXT`/`T`, `TCP11X2`/`Tcp11x2`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIM43B`/`Trim43b`, `TRIML1`, `TTLL8`/`Ttll8`, `WBP2NL`/`Wbp2nl`), alongside conserved `RA`s (`DPPA5`, `CIMIP4`/`TEX33`, `SPMIP9`/`TEX37`, `MEIOSIN`/`BHMG1`, `TBXT`/`T`, `DEFB123`/`Defb23`, `MAGEB18`, `CYLC1`, `ACTL8`, `ADAM2`, `AKAP4`) whose tumor reactivation tracks histology breadth (`135` human cohorts vs. `19` canine cohorts vs. `32` murine models).
 3. **Divergent somatic regulation and single-cell resolution:** Several conserved 1:1 orthologs (`HORMAD1`, `DDX43`, `CLDN6`, `IGF2BP1`) qualify in canine somatic panels while failing human ultra-deep single-cell tissue cluster, adult cornea, or sorted-immune gates—underscoring why target safety must be evaluated natively in every species and never inferred across species boundaries.
 
 <details markdown="1">
-<summary>Conserved multi-species CTA and RA-ortholog concordance table (91 families; download full CSV)</summary>
+<summary>Conserved multi-species CTA and RA-ortholog concordance table (168 families; download full CSV)</summary>
 
-Download all `433` ortholog families: [`cross-species-orthologs.csv`](antigen-whitepaper/cross-species-orthologs.csv).
+Download all `650` ortholog families: [`cross-species-orthologs.csv`](antigen-whitepaper/cross-species-orthologs.csv).
 
 | Ortholog family | Human call (subset) | Dog call (subset) | Mouse call (subset) | Regime |
 | --- | --- | --- | --- | --- |
+| `ABCC12` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `ACCSL` | `CTA` (`CTA-F`) | `absent` | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
+| `ACTL7A` | `CTA` (`CTA-M`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `ACTL8` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
-| `ACTL9` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `ACTRT2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `ACTL9` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `ACTRT2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `ADAD1` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-MF-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `ADAD2` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `ADAM2` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
-| `AKAP4` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `AKAP4` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `ANKRD60` | `CTA` (`CTA-MF`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `ANTXRL` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
+| `ARRDC5` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `BMP15` | `Reproductive Antigen only` (`RA-F-only`) | `CTA` (`CTA-F`) | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
+| `BTN1A1` | `CTA` (`CTA-P`) | `Unsafe` | `CTA` (`CTA-MF`) | Conserved multi-species CTA |
 | `C10ORF120` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
 | `C12ORF50` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
 | `C16ORF90` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
 | `C2ORF78` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
 | `C3ORF22` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `absent` | Conserved multi-species CTA |
-| `CAPZA3` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `CAPZA3` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CBY2` | `CTA` (`CTA-MF`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `CCDC116` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
 | `CCDC166` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
+| `CCDC178` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `CCDC179` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `CCDC182` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `CCDC182` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `CCDC185` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CCDC188` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `CCDC197` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `absent` | CTA + conserved RA-only ortholog |
-| `CCDC27` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `CCDC27` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
 | `CCDC63` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `CCER1` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `CCT8L2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
-| `CER1` | `CTA` (`CTA-P`) | `Other:Expression` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
-| `CHRNG` | `Unsafe` | `CTA` (`CTA-P`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
-| `CIMIP4` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `CSN2` | `CTA` (`CTA-F`) | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-MF-only`) | Conserved multi-species CTA |
-| `CYLC1` | `Reproductive Antigen only` (`RA-MF-only`) | `CTA` (`CTA-M`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `CER1` | `CTA` (`CTA-P`) | `Other:Expression` | `CTA` (`CTA-P`) | Conserved multi-species CTA |
+| `CHRNG` | `Unsafe` | `CTA` (`CTA-P`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `CIMAP1A` | `CTA` (`CTA-M`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CIMIP4` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Other:Review` | CTA + conserved RA-only ortholog |
+| `CNBD1` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CSN2` | `CTA` (`CTA-F`) | `CTA` (`CTA-MF`) | `CTA` (`CTA-MF`) | Conserved multi-species CTA |
+| `CSNK2A2IP` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CSTL1` | `Other:Expression` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CTAG2` | `CTA` (`CTA-MF`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `CYLC1` | `Reproductive Antigen only` (`RA-MF-only`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `DDI1` | `CTA` (`CTA-M`) | `Unsafe` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
 | `DEFB112` | `CTA` (`CTA-M`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `DEFB123` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
 | `DEFB126` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `DEFB128` | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
 | `DEFB129` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `DMRT1` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `DMRTC2` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `DMRT1` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `DMRTC2` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `DPPA5` | `CTA` (`CTA-MF`) | `CTA` (`CTA-M`) | `absent` | Conserved multi-species CTA |
 | `DPRX` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-F-only`) | `absent` | CTA + conserved RA-only ortholog |
-| `DUSP21` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `DUSP21` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `EFCAB9` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `ESX1` | `CTA` (`CTA-M`) | `Other:Expression` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `ENTHD1` | `Unsafe` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `ESX1` | `CTA` (`CTA-M`) | `Other:Expression` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
 | `FAM187B` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `FAM221B` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-MF`) | CTA + conserved RA-only ortholog |
+| `FAM47C` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `FMR1NB` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `FOXL3` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
-| `FSCB` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `FSCN3` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `GK2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `IQCA1L` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `IQCF6` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `FOXL3` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-MF`) | Conserved multi-species CTA |
+| `FSCB` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `FSCN3` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `GARIN5B` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `GK2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `GTSF1L` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `H2AP` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-MF`) | Conserved multi-species CTA |
+| `H2BC1` | `CTA` (`CTA-M`) | `Unsafe` | `CTA` (`CTA-MF`) | Conserved multi-species CTA |
+| `HDGFL1` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `HORMAD1` | `Unsafe` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `IQCA1L` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `IQCF6` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `IZUMO3` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `LCN9` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `LELP1` | `CTA` (`CTA-M`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `LHX5` | `Unsafe` | `Reproductive Antigen only` (`RA-P-only`) | `CTA` (`CTA-P`) | CTA + conserved RA-only ortholog |
 | `LIPI` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
-| `LRCOL1` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `LRCOL1` | `Unsafe` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
 | `LRRC52` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `LRRC69` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `LRRIQ4` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `LUZP4` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Cancer Antigen only` | Conserved multi-species CTA |
+| `LYPD4` | `CTA` (`CTA-MF`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `LYZL1` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `MAGEA1` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
+| `MAGEA10` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `MAGEA2` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
+| `MAGEA8` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-P`) | Conserved multi-species CTA |
+| `MAGEA9` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
 | `MAGEB18` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Other:Expression` | CTA + conserved RA-only ortholog |
+| `MAGEC2` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `MBD3L2` | `CTA` (`CTA-P`) | `absent` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
+| `MEIOC` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `MEIOSIN` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Other:Expression` | CTA + conserved RA-only ortholog |
-| `MROH2B` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `ODF1` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `ODF4` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `OLIG3` | `Other:Review` | `CTA` (`CTA-P`) | `Reproductive Antigen only` (`RA-F-only`) | CTA + conserved RA-only ortholog |
-| `PASD1` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
+| `MROH2B` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `MROH9` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `NUTM1` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `NXF3` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `ODF1` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Other:Review` | CTA + conserved RA-only ortholog |
+| `ODF4` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `OLIG3` | `Other:Review` | `CTA` (`CTA-P`) | `CTA` (`CTA-F`) | Conserved multi-species CTA |
+| `OOSP2` | `CTA` (`CTA-MF`) | `absent` | `Reproductive Antigen only` (`RA-F-only`) | CTA + conserved RA-only ortholog |
+| `PASD1` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | Conserved multi-species CTA |
 | `PATE1` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `PATE3` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `PDZD9` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
 | `PLAC1` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
 | `PRAME` | `CTA` (`CTA-MF`) | `CTA` (`CTA-M`) | `absent` | Conserved multi-species CTA |
 | `PRDM14` | `CTA` (`CTA-P`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | Conserved multi-species CTA |
-| `PRSS58` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `PRR19` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `PRR27` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `PRSS58` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `PSMA8` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
+| `RBM46` | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `RBMXL2` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `RBMY1A1` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `REDIC1` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `RFPL4B` | `CTA` (`CTA-M`) | `Cancer Antigen only` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
+| `RFX8` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
 | `RNASE11` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `RNF151` | `CTA` (`CTA-M`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SATL1` | `Other:Review` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `SMCP` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `SPACA3` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SPACA7` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
 | `SPAG11A` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `SPAG11B` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `SPATA19` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `SPEM2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `SPMIP9` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `SYCP1` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `TBC1D21` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `TBXT` | `CTA` (`CTA-F`) | `Cancer Antigen only` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SPATA19` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SPEM2` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SPMIP2` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SPMIP5` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SPMIP9` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `STK31` | `Unsafe` | `CTA` (`CTA-MF`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `SYCP1` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `TBC1D21` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TBXT` | `CTA` (`CTA-F`) | `Cancer Antigen only` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `TCP11X2` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
+| `TEKTL1` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `TEX19` | `CTA` (`CTA-M`) | `absent` | `CTA` (`CTA-M`) | Conserved multi-species CTA |
-| `TEX38` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `TEX44` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `TEX50` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Unsafe` | CTA + conserved RA-only ortholog |
-| `TEX55` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `TEX36` | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
+| `TEX38` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-MF-only`) | CTA + conserved RA-only ortholog |
+| `TEX44` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TEX47` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TEX48` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TEX50` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TEX55` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `TGIF2LX` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
-| `TMEM270` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `TMEM239` | `CTA` (`CTA-M`) | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TMEM270` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `TPD52L3` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
-| `TRIM42` | `CTA` (`CTA-MF`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
-| `TRIML1` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Unsafe` | Conserved multi-species CTA |
+| `TPTE` | `CTA` (`CTA-M`) | `absent` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `TRIM42` | `CTA` (`CTA-MF`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | Conserved multi-species CTA |
+| `TRIM43B` | `CTA` (`CTA-P`) | `absent` | `CTA` (`CTA-P`) | Conserved multi-species CTA |
+| `TRIM60` | `CTA` (`CTA-MF`) | `absent` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
+| `TRIML1` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | Conserved multi-species CTA |
 | `TRIML2` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
-| `UBQLN3` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `TTLL8` | `CTA` (`CTA-M`) | `Unsafe` | `CTA` (`CTA-MF`) | Conserved multi-species CTA |
+| `UBQLN3` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `UBTFL1` | `CTA` (`CTA-P`) | `absent` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
 | `VRTN` | `CTA` (`CTA-F`) | `Other:Expression` | `Reproductive Antigen only` (`RA-P-only`) | CTA + conserved RA-only ortholog |
+| `WBP2NL` | `Unsafe` | `CTA` (`CTA-M`) | `CTA` (`CTA-M`) | Conserved multi-species CTA |
 | `WFDC10A` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `absent` | CTA + conserved RA-only ortholog |
 | `WFDC13` | `Other:Review` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | CTA + conserved RA-only ortholog |
-| `ZCCHC13` | `Reproductive Antigen only` (`RA-MF-only`) | `CTA` (`CTA-M`) | `Unsafe` | CTA + conserved RA-only ortholog |
+| `ZAR1L` | `CTA` (`CTA-F`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `ZCCHC13` | `Reproductive Antigen only` (`RA-MF-only`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
+| `ZP3` | `Unsafe` | `Reproductive Antigen only` (`RA-F-only`) | `CTA` (`CTA-F`) | CTA + conserved RA-only ortholog |
 
 </details>
 
@@ -456,8 +556,8 @@ canine_unique_9mers = antigens.subtract("PRAME", species="dog", sex="female", le
 human.screening_policy()
 canine.tumor_cohorts()  # 19 spontaneous companion-dog tumor cohorts
 canine.cell_lines()  # 12 pure canine cancer cell lines
-mouse.tumor_cohorts()  # 14 in-vivo syngeneic / GEMM / carcinogen cohorts
-mouse.cell_lines()  # 9 pure murine cancer cell lines
+mouse.tumor_cohorts()  # 32 in-vivo syngeneic / GEMM / carcinogen cohorts
+mouse.cell_lines()  # 7 pure murine cancer cell lines
 role_comparison_table()
 ```
 

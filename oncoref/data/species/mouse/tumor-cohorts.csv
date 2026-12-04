@@ -4,12 +4,30 @@ B16F10,B16-F10 subcutaneous melanoma,syngeneic_graft,C57BL/6,H-2b,GSE334005,3,NC
 CT26,CT26 subcutaneous colon carcinoma,syngeneic_graft,BALB/c,H-2d,GSE334005,4,NCBI Entrez GeneID -> MGI -> ENSMUSG,author linear TPM
 LLC,Lewis lung carcinoma (LLC) subcutaneous graft,syngeneic_graft,C57BL/6,H-2b,GSE334005,3,NCBI Entrez GeneID -> MGI -> ENSMUSG,author linear TPM
 KP_LUAD,Primary Kras;Trp53 lung adenocarcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE277076,10,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from raw counts and Ensembl 115 exonic_bp
-BMPC_PRAD,BMPC MYC;Pten primary & metastatic prostate adenocarcinoma GEMM,primary_gemm,FVB,H-2q,GSE287166,6,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from normalized counts and Ensembl 115 exonic_bp
 EMT6,EMT6 mammary carcinoma in-vivo graft,syngeneic_graft,BALB/c,H-2d,GSE334006,3,NCBI Entrez GeneID -> MGI -> ENSMUSG,author linear TPM
 RM1,RM1 prostate carcinoma in-vivo graft,syngeneic_graft,C57BL/6,H-2b,GSE334006,3,NCBI Entrez GeneID -> MGI -> ENSMUSG,author linear TPM
-B78_MEL,B78 amelanotic melanoma subcutaneous graft,syngeneic_graft,C57BL/6,H-2b,GSE304809,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from raw counts and Ensembl 115 exonic_bp
 GL261_TUMOR,GL261 orthotopic intracranial glioma,syngeneic_graft,C57BL/6,H-2b,GSE341165,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from STAR raw counts and Ensembl 115 exonic_bp
 CT2A_TUMOR,CT-2A orthotopic high-grade astrocytoma,syngeneic_graft,C57BL/6,H-2b,GSE341165,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from STAR raw counts and Ensembl 115 exonic_bp
 SB28_TUMOR,SB28 orthotopic poorly immunogenic glioblastoma,syngeneic_graft,C57BL/6,H-2b,GSE341165,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from STAR raw counts and Ensembl 115 exonic_bp
 MADR_GLIOMA,MADR-mEGFRvIII autochthonous glioma,primary_gemm,C57BL/6,H-2b,GSE341165,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from STAR raw counts and Ensembl 115 exonic_bp
-DEN_HCC,Diethylnitrosamine (DEN) carcinogen-induced primary hepatocellular carcinoma,carcinogen_primary,C57BL/6,H-2b,GSE322844,6,Ensembl gene (ENSMUSG),within-sample linear TPM from FPKM
+SCLC_GEMM,Primary Rb1;Trp53;Myc / Rbl2 small-cell lung cancer GEMM,primary_gemm,Mixed C57BL/6;129,H-2b,GSE89660,14,Sequence-anchored symbol -> ENSMUSG,linear TPM from full-transcriptome FPKM
+HGSOC_INVIVO,High-grade serous ovarian carcinoma orthotopic/IP in-vivo tumors,syngeneic_graft,C57BL/6,H-2b,GSE242835,38,Sequence-anchored symbol -> ENSMUSG,author linear TPM
+MPNST_GEMM,Primary malignant peripheral nerve sheath tumor GEMM,primary_gemm,C57BL/6,H-2b,GSE172221,22,Ensembl gene (ENSMUSG),author RSEM linear TPM
+OSA_GEMM,Primary Osx1-Cre;Rb1;Trp53 osteosarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE226634,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+OSCC_4NQO,Primary 4NQO carcinogen-induced oral squamous cell carcinoma,carcinogen_primary,C57BL/6,H-2b,GSE229289,12,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+BLCA_BBN,BBN carcinogen-induced urothelial bladder carcinoma in-vivo tumors,carcinogen_primary,C57BL/6,H-2b,GSE220999,24,Ensembl gene (ENSMUSG),linear TPM from RSEM counts and Ensembl 115 exonic_bp
+PDAC_KPC,Primary autochthonous KPC pancreatic ductal adenocarcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE290898,24,Ensembl gene (ENSMUSG),linear TPM from normalized counts and Ensembl 115 exonic_bp
+NB_MYCN,Primary TH-MYCN neuroblastoma GEMM (vehicle),primary_gemm,129X1/SvJ,H-2b,GSE179550,6,Ensembl gene (ENSMUSG),linear TPM from full-transcriptome FPKM
+MEL_BP_GEMM,Primary 4-OHT Braf;Pten cutaneous melanoma GEMM,primary_gemm,C57BL/6,H-2b,GSE151134,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+MEL_M1M4,M1–M4 genetically diverse melanoma in-vivo allografts (untreated/isotype),syngeneic_graft,C57BL/6 & FVB,H-2b/H-2q,GSE144946,29,Sequence-anchored symbol -> ENSMUSG,linear TPM from full-transcriptome RPKM
+CRC_AOMDSS,Primary AOM/DSS carcinogen-induced colorectal carcinoma,carcinogen_primary,C57BL/6,H-2b,GSE178145,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+MAMMARY_PYMT,Primary MMTV-PyMT mammary carcinoma GEMM,primary_gemm,FVB/N,H-2q,GSE196626,12,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+MAMMARY_MULTI,Multi-GEMM untreated in-vivo mammary / TNBC tumor atlas,primary_gemm,FVB/BALB/c/C57BL/6,H-2q/H-2d/H-2b,GSE124821,175,Sequence-anchored symbol -> ENSMUSG,linear TPM from UQ-normalized counts and Ensembl 115 exonic_bp
+MAMMARY_MM9,Primary MMTV-PyMT/Myc/Neu mammary GEMM cohort (49 distinct mice),primary_gemm,FVB/N,H-2q,GSE150928,49,AA21 sequence-anchored mm9 symbol -> GRCm39 ENSMUSG,linear TPM from full-transcriptome RPKM
+SS_SNF5_GEMM,Primary SS18-SSX synovial sarcoma and Smarcb1-/- mouse tumor GEMM,primary_gemm,C57BL/6,H-2b,GSE153856,22,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+SS18SSX_GEMM,Primary SS18::SSX1/2 synovial sarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE269772,46,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+NEPC_GEMM,Primary NPp53SBT2 neuroendocrine prostate cancer GEMM,primary_gemm,C57BL/6,H-2b,GSE271053,43,Sequence-anchored symbol -> ENSMUSG,linear TPM from raw counts and Ensembl 115 exonic_bp
+CCRCC_VHL_GEMM,Primary Vhl-deficient clear-cell renal cell carcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE275231,10,Ensembl gene (ENSMUSG),linear TPM from raw counts and gene_length
+RMS_GEMM,Primary aP2-Cre;SmoM2 and Ptch1-/- rhabdomyosarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE283870,8,Ensembl gene (ENSMUSG),author stranded RSEM linear TPM
+CSCC_GEMM,Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE300269,5,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+STS_TWIST2_GEMM,Primary Twist2+ fusion-negative rhabdomyosarcoma & UPS soft-tissue sarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE344298,9,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp

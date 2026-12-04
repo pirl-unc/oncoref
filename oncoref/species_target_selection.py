@@ -87,17 +87,17 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
     "testis": frozenset({"TGCT"}),
     "embryo": frozenset({"TGCT"}),
     "placenta": frozenset({"TGCT"}),
-    "ovary": frozenset({"OV"}),
-    "fallopian tube": frozenset({"OV"}),
+    "ovary": frozenset({"OV", "HGSOC_INVIVO"}),
+    "fallopian tube": frozenset({"OV", "HGSOC_INVIVO"}),
     "uterus": frozenset({"UCEC", "UCS"}),
     "uterine_horn": frozenset({"UCEC", "UCS"}),
     "endometrium": frozenset({"UCEC", "UCS"}),
     "cervix": frozenset({"CESC"}),
     "vagina": frozenset(),
     "epididymis": frozenset(),
-    "seminal vesicle": frozenset(),
-    "prostate": frozenset({"PRAD", "BMPC_PRAD", "RM1"}),
-    "coagulating_gland": frozenset({"BMPC_PRAD", "RM1"}),
+    "seminal vesicle": frozenset({"BMPC_PRAD", "RM1", "NEPC_GEMM"}),
+    "prostate": frozenset({"PRAD", "BMPC_PRAD", "RM1", "NEPC_GEMM"}),
+    "coagulating_gland": frozenset({"BMPC_PRAD", "RM1", "NEPC_GEMM"}),
     "resting_breast": frozenset(
         {
             "BRCA",
@@ -120,18 +120,24 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
             "BRCA_TNBC",
         }
     ),
-    "resting_mammary": frozenset({"CMT", "EMT6", "4T1", "EO771"}),
-    "lactating_mammary": frozenset({"CMT", "EMT6", "4T1", "EO771"}),
-    "cutaneous_melanocyte": frozenset({"SKCM", "UVM", "B16F10", "B78_MEL"}),
+    "resting_mammary": frozenset(
+        {"CMT", "EMT6", "4T1", "EO771", "MAMMARY_PYMT", "MAMMARY_MULTI", "MAMMARY_MM9"}
+    ),
+    "lactating_mammary": frozenset(
+        {"CMT", "EMT6", "4T1", "EO771", "MAMMARY_PYMT", "MAMMARY_MULTI", "MAMMARY_MM9"}
+    ),
+    "cutaneous_melanocyte": frozenset(
+        {"SKCM", "UVM", "B16F10", "B78_MEL", "MEL_BP_GEMM", "MEL_M1M4"}
+    ),
     "thyroid gland": frozenset({"THCA"}),
-    "hair follicle": frozenset({"BCC", "cSCC"}),
-    "bone": frozenset({"SARC_OS", "OSA"}),
+    "hair follicle": frozenset({"BCC", "cSCC", "CSCC_GEMM"}),
+    "bone": frozenset({"SARC_OS", "OSA", "OSA_GEMM"}),
     "dental pulp": frozenset(),
-    "taste bud": frozenset({"HNSC"}),
-    "buccal mucosa": frozenset({"HNSC"}),
+    "taste bud": frozenset({"HNSC", "OSCC_4NQO"}),
+    "buccal mucosa": frozenset({"HNSC", "OSCC_4NQO"}),
     "olfactory epithelium": frozenset(),
-    "nasal mucosa": frozenset({"HNSC"}),
-    "urinary bladder": frozenset({"BLCA", "UC", "MB49"}),
+    "nasal mucosa": frozenset({"HNSC", "OSCC_4NQO"}),
+    "urinary bladder": frozenset({"BLCA", "UC", "MB49", "BLCA_BBN"}),
     "brain": frozenset({"GBM", "LGG", "MBL", "EPN", "DIPG", "GL261", "CANINE_GLIOMA"}),
     "liver": frozenset({"LIHC", "HEPA1_6"}),
     "lung": frozenset({"LUAD", "LUSC", "LLC"}),

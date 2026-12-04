@@ -5,7 +5,7 @@
   "scientific_name": "Mus musculus",
   "selection_status": "evaluated",
   "policy_id": "oncoref.species-screening-policy.2026-11-21.1",
-  "comparison_id": "oncoref.mouse-grcm39-tpm.2026-11-26.2",
+  "comparison_id": "oncoref.mouse-grcm39-tpm.2026-12-03.1",
   "comparison_unit": "TPM",
   "reference": {
     "schema": "openvax.reference",
@@ -28,10 +28,10 @@
     },
     "reference_id": "openvax:reference:v1:sha256:07ee3be86d747bf6156402b5417204e8274ffda6e2279cfdf841a2941950e31b"
   },
-  "data_sha256": "747fa0ac72205a35259251bc8ffdf7ade7ab0e13d729a3fe1de7a8d4d88f067c",
-  "data_bytes": 3361887,
-  "host_exposure_sha256": "974dfb4d4d143d88a32b14cc4dc9918a690ea0be78abb45f666f3239956b8f93",
-  "host_exposure_bytes": 2535039,
+  "data_sha256": "5dd8a37c8e740d3701d796f9db87a6a30ed944a732598656b365a78568f94311",
+  "data_bytes": 3224853,
+  "host_exposure_sha256": "7b8afb41b02cb24570808ec47d95916fac215a8873c3fff7bca4500f08c6b9f6",
+  "host_exposure_bytes": 2523892,
   "sequences_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
   "sequences_bytes": 11560752,
   "required_normal_contexts": [
@@ -84,17 +84,35 @@
     "CT26",
     "LLC",
     "KP_LUAD",
-    "BMPC_PRAD",
     "EMT6",
     "RM1",
-    "B78_MEL",
     "GL261_TUMOR",
     "CT2A_TUMOR",
     "SB28_TUMOR",
     "MADR_GLIOMA",
-    "DEN_HCC"
+    "SCLC_GEMM",
+    "HGSOC_INVIVO",
+    "MPNST_GEMM",
+    "OSA_GEMM",
+    "OSCC_4NQO",
+    "BLCA_BBN",
+    "PDAC_KPC",
+    "NB_MYCN",
+    "MEL_BP_GEMM",
+    "MEL_M1M4",
+    "CRC_AOMDSS",
+    "MAMMARY_PYMT",
+    "MAMMARY_MULTI",
+    "MAMMARY_MM9",
+    "SS_SNF5_GEMM",
+    "SS18SSX_GEMM",
+    "NEPC_GEMM",
+    "CCRCC_VHL_GEMM",
+    "RMS_GEMM",
+    "CSCC_GEMM",
+    "STS_TWIST2_GEMM"
   ],
-  "tumor_samples": 57,
+  "tumor_samples": 608,
   "cell_line_models": [
     "4T1",
     "P815",
@@ -102,50 +120,50 @@
     "Hepa1-6",
     "ID8",
     "GL261_LINE",
-    "MB49",
-    "MOC1",
-    "MOC22"
+    "MB49"
   ],
-  "cell_line_samples": 30,
+  "cell_line_samples": 24,
   "summary": {
     "proteins": 21433,
     "loci": 21760,
     "sequences": 66037,
     "categories": {
-      "CTA": 8,
-      "Cancer Antigen only": 30,
-      "Reproductive Antigen only": 303,
-      "Other": 2514,
-      "Unsafe": 18578
+      "CTA": 251,
+      "Cancer Antigen only": 157,
+      "Reproductive Antigen only": 1042,
+      "Other": 2423,
+      "Unsafe": 17560
     },
     "classifications": {
-      "CTA": 8,
-      "Cancer Antigen only": 30,
-      "Other:Expression": 2032,
-      "Other:Review": 383,
-      "Other:Sequence": 90,
-      "Other:Unscreened tissue": 9,
-      "Reproductive Antigen only": 303,
-      "Unsafe": 18578
+      "CTA": 251,
+      "Cancer Antigen only": 157,
+      "Other:Expression": 1415,
+      "Other:Review": 938,
+      "Other:Sequence": 50,
+      "Other:Unscreened tissue": 20,
+      "Reproductive Antigen only": 1042,
+      "Unsafe": 17560
     },
     "sex_restriction_codes": {
-      "CTA-M": 5,
-      "CTA-MF": 1,
-      "CTA-P": 2,
-      "RA-F-only": 26,
-      "RA-M-only": 154,
-      "RA-MF-only": 49,
-      "RA-P-only": 74
+      "CTA-F": 23,
+      "CTA-M": 129,
+      "CTA-MF": 52,
+      "CTA-P": 47,
+      "RA-F-only": 47,
+      "RA-M-only": 698,
+      "RA-MF-only": 139,
+      "RA-P-only": 158
     },
     "sex_restriction_classes": {
-      "Female-restricted": 26,
-      "Male-restricted": 159,
-      "Pregnancy / peripartum-only": 76,
-      "Shared male & female": 50
+      "Female-restricted": 70,
+      "Male-restricted": 827,
+      "Pregnancy / peripartum-only": 205,
+      "Shared male & female": 191
     },
     "cta_activation_modes": {
-      "ectopic": 6,
-      "lineage_retained": 2
+      "ectopic": 216,
+      "ectopic_and_lineage_retained": 11,
+      "lineage_retained": 24
     }
   }
 }
