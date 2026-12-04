@@ -38,6 +38,7 @@ mgi-gxd-6.27,normal_protein,EXPRESSION_MGI.tsv.gz,curated TS28 IHC/Immunoblot de
 mgi-mrk-ensembl,normal_protein,MRK_ENSEMBL.rpt,MGI-to-ENSMUSG crosswalk,GRCm39,16190182,cfd8b64bb15f99f764d3297daba1e527ca0f0c5ba6061d605c3b9acfd0c6d439
 tabula-muris-10x-droplet,normal_cell_and_rare_umi,tabula_muris_droplet.zip,UMI counts,C57BL/6JN (3-month adult),392670694,e001f8bd815bd31585c1469f074352850e414514f5547566cf6c6284c7528deb
 tabula-muris-10x-annotations,normal_cell_and_rare_umi,annotations_droplet.csv,cell ontology annotations,C57BL/6JN (3-month adult),7768550,00bb569c99cf539728d3f07646ad8a394778b3494f3264faba247df4b477d9a5
+cellxgene-census-mouse-2025-11-08,normal_cell_and_rare_umi,mouse-census-rare-cell-umi.csv.gz,UMI counts,"adult Mus musculus (3,433,124 somatic UMI cells across 20 Census 2025-11-08 studies)",1737299,b250d56ffb7a5dc69f26c9a8e7257099550671b8eac57233744a8c209b56d876
 gse355313-mc38,tumor_rna,GSE355313_gene_count.csv.gz,TPM (from native ENSMUSG counts + gene_length),C57BL/6 (H-2b),2314279,a7b3ef3129e8dbde7f68b71d565d28456d9c73df26894a9a6cc84630c8029519
 gse334005-syngeneic-tpm,tumor_rna,GSE334005_RNAseq_CT26_B16F10_LLC_tpm.tsv.gz,TPM,"C57BL/6 (B16F10, LLC) & BALB/c (CT26)",1188953,63dfe4e7d126622224802525cf9a37328a48ce62156b7c97b53cef00c06b54aa
 gse277076-kp-luad,tumor_rna,GSE277076_202212051509_X_13772_I_raw.txt.gz,TPM (from raw counts),C57BL/6 Kras;Trp53 GEMM (H-2b),985899,f484e3927e03d69b4b1b39bd5772cf63eb04d56812a2c81dcc28b8490b2ffe83

@@ -22,13 +22,11 @@ ANKRD60,human,ANKRD60,CTA,CTA-MF,,absent,,Ankrd60,Reproductive Antigen only,RA-M
 ANTXRL,human|dog,ANTXRL,CTA,CTA-M,ANTXRL,CTA,CTA-M,Antxrl,Unsafe,,Conserved multi-species CTA
 AOC1L3,mouse,,absent,,,absent,,Aoc1l3,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 ARRDC5,dog,ARRDC5,Unsafe,,ARRDC5,CTA,CTA-M,Arrdc5,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-ASCL4,mouse,ASCL4,Unsafe,,ASCL4,Other:Expression,,Ascl4,CTA,CTA-MF,Divergent somatic / review gate
 ASZ1,dog,ASZ1,Unsafe,,ASZ1,CTA,CTA-M,Asz1,Unsafe,,Divergent somatic / review gate
 ATP6V1E2,mouse,ATP6V1E2,Unsafe,,,absent,,Atp6v1e2,CTA,CTA-M,Divergent somatic / review gate
 AU015836,mouse,,absent,,,absent,,AU015836,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 BIRC7,dog,BIRC7,Unsafe,,BIRC7,CTA,CTA-M,Birc7,Other:Expression,,Divergent somatic / review gate
 BMP15,dog,BMP15,Reproductive Antigen only,RA-F-only,BMP15,CTA,CTA-F,Bmp15,Reproductive Antigen only,RA-MF-only,CTA + conserved RA-only ortholog
-BRICD5,mouse,BRICD5,Unsafe,,BRICD5,Unsafe,,Bricd5,CTA,CTA-MF,Divergent somatic / review gate
 BTN1A1,human|mouse,BTN1A1,CTA,CTA-P,BTN1A1,Unsafe,,Btn1a1,CTA,CTA-MF,Conserved multi-species CTA
 C10ORF120,human,C10orf120,CTA,CTA-M,C28H10orf120,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
 C12ORF50,human,C12orf50,CTA,CTA-M,C15H12orf50,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
@@ -36,17 +34,14 @@ C16ORF82,human,C16orf82,CTA,CTA-M,C6H16orf82,Unsafe,,,absent,,Divergent somatic 
 C16ORF90,human,C16orf90,CTA,CTA-M,C6H16orf90,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
 C19ORF67,human,C19orf67,CTA,CTA-MF,C20H19orf67,Other:Review,,,absent,,Divergent somatic / review gate
 C1ORF202,human,C1orf202,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
-C1RB,mouse,,absent,,,absent,,C1rb,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
-C1S2,mouse,,absent,,,absent,,C1s2,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 C20ORF141,human,C20orf141,CTA,CTA-MF,C24H20orf141,Other:Expression,,,absent,,Divergent somatic / review gate
 C20ORF144,human,C20orf144,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 C2ORF78,human,C2orf78,CTA,CTA-M,C17H2orf78,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
-C3ORF22,human|dog,C3orf22,CTA,CTA-M,C20H3orf22,CTA,CTA-M,,absent,,Conserved multi-species CTA
+C3ORF22,human,C3orf22,CTA,CTA-M,C20H3orf22,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
 CALR3,human,CALR3,CTA,CTA-M,CALR3,Unsafe,,Calr3,Unsafe,,Divergent somatic / review gate
-CAPN11,mouse,CAPN11,Unsafe,,CAPN11,Unsafe,,Capn11,CTA,CTA-M,Divergent somatic / review gate
 CAPZA1B,mouse,,absent,,,absent,,Capza1b,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 CAPZA3,dog,CAPZA3,Reproductive Antigen only,RA-M-only,CAPZA3,CTA,CTA-M,Capza3,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-CATSPER3,dog,CATSPER3,Unsafe,,CATSPER3,CTA,CTA-M,Catsper3,Other:Review,,Divergent somatic / review gate
+CATSPER3,dog,CATSPER3,Unsafe,,CATSPER3,CTA,CTA-M,Catsper3,Unsafe,,Divergent somatic / review gate
 CATSPERE,dog,CATSPERE,Unsafe,,CATSPERE,CTA,CTA-M,,absent,,Divergent somatic / review gate
 CBLL2,human,CBLL2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 CBY2,human,CBY2,CTA,CTA-MF,,absent,,Cby2,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
@@ -54,7 +49,7 @@ CCDC116,human,CCDC116,CTA,CTA-M,CCDC116,Reproductive Antigen only,RA-M-only,Ccdc
 CCDC121,mouse,CCDC121,Unsafe,,,absent,,Ccdc121,CTA,CTA-MF,Divergent somatic / review gate
 CCDC158,mouse,CCDC158,Unsafe,,CCDC158,Unsafe,,Ccdc158,CTA,CTA-M,Divergent somatic / review gate
 CCDC166,human|dog,CCDC166,CTA,CTA-M,CCDC166,CTA,CTA-M,Ccdc166,Unsafe,,Conserved multi-species CTA
-CCDC178,dog,CCDC178,Unsafe,,CCDC178,CTA,CTA-M,Ccdc178,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+CCDC178,dog,CCDC178,Unsafe,,CCDC178,CTA,CTA-M,Ccdc178,Unsafe,,Divergent somatic / review gate
 CCDC179,human,CCDC179,CTA,CTA-M,CCDC179,Reproductive Antigen only,RA-M-only,Ccdc179,Unsafe,,CTA + conserved RA-only ortholog
 CCDC182,human|mouse,CCDC182,CTA,CTA-M,CCDC182,Reproductive Antigen only,RA-M-only,Ccdc182,CTA,CTA-M,Conserved multi-species CTA
 CCDC183,mouse,CCDC183,Unsafe,,,absent,,Ccdc183,CTA,CTA-M,Divergent somatic / review gate
@@ -66,8 +61,6 @@ CCDC42,human,CCDC42,CTA,CTA-MF,CCDC42,Unsafe,,Ccdc42,Unsafe,,Divergent somatic /
 CCDC63,human,CCDC63,CTA,CTA-MF,CCDC63,Reproductive Antigen only,RA-M-only,Ccdc63,Unsafe,,CTA + conserved RA-only ortholog
 CCDC7,dog,CCDC7,Unsafe,,CCDC7,CTA,CTA-M,,absent,,Divergent somatic / review gate
 CCER1,human,CCER1,CTA,CTA-M,,absent,,Ccer1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-CCNA1,mouse,CCNA1,Unsafe,,CCNA1,Unsafe,,Ccna1,CTA,CTA-M,Divergent somatic / review gate
-CCNB1IP1,mouse,CCNB1IP1,Unsafe,,CCNB1IP1,Unsafe,,Ccnb1ip1,CTA,CTA-MF,Divergent somatic / review gate
 CCNB3,mouse,CCNB3,Unsafe,,CCNB3,Unsafe,,Ccnb3,CTA,CTA-P,Divergent somatic / review gate
 CCT8L2,human,CCT8L2,CTA,CTA-M,CCT8L2,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
 CER1,human|mouse,CER1,CTA,CTA-P,CER1,Other:Expression,,Cer1,CTA,CTA-P,Conserved multi-species CTA
@@ -80,10 +73,7 @@ CIMAP1C,dog,CIMAP1C,Unsafe,,ODF3L1,CTA,CTA-M,Cimap1c,Unsafe,,Divergent somatic /
 CIMIP2A,human,CIMIP2A,CTA,CTA-MF,FAM166A,Unsafe,,Cimip2a,Unsafe,,Divergent somatic / review gate
 CIMIP4,human,CIMIP4,CTA,CTA-M,TEX33,Reproductive Antigen only,RA-M-only,Cimip4,Other:Review,,CTA + conserved RA-only ortholog
 CIROP,human,CIROP,CTA,CTA-P,LMLN2,Unsafe,,Cirop,Unsafe,,Divergent somatic / review gate
-CLDN6,dog,CLDN6,Unsafe,,CLDN6,CTA,CTA-P,Cldn6,Unsafe,,Divergent somatic / review gate
-CNBD1,dog,CNBD1,Unsafe,,CNBD1,CTA,CTA-M,Cnbd1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-CNTD1,mouse,CNTD1,Unsafe,,,absent,,Cntd1,CTA,CTA-MF,Divergent somatic / review gate
-COL6A5,mouse,COL6A5,Unsafe,,COL6A5,Unsafe,,Col6a5,CTA,CTA-MF,Divergent somatic / review gate
+CNBD1,dog,CNBD1,Unsafe,,CNBD1,CTA,CTA-M,Cnbd1,Unsafe,,Divergent somatic / review gate
 CPSF4L,human,CPSF4L,CTA,CTA-F,,absent,,Cpsf4l,Unsafe,,Divergent somatic / review gate
 CRIPTO3,human,CRIPTO3,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 CRISP1,human,CRISP1,CTA,CTA-M,,absent,,Crisp1,Unsafe,,Divergent somatic / review gate
@@ -131,16 +121,15 @@ DEFB126,human,DEFB126,CTA,CTA-M,DEFB126,Other:Review,,Defb26,Reproductive Antige
 DEFB128,mouse,DEFB128,Reproductive Antigen only,RA-M-only,DEFB128,Unsafe,,Defb28,CTA,CTA-M,CTA + conserved RA-only ortholog
 DEFB129,human,DEFB129,CTA,CTA-M,DEFB129,Reproductive Antigen only,RA-M-only,Defb29,Unsafe,,CTA + conserved RA-only ortholog
 DEFB135,human,DEFB135,CTA,CTA-M,,absent,,Defb35,Unsafe,,Divergent somatic / review gate
-DHRS2,mouse,DHRS2,Unsafe,,DHRS2,Unsafe,,Dhrs2,CTA,CTA-M,Divergent somatic / review gate
-DIO3,mouse,DIO3,Unsafe,,,absent,,Dio3,CTA,CTA-MF,Divergent somatic / review gate
 DKKL1,human,DKKL1,CTA,CTA-M,DKKL1,Unsafe,,Dkkl1,Unsafe,,Divergent somatic / review gate
-DLL3,mouse,DLL3,Unsafe,,,absent,,Dll3,CTA,CTA-M,Divergent somatic / review gate
 DMRT1,human|mouse,DMRT1,CTA,CTA-M,DMRT1,Reproductive Antigen only,RA-M-only,Dmrt1,CTA,CTA-M,Conserved multi-species CTA
 DMRTB1,human,DMRTB1,CTA,CTA-MF,,absent,,Dmrtb1,Unsafe,,Divergent somatic / review gate
 DMRTC2,human,DMRTC2,CTA,CTA-MF,DMRTC2,Reproductive Antigen only,RA-M-only,Dmrtc2,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+DOG:ENSCAFG00000001348,dog,,absent,,ENSCAFG00000001348,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000003142,dog,,absent,,ENSCAFG00000003142,CTA,CTA-MF,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000003358,dog,,absent,,ENSCAFG00000003358,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000003964,dog,,absent,,ENSCAFG00000003964,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
+DOG:ENSCAFG00000007214,dog,,absent,,ENSCAFG00000007214,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000010638,dog,,absent,,ENSCAFG00000010638,CTA,CTA-MF,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000012690,dog,,absent,,ENSCAFG00000012690,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000013603,dog,,absent,,ENSCAFG00000013603,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -149,6 +138,7 @@ DOG:ENSCAFG00000017787,dog,,absent,,ENSCAFG00000017787,CTA,CTA-M,,absent,,Lineag
 DOG:ENSCAFG00000018373,dog,,absent,,ENSCAFG00000018373,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000019160,dog,,absent,,ENSCAFG00000019160,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000023133,dog,,absent,,ENSCAFG00000023133,CTA,CTA-MF,,absent,,Lineage-specific / no 1:1 symbol ortholog
+DOG:ENSCAFG00000023185,dog,,absent,,ENSCAFG00000023185,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000023219,dog,,absent,,ENSCAFG00000023219,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000023585,dog,,absent,,ENSCAFG00000023585,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000023625,dog,,absent,,ENSCAFG00000023625,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -157,8 +147,10 @@ DOG:ENSCAFG00000024210,dog,,absent,,ENSCAFG00000024210,CTA,CTA-M,,absent,,Lineag
 DOG:ENSCAFG00000028640,dog,,absent,,ENSCAFG00000028640,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000028723,dog,,absent,,ENSCAFG00000028723,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000029428,dog,,absent,,ENSCAFG00000029428,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
+DOG:ENSCAFG00000029705,dog,,absent,,ENSCAFG00000029705,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000030994,dog,,absent,,ENSCAFG00000030994,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000031144,dog,,absent,,ENSCAFG00000031144,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
+DOG:ENSCAFG00000031231,dog,,absent,,ENSCAFG00000031231,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000031487,dog,,absent,,ENSCAFG00000031487,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000031663,dog,,absent,,ENSCAFG00000031663,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000032105,dog,,absent,,ENSCAFG00000032105,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -169,7 +161,6 @@ DPPA4,mouse,DPPA4,Unsafe,,,absent,,Dppa4,CTA,CTA-M,Divergent somatic / review ga
 DPPA5,human|dog,DPPA5,CTA,CTA-MF,DPPA5,CTA,CTA-M,,absent,,Conserved multi-species CTA
 DPRX,human,DPRX,CTA,CTA-M,DPRX,Reproductive Antigen only,RA-F-only,,absent,,CTA + conserved RA-only ortholog
 DRAXIN,mouse,DRAXIN,Unsafe,,DRAXIN,Unsafe,,Draxin,CTA,CTA-P,Divergent somatic / review gate
-DRGX,mouse,DRGX,Unsafe,,DRGX,Unsafe,,Drgx,CTA,CTA-P,Divergent somatic / review gate
 DUSP21,human,DUSP21,CTA,CTA-M,DUSP21,Reproductive Antigen only,RA-M-only,Dusp21,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 DUX4,human,DUX4,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DUXA,human,DUXA,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -186,15 +177,12 @@ ERVV-1,human,ERVV-1,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol
 ERVV-2,human,ERVV-2,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 ESX1,human|mouse,ESX1,CTA,CTA-M,ESX1,Other:Expression,,Esx1,CTA,CTA-M,Conserved multi-species CTA
 EZHIP,mouse,EZHIP,Unsafe,,,absent,,Ezhip,CTA,CTA-F,Divergent somatic / review gate
-FAM181A,mouse,FAM181A,Unsafe,,FAM181A,Unsafe,,Fam181a,CTA,CTA-MF,Divergent somatic / review gate
 FAM187B,human,FAM187B,CTA,CTA-M,FAM187B,Reproductive Antigen only,RA-M-only,Fam187b,Unsafe,,CTA + conserved RA-only ortholog
-FAM221B,mouse,FAM221B,Unsafe,,FAM221B,Reproductive Antigen only,RA-M-only,Fam221b,CTA,CTA-MF,CTA + conserved RA-only ortholog
 FAM47A,human,FAM47A,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 FAM47C,human,FAM47C,CTA,CTA-M,,absent,,Fam47c,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 FAM90A1A,mouse,,absent,,,absent,,Fam90a1a,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 FAM90A27P,human,FAM90A27P,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 FAM9A,human,FAM9A,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
-FCGBPL1,mouse,,absent,,,absent,,Fcgbpl1,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 FER1L5,dog,FER1L5,Unsafe,,FER1L5,CTA,CTA-M,Fer1l5,Unsafe,,Divergent somatic / review gate
 FEV,mouse,FEV,Unsafe,,,absent,,Fev,CTA,CTA-M,Divergent somatic / review gate
 FGF17,mouse,FGF17,Unsafe,,FGF17,Unsafe,,Fgf17,CTA,CTA-P,Divergent somatic / review gate
@@ -224,7 +212,6 @@ GARIN5B,human,GARIN5B,CTA,CTA-M,FAM71E2,Other:Review,,Garin5b,Reproductive Antig
 GBX2,mouse,GBX2,Unsafe,,GBX2,Unsafe,,Gbx2,CTA,CTA-P,Divergent somatic / review gate
 GDF7,mouse,GDF7,Unsafe,,,absent,,Gdf7,CTA,CTA-MF,Divergent somatic / review gate
 GK2,human|mouse,GK2,CTA,CTA-M,GK2,Reproductive Antigen only,RA-M-only,Gk2,CTA,CTA-M,Conserved multi-species CTA
-GLI3,mouse,GLI3,Unsafe,,GLI3,Unsafe,,Gli3,CTA,CTA-MF,Divergent somatic / review gate
 GOLGA6A,human,GOLGA6A,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 GOLGA6D,human,GOLGA6D,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 GOLGA6L1,human,GOLGA6L1,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -232,7 +219,6 @@ GOLGA6L2,human,GOLGA6L2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 sy
 GPAT2,dog,GPAT2,Unsafe,,GPAT2,CTA,CTA-M,Gpat2,Unsafe,,Divergent somatic / review gate
 GPC2,dog,GPC2,Unsafe,,GPC2,CTA,CTA-M,Gpc2,Unsafe,,Divergent somatic / review gate
 GPR50,dog,GPR50,Unsafe,,GPR50,CTA,CTA-P,Gpr50,Unsafe,,Divergent somatic / review gate
-GSX1,mouse,GSX1,Unsafe,,GSX1,Cancer Antigen only,,Gsx1,CTA,CTA-M,Divergent somatic / review gate
 GTSF1L,mouse,GTSF1L,Unsafe,,GTSF1L,Reproductive Antigen only,RA-M-only,Gtsf1l,CTA,CTA-M,CTA + conserved RA-only ortholog
 H1F6,mouse,,absent,,,absent,,H1f6,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 H2AB1,human,H2AB1,CTA,CTA-M,,absent,,H2ab1,Unsafe,,Divergent somatic / review gate
@@ -243,7 +229,6 @@ H2BC1,human|mouse,H2BC1,CTA,CTA-M,HIST1H2BA,Unsafe,,H2bc1,CTA,CTA-MF,Conserved m
 H2BC18,mouse,H2BC18,Unsafe,,HIST2H2BF,Unsafe,,H2bc18,CTA,CTA-MF,Divergent somatic / review gate
 H3Y1,human,H3Y1,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 HDGFL1,human,HDGFL1,CTA,CTA-M,,absent,,Hdgfl1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-HMGA2,mouse,HMGA2,Unsafe,,,absent,,Hmga2,CTA,CTA-MF,Divergent somatic / review gate
 HMGB1P1,human,HMGB1P1,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 HMGB4,human,HMGB4,CTA,CTA-M,HMGB4,Unsafe,,Hmgb4,Unsafe,,Divergent somatic / review gate
 HNRNPCL1,human,HNRNPCL1,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -252,7 +237,6 @@ HNRNPCL3,human,HNRNPCL3/4,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 
 HORMAD1,dog,HORMAD1,Unsafe,,HORMAD1,CTA,CTA-MF,Hormad1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 HORMAD2,dog,HORMAD2,Unsafe,,HORMAD2,CTA,CTA-M,Hormad2,Unsafe,,Divergent somatic / review gate
 HOXB1,mouse,HOXB1,Cancer Antigen only,,HOXB1,Cancer Antigen only,,Hoxb1,CTA,CTA-M,Divergent somatic / review gate
-HOXD1,mouse,HOXD1,Unsafe,,HOXD1,Unsafe,,Hoxd1,CTA,CTA-M,Divergent somatic / review gate
 HOXD12,mouse,HOXD12,Cancer Antigen only,,HOXD12,Other:Expression,,Hoxd12,CTA,CTA-P,Divergent somatic / review gate
 HSF5,dog,HSF5,Unsafe,,HSF5,CTA,CTA-M,Hsf5,Unsafe,,Divergent somatic / review gate
 HSFY1,human,HSFY1/2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -260,8 +244,6 @@ HUMAN:ENSG00000283205,human,ENSG00000283205,CTA,CTA-M,,absent,,,absent,,Lineage-
 IFNE,mouse,IFNE,Unsafe,,,absent,,Ifne,CTA,CTA-F,Divergent somatic / review gate
 IGF2BP1,dog,IGF2BP1,Unsafe,,IGF2BP1,CTA,CTA-P,Igf2bp1,Unsafe,,Divergent somatic / review gate
 IGFBPL1,mouse,IGFBPL1,Unsafe,,,absent,,Igfbpl1,CTA,CTA-P,Divergent somatic / review gate
-IL11,mouse,IL11,Unsafe,,IL11,Unsafe,,Il11,CTA,CTA-MF,Divergent somatic / review gate
-IL17B,mouse,IL17B,Unsafe,,IL17B,Unsafe,,Il17b,CTA,CTA-F,Divergent somatic / review gate
 IQCA1L,human,IQCA1L,CTA,CTA-M,IQCA1L,Reproductive Antigen only,RA-M-only,Iqca1l,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 IQCF6,dog,IQCF6,Reproductive Antigen only,RA-M-only,IQCF6,CTA,CTA-M,Iqcf6,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 IQCN,dog,IQCN,Unsafe,,IQCN,CTA,CTA-M,Iqcn,Unsafe,,Divergent somatic / review gate
@@ -283,18 +265,13 @@ LCN9,human,LCN9,CTA,CTA-M,LCN9,Reproductive Antigen only,RA-M-only,Lcn9,Reproduc
 LELP1,human,LELP1,CTA,CTA-M,LELP1,Unsafe,,Lelp1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 LEUTX,human,LEUTX,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 LGALS16,human,LGALS16,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
-LHCGR,mouse,LHCGR,Unsafe,,LHCGR,Unsafe,,Lhcgr,CTA,CTA-MF,Divergent somatic / review gate
-LHX5,mouse,LHX5,Unsafe,,LHX5,Reproductive Antigen only,RA-P-only,Lhx5,CTA,CTA-P,CTA + conserved RA-only ortholog
-LHX8,mouse,LHX8,Unsafe,,LHX8,Unsafe,,Lhx8,CTA,CTA-F,Divergent somatic / review gate
 LIPI,dog,LIPI,Unsafe,,LIPI,CTA,CTA-M,Lipi,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 LMX1A,mouse,LMX1A,Unsafe,,LMX1A,Unsafe,,Lmx1a,CTA,CTA-M,Divergent somatic / review gate
-LMX1B,mouse,LMX1B,Unsafe,,LMX1B,Unsafe,,Lmx1b,CTA,CTA-MF,Divergent somatic / review gate
 LRCOL1,dog|mouse,LRCOL1,Unsafe,,LRCOL1,CTA,CTA-M,Lrcol1,CTA,CTA-M,Conserved multi-species CTA
 LRRC52,human,LRRC52,CTA,CTA-M,LRRC52,Reproductive Antigen only,RA-M-only,Lrrc52,Unsafe,,CTA + conserved RA-only ortholog
-LRRC69,dog,LRRC69,Unsafe,,LRRC69,CTA,CTA-M,Lrrc69,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+LRRC69,dog,LRRC69,Unsafe,,LRRC69,CTA,CTA-M,Lrrc69,Unsafe,,Divergent somatic / review gate
 LRRIQ4,human,LRRIQ4,CTA,CTA-M,LRRIQ4,Other:Review,,Lrriq4,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 LUZP4,human|dog,LUZP4,CTA,CTA-M,LUZP4,CTA,CTA-M,Luzp4,Cancer Antigen only,,Conserved multi-species CTA
-LVRN,mouse,LVRN,Unsafe,,LVRN,Unsafe,,Lvrn,CTA,CTA-F,Divergent somatic / review gate
 LYPD4,human,LYPD4,CTA,CTA-MF,LYPD4,Unsafe,,Lypd4,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 LYZ3,mouse,,absent,,,absent,,Lyz3,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 LYZL1,human,LYZL1,CTA,CTA-M,,absent,,Lyzl1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
@@ -311,13 +288,12 @@ MAGEA8,human|mouse,MAGEA8,CTA,CTA-M,,absent,,Magea8,CTA,CTA-P,Conserved multi-sp
 MAGEA9,human|mouse,MAGEA9/B,CTA,CTA-M,,absent,,Magea9,CTA,CTA-M,Conserved multi-species CTA
 MAGEB1,human,MAGEB1,CTA,CTA-M,,absent,,Mageb1,Other:Expression,,Divergent somatic / review gate
 MAGEB16,human,MAGEB16,CTA,CTA-MF,,absent,,Mageb16,Unsafe,,Divergent somatic / review gate
-MAGEB18,dog,MAGEB18,Reproductive Antigen only,RA-M-only,MAGEB18,CTA,CTA-M,Mageb18,Other:Expression,,CTA + conserved RA-only ortholog
+MAGEB18,dog,MAGEB18,Reproductive Antigen only,RA-M-only,MAGEB18,CTA,CTA-M,Mageb18,Unsafe,,CTA + conserved RA-only ortholog
 MAGEB4,human,MAGEB4,CTA,CTA-M,MAGEB4,Other:Review,,Mageb4,Other:Expression,,Divergent somatic / review gate
 MAGEB6,human,MAGEB6,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 MAGEB6B,human,MAGEB6B,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 MAGEC1,human,MAGEC1,CTA,CTA-MF,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 MAGEC2,human,MAGEC2,CTA,CTA-M,,absent,,Magec2,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-MAGEL2,mouse,MAGEL2,Unsafe,,MAGEL2,Unsafe,,Magel2,CTA,CTA-P,Divergent somatic / review gate
 MBD3L2,human,MBD3L2,CTA,CTA-P,,absent,,Mbd3l2,Reproductive Antigen only,RA-P-only,CTA + conserved RA-only ortholog
 MBD3L2B,human,MBD3L2B,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 MBD3L3,human,MBD3L3,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -333,32 +309,26 @@ MOUSE:Gm10220,mouse,,absent,,,absent,,Gm10220,CTA,CTA-M,Lineage-specific / no 1:
 MOUSE:Gm10488,mouse,,absent,,,absent,,Gm10488,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm15085,mouse,,absent,,,absent,,Gm15085/Ott,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm15097,mouse,,absent,,,absent,,Gm15097,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
-MOUSE:Gm1979,mouse,,absent,,,absent,,Gm1979,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm20826,mouse,,absent,,,absent,,Gm20826/Gm21244,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
-MOUSE:Gm21680,mouse,,absent,,,absent,,Gm21680,CTA,CTA-F,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm3453,mouse,,absent,,,absent,,Gm3453,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm3629,mouse,,absent,,,absent,,Gm3629,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm4787,mouse,,absent,,,absent,,Gm4787,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm49394,mouse,,absent,,,absent,,Gm49394,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm550,mouse,,absent,,,absent,,Gm550,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm5795,mouse,,absent,,,absent,,Gm5795,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
-MOUSE:Gm5862,mouse,,absent,,,absent,,Gm5862,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm5930,mouse,,absent,,,absent,,Gm5930,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
-MOUSE:Gm6133,mouse,,absent,,,absent,,Gm6133,CTA,CTA-F,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm773,mouse,,absent,,,absent,,Gm773,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm8159,mouse,,absent,,,absent,,Gm8159,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm8279,mouse,,absent,,,absent,,Gm8279,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MOUSE:Gm9,mouse,,absent,,,absent,,Gm9,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MPC1L,human,MPC1L,CTA,CTA-MF,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 MPLKIPL1,mouse,,absent,,,absent,,Mplkipl1,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
-MROH2B,human,MROH2B,CTA,CTA-M,MROH2B,Reproductive Antigen only,RA-M-only,Mroh2b,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+MROH2B,human,MROH2B,CTA,CTA-M,MROH2B,Reproductive Antigen only,RA-M-only,Mroh2b,Other:Review,,CTA + conserved RA-only ortholog
 MROH4,mouse,,absent,,,absent,,Mroh4,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 MROH9,dog,MROH9,Unsafe,,MROH9,CTA,CTA-M,Mroh9,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 MSGN1,human,MSGN1,CTA,CTA-P,MSGN1,Other:Expression,,Msgn1,Unsafe,,Divergent somatic / review gate
 MUC21,mouse,MUC21,Unsafe,,,absent,,Muc21,CTA,CTA-F,Divergent somatic / review gate
-MYH3,mouse,MYH3,Unsafe,,MYH3,Unsafe,,Myh3,CTA,CTA-P,Divergent somatic / review gate
 MYMX,mouse,MYMX,Unsafe,,,absent,,Mymx,CTA,CTA-P,Divergent somatic / review gate
-NAA11,mouse,NAA11,Unsafe,,NAA11,Unsafe,,Naa11,CTA,CTA-M,Divergent somatic / review gate
 NANOGNB,human,NANOGNB,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 NEUROG2,dog,NEUROG2,Unsafe,,NEUROG2,CTA,CTA-P,Neurog2,Other:Review,,Divergent somatic / review gate
 NKX1-2,mouse,NKX1-2,Unsafe,,NKX1-2,Unsafe,,Nkx1-2,CTA,CTA-P,Divergent somatic / review gate
@@ -374,7 +344,6 @@ OBOX3,mouse,,absent,,,absent,,Obox3,CTA,CTA-M,Lineage-specific / no 1:1 symbol o
 OC90,mouse,OC90,Other:Review,,,absent,,Oc90,CTA,CTA-P,Divergent somatic / review gate
 ODF1,human,ODF1,CTA,CTA-M,ODF1,Reproductive Antigen only,RA-M-only,Odf1,Other:Review,,CTA + conserved RA-only ortholog
 ODF4,human|mouse,ODF4,CTA,CTA-M,ODF4,Reproductive Antigen only,RA-M-only,Odf4,CTA,CTA-M,Conserved multi-species CTA
-OLAH,mouse,OLAH,Unsafe,,,absent,,Olah,CTA,CTA-F,Divergent somatic / review gate
 OLIG3,dog|mouse,OLIG3,Other:Review,,OLIG3,CTA,CTA-P,Olig3,CTA,CTA-F,Conserved multi-species CTA
 OOSP2,human,OOSP2,CTA,CTA-MF,,absent,,Oosp2,Reproductive Antigen only,RA-F-only,CTA + conserved RA-only ortholog
 OTOG,dog,OTOG,Unsafe,,OTOG,CTA,CTA-M,Otog,Other:Review,,Divergent somatic / review gate
@@ -390,12 +359,9 @@ PATE3,human,PATE3,CTA,CTA-M,PATE3,Other:Review,,Pate3,Reproductive Antigen only,
 PATE6,mouse,,absent,,,absent,,Pate6,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 PBP2,mouse,,absent,,,absent,,Pbp2,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 PDZD9,dog,PDZD9,Unsafe,,PDZD9,CTA,CTA-M,Pdzd9,Reproductive Antigen only,RA-MF-only,CTA + conserved RA-only ortholog
-PEBP4,mouse,PEBP4,Unsafe,,PEBP4,Unsafe,,Pebp4,CTA,CTA-M,Divergent somatic / review gate
 PFN4,dog,PFN4,Unsafe,,PFN4,CTA,CTA-M,Pfn4,Unsafe,,Divergent somatic / review gate
 PIWIL1,mouse,PIWIL1,Unsafe,,PIWIL1,Unsafe,,Piwil1,CTA,CTA-M,Divergent somatic / review gate
 PIWIL3,human,PIWIL3,CTA,CTA-MF,PIWIL3,Other:Expression,,,absent,,Divergent somatic / review gate
-PKD1L3,mouse,PKD1L3,Unsafe,,PKD1L3,Other:Expression,,Pkd1l3,CTA,CTA-M,Divergent somatic / review gate
-PKD2L1,mouse,PKD2L1,Unsafe,,PKD2L1,Cancer Antigen only,,Pkd2l1,CTA,CTA-MF,Divergent somatic / review gate
 PLAC1,human|mouse,PLAC1,CTA,CTA-M,,absent,,Plac1,CTA,CTA-M,Conserved multi-species CTA
 PLD6,dog,PLD6,Unsafe,,PLD6,CTA,CTA-M,Pld6,Unsafe,,Divergent somatic / review gate
 PNMA5,mouse,PNMA5,Unsafe,,,absent,,Pnma5,CTA,CTA-P,Divergent somatic / review gate
@@ -417,7 +383,6 @@ PRAMEF6,human,PRAMEF6,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symb
 PRAMEL13,mouse,,absent,,,absent,,Pramel13,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 PRAMEL24,mouse,,absent,,,absent,,Pramel24,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 PRAMEL34,mouse,,absent,,,absent,,Pramel34,CTA,CTA-F,Lineage-specific / no 1:1 symbol ortholog
-PRDM12,mouse,PRDM12,Unsafe,,PRDM12,Unsafe,,Prdm12,CTA,CTA-P,Divergent somatic / review gate
 PRDM14,human|dog,PRDM14,CTA,CTA-P,PRDM14,CTA,CTA-M,Prdm14,Reproductive Antigen only,RA-M-only,Conserved multi-species CTA
 PRKACG,human,PRKACG,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 PRL2A1,mouse,,absent,,,absent,,Prl2a1,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
@@ -432,7 +397,6 @@ PRR27,mouse,PRR27,Unsafe,,PRR27,Reproductive Antigen only,RA-M-only,Prr27,CTA,CT
 PRSS37,human,PRSS37,CTA,CTA-M,PRSS37,Unsafe,,Prss37,Unsafe,,Divergent somatic / review gate
 PRSS38,human,PRSS38,CTA,CTA-M,PRSS38,Cancer Antigen only,,Prss38,Unsafe,,Divergent somatic / review gate
 PRSS42P,mouse,,absent,,,absent,,Prss42,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
-PRSS48,mouse,PRSS48,Unsafe,,PRSS48,Unsafe,,Prss48,CTA,CTA-MF,Divergent somatic / review gate
 PRSS58,human,PRSS58,CTA,CTA-M,PRSS58,Reproductive Antigen only,RA-M-only,Prss58,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 PSG22,mouse,,absent,,,absent,,Psg22,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 PSG23,mouse,,absent,,,absent,,Psg23,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
@@ -450,13 +414,11 @@ RHOX4D,mouse,,absent,,,absent,,Rhox4d,CTA,CTA-M,Lineage-specific / no 1:1 symbol
 RHOX6,mouse,,absent,,,absent,,Rhox6,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 RHOXF2B,human,RHOXF2B,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 RIPPLY1,mouse,RIPPLY1,Unsafe,,RIPPLY1,Unsafe,,Ripply1,CTA,CTA-P,Divergent somatic / review gate
-RLN1,human,RLN1,CTA,CTA-M,,absent,,Rln1,Other:Review,,Divergent somatic / review gate
+RLN1,human,RLN1,CTA,CTA-M,,absent,,Rln1,Unsafe,,Divergent somatic / review gate
 RNASE11,human,RNASE11,CTA,CTA-M,,absent,,Rnase11,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 RNASE12,human,RNASE12,CTA,CTA-M,RNASE12,Unsafe,,Rnase12,Unsafe,,Divergent somatic / review gate
 RNF148,mouse,RNF148,Unsafe,,,absent,,Rnf148,CTA,CTA-M,Divergent somatic / review gate
 RNF151,human,RNF151,CTA,CTA-M,RNF151,Unsafe,,Rnf151,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-ROS1,mouse,ROS1,Unsafe,,ROS1,Unsafe,,Ros1,CTA,CTA-M,Divergent somatic / review gate
-RTL3,mouse,RTL3,Other:Review,,,absent,,Rtl3,CTA,CTA-F,Divergent somatic / review gate
 SAGE1,human,SAGE1,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 SATL1,dog,SATL1,Other:Review,,SATL1,CTA,CTA-M,Satl1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 SAXO5,mouse,SAXO5,Unsafe,,,absent,,Saxo5,CTA,CTA-M,Divergent somatic / review gate
@@ -464,14 +426,12 @@ SBP,mouse,,absent,,,absent,,Sbp,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortho
 SCGB1D4,human,SCGB1D4,CTA,CTA-MF,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 SELENOV,dog,SELENOV,Other:Review,,SELENOV,CTA,CTA-M,Selenov,Unsafe,,Divergent somatic / review gate
 SEMG2,human,SEMG2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
-SEMP2L1,mouse,,absent,,,absent,,Semp2l1,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SERPINA5,mouse,SERPINA5,Unsafe,,SERPINA5,Unsafe,,Serpina5,CTA,CTA-MF,Divergent somatic / review gate
 SERPINB3D,mouse,,absent,,,absent,,Serpinb3d,CTA,CTA-F,Lineage-specific / no 1:1 symbol ortholog
 SERPINB9E,mouse,,absent,,,absent,,Serpinb9e,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 SERPINB9F,mouse,,absent,,,absent,,Serpinb9f,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 SERPINB9G,mouse,,absent,,,absent,,Serpinb9g,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SIGLEC15,mouse,SIGLEC15,Unsafe,,SIGLEC15,Unsafe,,Siglec15,CTA,CTA-MF,Divergent somatic / review gate
-SKOR1,mouse,SKOR1,Unsafe,,SKOR1,Unsafe,,Skor1,CTA,CTA-M,Divergent somatic / review gate
 SLC10A4-PS,mouse,,absent,,,absent,,Slc10a4-ps,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 SLC35G6,human,SLC35G6,CTA,CTA-M,SLC35G6,Unsafe,,,absent,,Divergent somatic / review gate
 SLC36A3,human,SLC36A3,CTA,CTA-M,,absent,,Slc36a3,Unsafe,,Divergent somatic / review gate
@@ -507,7 +467,7 @@ SPINK11,mouse,,absent,,,absent,,Spink11,CTA,CTA-M,Lineage-specific / no 1:1 symb
 SPINK12,mouse,,absent,,,absent,,Spink12,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 SPINKL,mouse,,absent,,,absent,,Spinkl,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SPMAP1,human,SPMAP1,CTA,CTA-M,C9H17orf98,Unsafe,,Spmap1,Unsafe,,Divergent somatic / review gate
-SPMIP2,dog,SPMIP2,Unsafe,,C15H4orf45,CTA,CTA-M,Spmip2,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+SPMIP2,dog,SPMIP2,Unsafe,,C15H4orf45,CTA,CTA-M,Spmip2,Unsafe,,Divergent somatic / review gate
 SPMIP5,dog,SPMIP5,Unsafe,,C28H10orf82,CTA,CTA-M,Spmip5,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 SPMIP8,dog,SPMIP8,Unsafe,,TEPP,CTA,CTA-M,Spmip8,Unsafe,,Divergent somatic / review gate
 SPMIP9,human,SPMIP9,CTA,CTA-M,TEX37,Reproductive Antigen only,RA-M-only,Spmip9,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
@@ -527,31 +487,27 @@ SSX4,human,SSX4/B,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol o
 SSX6P,dog,,absent,,SSX6,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 STARD6,human,STARD6,CTA,CTA-M,STARD6,Unsafe,,Stard6,Unsafe,,Divergent somatic / review gate
 STK31,dog,STK31,Unsafe,,STK31,CTA,CTA-MF,Stk31,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-STPG1,mouse,STPG1,Unsafe,,STPG1,Other:Review,,Stpg1,CTA,CTA-MF,Divergent somatic / review gate
 SVA,mouse,,absent,,,absent,,Sva,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SVS3A,mouse,,absent,,,absent,,Svs3a,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SVS3B,mouse,,absent,,,absent,,Svs3b,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SVS4,mouse,,absent,,,absent,,Svs4,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SVS5,mouse,,absent,,,absent,,Svs5,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 SVS6,mouse,,absent,,,absent,,Svs6,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
-SYCP1,human|mouse,SYCP1,CTA,CTA-M,SYCP1,Reproductive Antigen only,RA-M-only,Sycp1,CTA,CTA-M,Conserved multi-species CTA
-SYTL5,mouse,SYTL5,Unsafe,,SYTL5,Unsafe,,Sytl5,CTA,CTA-MF,Divergent somatic / review gate
+SYCP1,human,SYCP1,CTA,CTA-M,SYCP1,Reproductive Antigen only,RA-M-only,Sycp1,Unsafe,,CTA + conserved RA-only ortholog
 TAL2,mouse,TAL2,Unsafe,,TAL2,Unsafe,,Tal2,CTA,CTA-P,Divergent somatic / review gate
 TBATA,dog,TBATA,Other:Review,,TBATA,CTA,CTA-M,Tbata,Unsafe,,Divergent somatic / review gate
 TBC1D21,human,TBC1D21,CTA,CTA-M,TBC1D21,Reproductive Antigen only,RA-M-only,Tbc1d21,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-TBX18,mouse,TBX18,Unsafe,,TBX18,Unsafe,,Tbx18,CTA,CTA-P,Divergent somatic / review gate
 TBXT,human|mouse,TBXT,CTA,CTA-F,TBXT,Cancer Antigen only,,T,CTA,CTA-M,Conserved multi-species CTA
 TCFL5,mouse,TCFL5,Unsafe,,,absent,,Tcfl5,CTA,CTA-M,Divergent somatic / review gate
 TCP11,human,TCP11,CTA,CTA-MF,TCP11,Unsafe,,Tcp11,Unsafe,,Divergent somatic / review gate
 TCP11X2,human|mouse,TCP11X2,CTA,CTA-M,,absent,,Tcp11x2,CTA,CTA-M,Conserved multi-species CTA
 TDRD1,mouse,TDRD1,Unsafe,,TDRD1,Unsafe,,Tdrd1,CTA,CTA-M,Divergent somatic / review gate
-TECTA,mouse,TECTA,Unsafe,,TECTA,Cancer Antigen only,,Tecta,CTA,CTA-M,Divergent somatic / review gate
 TEDDM1A,mouse,,absent,,,absent,,Teddm1a,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 TEDDM1B,mouse,,absent,,,absent,,Teddm1b,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 TEKTL1,dog,TEKTL1,Unsafe,,CCDC105,CTA,CTA-M,Tektl1,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 TESCL,mouse,,absent,,,absent,,Tescl,CTA,CTA-MF,Lineage-specific / no 1:1 symbol ortholog
 TESMIN,dog,TESMIN,Unsafe,,TESMIN,CTA,CTA-M,Tesmin,Unsafe,,Divergent somatic / review gate
-TEX11,dog,TEX11,Unsafe,,TEX11,CTA,CTA-M,Tex11,Other:Review,,Divergent somatic / review gate
+TEX11,dog,TEX11,Unsafe,,TEX11,CTA,CTA-M,Tex11,Unsafe,,Divergent somatic / review gate
 TEX13B,mouse,TEX13B,Cancer Antigen only,,TEX13B,Unsafe,,Tex13b,CTA,CTA-M,Divergent somatic / review gate
 TEX13C,human,TEX13C,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TEX13C1,mouse,,absent,,,absent,,Tex13c1,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
@@ -562,16 +518,15 @@ TEX28,human,TEX28,CTA,CTA-M,TEX28,Unsafe,,Tex28,Unsafe,,Divergent somatic / revi
 TEX36,mouse,TEX36,Unsafe,,TEX36,Reproductive Antigen only,RA-M-only,Tex36,CTA,CTA-M,CTA + conserved RA-only ortholog
 TEX38,human,TEX38,CTA,CTA-M,TEX38,Reproductive Antigen only,RA-M-only,Tex38,Reproductive Antigen only,RA-MF-only,CTA + conserved RA-only ortholog
 TEX44,human,TEX44,CTA,CTA-M,TEX44,Reproductive Antigen only,RA-M-only,Tex44,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-TEX47,dog,TEX47,Unsafe,,TEX47,CTA,CTA-M,Tex47,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+TEX47,dog,TEX47,Unsafe,,TEX47,CTA,CTA-M,Tex47,Other:Review,,Divergent somatic / review gate
 TEX48,dog,TEX48,Unsafe,,TEX48,CTA,CTA-M,Tex48,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-TEX50,dog,TEX50,Reproductive Antigen only,RA-M-only,TEX50,CTA,CTA-M,Tex50,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+TEX50,dog,TEX50,Reproductive Antigen only,RA-M-only,TEX50,CTA,CTA-M,Tex50,Unsafe,,CTA + conserved RA-only ortholog
 TEX55,human,TEX55,CTA,CTA-M,TEX55,Reproductive Antigen only,RA-M-only,Tex55,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 TFDP3,human,TFDP3,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TGIF2LX,human,TGIF2LX,CTA,CTA-M,TGIF2LX,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
 TGIF2LY,human,TGIF2LY,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TGM4,human,TGM4,CTA,CTA-MF,,absent,,Tgm4,Unsafe,,Divergent somatic / review gate
-TLL2,mouse,TLL2,Unsafe,,TLL2,Unsafe,,Tll2,CTA,CTA-M,Divergent somatic / review gate
-TLX3,mouse,TLX3,Unsafe,,TLX3,Unsafe,,Tlx3,CTA,CTA-M,Divergent somatic / review gate
+TLE7,dog,TLE7,Reproductive Antigen only,RA-F-only,TLE7,CTA,CTA-M,Tle7,Other:Review,,CTA + conserved RA-only ortholog
 TM9SF5,mouse,,absent,,,absent,,Tm9sf5,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 TMCO5A,dog,TMCO5A,Unsafe,,TMCO5A,CTA,CTA-M,Tmco5,Unsafe,,Divergent somatic / review gate
 TMEM202,human,TMEM202,CTA,CTA-M,,absent,,Tmem202,Unsafe,,Divergent somatic / review gate
@@ -588,7 +543,7 @@ TPRX2,human,TPRX2,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol o
 TPTE,human,TPTE,CTA,CTA-M,,absent,,Tpte,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 TRIM42,human|dog,TRIM42,CTA,CTA-MF,TRIM42,CTA,CTA-M,Trim42,Reproductive Antigen only,RA-M-only,Conserved multi-species CTA
 TRIM43,human,TRIM43,CTA,CTA-P,,absent,,Trim43a,Unsafe,,Divergent somatic / review gate
-TRIM43B,human|mouse,TRIM43B,CTA,CTA-P,,absent,,Trim43b,CTA,CTA-P,Conserved multi-species CTA
+TRIM43B,human,TRIM43B,CTA,CTA-P,,absent,,Trim43b,Other:Review,,Divergent somatic / review gate
 TRIM48,human,TRIM48,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TRIM49,human,TRIM49,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TRIM49B,human,TRIM49B,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -602,37 +557,30 @@ TSPY2,human,TSPY2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol o
 TSPY4,human,TSPY4,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TSPY8,human,TSPY8,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 TTLL13,human,TTLL13,CTA,CTA-M,,absent,,Ttll13,Unsafe,,Divergent somatic / review gate
-TTLL8,human|mouse,TTLL8,CTA,CTA-M,TTLL8,Unsafe,,Ttll8,CTA,CTA-MF,Conserved multi-species CTA
+TTLL8,human,TTLL8,CTA,CTA-M,TTLL8,Unsafe,,Ttll8,Unsafe,,Divergent somatic / review gate
 TXNDC8,human,TXNDC8,CTA,CTA-M,,absent,,Txndc8,Unsafe,,Divergent somatic / review gate
 UBA1Y,mouse,,absent,,,absent,,Uba1y,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 UBL4B,mouse,UBL4B,Unsafe,,UBL4B,Other:Review,,Ubl4b,CTA,CTA-M,Divergent somatic / review gate
 UBQLN3,human,UBQLN3,CTA,CTA-M,UBQLN3,Reproductive Antigen only,RA-M-only,Ubqln3,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 UBTFL1,human,UBTFL1,CTA,CTA-P,,absent,,Ubtfl1,Reproductive Antigen only,RA-P-only,CTA + conserved RA-only ortholog
 USP44,mouse,USP44,Unsafe,,USP44,Unsafe,,Usp44,CTA,CTA-M,Divergent somatic / review gate
-VASH2,mouse,VASH2,Unsafe,,VASH2,Unsafe,,Vash2,CTA,CTA-MF,Divergent somatic / review gate
 VCX,human,VCX,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 VCX2,human,VCX2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 VCX3A,human,VCX3A,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 VCY,human,VCY/1B,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 VRTN,human,VRTN,CTA,CTA-F,VRTN,Other:Expression,,Vrtn,Reproductive Antigen only,RA-P-only,CTA + conserved RA-only ortholog
-VTCN1,mouse,VTCN1,Unsafe,,VTCN1,Unsafe,,Vtcn1,CTA,CTA-MF,Divergent somatic / review gate
 WAP,mouse,,absent,,,absent,,Wap,CTA,CTA-F,Lineage-specific / no 1:1 symbol ortholog
 WBP2NL,dog|mouse,WBP2NL,Unsafe,,WBP2NL,CTA,CTA-M,Wbp2nl,CTA,CTA-M,Conserved multi-species CTA
 WFDC10A,human,WFDC10A,CTA,CTA-M,WFDC10A,Reproductive Antigen only,RA-M-only,,absent,,CTA + conserved RA-only ortholog
 WFDC13,mouse,WFDC13,Other:Review,,WFDC13,Reproductive Antigen only,RA-M-only,Wfdc13,CTA,CTA-M,CTA + conserved RA-only ortholog
-WNT1,mouse,WNT1,Unsafe,,WNT1,Unsafe,,Wnt1,CTA,CTA-M,Divergent somatic / review gate
-WNT16,mouse,WNT16,Unsafe,,WNT16,Unsafe,,Wnt16,CTA,CTA-F,Divergent somatic / review gate
 WNT8B,mouse,WNT8B,Other:Expression,,WNT8B,Unsafe,,Wnt8b,CTA,CTA-M,Divergent somatic / review gate
 XAGE1A,human,XAGE1A/B,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 XAGE3,human,XAGE3,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 XAGE5,human,XAGE5,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 XKR3,human,XKR3,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
-XLR5A,mouse,,absent,,,absent,,Xlr5a,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 XLR5C,mouse,,absent,,,absent,,Xlr5c,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 ZAN,human,ZAN,CTA,CTA-M,,absent,,Zan,Unsafe,,Divergent somatic / review gate
-ZAR1,mouse,ZAR1,Unsafe,,,absent,,Zar1,CTA,CTA-MF,Divergent somatic / review gate
-ZAR1L,human,ZAR1L,CTA,CTA-F,ZAR1L,Unsafe,,Zar1l,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
-ZBTB8B,mouse,ZBTB8B,Unsafe,,ZBTB8B,Unsafe,,Zbtb8b,CTA,CTA-F,Divergent somatic / review gate
+ZAR1L,human,ZAR1L,CTA,CTA-F,ZAR1L,Unsafe,,Zar1l,Unsafe,,Divergent somatic / review gate
 ZCCHC13,dog,ZCCHC13,Reproductive Antigen only,RA-MF-only,ZCCHC13,CTA,CTA-M,Zcchc13,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
 ZFP1004,mouse,,absent,,,absent,,Zfp1004,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 ZFP1010,mouse,,absent,,,absent,,Zfp1010,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
@@ -646,6 +594,5 @@ ZNF679,human,ZNF679,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol
 ZNF722,human,ZNF722,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 ZNF723,human,ZNF723,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 ZNF729,human,ZNF729,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
-ZP3,mouse,ZP3,Unsafe,,ZP3,Reproductive Antigen only,RA-F-only,Zp3,CTA,CTA-F,CTA + conserved RA-only ortholog
 ZP4,human,ZP4,CTA,CTA-F,ZP4,Unsafe,,,absent,,Divergent somatic / review gate
 ZSCAN10,mouse,ZSCAN10,Unsafe,,ZSCAN10,Other:Expression,,Zscan10,CTA,CTA-M,Divergent somatic / review gate

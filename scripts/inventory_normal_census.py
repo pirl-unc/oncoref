@@ -53,6 +53,11 @@ GROUPS = [
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", required=True, help="Explicit build date, never latest/stable")
+    parser.add_argument(
+        "--organism",
+        default="homo_sapiens",
+        help="Census organism key (e.g. homo_sapiens, mus_musculus)",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.release in {"stable", "latest"}:
@@ -63,10 +68,10 @@ def main():
     with cellxgene_census.open_soma(census_version=args.release) as census:
         datasets = census["census_info"]["datasets"].read().concat().to_pandas()
         datasets.to_csv(args.output / "datasets.csv", index=False)
-        census["census_data"]["homo_sapiens"].ms["RNA"].var.read().concat().to_pandas().to_parquet(
+        census["census_data"][args.organism].ms["RNA"].var.read().concat().to_pandas().to_parquet(
             args.output / "features.parquet", index=False
         )
-        read = census["census_data"]["homo_sapiens"].obs.read(
+        read = census["census_data"][args.organism].obs.read(
             value_filter=FILTER, column_names=COLUMNS
         )
         for i, table in enumerate(read):

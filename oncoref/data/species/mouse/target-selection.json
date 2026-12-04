@@ -5,7 +5,7 @@
   "scientific_name": "Mus musculus",
   "selection_status": "evaluated",
   "policy_id": "oncoref.species-screening-policy.2026-11-21.1",
-  "comparison_id": "oncoref.mouse-grcm39-tpm.2026-12-03.1",
+  "comparison_id": "oncoref.mouse-grcm39-tpm.2026-12-04.1",
   "comparison_unit": "TPM",
   "reference": {
     "schema": "openvax.reference",
@@ -28,8 +28,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:07ee3be86d747bf6156402b5417204e8274ffda6e2279cfdf841a2941950e31b"
   },
-  "data_sha256": "5dd8a37c8e740d3701d796f9db87a6a30ed944a732598656b365a78568f94311",
-  "data_bytes": 3224853,
+  "data_sha256": "3d3cec5f732111d028a1056e4f6f23bd56d3dd02b812c80dda4ccfe386ee3c94",
+  "data_bytes": 3179232,
   "host_exposure_sha256": "7b8afb41b02cb24570808ec47d95916fac215a8873c3fff7bca4500f08c6b9f6",
   "host_exposure_bytes": 2523892,
   "sequences_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
@@ -128,42 +128,42 @@
     "loci": 21760,
     "sequences": 66037,
     "categories": {
-      "CTA": 251,
-      "Cancer Antigen only": 157,
-      "Reproductive Antigen only": 1042,
-      "Other": 2423,
-      "Unsafe": 17560
+      "CTA": 190,
+      "Cancer Antigen only": 116,
+      "Reproductive Antigen only": 947,
+      "Other": 2356,
+      "Unsafe": 17824
     },
     "classifications": {
-      "CTA": 251,
-      "Cancer Antigen only": 157,
-      "Other:Expression": 1415,
-      "Other:Review": 938,
+      "CTA": 190,
+      "Cancer Antigen only": 116,
+      "Other:Expression": 1330,
+      "Other:Review": 959,
       "Other:Sequence": 50,
-      "Other:Unscreened tissue": 20,
-      "Reproductive Antigen only": 1042,
-      "Unsafe": 17560
+      "Other:Unscreened tissue": 17,
+      "Reproductive Antigen only": 947,
+      "Unsafe": 17824
     },
     "sex_restriction_codes": {
-      "CTA-F": 23,
-      "CTA-M": 129,
-      "CTA-MF": 52,
-      "CTA-P": 47,
-      "RA-F-only": 47,
-      "RA-M-only": 698,
-      "RA-MF-only": 139,
-      "RA-P-only": 158
+      "CTA-F": 13,
+      "CTA-M": 112,
+      "CTA-MF": 26,
+      "CTA-P": 39,
+      "RA-F-only": 44,
+      "RA-M-only": 624,
+      "RA-MF-only": 124,
+      "RA-P-only": 155
     },
     "sex_restriction_classes": {
-      "Female-restricted": 70,
-      "Male-restricted": 827,
-      "Pregnancy / peripartum-only": 205,
-      "Shared male & female": 191
+      "Female-restricted": 57,
+      "Male-restricted": 736,
+      "Pregnancy / peripartum-only": 194,
+      "Shared male & female": 150
     },
     "cta_activation_modes": {
-      "ectopic": 216,
-      "ectopic_and_lineage_retained": 11,
-      "lineage_retained": 24
+      "ectopic": 166,
+      "ectopic_and_lineage_retained": 4,
+      "lineage_retained": 20
     }
   }
 }

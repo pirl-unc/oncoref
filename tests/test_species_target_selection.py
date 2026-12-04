@@ -893,11 +893,11 @@ def test_uniform_species_module_surface_cli_and_explicit_unassessed_nominations(
     assert not mouse.target_selection(category="CTA").empty
     for mouse_lak_gzm in ("Gzmg", "Gzmd", "Gzmf", "Gzme"):
         assert mouse.target_selection(mouse_lak_gzm).iloc[0].classification == "Unsafe"
-    for mouse_cta_m in ("Sbp", "Sycp1", "Tex19.1"):
+    for mouse_cta_m in ("Sbp", "Plac1", "Tex19.1"):
         assert mouse.target_selection(mouse_cta_m).iloc[0].sex_restriction_code == "CTA-M"
     for mouse_cta_p in ("Serpinb9e", "Pramel13"):
         assert mouse.target_selection(mouse_cta_p).iloc[0].sex_restriction_code == "CTA-P"
-    for mouse_imm_unsafe in ("Csf3", "Cxcl2", "Peg12"):
+    for mouse_imm_unsafe in ("Csf3", "Cxcl2", "Peg12", "Sycp1", "Hmga2"):
         assert mouse.target_selection(mouse_imm_unsafe).iloc[0].classification == "Unsafe"
 
     assert cli.main(["antigens", "funnel", "--species", "dog", "--format", "json"]) == 0

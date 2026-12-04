@@ -1945,7 +1945,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-03",
+      "default_version": "2026-12-04",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-target-selection.csv.gz",
@@ -1981,6 +1981,13 @@
           "archive_sha256": "5dd8a37c8e740d3701d796f9db87a6a30ed944a732598656b365a78568f94311",
           "bytes": 3224853,
           "taxon_id": 10090
+        },
+        "2026-12-04": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261204/mouse-target-selection.csv.gz",
+          "sha256": "3d3cec5f732111d028a1056e4f6f23bd56d3dd02b812c80dda4ccfe386ee3c94",
+          "archive_sha256": "3d3cec5f732111d028a1056e4f6f23bd56d3dd02b812c80dda4ccfe386ee3c94",
+          "bytes": 3179232,
+          "taxon_id": 10090
         }
       }
     },
@@ -1990,7 +1997,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-03",
+      "default_version": "2026-12-04",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-host-exposure.csv.gz",
@@ -2026,6 +2033,13 @@
           "archive_sha256": "7b8afb41b02cb24570808ec47d95916fac215a8873c3fff7bca4500f08c6b9f6",
           "bytes": 2523892,
           "taxon_id": 10090
+        },
+        "2026-12-04": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261204/mouse-host-exposure.csv.gz",
+          "sha256": "7b8afb41b02cb24570808ec47d95916fac215a8873c3fff7bca4500f08c6b9f6",
+          "archive_sha256": "7b8afb41b02cb24570808ec47d95916fac215a8873c3fff7bca4500f08c6b9f6",
+          "bytes": 2523892,
+          "taxon_id": 10090
         }
       }
     },
@@ -2035,7 +2049,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "protein",
-      "default_version": "2026-12-03",
+      "default_version": "2026-12-04",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-proteome-sequences.csv.gz",
@@ -2071,6 +2085,13 @@
           "archive_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
           "bytes": 11560752,
           "taxon_id": 10090
+        },
+        "2026-12-04": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261204/mouse-proteome-sequences.csv.gz",
+          "sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
+          "archive_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
+          "bytes": 11560752,
+          "taxon_id": 10090
         }
       }
     },
@@ -2080,7 +2101,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-11-26.2",
+      "default_version": "2026-12-04",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2095,6 +2116,13 @@
           "archive_sha256": "00e26878b0ea5c76ec15538d3dee591c3b32af87f051323707df502df4d46e15",
           "bytes": 3651714,
           "taxon_id": 9615
+        },
+        "2026-12-04": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261204/dog-target-selection.csv.gz",
+          "sha256": "fe1134c8ebeae1781615549906327febf581551271767e69c51cb998cd03eb11",
+          "archive_sha256": "fe1134c8ebeae1781615549906327febf581551271767e69c51cb998cd03eb11",
+          "bytes": 3768691,
+          "taxon_id": 9615
         }
       }
     },
@@ -2104,7 +2132,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-11-26.2",
+      "default_version": "2026-12-04",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-host-exposure.csv.gz",
@@ -2119,6 +2147,13 @@
           "archive_sha256": "b85ad5ce5b88d46f20f5fa9788f286ccd849388b2e4cbb73e885ab48e5cd7886",
           "bytes": 1848200,
           "taxon_id": 9615
+        },
+        "2026-12-04": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261204/dog-host-exposure.csv.gz",
+          "sha256": "b85ad5ce5b88d46f20f5fa9788f286ccd849388b2e4cbb73e885ab48e5cd7886",
+          "archive_sha256": "b85ad5ce5b88d46f20f5fa9788f286ccd849388b2e4cbb73e885ab48e5cd7886",
+          "bytes": 1848200,
+          "taxon_id": 9615
         }
       }
     },
@@ -2128,7 +2163,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "protein",
-      "default_version": "2026-11-26.2",
+      "default_version": "2026-12-04",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-proteome-sequences.csv.gz",
@@ -2139,6 +2174,13 @@
         },
         "2026-11-26.2": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126-2/dog-proteome-sequences.csv.gz",
+          "sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
+          "archive_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
+          "bytes": 10609284,
+          "taxon_id": 9615
+        },
+        "2026-12-04": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261204/dog-proteome-sequences.csv.gz",
           "sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
           "archive_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
           "bytes": 10609284,

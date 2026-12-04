@@ -48,10 +48,10 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 118
+    assert int(cta.sum()) == 122
     assert int((ca & ~ra).sum()) == 127
-    assert int((ra & ~ca).sum()) == 313
-    assert int(cat.category.eq("Unsafe").sum()) == 17323
+    assert int((ra & ~ca).sum()) == 309
+    assert int(cat.category.eq("Unsafe").sum()) == 17327
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
     assert set(cat.loc[cta, "tumor_activation_mode"]) == {
         "ectopic",
@@ -91,7 +91,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "LEUK",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 935
+    assert int(cohorts.n_samples.sum()) == 936
 
     cell_lines = canine.cell_lines()
     assert len(cell_lines) == 12
@@ -110,6 +110,8 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert canine.target_selection("PRAME").iloc[0].classification == "CTA"
     assert canine.target_selection("SSX6").iloc[0].classification == "CTA"
     assert canine.target_selection("MAGEB10").iloc[0].classification == "Reproductive Antigen only"
+    assert canine.target_selection("GCSAML").iloc[0].classification == "Other:Review"
+    assert canine.target_selection("LEKR1").iloc[0].classification == "Unsafe"
     for unsafe_nom in ("AKR1E2", "IGF2BP3", "NT5C1B", "PAGE3-like", "SPECC1", "TPX2"):
         assert canine.target_selection(unsafe_nom).iloc[0].classification == "Unsafe"
     for retro_or_unsafe in (
@@ -230,7 +232,7 @@ def test_dog_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-dog-20261126-2" in prov["url"]
+        assert "reference-dog-20261204" in prov["url"]
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha

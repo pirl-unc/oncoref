@@ -70,7 +70,10 @@ DEFAULT_SCRATCH_DIR = Path(
 DEFAULT_EXTRA_DIR = Path(
     os.environ.get("ONCOREF_DOG_EXTRA_DIR", str(DEFAULT_SCRATCH_DIR.parent / "dog_153_extra"))
 )
-COMPARISON_ID = "oncoref.dog-canfam31-tpm.2026-11-26.2"
+DEFAULT_DOG_SC_DIR = Path(
+    os.environ.get("ONCOREF_DOG_SC_DIR", str(ROOT / "tmp" / "normal-atlas" / "dog-sc"))
+)
+COMPARISON_ID = "oncoref.dog-canfam31-tpm.2026-12-04.1"
 
 # 22 adult somatic contexts measured across both Bgee 15.2 & GSE219045 on CanFam3.1
 REQUIRED_DOG_NORMAL_CONTEXTS = frozenset(
@@ -440,10 +443,15 @@ def _project_peg_matrix(gene_tpm: pd.DataFrame, groups_df: pd.DataFrame) -> pd.D
 
 def _or_share_ge5(gene_tpm: pd.DataFrame, or_gids: set[str]) -> pd.Series:
     or_sub = gene_tpm.loc[gene_tpm.index.isin(or_gids)]
-    if len(or_sub) < 150:
-        # Never pass gDNA QC vacuously when fewer than 150 OR genes are measured.
-        return pd.Series(np.nan, index=gene_tpm.columns, dtype=float)
-    return (or_sub >= 5.0).mean(axis=0)
+    if len(or_sub) >= 150:
+        return (or_sub >= 5.0).mean(axis=0)
+    # Whole-transcriptome Cufflinks tables (e.g. GSE95183 HSA, GSE95184 LYM: 16,382 expressed
+    # genes, 146 non-zero OR rows) drop all-zero rows; normalize against the full CanFam3.1
+    # OR universe so clean cohorts are not discarded while gDNA-contaminated samples still fail.
+    if len(or_sub) >= 100 and len(gene_tpm) >= 14_000 and len(or_gids) >= 150:
+        return (or_sub >= 5.0).sum(axis=0) / float(len(or_gids))
+    # Never pass gDNA QC vacuously when fewer than 100 OR genes are measured.
+    return pd.Series(np.nan, index=gene_tpm.columns, dtype=float)
 
 
 def _passes_or_qc(or_share: pd.Series, col: str, max_share: float = 0.025) -> bool:
@@ -1656,6 +1664,73 @@ def load_dog_healthy_pbmc_scrna_umi(
             }
         )
     return pd.DataFrame(umi_rows), source_rows
+
+
+def load_dog_expanded_scrna_umi(
+    dog_sc_dir: Path,
+    coding_genes: set[str],
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Load expanded healthy adult canine 10x scRNA-seq rare-cell UMI panel.
+
+    Built deterministically by ``scripts/build_dog_normal_scrna_umi.py`` from five
+    independent healthy adult canine 10x Genomics atlases:
+      - E-MTAB-14296 (healthy canine lung, 4 adult dogs)
+      - GSE254005 (healthy canine duodenum h_1..h_3, 3 dogs; CIE disease dogs excluded)
+      - GSE291209 (healthy canine bone marrow + CD34+ HSPCs, 3 dogs)
+      - GSE301630 (independent healthy canine PBMC #2, 6 dogs, CanFam4 -> CanFam3.1)
+      - GSE218355 (healthy adult Beagle circulating TCRab+ T cells, 4 dogs)
+    """
+    umi_path = dog_sc_dir / "dog-expanded-scrna-umi.csv.gz"
+    if not umi_path.is_file():
+        return pd.DataFrame(), []
+    sources_path = dog_sc_dir / "dog-expanded-scrna-sources.json"
+    source_rows = json.loads(sources_path.read_text()) if sources_path.is_file() else []
+    df = pd.read_csv(umi_path, low_memory=False)
+    if df.empty:
+        return df, source_rows
+    df["gene_id"] = df["gene_id"].astype(str).str.split(".").str[0]
+    df = df[df["gene_id"].isin(coding_genes)].copy()
+    df["source_id"] = df["source_id"].astype(str)
+    df["donor_id"] = [
+        did[len(sid) + 1 :] if did.startswith(f"{sid}:") else did
+        for sid, did in zip(df["source_id"], df["donor_id"].astype(str))
+    ]
+    df["tier"] = df["tier"].astype(str).str.lower()
+    cols = [
+        "gene_id",
+        "source_id",
+        "donor_id",
+        "tissue",
+        "cell_type",
+        "tier",
+        "n_cells",
+        "n_positive",
+        "n_multi",
+    ]
+    return df[cols].copy(), source_rows
+
+
+def _merge_dog_rare_cell_umi(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """Concatenate canine rare-cell UMI panels without duplicate donor/cell rows."""
+    non_empty = [f for f in frames if f is not None and not f.empty]
+    if not non_empty:
+        return pd.DataFrame()
+    combined = pd.concat(non_empty, ignore_index=True)
+    combined["tier"] = combined["tier"].astype(str).str.lower()
+    combined = (
+        combined.sort_values(
+            ["gene_id", "source_id", "donor_id", "tissue", "cell_type", "n_multi", "n_cells"],
+            ascending=[True, True, True, True, True, False, False],
+        )
+        .drop_duplicates(["gene_id", "source_id", "donor_id", "tissue", "cell_type"], keep="first")
+        .reset_index(drop=True)
+    )
+    genes_with_multi = set(combined.loc[combined["n_multi"] > 0, "gene_id"])
+    out_pos = combined[combined["n_multi"].gt(0)]
+    out_zero = combined[~combined["gene_id"].isin(genes_with_multi)].drop_duplicates(
+        ["gene_id"], keep="first"
+    )
+    return pd.concat([out_pos, out_zero], ignore_index=True)
 
 
 def load_pfizer_dog_proteomics_gates(
@@ -2926,9 +3001,15 @@ def load_dog_tumor_cohorts(
     )
 
 
-def build_all(scratch_dir: Path, out_root: Path, extra_dir: Path | None = None) -> dict:
+def build_all(
+    scratch_dir: Path,
+    out_root: Path,
+    extra_dir: Path | None = None,
+    dog_sc_dir: Path | None = None,
+) -> dict:
     dog_in = scratch_dir / "dog_inputs"
     eff_extra = extra_dir if extra_dir is not None else DEFAULT_EXTRA_DIR
+    eff_dog_sc = dog_sc_dir if dog_sc_dir is not None else DEFAULT_DOG_SC_DIR
     print("1/6 Qualifying Ensembl 98 CanFam3.1 proteome & 31-mer cDNA mapping risk...", flush=True)
     (
         ref,
@@ -2965,15 +3046,19 @@ def build_all(scratch_dir: Path, out_root: Path, extra_dir: Path | None = None) 
     )
 
     print(
-        "3/6 Evaluating Pfizer 38-tissue proteomics & GSE225599 healthy canine PBMC 10x scRNA-seq...",
+        "3/6 Evaluating Pfizer 38-tissue proteomics & 6 healthy canine 10x scRNA-seq atlases...",
         flush=True,
     )
     prot_gates, repro_prot_status, prot_sources = load_pfizer_dog_proteomics_gates(
         dog_in, groups_df, seq_df, confirmed_organs
     )
-    umi_df, umi_sources = load_dog_healthy_pbmc_scrna_umi(eff_extra, set(symbol_by_gene))
+    pbmc_umi_df, pbmc_umi_sources = load_dog_healthy_pbmc_scrna_umi(eff_extra, set(symbol_by_gene))
+    exp_umi_df, exp_umi_sources = load_dog_expanded_scrna_umi(eff_dog_sc, set(symbol_by_gene))
+    umi_df = _merge_dog_rare_cell_umi([pbmc_umi_df, exp_umi_df])
+    umi_sources = pbmc_umi_sources + exp_umi_sources
     print(
-        f"    prot_gates={len(prot_gates):,}, repro_prot_positives={len(repro_prot_status):,}, umi_rows={len(umi_df):,}",
+        f"    prot_gates={len(prot_gates):,}, repro_prot_positives={len(repro_prot_status):,}, "
+        f"pbmc_umi={len(pbmc_umi_df):,}, expanded_sc_umi={len(exp_umi_df):,}, merged_umi={len(umi_df):,}",
         flush=True,
     )
 
@@ -3052,7 +3137,7 @@ def build_all(scratch_dir: Path, out_root: Path, extra_dir: Path | None = None) 
         reference=ref,
         policy_id=POLICY_SCHEMA_ID,
         comparison_id=COMPARISON_ID,
-        comparability_reference="oncoref.dog-canfam31-panel.2026-11-26.2",
+        comparability_reference="oncoref.dog-canfam31-panel.2026-12-04.1",
         comparison_unit="TPM",
         required_normal_contexts=REQUIRED_DOG_NORMAL_CONTEXTS,
         anatomy=anatomy_for_species("dog"),
@@ -3295,9 +3380,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scratch-dir", type=Path, default=DEFAULT_SCRATCH_DIR)
     parser.add_argument("--extra-dir", type=Path, default=DEFAULT_EXTRA_DIR)
+    parser.add_argument("--dog-sc-dir", type=Path, default=DEFAULT_DOG_SC_DIR)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
-    build_all(args.scratch_dir, args.root, args.extra_dir)
+    build_all(args.scratch_dir, args.root, args.extra_dir, args.dog_sc_dir)
     return 0
 
 
