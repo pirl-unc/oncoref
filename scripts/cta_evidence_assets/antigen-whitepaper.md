@@ -242,8 +242,8 @@ OncoRef separates three tissue-policy questions: **anatomical role** (healthy ba
 
 | Adult injury tier | Policy interpretation | Examples |
 |---|---|---|
-| **Vital** | Loss threatens life, essential repair, or major sensory/neurological function | Heart, neurons, corneal endothelium, ocular melanocytes |
-| **Protected** | Persistent loss is consequential and clinical compensation is poorly established | Salivary gland, whole skin, adult testis, ovary |
+| **Vital** | Loss threatens life, essential repair, or major sensory/neurological function | Heart, neurons, corneal endothelium, ocular melanocytes, regenerating mucosal crypt progenitors (e.g., colonic undifferentiated cells) |
+| **Protected** | Persistent loss is consequential and clinical compensation is poorly established | Salivary gland, differentiated colon enterocytes, whole skin, adult testis, ovary |
 | **Manageable** | Defined loss has an established precedent for clinical compensation or replacement | Thyroid, mature B cells |
 | **Disposable** | A narrow compartment carries a specific loss allowance | Cutaneous melanocytes, hair follicles, gallbladder, adult whole thymus |
 
@@ -402,7 +402,7 @@ python scripts/build_antigen_preprint.py --check
 
 ### Limitations
 
-Cross-cohort tumor matrices come from distinct studies and processing pipelines; OncoRef enforces nonnegative comparable TPM and `≤2.5%` olfactory-receptor gDNA library QC rather than cross-study batch correction. In rare-cell atlases, count matrices cannot separate paralog cross-mapping from genuine sparse transcription without read-level realignment or locus-specific assays (as in *CTAG2*), and while known consortium collections and integrated-atlas donor overlaps are deduplicated, undocumented donor reuse across unrelated public studies cannot be ruled out. Single-sample RNA peaks do not measure intratumoral clonality, translated protein abundance, peptide–MHC presentation, or receptor-specific structural mimicry (such as *MAGEA3* `a3a → TTN`).
+Cross-cohort tumor matrices come from distinct studies and processing pipelines; OncoRef enforces nonnegative comparable TPM and `≤2.5%` olfactory-receptor gDNA library QC rather than cross-study batch correction. Unlike dog and mouse—where segregated pure cancer cell lines separate malignant expression from host leukocyte infiltrates—human bulk cohorts (`74` single-sample CTAs) lack systematic `DepMap`/`CCLE` or tumor `scRNA-seq` malignant-cell corroboration. Under AA20 canonical-isoform qualification, `$missing_seq` zero-sequence human protein groups (including selenoproteins and non-AUG initiations) remain blocked from admission pending full AA21 bipartite isoform modeling. In rare-cell atlases, count matrices cannot separate paralog cross-mapping from genuine sparse transcription without read-level realignment or locus-specific assays (as in *CTAG2*), and while known consortium collections and integrated-atlas donor overlaps are deduplicated, undocumented donor reuse across unrelated public studies cannot be ruled out. Single-sample RNA peaks do not measure intratumoral clonality, translated protein abundance, peptide–MHC presentation, or receptor-specific structural mimicry (such as *MAGEA3* `a3a → TTN`).
 
 ### Reference and download index
 
