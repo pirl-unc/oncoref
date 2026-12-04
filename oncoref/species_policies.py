@@ -419,7 +419,7 @@ def _policies() -> dict[int, SpeciesPolicy]:
                 "Canine Ensembl 98 CanFam3.1 (GCA_000002285.2, primary) & NCBI RefSeq 106 (UU_Cfam_GSD_1.0)",
                 "amino-acid sequence",
                 "active_in_catalog",
-                "Complete GTF/cDNA/ncRNA/peptide FASTA pins; identical translations collapse into canine PEG:<sha256>; >=95% canine 9-mer Unsafe containment",
+                "Complete GTF/cDNA/ncRNA/peptide FASTA pins; identical translations collapse into named identical-protein groups (disambiguated _0, _1 on symbol collisions); >=95% canine 9-mer Unsafe containment",
                 "CanFam3.1 is a female Boxer assembly; unplaced scaffolds are retained and Y-linked single-copy loci remain unrepresented.",
             ),
             SpeciesDatasetBinding(
@@ -516,7 +516,7 @@ def _policies() -> dict[int, SpeciesPolicy]:
                 "Mouse Ensembl 115 GRCm39 (GCA_000001635.9, C57BL/6J, 66,668 proteins)",
                 "amino-acid sequence",
                 "active_in_catalog",
-                "Complete GTF/cDNA/ncRNA/peptide FASTA pins; identical translations collapse into murine PEG:<sha256>; >=95% murine 9-mer Unsafe containment",
+                "Complete GTF/cDNA/ncRNA/peptide FASTA pins; identical translations collapse into named identical-protein groups (disambiguated _0, _1 on symbol collisions); >=95% murine 9-mer Unsafe containment",
                 "Reference coordinates are C57BL/6J; DBA/2, BALB/c and FVB polymorphisms require explicit sequence verification.",
             ),
             SpeciesDatasetBinding(

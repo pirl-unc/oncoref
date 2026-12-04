@@ -2,7 +2,7 @@
 
 Quantitative multi-assay definition, adult normal-tissue safety screening, and cross-species classification across human, dog, and mouse
 
-**December 2026** · **OncoRef v1.61.0** · [Download PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Compact LaTeX Preprint PDF](preprint/oncoref-antigen-preprint.pdf) · [Interactive Explorer](antigen-explorer.html) · [Multi-species Whitepaper](species-antigen-whitepaper.md)
+**December 2026** · **OncoRef v1.61.1** · [Download PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Compact LaTeX Preprint PDF](preprint/oncoref-antigen-preprint.pdf) · [Interactive Explorer](antigen-explorer.html) · [Multi-species Whitepaper](species-antigen-whitepaper.md)
 
 ## Abstract
 
@@ -879,7 +879,7 @@ The key uncertainty is whether the observed signals reflect CTAG2-specific prote
 
 ## Appendix B. TRIM49 and a pending retinal adjudication
 
-**[*TRIM49*](antigen-explorer.html?gene=TRIM49) is released as `CTA`. Reviewers proposed `Unsafe` on 2026-11-29.** TRIM49 illustrates how new evidence enters the catalog before a policy revision. The proposal is attached to its exact protein group, `PEG:7aaac9e721e000424fdf`. Related TRIM49-family genes have separate records. [Pending reviews in the explorer](antigen-explorer.html#pending) · [Dated adjudication](audits/cta-nomination-adjudications-20261129/index.md).
+**[*TRIM49*](antigen-explorer.html?gene=TRIM49) is released as `CTA`. Reviewers proposed `Unsafe` on 2026-11-29.** TRIM49 illustrates how new evidence enters the catalog before a policy revision. The proposal is attached to its exact protein group, `TRIM49 (ENSG00000168930)`. Related TRIM49-family genes have separate records. [Pending reviews in the explorer](antigen-explorer.html#pending) · [Dated adjudication](audits/cta-nomination-adjudications-20261129/index.md).
 
 Yi and colleagues localized TRIM49 protein to the retinal pigment epithelium (RPE) in human retina. They also found homozygous TRIM49 variants in two unrelated people with retinitis pigmentosa and reported impaired autophagy and photoreceptor outer-segment handling in RPE cell models. For the catalog, localization in a healthy human sensory tissue matters directly. The genetics and cell biology help explain why loss of function there could matter. [Primary TRIM49 study, especially Fig. 3](https://doi.org/10.1002/advs.202512305).
 

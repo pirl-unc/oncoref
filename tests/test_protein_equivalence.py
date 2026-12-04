@@ -10,6 +10,7 @@ import pytest
 from oncoref.protein_equivalence import (
     equivalence_groups,
     group_identifier,
+    readable_group_ids,
     sum_context_observations,
     unpaired_rank_bounds,
 )
@@ -77,3 +78,37 @@ def test_unknown_registry_members_are_visible_instead_of_silently_dropped():
 def test_unnamed_locus_uses_its_stable_id_as_display_label():
     group = equivalence_groups(["ENSG00000198211"])
     assert group.protein_group_label.iloc[0] == "ENSG00000198211"
+
+
+def test_readable_group_ids_are_unique_deterministic_and_queryable():
+    ids = readable_group_ids(
+        ["CTAG1A/B", "DUSP13B", "DUSP13B", "MAGEA4"],
+        [
+            '["ENSG00000184033","ENSG00000268651"]',
+            '["ENSG00000293542"]',
+            '["ENSG00000079393"]',
+            '["ENSG00000147381"]',
+        ],
+    )
+    assert ids.tolist() == ["CTAG1A/B", "DUSP13B_1", "DUSP13B_0", "MAGEA4"]
+
+    from oncoref import antigens, canine, human, mouse
+
+    for name, df in (
+        ("human", human.target_selection()),
+        ("dog", canine.target_selection()),
+        ("mouse", mouse.target_selection()),
+    ):
+        pgids = df["protein_group_id"]
+        assert pgids.is_unique, f"{name} protein_group_id must be unique"
+        assert not pgids.str.startswith("PEG:").any()
+        assert pgids.str.len().gt(0).all()
+
+    h0 = human.target_selection("DUSP13B_0")
+    h1 = human.target_selection("DUSP13B_1")
+    assert len(h0) == len(h1) == 1
+    assert h0.iloc[0]["entity_id"] != h1.iloc[0]["entity_id"]
+    exp = antigens.explain("DUSP13B_0")
+    assert exp["protein_group_id"] == "DUSP13B_0"
+    assert len(mouse.target_selection("Ndor1_0")) == 1
+    assert len(canine.target_selection("CDK2AP1_0")) == 1

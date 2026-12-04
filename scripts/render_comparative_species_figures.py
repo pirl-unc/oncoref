@@ -94,7 +94,7 @@ def draw_conceptual_pipeline_architecture(
                 "• SHA-256 ReferenceIdentity",
                 "  GRCh38 · CanFam3.1 · GRCm39",
                 "• Collapse identical proteins",
-                "  into PEG:<sha256[:20]>",
+                "  into identical-protein groups",
                 "• Zero cross-species label",
                 "  or unit transfer",
             ],

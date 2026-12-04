@@ -438,11 +438,28 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
         base = clinical_organ_clearance.annotate_catalog(base, enabled=True)
         base = repeat_family_equivalence.annotate_catalog(base, enabled=True)
         base = assay_boundary_adjudications.annotate_catalog(base, enabled=True, integrated=True)
+    if "protein_group_id" not in base.columns:
+        from .protein_equivalence import readable_group_ids
+
+        insert_pos = (
+            base.columns.get_loc("protein_group_label") + 1
+            if "protein_group_label" in base.columns
+            else 1
+        )
+        base.insert(
+            insert_pos,
+            "protein_group_id",
+            readable_group_ids(base["protein_group_label"], base["member_gene_ids"]),
+        )
     gene_index: dict[str, list[int]] = {}
-    for idx, (lbl, raw_ids) in enumerate(zip(base["protein_group_label"], base["member_gene_ids"])):
+    for idx, (lbl, pgid, raw_ids) in enumerate(
+        zip(base["protein_group_label"], base["protein_group_id"], base["member_gene_ids"])
+    ):
         gene_index.setdefault(str(lbl), []).append(idx)
+        if str(pgid) != str(lbl):
+            gene_index.setdefault(str(pgid), []).append(idx)
         for gid in json.loads(raw_ids):
-            if gid != lbl:
+            if gid != lbl and gid != pgid:
                 gene_index.setdefault(str(gid), []).append(idx)
     from .cta_nomination_ledger import annotate_release
 

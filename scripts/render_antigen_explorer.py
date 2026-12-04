@@ -193,6 +193,7 @@ def _species_payload(species_key: str, display_title: str) -> dict[str, object]:
         records.append(
             {
                 "gene": lbl,
+                "gid": str(getattr(r, "protein_group_id", "") or raw_lbl),
                 "eid": str(r.entity_id),
                 "genes": mems,
                 "cat": str(r.category),
@@ -770,10 +771,10 @@ def render_html() -> str:
 
   document.getElementById("btnExport").onclick = () => {{
     const rows = getFilteredRows();
-    const cols = ["gene", "entity_id", "policy_id", "category", "classification", ...{json.dumps(REVIEW_FIELDS)}, "cls", "sex", "mode", "sup", "norm", "disp", "tum", "tfold", "cohort", "pat", "samp", "rep", "rfold", "rcomp", "cl", "cl_models"];
+    const cols = ["gene", "protein_group_id", "policy_id", "category", "classification", ...{json.dumps(REVIEW_FIELDS)}, "cls", "sex", "mode", "sup", "norm", "disp", "tum", "tfold", "cohort", "pat", "samp", "rep", "rfold", "rcomp", "cl", "cl_models"];
     const lines = [cols.join(",")];
     for (const r of rows) {{
-      const record = {{...r, entity_id: r.eid, policy_id: DATA[curSpecies].policy_id, category: r.cat, classification: r.cls}};
+      const record = {{...r, protein_group_id: r.gid, policy_id: DATA[curSpecies].policy_id, category: r.cat, classification: r.cls}};
       lines.push(cols.map(k => `"${{String(record[k] ?? "").replace(/"/g, '""')}}"`).join(","));
     }}
     const blob = new Blob([lines.join("\\n") + "\\n"], {{ type: "text/csv;charset=utf-8" }});

@@ -27,8 +27,56 @@ def _json(values: Iterable[str]) -> str:
 
 
 def group_identifier(members: Iterable[str]) -> str:
-    """Deterministic membership ID; deliberately not a protein sequence hash."""
+    """Deterministic internal membership hash ID; deliberately not a protein sequence hash."""
     return "PEG:" + hashlib.sha256(_json(members).encode()).hexdigest()[:20]
+
+
+def readable_group_ids(
+    labels: Sequence[str] | pd.Series,
+    member_gene_ids: Sequence[str] | pd.Series,
+) -> pd.Series:
+    """Assign unique, deterministic human-readable IDs for identical-protein groups.
+
+    Unique labels stay unchanged (e.g. ``MAGEA4``, ``CTAG1A/B``, ``PRR20A/B/C/D/E``).
+    When two or more distinct protein groups share the same display symbol (for example
+    separate Ensembl loci encoding distinct proteins), rows are ordered deterministically
+    by their sorted ``member_gene_ids`` and disambiguated with ``_0``, ``_1``, ...
+    (e.g. ``DUSP13B_0``, ``DUSP13B_1``).
+    """
+    lbl_series = pd.Series(labels, copy=False)
+    mem_series = pd.Series(member_gene_ids, copy=False)
+    bases: list[str] = []
+    sort_keys: list[tuple[str, ...]] = []
+    for raw_lbl, raw_mem in zip(lbl_series.tolist(), mem_series.tolist()):
+        if isinstance(raw_mem, str):
+            try:
+                parsed = json.loads(raw_mem)
+                mems = (
+                    tuple(sorted(str(x) for x in parsed))
+                    if isinstance(parsed, list)
+                    else (raw_mem,)
+                )
+            except json.JSONDecodeError:
+                mems = (raw_mem,)
+        elif isinstance(raw_mem, Iterable):
+            mems = tuple(sorted(str(x) for x in raw_mem))
+        else:
+            mems = (str(raw_mem),)
+        lbl = "" if pd.isna(raw_lbl) else str(raw_lbl).strip()
+        bases.append(lbl if lbl else (mems[0] if mems else "UNKNOWN"))
+        sort_keys.append(mems)
+
+    by_base: dict[str, list[int]] = {}
+    for idx, base in enumerate(bases):
+        by_base.setdefault(base, []).append(idx)
+
+    out = list(bases)
+    for base, idxs in by_base.items():
+        if len(idxs) > 1:
+            ordered = sorted(idxs, key=lambda i: (sort_keys[i], i))
+            for rank, row_idx in enumerate(ordered):
+                out[row_idx] = f"{base}_{rank}"
+    return pd.Series(out, index=lbl_series.index, dtype="object")
 
 
 def equivalence_groups(gene_ids: Iterable[str], *, scope: str = "genome") -> pd.DataFrame:

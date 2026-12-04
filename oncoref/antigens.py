@@ -235,6 +235,7 @@ def explain(
     )
     out: dict[str, object] = {
         "gene": str(r["protein_group_label"]),
+        "protein_group_id": str(r.get("protein_group_id") or r["protein_group_label"]),
         "entity_id": str(r["entity_id"]),
         "member_gene_ids": json.loads(str(r["member_gene_ids"])),
         "species": resolved.name,

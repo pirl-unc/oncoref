@@ -389,8 +389,9 @@ def build_topology_dataframe(uniprot_gz_path: Path) -> pd.DataFrame:
         b_alias, b_note = bench_map.get(lbl, ("", ""))
         rows.append(
             {
-                "entity_id": eid,
+                "protein_group_id": str(r.get("protein_group_id") or lbl),
                 "protein_group_label": lbl,
+                "entity_id": eid,
                 "clinical_alias": b_alias,
                 "clinical_benchmark_note": b_note,
                 "category": str(r["category"]),

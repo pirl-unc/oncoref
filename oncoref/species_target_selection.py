@@ -2274,6 +2274,15 @@ def _load_packaged_species_catalog_cached(
     ):
         if str_col in df.columns:
             df[str_col] = df[str_col].astype("object").fillna("").astype(str)
+    if "protein_group_id" not in df.columns and "protein_group_label" in df.columns:
+        from .protein_equivalence import readable_group_ids
+
+        insert_pos = df.columns.get_loc("protein_group_label") + 1
+        df.insert(
+            insert_pos,
+            "protein_group_id",
+            readable_group_ids(df["protein_group_label"], df["member_gene_ids"]),
+        )
     if "representative_transcripts" not in df.columns:
         df["representative_transcripts"] = _derive_representative_transcripts_column(
             df, resolved, meta, allow_download=allow_download
@@ -2586,6 +2595,11 @@ def packaged_species_results(
             target_tokens = {gene, *alias_gene_ids}
             evaluated = evaluated[
                 evaluated.protein_group_label.isin(target_tokens)
+                | (
+                    evaluated.protein_group_id.isin(target_tokens)
+                    if "protein_group_id" in evaluated.columns
+                    else False
+                )
                 | evaluated.protein_group_label.str.split("/").map(
                     lambda parts: bool({p for p in parts if len(p) >= 3} & target_tokens)
                 )

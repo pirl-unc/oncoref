@@ -2,7 +2,7 @@
 
 Screening healthy tissues, tumors, and reproductive organs to find safe immunotherapy targets
 
-**December 2026** · **OncoRef v1.61.0** (`oncoref.target-selection.2026-11-27.1`) · [Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · [Full Technical Monograph & Evidence Atlas](../antigen-whitepaper.md) · [Monograph PDF](../antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Surface topology CSV](tables/candidate-surface-topology.csv)
+**December 2026** · **OncoRef v1.61.1** (`oncoref.target-selection.2026-11-27.1`) · [Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · [Full Technical Monograph & Evidence Atlas](../antigen-whitepaper.md) · [Monograph PDF](../antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Surface topology CSV](tables/candidate-surface-topology.csv)
 
 ## Abstract
 
@@ -27,7 +27,7 @@ To avoid healthy tissues, researchers have long searched for **Cancer–Testis A
 3. **Confusing biology with the patient in front of you:** Calling a prostate or milk protein (`SEMG2`, `CSN2`, `LALBA`) strictly "safe" or strictly "unsafe" ignores real anatomy. Whether that organ is at risk depends on whether the patient is male, female, pregnant, nursing, or has already had that organ removed.
 4. **Copying human gene names straight onto animals:** Preclinical mouse studies and veterinary dog studies often assume a human CTA is also a CTA in animals. That ignores rapid evolution of primate X-chromosome gene families, anatomical differences between species, and shifting gene names across genome builds.
 
-Here we describe how **OncoRef** (`v1.61.0`, policy `oncoref.target-selection.2026-11-27.1`) fixes all four problems across humans, dogs, and mice. We test how sensitive the rules are to cutoffs and sample replication, check `2,233` published nominations, review every `CA only` protein, calibrate against `16` clinical `TCR-T` trials, and map which targets sit on the cell surface. Full cohort tables, 35 standalone figures, and gene-level case studies are in the companion [Full Technical Monograph & Evidence Atlas](../antigen-whitepaper.md) ([PDF](../antigen-whitepaper/oncoref-antigen-whitepaper.pdf)).
+Here we describe how **OncoRef** (`v1.61.1`, policy `oncoref.target-selection.2026-11-27.1`) fixes all four problems across humans, dogs, and mice. We test how sensitive the rules are to cutoffs and sample replication, check `2,233` published nominations, review every `CA only` protein, calibrate against `16` clinical `TCR-T` trials, and map which targets sit on the cell surface. Full cohort tables, 35 standalone figures, and gene-level case studies are in the companion [Full Technical Monograph & Evidence Atlas](../antigen-whitepaper.md) ([PDF](../antigen-whitepaper/oncoref-antigen-whitepaper.pdf)).
 
 ---
 
@@ -285,7 +285,7 @@ By keeping **healthy-tissue safety (`Stage 1`)**, **coverage checks (`Stage 2`)*
 
 Six practical limitations should guide anyone using these results in the lab: *(i)* **Bulk tumor purity and single-sample hits:** in humans (`135` cohorts, `74` single-sample `CTAs`), we do not yet systematically cross-check bulk tumor peaks against pure cancer cell lines (`DepMap`/`CCLE`) or tumor single-cell data, so spatial staining (`IHC`/`RNAscope` [34]) or single-cell confirmation is needed to rule out normal stromal or immune cells (as happened with osteoclast `OCSTAMP`); *(ii)* **Quiet RNA does not guarantee `pMHC` presentation or rule out distant peptide mimicry**, so immunopeptidomics (`MS/MS`), processing tests (`WT1`), and receptor-level cross-reactivity screens (`MAGEA3 → TTN`) remain mandatory; *(iii)* **Strict 20-amino-acid canonical grouping** currently holds out `563` zero-sequence human `PEGs` (selenoproteins and non-AUG starts), motivating a move to full 21-amino-acid, all-isoform modeling; *(iv)* **Raw counts across species depend on cohort size and atlas depth**, so baseline totals (`322` vs. `118` vs. `8`) must be read alongside cohort-matched expansion (`8 → 50` mouse CTAs) and replication counts; *(v)* **Pregnancy safety fails closed (`pregnant=True`)** because early-embryo datasets do not cover mid-to-late fetal organs; and *(vi)* **Predicted surface topology reflects the canonical protein**, requiring live-cell flow cytometry, shedding tests, and paralog checks (`CRIPTO3` vs. `TDGF1`).
 
-**Data and Code Availability:** All catalogs, SHA-256 provenance files, `PeptideIndex` self-subtraction tools, `oncoref.species_synonyms` cross-assembly crosswalks, and build scripts (`scripts/build_ca_only_functional_review.py`, `scripts/promote_integrated_human_catalog.py`, `scripts/build_antigen_preprint.py`, `scripts/build_antigen_whitepaper_pdf.py`) are open-source under Apache 2.0 at `https://github.com/pirl-unc/oncoref` (PyPI: `pip install oncoref==1.61.0`).
+**Data and Code Availability:** All catalogs, SHA-256 provenance files, `PeptideIndex` self-subtraction tools, `oncoref.species_synonyms` cross-assembly crosswalks, and build scripts (`scripts/build_ca_only_functional_review.py`, `scripts/promote_integrated_human_catalog.py`, `scripts/build_antigen_preprint.py`, `scripts/build_antigen_whitepaper_pdf.py`) are open-source under Apache 2.0 at `https://github.com/pirl-unc/oncoref` (PyPI: `pip install oncoref==1.61.1`).
 
 ---
 

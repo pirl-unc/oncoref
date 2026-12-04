@@ -2142,7 +2142,7 @@ def build():
         trim49_current=trim49.category,
         trim49_proposed=trim49.pending_review_category,
         trim49_date=trim49.pending_review_date,
-        trim49_entity=trim49.entity_id,
+        trim49_entity=f"{trim49.protein_group_id} ({json.loads(trim49.member_gene_ids)[0]})",
     )
     sex_interrog_vars, female_audit_df = build_sex_restriction_interrogation(data, sex_table)
     values.update(sex_interrog_vars)
