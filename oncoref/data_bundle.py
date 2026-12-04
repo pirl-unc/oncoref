@@ -1014,8 +1014,13 @@ def _download_and_extract(
     except requests.HTTPError as error:
         response = error.response
         if response is not None:
+            from email.message import Message
+
+            headers = Message()
+            for key, value in response.headers.items():
+                headers[key] = value
             raise urllib.error.HTTPError(
-                url, response.status_code, str(error), response.headers, None
+                url, response.status_code, str(error), headers, None
             ) from error
         raise urllib.error.URLError(str(error)) from error
     except requests.RequestException as error:

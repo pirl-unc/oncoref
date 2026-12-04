@@ -123,12 +123,13 @@ def apply_summary_spec(
 
         best_by_col_fam: dict[tuple[int, str], tuple[float, float, np.ndarray]] = {}
         for src_site, grp in anchors.groupby("source_site", sort=True):
-            if src_site not in site_to_col_idxs:
+            src_site_str = str(src_site)
+            if src_site_str not in site_to_col_idxs:
                 continue
             gids = [g for g in grp["gene_id"] if g in first_pos]
             if len(gids) < 3:
                 continue
-            src_col_idxs = site_to_col_idxs[src_site]
+            src_col_idxs = site_to_col_idxs[src_site_str]
             src_profile = mat_clean[:, src_col_idxs].max(axis=1)
             a_rows = np.array([first_pos[g] for g in gids], dtype=int)
             src_anchor_vals = src_profile[a_rows]
@@ -142,11 +143,11 @@ def apply_summary_spec(
                 for ex, keep in zip(grp["excluded_target_sites"], valid_a)
                 if keep
             ]
-            src_fam = gtex_deconvolution.organ_lineage_family(str(src_site))
+            src_fam = gtex_deconvolution.organ_lineage_family(src_site_str)
 
             for j, tgt_col in enumerate(val_cols):
                 tgt_site = col_sites[j]
-                if _is_boundary_columns(src_site, tgt_col):
+                if _is_boundary_columns(src_site_str, tgt_col):
                     continue
                 keep_t = np.array([tgt_site not in ex for ex in excl_sets], dtype=bool)
                 if int(keep_t.sum()) < 3:
@@ -169,10 +170,16 @@ def apply_summary_spec(
                     spec.nnls_deconvolution
                     and nnls_w_mat is not None
                     and med_r >= 5e-3
-                    and src_site in nnls_w_mat.index
-                    and float(nnls_w_mat.at[src_site, tgt_col]) < 0.15 * med_r
+                    and src_site_str in nnls_w_mat.index
                 ):
-                    continue
+                    raw_w = nnls_w_mat.at[src_site_str, tgt_col]
+                    nnls_val = (
+                        float(raw_w)
+                        if isinstance(raw_w, (int, float, np.number, str))
+                        else float(str(raw_w))
+                    )
+                    if nnls_val < 0.15 * med_r:
+                        continue
 
                 is_hop = med_r <= 5e-3
                 if (is_hop and not spec.subtract_index_hopping) or (
@@ -860,8 +867,13 @@ def tissue_summary(
             hpa_unique_tissues_only=hpa_unique_tissues_only,
         )
     else:
+        resolved_qc: str | bool | Iterable[str] | None = (
+            "all"
+            if qc is _UNSET
+            else (qc if (qc is None or isinstance(qc, (str, bool, Iterable))) else str(qc))
+        )
         spec = resolve_spec(
-            qc="all" if qc is _UNSET else qc,  # type: ignore[arg-type]
+            qc=resolved_qc,
             cleanup="all" if cleanup is _UNSET else cleanup,
             normalize=normalize,
             sex=sex,

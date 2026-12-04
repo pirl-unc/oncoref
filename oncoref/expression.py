@@ -918,7 +918,8 @@ def _attach_percentile_provenance(
     out["data_version"] = DATA_VERSION
     out["source_matrix_version"] = SOURCE_MATRIX_VERSION
     qc_values = sorted(
-        {_artifact_build_metadata_qc_value(row) for _, row in artifact_qc_meta.iterrows()} - {""}
+        {_artifact_build_metadata_qc_value(row) for row in artifact_qc_meta.to_dict("records")}
+        - {""}
     )
     out["sample_qc"] = ",".join(qc_values) if qc_values else sample_qc
     policy_versions = sorted(
@@ -1055,7 +1056,7 @@ def representative_partition_manifest(
     provenance = _representative_provenance(root)
 
     if cancer_types is not None and not provenance.empty:
-        requested = set(_resolve_cancer_types(cancer_types, expand_aggregates=True))
+        requested = set(_resolve_cancer_types(cancer_types, expand_aggregates=True) or ())
         provenance = provenance[provenance["cancer_code"].isin(requested)].copy()
 
     for column in _REPRESENTATIVE_PARTITION_COLUMNS:
@@ -1321,6 +1322,7 @@ def _housekeeping_normalize(df: pd.DataFrame, sample_cols) -> pd.DataFrame:
         drop_zero_panel_values=True,
         warn_on_unreliable=True,
     )
+    assert out is not None
     return out
 
 
@@ -1813,8 +1815,8 @@ def _identical_locus_identity_maps(
         }
         if identity_style == "pirlygenes":
             canonical_to_identity = {
-                unversioned(canonical): _pirlygenes_identity_label(
-                    group["symbol"], fallback=unversioned(canonical)
+                unversioned(str(canonical)): _pirlygenes_identity_label(
+                    group["symbol"], fallback=unversioned(str(canonical))
                 )
                 for canonical, group in groups.groupby(
                     "group_canonical_ensembl_gene_id", sort=False
@@ -3124,7 +3126,7 @@ def representative_cohort_samples(
     if cancer_types is None:
         codes = sorted(available)
     else:
-        requested = _resolve_cancer_types(cancer_types, expand_aggregates=True)
+        requested = _resolve_cancer_types(cancer_types, expand_aggregates=True) or []
         codes = [c for c in dict.fromkeys(requested) if c in available]
     artifact_qc_meta = _require_expression_artifact_sample_qc(codes, sample_qc=sample_qc)
 
@@ -3384,8 +3386,9 @@ def _read_shard_or_recompute(
             effective_sample_qc, reason = _artifact_effective_sample_qc(
                 code, _artifact_build_metadata_qc_policies(meta)
             )
-            if reason:
+            if reason or effective_sample_qc is None:
                 raise ValueError(f"cannot recompute {dataset.noun} for {code!r}: {reason}")
+    assert effective_sample_qc is not None
     try:
         bio = _biological_per_sample(
             code,
@@ -3408,6 +3411,7 @@ def _read_shard_or_recompute(
         ) from e
     from importlib import import_module
 
+    assert dataset.build_attr is not None
     build_core = getattr(import_module("oncoref.expression_builders"), dataset.build_attr)
     out = build_core(bio, sample_columns(bio))
     out.attrs["source"] = "recomputed"

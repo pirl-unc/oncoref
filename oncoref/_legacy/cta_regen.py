@@ -157,8 +157,13 @@ def _enrich_rna_per_tissue(seed: pd.DataFrame, ntpm_by_gene: dict[str, dict[str,
     somatic_detected_counts: list[float] = []
     safety_maxes: dict[str, list[float]] = {grp: [] for grp in SAFETY_TISSUE_GROUPS}
 
-    for _, row in seed.iterrows():
-        gid = str(row.get("Ensembl_Gene_ID", "")).split(".")[0]
+    gene_ids = (
+        seed["Ensembl_Gene_ID"]
+        if "Ensembl_Gene_ID" in seed.columns
+        else pd.Series("", index=seed.index)
+    )
+    for raw_gid in gene_ids:
+        gid = str(raw_gid).split(".")[0]
         tissue_ntpm = ntpm_by_gene.get(gid)
 
         if not tissue_ntpm:
@@ -180,7 +185,7 @@ def _enrich_rna_per_tissue(seed: pd.DataFrame, ntpm_by_gene: dict[str, dict[str,
         somatic_detected = {t: v for t, v in somatic.items() if v >= 1.0}
 
         if somatic:
-            max_t = max(somatic, key=somatic.get)  # type: ignore[arg-type]
+            max_t = max(somatic, key=lambda t: somatic[t])
             max_somatic_tissues.append(max_t)
             max_somatic_ntpms.append(somatic[max_t])
         else:
@@ -228,8 +233,8 @@ def _recompute_protein_columns(seed: pd.DataFrame, normal_tissue: pd.DataFrame) 
     rel_by_gene = nt.groupby("gid")["Reliability"].first()
 
     cross_reactive = cross_reactive_ihc()
-    for idx, row in seed.iterrows():
-        gid = str(row["Ensembl_Gene_ID"]).split(".")[0]
+    for idx, raw_gid in zip(seed.index, seed["Ensembl_Gene_ID"]):
+        gid = str(raw_gid).split(".")[0]
         det = None if gid in cross_reactive else det_by_gene.get(gid)
         if not det:  # absent / cross-reactive IHC, or detected nowhere -> no data
             seed.at[idx, "protein_strict_expression"] = "no data"
@@ -331,15 +336,18 @@ def _assign_rna_restriction_level(row: pd.Series) -> str:
 
 def _assign_safety_flags(df: pd.DataFrame, threshold: float = SAFETY_NTPM_THRESHOLD) -> pd.Series:
     """Semicolon-separated safety tissue groups with max nTPM >= *threshold*."""
+    safety_cols = [
+        (grp, f"rna_{grp}_max_ntpm")
+        for grp in SAFETY_TISSUE_GROUPS
+        if f"rna_{grp}_max_ntpm" in df.columns
+    ]
     flags: list[str] = []
-    for _, row in df.iterrows():
+    for row in df[[col for _, col in safety_cols]].itertuples(index=False, name=None):
         flagged: list[str] = []
-        for grp in SAFETY_TISSUE_GROUPS:
-            col = f"rna_{grp}_max_ntpm"
-            if col in df.columns:
-                val = float(row.get(col, 0) or 0)
-                if val >= threshold:
-                    flagged.append(grp)
+        for (grp, _), raw_val in zip(safety_cols, row):
+            val = float(raw_val or 0)
+            if val >= threshold:
+                flagged.append(grp)
         flags.append(";".join(flagged))
     return pd.Series(flags, index=df.index)
 
@@ -405,20 +413,21 @@ def reproductive_tier_audit(table: pd.DataFrame | None = None) -> pd.DataFrame:
     table = get_data("cancer-testis-antigens") if table is None else table
     ntpm_by_gene = _build_ntpm_by_gene(hpa.hpa_rna_consensus("v23"))
     records = []
-    for _, row in table.iterrows():
-        gid = str(row.Ensembl_Gene_ID).split(".")[0]
+    for row_idx in range(len(table)):
+        row = table.iloc[row_idx]
+        gid = str(row["Ensembl_Gene_ID"]).split(".")[0]
         ntpm = ntpm_by_gene.get(gid, {})
         outside_core = {t: v for t, v in ntpm.items() if t not in CORE_REPRODUCTIVE_TISSUES}
-        max_tissue = max(outside_core, key=outside_core.get) if outside_core else ""
+        max_tissue = max(outside_core, key=lambda t: outside_core[t]) if outside_core else ""
         somatic = {t: v for t, v in ntpm.items() if t not in _NON_SOMATIC_LOWER}
-        max_somatic = max(somatic, key=somatic.get) if somatic else ""
+        max_somatic = max(somatic, key=lambda t: somatic[t]) if somatic else ""
         record = {
-            "Symbol": row.Symbol,
+            "Symbol": row["Symbol"],
             "Ensembl_Gene_ID": gid,
             "source_version": "HPA v23",
             "rna_observed": bool(ntpm),
-            "protein_reliability": row.protein_reliability,
-            "rna_threshold": adaptive_rna_threshold(row.protein_reliability),
+            "protein_reliability": row["protein_reliability"],
+            "rna_threshold": adaptive_rna_threshold(str(row["protein_reliability"])),
             "max_outside_core_tissue": max_tissue,
             "max_outside_core_ntpm": outside_core.get(max_tissue, float("nan")),
             "max_somatic_tissue": max_somatic,
@@ -542,11 +551,12 @@ def _recompute_rna_columns(
         seed[f"rna_{pct}_pct_filter"] = False
     seed["rna_thymus"] = pd.Series(pd.NA, index=seed.index, dtype="boolean")
 
-    for idx, row in seed.iterrows():
-        gid = str(row["Ensembl_Gene_ID"]).split(".")[0]
+    symbols = seed["Symbol"] if "Symbol" in seed.columns else seed["Ensembl_Gene_ID"]
+    for idx, raw_gid, raw_sym in zip(seed.index, seed["Ensembl_Gene_ID"], symbols):
+        gid = str(raw_gid).split(".")[0]
         ntpm = ntpm_by_gene.get(gid)
         if not ntpm:
-            missing.append(str(row.get("Symbol", gid)))
+            missing.append(str(raw_sym))
             continue
         deflated = _fraction(ntpm, core, deflate=True)
         seed.at[idx, "rna_reproductive_frac"] = round(_fraction(ntpm, core, deflate=False), 4)

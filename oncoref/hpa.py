@@ -391,19 +391,25 @@ def _process_hpa_long_bulk_table(
         and "duplicate_gtex_tissues" not in qc_set
         and version == "v23"
         and reference_data.is_cached("rna_tissue_gtex", "v23")
+        and reference_data.is_cached("rna_brain_gtex", "v23")
     ):
         from . import gtex
 
         gtex_cons = gtex.tissue_rna(
             version="v23",
-            source="hpa_consensus",
+            provider="hpa",
+            value_column="nTPM",
             qc=tuple(sorted(qc_set & {"splash"})) or None,
             cleanup=tuple(sorted(cleanup_set)),
             normalize=None,
             use_cache=False,
         )
         # Update ONLY overlapping tissues present in raw_df so HPA-unique surgical tissues stay intact!
-        gtex_cons_idx = gtex_cons.set_index(["Gene", tissue_col])["nTPM"]
+        val_cols = [c for c in gtex_cons.columns if c not in {"Name", "Description"}]
+        gtex_long = gtex_cons.melt(
+            id_vars=["Name"], value_vars=val_cols, var_name=tissue_col, value_name="nTPM"
+        ).rename(columns={"Name": "Gene"})
+        gtex_cons_idx = gtex_long.set_index(["Gene", tissue_col])["nTPM"]
         key_idx = pd.MultiIndex.from_frame(df[["Gene", tissue_col]])
         repl = gtex_cons_idx.reindex(key_idx).to_numpy()
         has_repl = ~np.isnan(repl)
@@ -718,8 +724,8 @@ def hpa_cell_type_expression(version: str | None = None) -> pd.DataFrame:
     return out
 
 
-hpa_cell_type_expression.cache_clear = _hpa_cell_type_expression_for_version.cache_clear  # type: ignore[attr-defined]
-hpa_cell_type_expression.cache_info = _hpa_cell_type_expression_for_version.cache_info  # type: ignore[attr-defined]
+hpa_cell_type_expression.__dict__["cache_clear"] = _hpa_cell_type_expression_for_version.cache_clear
+hpa_cell_type_expression.__dict__["cache_info"] = _hpa_cell_type_expression_for_version.cache_info
 _register_derived_cache(_hpa_cell_type_expression_for_version.cache_clear)
 
 

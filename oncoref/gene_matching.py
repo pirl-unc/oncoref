@@ -356,24 +356,21 @@ def harmonize_reference_expression(
     d["Symbol"] = matches.canonical_symbol.to_numpy()
     d = d[matches.identity_status.eq("matched").to_numpy()]
     keep = pd.Series(True, index=d.index)
+    status_col = list(matches.columns).index("identity_status")
     for _, group in d[d.Ensembl_Gene_ID.duplicated(keep=False)].groupby("Ensembl_Gene_ID"):
         a = group[list(sample_cols)].to_numpy(dtype=float)
         equal = np.all((a == a[0]) | (np.isnan(a) & np.isnan(a[0])))
         source_ids = matches.iloc[group.index].source_gene_id.map(unversioned)
         if duplicate_policy == "quarantine" and (not equal or not source_ids.is_unique):
             keep.loc[group.index] = False
-            matches.iloc[group.index, matches.columns.get_loc("identity_status")] = (
-                "conflicting_duplicate_measurements"
-            )
+            matches.iloc[group.index, status_col] = "conflicting_duplicate_measurements"
             continue
         if duplicate_policy == "error" or not equal or not source_ids.is_unique:
             raise ValueError(
                 f"Conflicting/repeated measurements for {group.Ensembl_Gene_ID.iloc[0]}"
             )
         keep.loc[group.index[1:]] = False
-        matches.iloc[group.index[1:], matches.columns.get_loc("identity_status")] = (
-            "duplicate_alias_not_added"
-        )
+        matches.iloc[group.index[1:], status_col] = "duplicate_alias_not_added"
     return d.loc[keep, ["Ensembl_Gene_ID", "Symbol", *sample_cols]].reset_index(drop=True), matches
 
 
@@ -383,7 +380,7 @@ def collapse_reference_expression(
     sample_cols: Sequence[str],
     source: str,
     source_version: str,
-    unit: str,
+    unit: Literal["TPM", "nTPM", "pTPM", "CP10K", "counts"],
     id_column: str = "Ensembl_Gene_ID",
     symbol_column: str | None = "Symbol",
     scope: str = "genome",

@@ -172,7 +172,8 @@ class SequenceBundle:
                     occ["reproductive_antigen_candidate"] = is_ra
                     occ["decision_ids"] = [eid]
             record["shared_sequence"] = max(
-                (o["shared_sequence"] for o in record["occurrences"]), key=ROLE_ORDER.get
+                (o["shared_sequence"] for o in record["occurrences"]),
+                key=lambda role: ROLE_ORDER[role],
             )
             allow_rec = record["shared_sequence"] == "allow"
             record["direct_target_candidate"] = allow_rec and any(
@@ -218,7 +219,10 @@ class SequenceBundle:
             yield {
                 "sequence_sha256": key,
                 "sequence": records[0]["sequence"],
-                "shared_sequence": max((r["shared_sequence"] for r in records), key=ROLE_ORDER.get),
+                "shared_sequence": max(
+                    (r["shared_sequence"] for r in records),
+                    key=lambda role: ROLE_ORDER[role],
+                ),
                 "records": records,
                 "record_count": len(records),
                 "occurrence_count": sum(len(r["occurrences"]) for r in records),
@@ -443,7 +447,10 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
             occurrences.add(oid)
             if occurrence.get("shared_sequence") not in ROLE_ORDER:
                 raise ValueError("Occurrence lacks an explicit sequence role")
-        role = max((o["shared_sequence"] for o in record["occurrences"]), key=ROLE_ORDER.get)
+        role = max(
+            (o["shared_sequence"] for o in record["occurrences"]),
+            key=lambda item: ROLE_ORDER[item],
+        )
         if record["shared_sequence"] != role:
             raise ValueError("Record lost occurrence role precedence")
     if len(ids) != manifest["record_count"] or len(occurrences) != manifest["occurrence_count"]:

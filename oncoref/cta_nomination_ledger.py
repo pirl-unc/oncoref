@@ -20,6 +20,7 @@ import json
 import re
 from collections import defaultdict
 from importlib.resources import files
+from typing import Any
 
 import pandas as pd
 
@@ -236,7 +237,7 @@ def _unpack_mapped_baseline(
     state_vocab: list[list[str]] = table["state_vocab"]
     packed_codes: list[int] = table["packed_codes"]
     hit_counts: list[int] = table["search_result_count"]
-    sparse: dict[str, dict[str, object]] = table["sparse"]
+    sparse: dict[str, dict[str, Any]] = table["sparse"]
 
     ts_index = _load_target_selection_gene_index()
     gk_by_gene, ab_by_gene, ca_by_gene, trial_by_gene, claims_by_gene = (
@@ -280,7 +281,7 @@ def _unpack_mapped_baseline(
             else []
         )
 
-        extra_urls = [_expand_compact_url(str(u)) for u in oct25_url_overrides.get(key, [])]  # type: ignore[union-attr]
+        extra_urls = [_expand_compact_url(str(u)) for u in oct25_url_overrides.get(key, [])]
         reviewed_urls = sorted(
             {str(r["source_url"]) for r in gk_items if r.get("source_url")}
             | set(ca_urls)
@@ -331,10 +332,10 @@ def _unpack_mapped_baseline(
             "curated_paper_claim_count": len(claims_by_gene.get(gid, ())),
             "reviewed_source_urls": reviewed_urls,
             "boundary_flag": bool(boundary_overrides.get(key, False)),
-            "primary_normal_staining_rows": int(norm_stain_overrides.get(key, 0)),  # type: ignore[arg-type]
-            "primary_vital_medium_high_rows": int(vital_mh_overrides.get(key, 0)),  # type: ignore[arg-type]
+            "primary_normal_staining_rows": int(norm_stain_overrides.get(key, 0)),
+            "primary_vital_medium_high_rows": int(vital_mh_overrides.get(key, 0)),
             "successful_searches": succ_q,
-            "failed_searches": int(failed_q_overrides.get(key, 0)),  # type: ignore[arg-type]
+            "failed_searches": int(failed_q_overrides.get(key, 0)),
             "search_result_count": int(hit_counts[i]),
             "truncated_searches": trunc_q,
             "zero_hit_topic_searches": zero_q,

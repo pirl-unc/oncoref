@@ -404,7 +404,7 @@ def dice_observations(source, *, genes=None, version=None):
         return pd.DataFrame(columns=[*OBSERVATION_COLUMNS, "replicate_slot"])
     native["gene_id"] = native.Feature_name.str.split(".").str[0]
     native["gene_name"] = native.Additional_annotations.str.split(";").str[0]
-    slots = [c for c in native if c.isdigit()]
+    slots = [c for c in native if str(c).isdigit()]
     out = native.melt(
         id_vars=["gene_id", "gene_name"],
         value_vars=slots,

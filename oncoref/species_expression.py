@@ -434,7 +434,7 @@ class ExpressionDataset:
         if "pooled_libraries" in qc_set:
             keep_samps = [sid for sid in keep_samps if samps.loc[sid, "pooling"] != "pooled"]
         if "broad_background" in qc_set and keep_samps:
-            or_mask = syms.map(lambda s: bool(_SPECIES_OR_RE.match(s.strip()))).to_numpy()
+            or_mask = syms.map(lambda s: bool(_SPECIES_OR_RE.match(str(s).strip()))).to_numpy()
             if or_mask.any():
                 or_sub = vals.loc[or_mask, keep_samps]
                 meas = or_sub.notna().sum(axis=0)

@@ -101,7 +101,12 @@ def reviews(gene: str | None = None) -> pd.DataFrame:
     """
     result = pd.DataFrame(registry()["reviews"])
     if gene is not None:
-        result = result[result.protein.eq(gene) | result.gene_ids.map(lambda ids: gene in ids)]
+        result = result[
+            result.protein.eq(gene)
+            | result.gene_ids.map(
+                lambda ids: isinstance(ids, (list, tuple, set, frozenset)) and gene in ids
+            )
+        ]
     return result.reset_index(drop=True)
 
 
@@ -254,12 +259,12 @@ def current_attestations(
     elif gene is not None:
         catalog = catalog[
             catalog.protein_group_label.eq(gene)
-            | catalog.member_gene_ids.map(lambda ids: gene in json.loads(ids))
+            | catalog.member_gene_ids.map(lambda ids: gene in json.loads(str(ids)))
         ]
     by_gene = {
         member: (row.entity_id, row.protein_group_label)
         for row in catalog.itertuples()
-        for member in json.loads(row.member_gene_ids)
+        for member in json.loads(str(row.member_gene_ids))
     }
     links = attestations()
     reviewed = {
@@ -603,7 +608,12 @@ def current_coverage() -> pd.DataFrame:
 def _protein_rows(key: str, gene: str | None) -> pd.DataFrame:
     result = pd.DataFrame(registry()[key])
     if gene is not None:
-        result = result[result.protein.eq(gene) | result.gene_ids.map(lambda ids: gene in ids)]
+        result = result[
+            result.protein.eq(gene)
+            | result.gene_ids.map(
+                lambda ids: isinstance(ids, (list, tuple, set, frozenset)) and gene in ids
+            )
+        ]
     return result.reset_index(drop=True)
 
 

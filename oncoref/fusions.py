@@ -77,9 +77,9 @@ def _validate_fusion_frame(frame: pd.DataFrame) -> pd.DataFrame:
             source_version="bundled",
         )
         for match in matches.itertuples():
-            identities[(match.source_gene_name.upper(), match.source_gene_id)] = match
+            identities[(str(match.source_gene_name).upper(), match.source_gene_id)] = match
 
-    for index, row in frame.iterrows():
+    for index, row in zip(frame.index, frame.to_dict("records")):
         for side in ("5prime", "3prime"):
             symbol = _clean(row[f"gene_{side}"]).upper()
             ensembl_id = _clean(row[f"gene_{side}_ensembl_id"])

@@ -412,12 +412,14 @@ def plot_donor_sex_and_mammary_bias(
         label="XY male biopsies",
     )
     ax_b.axvline(50.0, color="#444444", linestyle=":", linewidth=0.8)
-    for i, r in enumerate(sub_s.itertuples(index=False)):
-        if r.site == "breast_mammary_tissue":
+    for i, (site_val, xx_pct, xy_cnt, tot_cnt) in enumerate(
+        zip(sub_s["site"], sub_s["xx_pct"], sub_s["xy"], sub_s["tot"])
+    ):
+        if site_val == "breast_mammary_tissue":
             ax_b.text(
-                r.xx_pct + 2.0,
+                float(xx_pct) + 2.0,
                 i,
-                f"65.4% male fat pads ({r.xy}/{r.tot})",
+                f"65.4% male fat pads ({xy_cnt}/{tot_cnt})",
                 va="center",
                 fontsize=7.8,
                 fontweight="bold",

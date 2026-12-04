@@ -183,8 +183,11 @@ def _best_transcript_support(gene) -> int:
     (worst), so an un-assessed gene never outranks an assessed one."""
     levels = []
     for t in gene.transcripts:
+        support_level = getattr(t, "support_level", None)
+        if support_level is None:
+            continue
         try:
-            levels.append(int(getattr(t, "support_level", None)))
+            levels.append(int(support_level))
         except (TypeError, ValueError):
             continue
     return -min(levels) if levels else _NO_TSL_SCORE

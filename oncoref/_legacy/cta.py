@@ -974,10 +974,14 @@ def cta_gene_id_to_name() -> dict[str, str]:
     df = _cta_frame()
     ids = cta_gene_ids()
     out: dict[str, str] = {}
-    for _, row in df.iterrows():
-        gid = str(row.get("Ensembl_Gene_ID", "")).split(".")[0]
+    gene_ids = (
+        df["Ensembl_Gene_ID"] if "Ensembl_Gene_ID" in df.columns else pd.Series("", index=df.index)
+    )
+    symbols = df["Symbol"] if "Symbol" in df.columns else gene_ids
+    for raw_gid, raw_sym in zip(gene_ids, symbols):
+        gid = str(raw_gid).split(".")[0]
         if gid in ids:
-            out[gid] = str(row.get("Symbol", gid))
+            out[gid] = str(raw_sym)
     return out
 
 

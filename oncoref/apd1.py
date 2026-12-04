@@ -74,20 +74,20 @@ _register_derived_cache(_apd1_valued_rows.cache_clear)
 
 
 @lru_cache(maxsize=1)
-def _apd1_rows_by_code() -> dict[str, object]:
+def _apd1_rows_by_code() -> dict[str, pd.Series]:
     """Cached direct-row index. Callers must treat rows as read-only."""
-    return {str(row["cancer_code"]): row for _, row in _apd1_valued_rows().iterrows()}
+    frame = _apd1_valued_rows()
+    return {str(code): frame.iloc[idx] for idx, code in enumerate(frame["cancer_code"])}
 
 
 _register_derived_cache(_apd1_rows_by_code.cache_clear)
 
 
 @lru_cache(maxsize=1)
-def _apd1_gap_rows() -> dict[str, object]:
+def _apd1_gap_rows() -> dict[str, pd.Series]:
     frame = _apd1_response_evidence_frame()
-    return {
-        str(row["cancer_code"]): row for _, row in frame[frame["apd1_orr_pct"].isna()].iterrows()
-    }
+    gaps = frame[frame["apd1_orr_pct"].isna()]
+    return {str(code): gaps.iloc[idx] for idx, code in enumerate(gaps["cancer_code"])}
 
 
 _register_derived_cache(_apd1_gap_rows.cache_clear)

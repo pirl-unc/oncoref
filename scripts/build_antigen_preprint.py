@@ -45,6 +45,8 @@ from oncoref import (  # noqa: E402
     protein_annotations,
     target_selection,
     tcr_trials,
+)
+from oncoref import (  # noqa: E402
     version as oncoref_version,
 )
 

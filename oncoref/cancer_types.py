@@ -889,7 +889,12 @@ def _filter_tuple_values(df: pd.DataFrame, column: str, values) -> pd.DataFrame:
         return df.iloc[0:0]
     wanted_lower = {v.lower() for v in wanted}
     return df[
-        df[column].map(lambda items: bool({str(x).lower() for x in (items or ())} & wanted_lower))
+        df[column].map(
+            lambda items: (
+                isinstance(items, (list, tuple, set, frozenset))
+                and bool({str(x).lower() for x in items} & wanted_lower)
+            )
+        )
     ]
 
 

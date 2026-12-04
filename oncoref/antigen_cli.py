@@ -197,7 +197,8 @@ def explain(args):
             target_filters.FILTER_MODES[mode], rows, host_evidence=species_host_evidence
         )
         output[mode] = [
-            "pass" if row.keep else "fail: " + row.filter_failed for row in evaluated.itertuples()
+            "pass" if row.keep else "fail: " + str(row.filter_failed)
+            for row in evaluated.itertuples()
         ]
     for label, filt in (
         (
@@ -217,7 +218,8 @@ def explain(args):
     ):
         evaluated = target_filters.apply(filt, rows, host_evidence=species_host_evidence)
         output[label] = [
-            "pass" if row.keep else "fail: " + row.filter_failed for row in evaluated.itertuples()
+            "pass" if row.keep else "fail: " + str(row.filter_failed)
+            for row in evaluated.itertuples()
         ]
     if overrides := _host_overrides(args):
         selected = target_filters.apply(

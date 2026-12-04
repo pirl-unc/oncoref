@@ -475,10 +475,12 @@ def normalize_to_housekeeping(
             f"housekeeping normalization failed for requested value columns: {formatted}; {reason}"
         )
     if failed and errors == "nan":
+        assert out is not None
         out = out.copy()
         for col in failed:
             if col in out.columns:
                 out[col] = np.nan
+    assert out is not None
     return out
 
 
@@ -670,7 +672,7 @@ def normalize_expression(
     other_technical_fraction: float = OTHER_TECHNICAL_FRACTION,
     exclude_ribosomal_proteins: bool = True,
     remove_groups=_TECHNICAL_RNA_GROUPS,
-) -> tuple[pd.DataFrame, dict]:
+) -> tuple[pd.DataFrame | None, dict]:
     """Censor technical-RNA features and rescale each column's mass — the comparable
     biology view used after QC. Returns ``(normalized_df, stats)``.
 
@@ -763,7 +765,7 @@ def normalize_technical_rna_columns(
     value_cols=None,
     censored_fill: str = "zero",
     other_technical_fraction: float = OTHER_TECHNICAL_FRACTION,
-) -> tuple[pd.DataFrame, dict]:
+) -> tuple[pd.DataFrame | None, dict]:
     """Technical-RNA normalization over a wide gene×sample frame — thin wrapper on
     :func:`normalize_expression` (no grouping, no noncoding removal)."""
     return normalize_expression(
@@ -783,7 +785,7 @@ def normalize_technical_rna_long_table(
     value_cols=("tumor_tpm_median", "tumor_tpm_q1", "tumor_tpm_q3"),
     censored_fill: str = "zero",
     other_technical_fraction: float = OTHER_TECHNICAL_FRACTION,
-) -> tuple[pd.DataFrame, dict]:
+) -> tuple[pd.DataFrame | None, dict]:
     """Technical-RNA normalization applied **within each long-table cohort group** —
     thin wrapper on :func:`normalize_expression` with ``group_cols``."""
     return normalize_expression(
@@ -812,7 +814,7 @@ def tpm_to_housekeeping_normalized(
     min_panel_detected: int | None = None,
     drop_zero_panel_values: bool = False,
     warn_on_unreliable: bool = False,
-) -> tuple[pd.DataFrame, dict]:
+) -> tuple[pd.DataFrame | None, dict]:
     """Divide each expression column by a housekeeping-panel size factor.
 
     The single, canonical housekeeping normalizer — the method behind
@@ -920,7 +922,7 @@ def tpm_to_housekeeping_normalized(
         reliable = min_panel_detected is None or n_detected >= int(min_panel_detected)
         if not reliable or len(denominator_vals) == 0:
             denom = 0.0
-        elif method == "median_of_ratios":
+        elif method == "median_of_ratios" and denominator_refs is not None:
             ratios = denominator_vals.to_numpy(dtype=float) / denominator_refs.to_numpy(dtype=float)
             ratios = ratios[np.isfinite(ratios)]
             denom = float(np.median(ratios)) if len(ratios) else 0.0

@@ -44,10 +44,10 @@ def collapse_hpa_ihc(observations: pd.DataFrame, groups: pd.DataFrame) -> pd.Dat
         raise ValueError("Repeated locus/IHC context cannot be collapsed")
     members: dict[str, str] = {}
     for group in groups.itertuples():
-        for gene_id in json.loads(group.member_gene_ids):
+        for gene_id in json.loads(str(group.member_gene_ids)):
             if gene_id in members:
                 raise ValueError("A locus belongs to multiple protein equivalence groups")
-            members[gene_id] = group.protein_equivalence_group_id
+            members[gene_id] = str(group.protein_equivalence_group_id)
     metadata = groups.set_index("protein_equivalence_group_id")
     data = observations[observations.Gene.isin(members)].copy()
     data["group_id"] = data.Gene.map(members)

@@ -111,7 +111,7 @@ def _evidence(tissue_scope="core"):
 
     raw = candidate_evidence(tissue_scope=tissue_scope)
     reviewed = cta_evidence() if tissue_scope == "core" else _curated(tissue_scope)
-    columns = ["Ensembl_Gene_ID", *[c for c in reviewed if c.startswith("specificity_")]]
+    columns = ["Ensembl_Gene_ID", *[c for c in reviewed if str(c).startswith("specificity_")]]
     return raw.merge(reviewed[columns], on="Ensembl_Gene_ID", how="left", validate="one_to_one")
 
 
@@ -606,7 +606,7 @@ def _fig_source_venn(df, path, plt):
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
     keys = ("Wang 2016", "Bruggeman 2018", "da Silva 2017")
     v = venn3(
-        [sets[k] for k in keys],
+        (sets[keys[0]], sets[keys[1]], sets[keys[2]]),
         set_labels=keys,
         set_colors=(KEPT, ACCENT, WEAK),
         alpha=0.55,
@@ -791,8 +791,9 @@ def source_overlap_counts(df=None):
 def _venn(ax, sets, title):
     from matplotlib_venn import venn3
 
+    s1, s2, s3 = sets.values()
     diagram = venn3(
-        list(sets.values()),
+        (s1, s2, s3),
         set_labels=tuple(sets),
         ax=ax,
         set_colors=(KEPT, ACCENT, WEAK),
@@ -1294,21 +1295,35 @@ def _render_both(out, plt, *, kinds=None, font_scale=1.0):
     comparison["extended_addition"] = comparison.extended_default & ~comparison.core_default
     comparison_path = out / "cta-panel-comparison.csv"
     comparison.to_csv(comparison_path, index=False)
-    result = {"n_genes": panels["core"]["n_genes"], "tissue_scope": "both", "panels": panels}
-    result["stages"] = [
-        (f"{scope}: {label}", n, d)
+    paths_map: dict[str, Path] = {
+        f"{scope}_{key}": p for scope, panel in panels.items() for key, p in panel["paths"].items()
+    }
+    pdf_paths_map: dict[str, Path] = {
+        f"{scope}_{key}": p
         for scope, panel in panels.items()
-        for label, n, d in panel["stages"]
-    ]
-    for group in ("paths", "pdf_paths", "data_paths"):
-        result[group] = {
-            f"{scope}_{key}": p
+        for key, p in panel["pdf_paths"].items()
+    }
+    data_paths_map: dict[str, Path] = {
+        f"{scope}_{key}": p
+        for scope, panel in panels.items()
+        for key, p in panel["data_paths"].items()
+    }
+    paths_map["comparison"] = path
+    pdf_paths_map["comparison"] = path.with_suffix(".pdf")
+    data_paths_map["comparison"] = comparison_path
+    result: dict[str, object] = {
+        "n_genes": panels["core"]["n_genes"],
+        "tissue_scope": "both",
+        "panels": panels,
+        "stages": [
+            (f"{scope}: {label}", n, d)
             for scope, panel in panels.items()
-            for key, p in panel[group].items()
-        }
-    result["paths"]["comparison"] = path
-    result["pdf_paths"]["comparison"] = path.with_suffix(".pdf")
-    result["data_paths"]["comparison"] = comparison_path
+            for label, n, d in panel["stages"]
+        ],
+        "paths": paths_map,
+        "pdf_paths": pdf_paths_map,
+        "data_paths": data_paths_map,
+    }
     manifest = {
         "tissue_scope": "both",
         "panels": {scope: f"{scope}/run-manifest.json" for scope in panels},

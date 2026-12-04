@@ -307,7 +307,7 @@ def provenance(
                 "sha256": None,
                 "verification_state": "missing_file" if dest is None else "not_checked",
             }
-            if concrete == f"oncoref-{__version__}":
+            if concrete == f"oncoref-{__version__}" and dest is not None:
                 record.update(
                     sha256=reference_data._sha256(dest),
                     source_version=packaged[1],
@@ -503,8 +503,12 @@ def ensure(
             if concrete == f"oncoref-{__version__}"
             else packaged_data.ensure(_wheel_path(name).name, concrete)
         )
-    data_bundle.ensure_local(**({"version": version} if version is not None else {}))
-    resolved = data_bundle.find(d.name, **({"version": version} if version is not None else {}))
+    if version is not None:
+        data_bundle.ensure_local(version=version)
+        resolved = data_bundle.find(d.name, version=version)
+    else:
+        data_bundle.ensure_local()
+        resolved = data_bundle.find(d.name)
     if resolved is None:
         raise FileNotFoundError(
             f"{name!r} missing from the expression bundle after fetch ({data_bundle.cache_dir()})"
@@ -554,19 +558,26 @@ def fetch(
         raise ValueError(
             "Select one dataset when pinning a version; providers have independent releases"
         )
-    options = {"version": version} if version is not None else {}
     # one cohort's raw per-sample matrix
     if target.startswith(_PER_SAMPLE):
         code = target[len(_PER_SAMPLE) :]
-        already = source_matrices.is_cached(code, **options)
-        source_matrices.fetch(code, force=force, **options)
+        if version is not None:
+            already = source_matrices.is_cached(code, version=version)
+            source_matrices.fetch(code, force=force, version=version)
+        else:
+            already = source_matrices.is_cached(code)
+            source_matrices.fetch(code, force=force)
         return [target] if force or not already else []
     # every per-sample matrix (heavy; deliberately not part of "all")
     if target == "source":
         out = []
         for code in source_matrices.available_cohorts():
-            already = source_matrices.is_cached(code, **options)
-            source_matrices.fetch(code, force=force, **options)
+            if version is not None:
+                already = source_matrices.is_cached(code, version=version)
+                source_matrices.fetch(code, force=force, version=version)
+            else:
+                already = source_matrices.is_cached(code)
+                source_matrices.fetch(code, force=force)
             if force or not already:
                 out.append(f"{_PER_SAMPLE}{code}")
         return out
@@ -585,8 +596,14 @@ def fetch(
     downloaded = []
     # The bundle is one tarball — fetch it a single time if any member is targeted.
     bundle_targets = [n for n in targets if dataset(n).kind == _BUNDLE]
-    if bundle_targets and (force or not data_bundle.is_local(**options)):
-        data_bundle.fetch(**options)
+    is_bundle_local = (
+        data_bundle.is_local(version=version) if version is not None else data_bundle.is_local()
+    )
+    if bundle_targets and (force or not is_bundle_local):
+        if version is not None:
+            data_bundle.fetch(version=version)
+        else:
+            data_bundle.fetch()
         downloaded += bundle_targets
     elif bundle_targets:
         _downloads.report_cached(
@@ -650,8 +667,7 @@ def inventory(*, species: Species | str | int = "human", group=None) -> list[dic
     bundle_member = {p.removesuffix(".csv"): p for p in data_bundle.DOWNLOADABLE_PATHS}
     rows: list[dict] = []
     legacy_rows = {
-        str(row.dataset): row._asdict()
-        for row in legacy_dataset_dispositions().itertuples(index=False)
+        str(rec["dataset"]): rec for rec in legacy_dataset_dispositions().to_dict("records")
     }
 
     def _add(name, held, category, description, available, cohorts=None):

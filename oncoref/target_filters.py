@@ -34,10 +34,17 @@ from . import host_context, target_selection
 
 FILTER_POLICY_ID = "oncoref.target-filters.2026-11-17.5"
 
+
+def _protected_profile(name: str) -> tuple[str, ...]:
+    ctx = host_context.for_host(name)
+    assert ctx is not None
+    return ctx.protected
+
+
 #: Compatibility names describe assumed anatomy, never accepted organ loss.
 HOST_PROFILES = {
     "all": (),
-    **{name: host_context.for_host(name).protected for name in ("male-patient", "female-patient")},
+    **{name: _protected_profile(name) for name in ("male-patient", "female-patient")},
 }
 
 
@@ -311,7 +318,7 @@ def measures(table: pd.DataFrame | None = None) -> pd.DataFrame:
     d["reproductive_best"] = d.reproductive_max_sample_tpm
     from . import target_curation
 
-    d = d.drop(columns=[c for c in d if c.startswith("curated_")])
+    d = d.drop(columns=[c for c in d if str(c).startswith("curated_")])
     d = d.join(target_curation.table(d))
     if taxon_id == 9606:
         counts = paper_counts()

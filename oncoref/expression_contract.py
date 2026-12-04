@@ -109,12 +109,13 @@ class ExpressionMeasurement:
     def from_dict(cls, record):
         _fields(record, cls.__dataclass_fields__, "Expression measurement")
         return cls(
-            **{
-                **record,
-                "transformations": tuple(
-                    MeasurementTransform.from_dict(t) for t in record["transformations"]
-                ),
-            }
+            feature_level=record["feature_level"],
+            unit=record["unit"],
+            scale=record["scale"],
+            is_proxy=record["is_proxy"],
+            transformations=tuple(
+                MeasurementTransform.from_dict(t) for t in record["transformations"]
+            ),
         )
 
 

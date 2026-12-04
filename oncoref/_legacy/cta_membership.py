@@ -305,5 +305,7 @@ def gene_ids(*, established_only: bool = False, category: str | None = None) -> 
     if established_only:
         mask &= d["Evidence tier"].eq("Established")
     if category is not None:
-        mask &= d.Classes.str.split("|").map(lambda values: category in values)
+        mask &= d.Classes.str.split("|").map(
+            lambda values: isinstance(values, list) and category in values
+        )
     return set(d.loc[mask, "Gene ID"])

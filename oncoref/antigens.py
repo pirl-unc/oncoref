@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable
 from dataclasses import replace
+from typing import Any
 
 import pandas as pd
 
@@ -153,7 +154,7 @@ def table(
             raise ValueError("Candidate filters do not apply to Unsafe/Other backgrounds")
         return antigen_sets.proteins(group, species=resolved.name)
 
-    overrides: dict[str, object] = {}
+    overrides: dict[str, Any] = {}
     if min_fold > 10.0:
         overrides["min_tumor_fold"] = float(min_fold)
     if min_patients > 0:
@@ -291,12 +292,13 @@ def explain(
         from . import tcr_trials
 
         gs = tcr_trials.gold_standard()
-        mem_set = set(out["member_gene_ids"])  # type: ignore[arg-type]
+        raw_members = out["member_gene_ids"]
+        mem_set = set(raw_members) if isinstance(raw_members, list) else set()
         cross_match = (
             gs["cross_recognized_gene_ids"]
             .fillna("")
             .astype(str)
-            .map(lambda s: bool({g.strip() for g in s.split(";") if g.strip()} & mem_set))
+            .map(lambda s: bool({g.strip() for g in str(s).split(";") if g.strip()} & mem_set))
         )
         gs = gs[gs["entity_id"].eq(str(r["entity_id"])) | cross_match]
         out["clinical_tcr_benchmarks"] = (

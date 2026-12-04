@@ -326,26 +326,20 @@ def annotate_catalog(
     ns_df = candidate_near_self_1mm()
     use_int = bool(integrated) and "exact_unique_9mers_integrated" in ns_df.columns
     by_eid: dict[str, tuple[int, int, float, int]] = {}
-    for r in ns_df.itertuples(index=False):
+    for rec in ns_df.to_dict("records"):
         if use_int:
-            ex_v = int(r.exact_unique_9mers_integrated)
-            s2_v = int(r.safe_2mm_9mers_integrated)
-            pct_v = (
-                float(r.unsafe_near_self_1mm_pct_integrated)
-                if pd.notna(r.unsafe_near_self_1mm_pct_integrated)
-                else np.nan
-            )
-            tr_v = int(r.unsafe_shared_tryptic_peptides_integrated)
+            ex_v = int(rec["exact_unique_9mers_integrated"])
+            s2_v = int(rec["safe_2mm_9mers_integrated"])
+            raw_pct = rec["unsafe_near_self_1mm_pct_integrated"]
+            pct_v = float(raw_pct) if pd.notna(raw_pct) else np.nan
+            tr_v = int(rec["unsafe_shared_tryptic_peptides_integrated"])
         else:
-            ex_v = int(r.exact_unique_9mers)
-            s2_v = int(r.safe_2mm_9mers)
-            pct_v = (
-                float(r.unsafe_near_self_1mm_pct)
-                if pd.notna(r.unsafe_near_self_1mm_pct)
-                else np.nan
-            )
-            tr_v = int(r.unsafe_shared_tryptic_peptides)
-        by_eid[str(r.entity_id)] = (ex_v, s2_v, pct_v, tr_v)
+            ex_v = int(rec["exact_unique_9mers"])
+            s2_v = int(rec["safe_2mm_9mers"])
+            raw_pct = rec["unsafe_near_self_1mm_pct"]
+            pct_v = float(raw_pct) if pd.notna(raw_pct) else np.nan
+            tr_v = int(rec["unsafe_shared_tryptic_peptides"])
+        by_eid[str(rec["entity_id"])] = (ex_v, s2_v, pct_v, tr_v)
 
     is_unsafe_col = (
         out["category"].astype(str).eq("Unsafe")

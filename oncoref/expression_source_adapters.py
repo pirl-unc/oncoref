@@ -2616,9 +2616,10 @@ def build_openpbta_dipg_source_matrices(
     expression_files = {}
     for library, metadata in _OPENPBTA_EXPRESSION_FILE_METADATA.items():
         prefix = registry_prefixes[library]
+        provided = provided_paths[library]
         expression_files[library] = (
-            Path(provided_paths[library])
-            if provided_paths[library] is not None
+            Path(provided)
+            if provided is not None
             else _download(
                 str(entry.get(f"{prefix}_expression_file_url") or metadata["url"]),
                 cache / str(entry.get(f"{prefix}_expression_file_name") or metadata["name"]),

@@ -370,7 +370,7 @@ def _classifier_tpm(
     else:
         groups = (classify_gene_qc(symbol).group for symbol in symbols)
     technical = pd.Series(
-        (group in TECHNICAL_RNA_GROUPS for group in groups),
+        [group in TECHNICAL_RNA_GROUPS for group in groups],
         index=out.index,
         dtype=bool,
     )

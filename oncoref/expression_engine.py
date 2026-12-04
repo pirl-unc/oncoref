@@ -373,6 +373,7 @@ def map_source_gene_rows(
     rather than disappearing.
     """
     row_id_col, symbol_col = _source_row_columns(df, row_id_col, symbol_col, require_row_id=True)
+    assert row_id_col is not None
     cols = _source_value_columns(df, row_id_col, symbol_col, value_cols)
     numeric = (
         df[cols].apply(pd.to_numeric, errors="coerce") if cols else pd.DataFrame(index=df.index)
@@ -597,6 +598,7 @@ def canonicalize_source_gene_matrix(
     high-expression rows for builder QC reports.
     """
     row_id_col, symbol_col = _source_row_columns(df, row_id_col, symbol_col, require_row_id=True)
+    assert row_id_col is not None
     cols = _source_value_columns(df, row_id_col, symbol_col, value_cols)
     coerced, parse_diagnostics = coerce_source_expression_values(df, cols)
     validate_nonnegative_expression(
@@ -721,7 +723,7 @@ def aggregate_transcripts_to_genes(
 
     agg = (
         pd.DataFrame({"gene": gene.astype(str), "TPM": tpm.to_numpy()})
-        .groupby("gene", as_index=False, sort=False)["TPM"]
+        .groupby("gene", as_index=False, sort=False)[["TPM"]]
         .sum()
         .sort_values("TPM")
         .reset_index(drop=True)

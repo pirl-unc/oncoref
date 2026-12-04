@@ -395,12 +395,14 @@ def select_nnls_basis_genes(
             denom = np.maximum(off_p90, 1.0)
         else:
             denom = np.maximum(med.median(axis=1).to_numpy(dtype=np.float64), 1.0)
-        spec_series = pd.Series(med[site].to_numpy(dtype=np.float64) / denom, index=med.index)
+        site_vals = med[site].to_numpy(dtype=np.float64)
+        spec_series = pd.Series(site_vals / denom, index=med.index)
         eligible = med.index[
-            med[site].ge(min_peak_tpm) & spec_series.ge(min_fold_over_off_lineage_p90)
+            (site_vals >= min_peak_tpm)
+            & (spec_series.to_numpy(dtype=np.float64) >= min_fold_over_off_lineage_p90)
         ]
         if len(eligible) == 0:
-            eligible = med.index[med[site].ge(min_peak_tpm)]
+            eligible = med.index[site_vals >= min_peak_tpm]
         top_genes = spec_series.loc[eligible].nlargest(top_per_shard).index
         chosen.update(str(g) for g in top_genes)
     return sorted(chosen)
@@ -528,14 +530,15 @@ def deconvolve_gtex_samples(
 
     event_rows: list[dict] = []
     for target_site, target_samps_idx in sites_norm.groupby(sites_norm, sort=True).groups.items():
+        target_site_str = str(target_site)
         target_samps = list(target_samps_idx)
-        target_fam = organ_lineage_family(target_site)
+        target_fam = organ_lineage_family(target_site_str)
         sub_target = mat[target_samps]
         for src_site, src_grp_full in anchors_by_src.items():
-            if src_site == target_site or organ_lineage_family(src_site) == target_fam:
+            if src_site == target_site_str or organ_lineage_family(src_site) == target_fam:
                 continue
             keep_mask = [
-                target_site not in {x for x in str(ex).split(";") if x}
+                target_site_str not in {x for x in str(ex).split(";") if x}
                 for ex in src_grp_full["excluded_target_sites"]
             ]
             src_grp = src_grp_full.loc[keep_mask]
@@ -548,7 +551,7 @@ def deconvolve_gtex_samples(
             active = vals >= min_marker_tpm
             n_det = active.sum(axis=0)
             cand_js = np.where(n_det >= min_sentinels)[0]
-            boundary = is_anatomical_boundary(src_site, target_site)
+            boundary = is_anatomical_boundary(src_site, target_site_str)
 
             for j in cand_js:
                 sid = target_samps[j]
@@ -563,9 +566,16 @@ def deconvolve_gtex_samples(
                 if iqr > max_log10_iqr:
                     continue
 
+                raw_nnls_w = (
+                    nnls_weights.at[src_site, sid] if src_site in nnls_weights.index else None
+                )
                 nnls_w = (
-                    float(nnls_weights.at[src_site, sid])
-                    if src_site in nnls_weights.index
+                    (
+                        float(raw_nnls_w)
+                        if isinstance(raw_nnls_w, (int, float, np.number, str))
+                        else float(str(raw_nnls_w))
+                    )
+                    if raw_nnls_w is not None
                     else stoich_med
                 )
                 if stoich_med >= splash_threshold and src_site in nnls_weights.index:
@@ -844,13 +854,13 @@ def summarize_deconvolved_donor_tpm(
     for i, pairs in enumerate(donor_groups.values()):
         ws = np.array([p[1] for p in pairs], dtype=np.float64)
         vs = np.array([p[0] for p in pairs], dtype=np.float64)
-        d_vals[i] = float(np.average(vs, weights=ws)) if mode == "normal_p95" else float(vs.max())
+        d_vals[i] = float(np.average(vs, weights=ws)) if mode == "normal_p95" else float(np.max(vs))
         d_wts[i] = float(ws.mean())
 
     n_donors = len(d_vals)
     if mode == "normal_p95":
         if n_donors < 5:
-            est = float(d_vals.max())
+            est = float(np.max(d_vals))
         else:
             est = purity_weighted_harrell_davis_quantile(d_vals, d_wts, quantile=quantile)
     else:
@@ -922,7 +932,12 @@ def gtex_donor_sex() -> pd.DataFrame:
 def gtex_sample_splash_events(*, include_boundary: bool = True) -> pd.DataFrame:
     """Return per-sample GTEx v11 foreign splash, swap, carryover, and boundary events (#778)."""
     _verify_deconvolution_receipt_cached()
-    with files("oncoref").joinpath("data", "gtex-sample-splash-events.csv.gz").open("rb") as fh:
+    with (
+        files("oncoref")
+        .joinpath("data")
+        .joinpath("gtex-sample-splash-events.csv.gz")
+        .open("rb") as fh
+    ):
         df = pd.read_csv(fh, compression="gzip", keep_default_na=False)
     if not include_boundary:
         df = df[df["regime"].ne("anatomical_boundary")].reset_index(drop=True)

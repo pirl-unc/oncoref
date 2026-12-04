@@ -243,10 +243,12 @@ def _member_to_label(scope: str) -> dict[str, str]:
     symbols), so one flat dict serves both ``proteoform_for_gene`` lookup paths."""
     df = _proteoform_frame(scope)
     out: dict[str, str] = {}
-    for _, row in df.iterrows():
-        label = str(row[_LABEL_COLUMN])
-        out[str(row[_GENE_ID_COLUMN])] = label
-        out[str(row[_SYMBOL_COLUMN]).upper()] = label
+    for raw_label, raw_gid, raw_sym in zip(
+        df[_LABEL_COLUMN], df[_GENE_ID_COLUMN], df[_SYMBOL_COLUMN]
+    ):
+        label = str(raw_label)
+        out[str(raw_gid)] = label
+        out[str(raw_sym).upper()] = label
     return out
 
 

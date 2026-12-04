@@ -58,7 +58,9 @@ class SelectionAudit:
         if frame.empty:
             return frame.copy()
         match = frame.entity_id.eq(entity) | frame.label.str.casefold().eq(entity.casefold())
-        match |= frame.gene_ids.map(lambda ids: entity in ids)
+        match |= frame.gene_ids.map(
+            lambda ids: isinstance(ids, (list, tuple, set, frozenset)) and entity in ids
+        )
         found = frame.loc[match]
         if found.entity_id.nunique() > 1:
             raise ValueError(f"Ambiguous entity {entity!r}; use an entity_id")
@@ -73,7 +75,13 @@ class SelectionAudit:
         explanation = self.explain(entity)
         ids = set(explanation.iloc[0].gene_ids)
         data = gene_knowledge.findings(taxonomy_id=resolve_species(self.species).taxon_id)
-        return data[data.gene_ids.map(lambda genes: bool(ids & set(genes)))].reset_index(drop=True)
+        return data[
+            data.gene_ids.map(
+                lambda genes: (
+                    isinstance(genes, (list, tuple, set, frozenset)) and bool(ids & set(genes))
+                )
+            )
+        ].reset_index(drop=True)
 
 
 def audit(*, species: Species | str | int = "human") -> SelectionAudit:

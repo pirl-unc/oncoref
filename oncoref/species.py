@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import pandas as pd
 
-    from .cta_selection import Category
+    from .cta_selection import Category, OtherSubtype
     from .cta_selection_audit import SelectionAudit
 
 
@@ -134,7 +134,7 @@ class SpeciesDataGroup:
         return self.cta_snapshot().candidates(reference=reference)
 
     def cta_selection(
-        self, *, category: Category | None = None, subtype: str | None = None
+        self, *, category: Category | None = None, subtype: OtherSubtype | None = None
     ) -> pd.DataFrame:
         """Current research decisions and explicit unassessed native nominations."""
         if self.name != "antigens":

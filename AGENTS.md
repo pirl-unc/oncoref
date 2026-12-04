@@ -52,3 +52,9 @@ GitHub raw URLs in shallow CI clones) with SHA-256 verification.
    - Run `python scripts/clean_scratch.py` to inspect duplicate MkDocs builds,
      stale clones, and scratch `dist/` dirs, and pass `--apply` to delete them
      while preserving reusable input caches.
+
+## Linting and static type checking
+
+- Run `./lint.sh` before opening or updating a PR. It runs `ruff check`,
+  `ruff format --check`, and `ty check --error-on-warning` (configured under
+  `[tool.ruff]` and `[tool.ty]` in `pyproject.toml`).

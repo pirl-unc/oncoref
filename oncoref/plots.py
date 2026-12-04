@@ -379,20 +379,33 @@ def _repel_labels(ax, texts, xs=None, ys=None):
             queue_scatter_labels(texts, ax)
         return
     try:
-        params = {
-            "ax": ax,
-            "expand": (1.08, 1.18),
-            "force_text": (0.12, 0.24),
-            "force_pull": (0.03, 0.03),
-            "max_move": 16,
-            "iter_lim": 150,
-            "min_arrow_len": 6,
-            "arrowprops": {"arrowstyle": "-", "color": "0.6", "lw": 0.4},
-        }
+        arrowprops = {"arrowstyle": "-", "color": "0.6", "lw": 0.4}
         if xs is not None and ys is not None:
-            adjust_text(texts, x=list(xs), y=list(ys), **params)
+            adjust_text(
+                texts,
+                x=list(xs),
+                y=list(ys),
+                ax=ax,
+                expand=(1.08, 1.18),
+                force_text=(0.12, 0.24),
+                force_pull=(0.03, 0.03),
+                max_move=16,
+                iter_lim=150,
+                min_arrow_len=6,
+                arrowprops=arrowprops,
+            )
         else:
-            adjust_text(texts, **params)
+            adjust_text(
+                texts,
+                ax=ax,
+                expand=(1.08, 1.18),
+                force_text=(0.12, 0.24),
+                force_pull=(0.03, 0.03),
+                max_move=16,
+                iter_lim=150,
+                min_arrow_len=6,
+                arrowprops=arrowprops,
+            )
     except Exception:  # cosmetic label placement — never fatal to figure generation
         return
 
@@ -1064,7 +1077,7 @@ def _cta_expression_matrix(stat, cohorts, *, proteoform=False):
     # row's canonical Ensembl_Gene_ID may be an unexpressed member outside cta_gene_ids
     # — so match on the CTA *proteoform keys*, not the canonical ENSG (which would drop
     # CGB3/5/8, CT45A2/8/9, …). The keys are derived from the CTA set itself.
-    cta_keys = None
+    cta_keys: set[str] = set()
     if proteoform:
         from .proteoforms import gene_to_proteoform_id
 

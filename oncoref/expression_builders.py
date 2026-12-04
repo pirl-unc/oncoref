@@ -671,13 +671,20 @@ class SourceMatrixBuildResult:
 class _ReferenceSummarySource(Protocol):
     """Source metadata required to build reference-expression summary rows."""
 
-    source_cohort: str
-    source_project: str | None
-    citation: str | None
-    notes: str
-    pipeline_stem: str
-    tumor_origin: str
-    metastasis_site: str | None
+    @property
+    def source_cohort(self) -> str: ...
+    @property
+    def source_project(self) -> str | None: ...
+    @property
+    def citation(self) -> str | None: ...
+    @property
+    def notes(self) -> str: ...
+    @property
+    def pipeline_stem(self) -> str: ...
+    @property
+    def tumor_origin(self) -> str: ...
+    @property
+    def metastasis_site(self) -> str | None: ...
 
 
 def _unit_slug(unit: str) -> str:
@@ -3277,13 +3284,14 @@ def build_gdc_sample_manifest(source: GdcSource, hits: Iterable[Mapping]) -> pd.
     row_codes = manifest.apply(lambda row: _gdc_default_cancer_code(source, row.to_dict()), axis=1)
     manifest["cancer_code"] = row_codes.fillna("").astype(str)
     manifest["lineage_label"] = manifest["cancer_code"]
-    if source.sample_lineage_evidence is None:
+    lineage_evidence_fn = source.sample_lineage_evidence
+    if lineage_evidence_fn is None:
         manifest["lineage_evidence_source"] = (
             "GDC STAR-counts project/sample metadata routed by oncoref.expression_builders"
         )
     else:
         manifest["lineage_evidence_source"] = manifest.apply(
-            lambda row: str(source.sample_lineage_evidence(row.to_dict()) or ""),
+            lambda row: str(lineage_evidence_fn(row.to_dict()) or ""),
             axis=1,
         )
 
@@ -3299,7 +3307,7 @@ def build_gdc_sample_manifest(source: GdcSource, hits: Iterable[Mapping]) -> pd.
     if source.sample_id_include_match:
         sample_re = re.compile(source.sample_id_include_match)
         eligible &= (
-            manifest["sample_id"].astype(str).map(lambda value: bool(sample_re.search(value)))
+            manifest["sample_id"].astype(str).map(lambda value: bool(sample_re.search(str(value))))
         )
 
     manifest.loc[~eligible, "exclusion_reason"] = "not_included_by_gdc_source_filters"
@@ -4960,7 +4968,7 @@ def build_canonical_source_matrices(
         raise ValueError(f"routed samples are absent from the canonical matrix: {missing_samples}")
     for code, samples in routed.items():
         duplicates = sorted(
-            sample
+            str(sample)
             for sample, count in pd.Series(samples, dtype=str).value_counts().items()
             if count > 1
         )
@@ -5830,8 +5838,8 @@ def build_recount3_source_matrices(
         keep_runs=keep_runs,
     )
     sample_code: dict[str, str] = {}
-    for sample_id, row in sample_meta.iterrows():
-        code = run_code.get(str(row["external_id"]))
+    for sample_id, ext_id in zip(sample_meta.index, sample_meta["external_id"]):
+        code = run_code.get(str(ext_id))
         if code is not None:
             sample_code[str(sample_id)] = str(code)
     counts = pd.Series(list(sample_code.values()), dtype="object").value_counts().to_dict()

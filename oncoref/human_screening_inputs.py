@@ -60,6 +60,18 @@ _CHEMOSENSORY_GPCR_TOKEN_RE = re.compile(
 )
 
 
+def _to_float(value: object) -> float:
+    if isinstance(value, (int, float, np.number, str)):
+        return float(value)
+    return float(str(value))
+
+
+def _to_int(value: object) -> int:
+    if isinstance(value, (int, float, np.number, str)):
+        return int(value)
+    return int(str(value))
+
+
 def _chemosensory_gpcr_home_tissue(label: object) -> str | None:
     """Return unscreened sensory home tissue for monogenic chemosensory GPCR groups, or None."""
     parts = [p.strip() for p in str(label or "").split("/") if p.strip()]
@@ -368,7 +380,7 @@ def build_human_screening_inputs(
             teid = str(tr.entity_id)
             if teid in tgct_restr:
                 admixture_non_tgct_map[teid] = (
-                    float(tr.max_non_tgct_tpm) if pd.notna(tr.max_non_tgct_tpm) else 0.0,
+                    _to_float(tr.max_non_tgct_tpm) if pd.notna(tr.max_non_tgct_tpm) else 0.0,
                     str(tr.top_non_tgct_sample) if pd.notna(tr.top_non_tgct_sample) else "",
                     str(tr.top_non_tgct_cancer_code)
                     if pd.notna(tr.top_non_tgct_cancer_code)
@@ -480,10 +492,10 @@ def build_human_screening_inputs(
                 home_unmeasured.iat[idx] = False
                 if bool(r.home_bulk_measured) and pd.notna(r.home_bulk_p95_tpm):
                     scope = "disposable" if str(r.home_tissue_tier) == "disposable" else "normal"
-                    home_bulk_observations[r.entity_id] = (
+                    home_bulk_observations[str(r.entity_id)] = (
                         str(r.home_tissue),
                         scope,
-                        float(r.home_bulk_p95_tpm),
+                        _to_float(r.home_bulk_p95_tpm),
                     )
             elif disp == "home_undetected_in_sampled_panel":
                 # Conservative fail-closed rule: incomplete anatomical sub-niches stay unscreened
@@ -529,7 +541,7 @@ def build_human_screening_inputs(
             "protein_group_label": ts["protein_group_label"],
             "member_gene_ids": ts["member_gene_ids"],
             "representative_gene_id": ts["representative_gene_id"],
-            "member_count": ts["member_gene_ids"].map(lambda s: len(json.loads(s))),
+            "member_count": ts["member_gene_ids"].map(lambda s: len(json.loads(str(s)))),
             "representative_sequence_sha256s": ts["representative_sequence_sha256s"].fillna("[]"),
             "identity_translation_pass": ts["identity_translation_pass"].astype(bool),
             "required_coverage_complete": ts["required_coverage_complete"].astype(bool),
@@ -585,7 +597,7 @@ def build_human_screening_inputs(
     repro_rows: list[dict] = []
 
     for r in ts.itertuples(index=False):
-        eid = r.entity_id
+        eid = str(r.entity_id)
         if eid in cleared_obs_map:
             cpayload = cleared_obs_map[eid]
             if not bool(cpayload["required_coverage_complete"]):
@@ -662,7 +674,7 @@ def build_human_screening_inputs(
                 # Ensure cleared candidates (e.g. CSN2 qualifying in 11 cancer types incl. OV)
                 # carry their homologous-universe ectopic flag across all ablations
                 c_n_types = (
-                    int(r.cancer_types_at_tenfold or 0)
+                    _to_int(r.cancer_types_at_tenfold or 0)
                     if pd.notna(r.cancer_types_at_tenfold)
                     else 0
                 )
@@ -770,7 +782,7 @@ def build_human_screening_inputs(
         norm_val = (
             float(bleed_rec["clean_normal_reference_tpm"])
             if bleed_rec is not None
-            else (float(r.normal_reference_tpm) if pd.notna(r.normal_reference_tpm) else np.nan)
+            else (_to_float(r.normal_reference_tpm) if pd.notna(r.normal_reference_tpm) else np.nan)
         )
         if pd.notna(norm_val):
             normal_rows.append(
@@ -799,7 +811,7 @@ def build_human_screening_inputs(
                     "context_id": "disposable_reference",
                     "tissue": "disposable_reference",
                     "scope": "disposable",
-                    "value": float(r.disposable_max_tpm),
+                    "value": _to_float(r.disposable_max_tpm),
                     "comparison_id": comp_id,
                     "unit": unit,
                     "qc_pass": True,
@@ -889,7 +901,7 @@ def build_human_screening_inputs(
                 )
         elif pd.notna(r.tumor_max_tpm):
             n_known = (
-                int(r.independent_patients_at_tenfold or 0)
+                _to_int(r.independent_patients_at_tenfold or 0)
                 if pd.notna(r.independent_patients_at_tenfold)
                 else 0
             )
@@ -910,7 +922,7 @@ def build_human_screening_inputs(
                     "sample_id": top_sample,
                     "participant_id": f"baseline:{top_sample}" if n_known > 0 else "",
                     "cancer_code": top_code,
-                    "value": float(r.tumor_max_tpm),
+                    "value": _to_float(r.tumor_max_tpm),
                     "comparison_id": comp_id,
                     "unit": unit,
                     "qc_pass": True,
@@ -952,7 +964,7 @@ def build_human_screening_inputs(
         )
         rec_exp = exposures.get(eid, {})
         if include_multiplex_bleed_qc and qual_comps and rec_exp and pd.notna(norm_val):
-            d_eff = float(r.disposable_max_tpm) if pd.notna(r.disposable_max_tpm) else 0.0
+            d_eff = _to_float(r.disposable_max_tpm) if pd.notna(r.disposable_max_tpm) else 0.0
             n_eff = float(norm_val)
             if eid in home_bulk_observations:
                 _ht, hsc, hv = home_bulk_observations[eid]
@@ -972,7 +984,7 @@ def build_human_screening_inputs(
             if kept_qc:
                 qual_comps = kept_qc
         supp_tpm = (
-            float(r.reproductive_supported_tpm)
+            _to_float(r.reproductive_supported_tpm)
             if pd.notna(r.reproductive_supported_tpm)
             else np.nan
         )
@@ -1009,7 +1021,7 @@ def build_human_screening_inputs(
                 extra_excl = 0
             else:
                 n_c_types = (
-                    int(r.cancer_types_at_tenfold or 0)
+                    _to_int(r.cancer_types_at_tenfold or 0)
                     if pd.notna(r.cancer_types_at_tenfold)
                     else 0
                 )
@@ -1074,7 +1086,7 @@ def build_human_screening_inputs(
                     and comp == "testis"
                     and pd.notna(r.reproductive_max_sample_tpm)
                 ):
-                    peak_val = max(peak_val, float(r.reproductive_max_sample_tpm))
+                    peak_val = max(peak_val, _to_float(r.reproductive_max_sample_tpm))
                 repro_rows.append(
                     {
                         "entity_id": eid,
@@ -1121,7 +1133,7 @@ def build_human_screening_inputs(
                 )
         if eid in germline_tf_eids and "testis" not in added_comps:
             g_max = (
-                float(r.reproductive_max_sample_tpm)
+                _to_float(r.reproductive_max_sample_tpm)
                 if pd.notna(r.reproductive_max_sample_tpm)
                 else 0.0
             )
@@ -1154,7 +1166,7 @@ def build_human_screening_inputs(
             frec = follicle_by_eid[eid]
             f_supp = float(frec["adult_follicle_supported_tpm"])
             if f_supp >= 1.0:
-                d_val_e = float(r.disposable_max_tpm) if pd.notna(r.disposable_max_tpm) else 0.0
+                d_val_e = _to_float(r.disposable_max_tpm) if pd.notna(r.disposable_max_tpm) else 0.0
                 n_val_e = float(norm_val) if pd.notna(norm_val) else 0.0
                 denom_e = max(n_val_e, d_val_e, 1.0)
                 f_qual = f_supp >= 10.0 * denom_e
@@ -1417,7 +1429,7 @@ def evaluate_human_catalog(
                 re_eval = rare_cell_compartment_qc.evaluate_nuclear_rare_cell_disposition(
                     baseline_rare_cell_status=str(nr.baseline_rare_cell_status),
                     nucleus_only_signal=bool(nr.nucleus_only_signal),
-                    finding_bulk_tpm=float(nr.finding_bulk_tpm),
+                    finding_bulk_tpm=_to_float(nr.finding_bulk_tpm),
                     somatic_ihc_positive=bool(nr.somatic_ihc_positive),
                     literature_effect=str(nr.literature_effect),
                     other_unsafe_gates=bool(nr.other_unsafe_gates),

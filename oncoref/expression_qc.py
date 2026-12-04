@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import numpy as np
@@ -625,7 +625,7 @@ def housekeeping_cancer_expression_coverage_from_matrix(
     matrix: pd.DataFrame,
     *,
     cancer_type=None,
-    source_metadata: dict[str, str | bool | None] | None = None,
+    source_metadata: Mapping[str, object] | None = None,
     panel_ids=None,
     value_cols=None,
     housekeeping_detection_floor_tpm: float = DEFAULT_HOUSEKEEPING_DETECTION_FLOOR_TPM,
@@ -1235,7 +1235,7 @@ def _artifact_build_metadata_qc_policies(meta: pd.DataFrame) -> dict[str, tuple[
     policies: dict[str, tuple[str, ...]] = {}
     for code, group in meta.groupby("cancer_code", sort=False):
         values = sorted(
-            {_artifact_build_metadata_qc_value(row) for _, row in group.iterrows()} - {""}
+            {_artifact_build_metadata_qc_value(row) for row in group.to_dict("records")} - {""}
         )
         policies[str(code)] = tuple(values)
     return policies
@@ -1279,7 +1279,9 @@ def _artifact_qc_attrs(
     *,
     requested_sample_qc: str,
 ) -> dict[str, object]:
-    values = sorted({_artifact_build_metadata_qc_value(row) for _, row in meta.iterrows()} - {""})
+    values = sorted(
+        {_artifact_build_metadata_qc_value(row) for row in meta.to_dict("records")} - {""}
+    )
     missing_reason = str(meta.attrs.get("missing_reason", ""))
     return {
         "sample_qc": requested_sample_qc,

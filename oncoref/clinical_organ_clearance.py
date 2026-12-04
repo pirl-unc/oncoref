@@ -233,7 +233,7 @@ def validate(record: dict) -> None:
 def ledger() -> dict:
     """Return the validated clinical organ-clearance ledger (`#766`), offline."""
     payload = json.loads(
-        files("oncoref").joinpath("data", CLEARANCE_FILE).read_text(encoding="utf-8")
+        files("oncoref").joinpath("data").joinpath(CLEARANCE_FILE).read_text(encoding="utf-8")
     )
     validate(payload)
     return deepcopy(payload)

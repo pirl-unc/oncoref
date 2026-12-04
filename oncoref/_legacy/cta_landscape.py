@@ -7,6 +7,7 @@ member and their assay scope; no membership asserts unique peptide presentation.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import re
 import sys as _sys
 from collections import defaultdict
@@ -158,7 +159,7 @@ def _xlsx(path, sheet):
 
 
 def _xls(path, sheet):
-    import xlrd
+    xlrd = importlib.import_module("xlrd")
 
     workbook = xlrd.open_workbook(path)
     tab = (
