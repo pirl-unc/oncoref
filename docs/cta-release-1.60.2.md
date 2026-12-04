@@ -1,0 +1,4 @@
+# OncoRef 1.60.2
+
+- **Simpler preprint title and plain-language prose:** Renamed the compact preprint to *Defining Cancer–Testis Antigens in Humans, Dogs, and Mice* ([preprint/index.md](preprint/index.md), [oncoref-antigen-preprint.pdf](preprint/oncoref-antigen-preprint.pdf)) and rewrote the preprint narrative and the densest sections of the full monograph ([antigen-whitepaper.md](antigen-whitepaper.md), [oncoref-antigen-whitepaper.pdf](antigen-whitepaper/oncoref-antigen-whitepaper.pdf)) into shorter, clearer, undergraduate-readable sentences while preserving every dataset, threshold, table, caveat, and verified citation.
+- **Standalone single-panel preprint figures:** Split the five multi-panel preprint figures into 12 standalone single-panel figures (`fig1-pipeline-architecture` through `fig12-surface-ectodomain-map`), each placed directly next to its corresponding section with larger, cleaner labels.

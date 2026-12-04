@@ -29,11 +29,18 @@ def test_preprint_artifacts_exist_and_match_policy():
     assert pdf_path.stat().st_size > 100_000
 
     for stem in (
-        "fig1-conceptual-architecture-and-attrition",
-        "fig2-multispecies-parameterization-and-orthology",
-        "fig3-human-deep-dive-and-ca-only-biology",
-        "fig4-clinical-tcr-gold-standard",
-        "fig5-surface-ectodomain-modality-routing",
+        "fig1-pipeline-architecture",
+        "fig2-human-proteome-partition",
+        "fig3-multispecies-candidate-counts",
+        "fig4-mouse-invivo-vs-cell-lines",
+        "fig5-mammalian-cta-orthology",
+        "fig6-published-cta-nominations",
+        "fig7-sex-restriction-asymmetry",
+        "fig8-ca-only-functional-review",
+        "fig9-clinical-tcr-proxy-ratios",
+        "fig10-clinical-tcr-concordance",
+        "fig11-cancer-antigen-localization",
+        "fig12-surface-ectodomain-map",
     ):
         assert (PREPRINT_DIR / "figures" / f"{stem}.png").is_file()
         assert (PREPRINT_DIR / "figures" / f"{stem}.pdf").is_file()

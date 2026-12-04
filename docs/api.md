@@ -822,7 +822,7 @@ and the [459-gene primary-paper adjudication audit](audits/cta-nomination-adjudi
 
 ### Historical & compatibility CTA snapshots (`1.0`–`1.36.0`)
 
-> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and [Surface & ectodomain topology](preprint/index.md#6-subcellular-localization-extracellular-domain-architecture-tcr-grade-somatic-silent-surface-candidates).
+> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and [Cell-Surface Versus Intracellular Targets](preprint/index.md#6-cell-surface-versus-intracellular-targets).
 
 The `1.31.0` localization table covers the frozen 602-protein snapshot. Its facets distinguish secretion,
 extracellular detection, cell-surface / integral plasma-membrane annotations, and
