@@ -73,7 +73,7 @@ DEFAULT_EXTRA_DIR = Path(
 DEFAULT_DOG_SC_DIR = Path(
     os.environ.get("ONCOREF_DOG_SC_DIR", str(ROOT / "tmp" / "normal-atlas" / "dog-sc"))
 )
-COMPARISON_ID = "oncoref.dog-canfam31-tpm.2026-12-04.1"
+COMPARISON_ID = "oncoref.dog-canfam31-tpm.2026-12-05.1"
 
 # 22 adult somatic contexts measured across both Bgee 15.2 & GSE219045 on CanFam3.1
 REQUIRED_DOG_NORMAL_CONTEXTS = frozenset(
@@ -147,7 +147,7 @@ SOMATIC_CONTEXT_TIER: dict[str, str] = {
     "thyroid gland": "manageable",
 }
 
-# Disease-model Bgee canine experiments excluded from healthy adult normal N
+# Disease-model, stressed, and 3'-tag (PolyA-Seq) Bgee canine experiments excluded from adult normal N
 EXCLUDED_DISEASE_BGEE_EXPS = frozenset(
     {
         "SRP051588",  # degenerative mitral valve disease
@@ -156,6 +156,8 @@ EXCLUDED_DISEASE_BGEE_EXPS = frozenset(
         "SRP081080",  # juvenile dermatomyositis
         "SRP110851",  # atopic dermatitis skin
         "ERP015721",  # X-linked ectodermal dysplasia
+        "SRP007359",  # Derti 2012 3'-end PolyA-Seq (length-divided TPM inflates short genes)
+        "SRP055477",  # chronic stress exposure in pituitary-adrenal axis
     }
 )
 
@@ -212,7 +214,7 @@ BGEE_DOG_ANATOMY_MAP: dict[str, tuple[str, str]] = {
     "olfactory segment of nasal mucosa": ("normal", "olfactory epithelium"),
     "nose": ("normal", "olfactory epithelium"),
     "zone of skin": ("normal", "skin"),
-    "keratinocyte": ("normal", "skin"),
+    # Note: isolated/cultured "keratinocyte" (SRP077559) excluded from intact adult skin biopsies.
     # Disposable ("disposable")
     "hair follicle": ("disposable", "hair follicle"),
     # Thymic ("thymic")
@@ -266,7 +268,8 @@ GSE219045_DOG_ORGAN_MAP: dict[str, tuple[str, str]] = {
     "OlfactoryEpithelium": ("normal", "olfactory epithelium"),
     "Parathyroid": ("normal", "parathyroid gland"),
     "Thyroid": ("normal", "thyroid gland"),
-    "ThyroidParathyroid": ("normal", "parathyroid gland"),
+    # Male ThyroidParathyroid dissection is overwhelmingly thyroid (TG=28.8k, PTH=1.3 TPM) -> Manageable thyroid
+    "ThyroidParathyroid": ("normal", "thyroid gland"),
     "PituitaryGland": ("normal", "pituitary gland"),
     "Pituitary": ("normal", "pituitary gland"),
     "ParotidGland": ("normal", "salivary gland"),
@@ -285,7 +288,7 @@ GSE219045_DOG_ORGAN_MAP: dict[str, tuple[str, str]] = {
     "EpididymisHead": ("reproductive", "epididymis"),
     "EpididymisTail": ("reproductive", "epididymis"),
     "Prostate": ("reproductive", "prostate"),
-    "CorpusSpongiosum": ("reproductive", "prostate"),
+    # Note: CorpusSpongiosum (penile erectile tissue: KLK2=0, ACPP=11-23 TPM) is intentionally omitted from prostate.
     "Ovaries": ("reproductive", "ovary"),
     "Uterus": ("reproductive", "uterus"),
     "Cervix": ("reproductive", "cervix"),
@@ -955,10 +958,10 @@ def load_dog_normal_and_repro_panels(
                 keep_libs[lid] = ("developmental", "embryo", st_auth or st_name, strain, sex)
                 continue
 
-            # Exclude neonatal/puppy/juvenile non-adult stages from adult somatic & reproductive panels
-            if any(
-                k in st_name.lower()
-                for k in ("neonate", "neonatal", "puppy", "juvenile", "immature", "newborn")
+            # Exclude neonatal/puppy/juvenile non-adult stages (preserving Uberon "post-juvenile" = adult)
+            st_l = st_name.lower()
+            if any(k in st_l for k in ("neonate", "neonatal", "puppy", "immature", "newborn")) or (
+                "juvenile" in st_l and "post-juvenile" not in st_l
             ):
                 continue
 
@@ -1057,7 +1060,23 @@ def load_dog_normal_and_repro_panels(
     fem_pat = re.compile(r"^Dog_Female_([A-Za-z]+)_(\d+)$")
     male_pat = re.compile(r"^Dog_([A-Za-z]+)_Male_(\d+)$")
 
+    # Exclude 5 GSE219045 single-sample dissection-contaminated columns verified by marker audit:
+    # Dog_Female_Parathyroid_1002 (pure thyroid: TG=85k, PTH=18), Dog_MesentericAdipose_Male_1001
+    # (thyroid/parathyroid bleed: TG=341, PTH=150), Dog_Female_SciaticNerve_1002/1004 & Synovium_1004
+    # (heavy skeletal muscle co-dissection: ACTA1/CKM=33k-44k TPM).
+    g219_contaminated = frozenset(
+        {
+            "Dog_Female_Parathyroid_1002",
+            "Dog_MesentericAdipose_Male_1001",
+            "Dog_Female_SciaticNerve_1002",
+            "Dog_Female_SciaticNerve_1004",
+            "Dog_Female_Synovium_1004",
+        }
+    )
+
     for col_name in g219_peg.columns:
+        if col_name in g219_contaminated:
+            continue
         mf = fem_pat.match(col_name)
         mm = male_pat.match(col_name)
         if mf:
@@ -1137,7 +1156,12 @@ def load_dog_normal_and_repro_panels(
     tpm119_clean.loc[tpm119_clean.index.isin(risk_gids)] = np.nan
     peg119 = _project_peg_matrix(tpm119_clean, groups_df)
     for c in qc_mam_cols:
-        is_lact = int((milk_sub[c] >= 5.0).sum()) >= 3 and float(milk_sub[c].max()) >= 15.0
+        # Classify mammary biopsies with overt milk-operon induction (including single-gene high
+        # secretory outliers such as CMT-210-normal CSN3=56.8k / LALBA=6.6k and CMT-292-normal
+        # CSN2=683 TPM) into lactating_mammary rather than resting_mammary.
+        is_lact = (
+            int((milk_sub[c] >= 5.0).sum()) >= 3 and float(milk_sub[c].max()) >= 15.0
+        ) or float(milk_sub[c].max()) >= 100.0
         m_comp = "lactating_mammary" if is_lact else "resting_mammary"
         dog_id = c.removesuffix("-normal")
         repro_records.append(
@@ -1157,25 +1181,97 @@ def load_dog_normal_and_repro_panels(
         ms_q = target_selection.summarize_normal_tissue_tpm(ms_mat, method="p95")
         male_skin_p95 = {str(k): float(v) for k, v in ms_q.items() if pd.notna(v)}
 
-    # 4. Supplementary companion-dog normal organ & primary macrophage RNA controls (<=2.5% OR gDNA QC)
+    # 3b. Dedicated healthy canine placenta RNA-seq cohorts (GSE126031 mid-gestation/prepartum +
+    # GSE79121 term placenta) — closes canine CTA-P / RA-P placental blind spot (native CanFam3.1 ENSCAFG)
+    placenta_dir = extra_dir / "placenta"
     exonic_series_norm = pd.Series(exonic_bp, dtype=float)
+    if placenta_dir.is_dir():
+        gse126_files = [
+            ("Nescafe_midgest", placenta_dir / "GSM3589422_Nescafe_onlyPL.txt.gz"),
+            ("Gold_midgest", placenta_dir / "GSM3589423_Gold_onlyPL.txt.gz"),
+            ("Kurtulus_midgest", placenta_dir / "GSM3589424_Kurtulus_onlyPL.txt.gz"),
+            ("Amy_prepartum", placenta_dir / "GSM3589425_Amy_onlyPL.txt.gz"),
+            ("Kimba_prepartum", placenta_dir / "GSM3589426_Kimba_onlyPL.txt.gz"),
+            ("Senta_prepartum", placenta_dir / "GSM3589427_Senta_onlyPL.txt.gz"),
+        ]
+        present_126 = [(lbl, p) for lbl, p in gse126_files if p.is_file()]
+        if present_126:
+            cnt_cols: dict[str, pd.Series] = {}
+            for lbl, p in present_126:
+                source_rows.append(
+                    {
+                        "source_id": f"gse126031-placenta-{lbl.lower()}",
+                        "pillar": "reproductive_and_developmental_rna",
+                        "filename": p.name,
+                        "unit": "TPM (from native CanFam3.1 counts)",
+                        "strain": f"healthy cross-breed canine placenta ({lbl}, GSE126031)",
+                        "bytes": p.stat().st_size,
+                        "sha256": _sha256(p),
+                    }
+                )
+                d_pl = pd.read_csv(p, sep="\t")
+                d_pl["gid"] = d_pl.iloc[:, 0].astype(str).str.split(".").str[0]
+                d_pl = d_pl.drop_duplicates("gid").set_index("gid")
+                cnt_cols[lbl] = pd.to_numeric(d_pl.iloc[:, 1], errors="coerce").fillna(0.0)
+            cnt_df = pd.DataFrame(cnt_cols).fillna(0.0)
+            tpm126 = _counts_to_tpm(cnt_df, exonic_series_norm)
+            or126 = _or_share_ge5(tpm126, or_gids)
+            qc126 = [c for c in tpm126.columns if _passes_or_qc(or126, c)]
+            if qc126:
+                peg126 = _project_peg_matrix(tpm126[qc126], groups_df)
+                for c in qc126:
+                    repro_records.append(
+                        (
+                            "gse126031-canine-placenta",
+                            c,
+                            f"gse126031:{c}",
+                            "reproductive",
+                            "placenta",
+                            peg126[c],
+                        )
+                    )
+        p79 = placenta_dir / "GSM2086258_canis_familiaris_genes.fpkm_tracking.gz"
+        if p79.is_file():
+            source_rows.append(
+                {
+                    "source_id": "gse79121-canine-term-placenta",
+                    "pillar": "reproductive_and_developmental_rna",
+                    "filename": p79.name,
+                    "unit": "TPM (from native CanFam3.1 Cufflinks FPKM)",
+                    "strain": "healthy adult canine term placenta (GSE79121)",
+                    "bytes": p79.stat().st_size,
+                    "sha256": _sha256(p79),
+                }
+            )
+            df79 = pd.read_csv(p79, sep="\t")
+            df79["gid"] = df79["gene_id"].astype(str).str.split(".").str[0]
+            df79 = df79.drop_duplicates("gid").set_index("gid")
+            fpkm79 = pd.to_numeric(df79["FPKM"], errors="coerce").fillna(0.0)
+            s79 = float(fpkm79.sum())
+            if s79 > 0:
+                tpm79 = pd.DataFrame({"term_placenta": fpkm79 * (1e6 / s79)})
+                or79 = _or_share_ge5(tpm79, or_gids)
+                if _passes_or_qc(or79, "term_placenta"):
+                    # Mask paralog-ambiguous genes on Cufflinks multi-mapping FPKM (same rule as GSE119810)
+                    tpm79.loc[tpm79.index.isin(risk_gids)] = np.nan
+                    peg79 = _project_peg_matrix(tpm79, groups_df)
+                    repro_records.append(
+                        (
+                            "gse79121-canine-term-placenta",
+                            "term_placenta",
+                            "gse79121:term_placenta",
+                            "reproductive",
+                            "placenta",
+                            peg79["term_placenta"],
+                        )
+                    )
+
+    # 4. Supplementary companion-dog normal organ & primary macrophage RNA controls (<=2.5% OR gDNA QC)
+    # Note: GSE196108 (NAC1..10) is intentionally excluded because it is 3'-end CEL-seq
+    # (r(log_count, log_len) = -0.154); dividing 3'-tag counts by exonic_bp severely inflates short
+    # genes. Full-length adult canine adrenal is already covered by GSE219045 & Bgee 15.2.
     extra_immune_gate_rows: list[dict] = []
     if extra_dir.is_dir():
-        # 4a. GSE196108 healthy canine adrenal cortex (NAC1..NAC10)
-        p196_n = extra_dir / "GSE196108_Sanders_raw_counts.txt.gz"
-        if p196_n.is_file():
-            df196_n = pd.read_csv(p196_n, sep="\t")
-            df196_n["gene"] = df196_n["gene"].astype(str).str.split(".").str[0]
-            df196_n = df196_n.drop_duplicates("gene").set_index("gene")
-            nac_cols = [c for c in df196_n.columns if c.startswith("NAC")]
-            tpm196_n = _counts_to_tpm(df196_n[nac_cols], exonic_series_norm)
-            or196_n = _or_share_ge5(tpm196_n, or_gids)
-            qc_nac = [c for c in nac_cols if _passes_or_qc(or196_n, c)]
-            if qc_nac:
-                peg196_n = _project_peg_matrix(tpm196_n[qc_nac], groups_df)
-                for c in qc_nac:
-                    somatic_peg_cols["adrenal gland"][f"gse196108:{c}"] = peg196_n[c]
-
         # 4b. GSE345838 normal canine peripheral blood (BL1..BL10) & bone marrow (BM1..BM5)
         p345_n = extra_dir / "GSE345838_Canine_Acute_Leukemia_featurecounts_raw_counts.txt.gz"
         if p345_n.is_file():
@@ -1274,7 +1370,28 @@ def load_dog_normal_and_repro_panels(
             except FileNotFoundError:
                 pass
             df283 = pd.read_excel(p283, sheet_name="Sheet 1", engine="openpyxl")
-            df283["_gid"] = df283["SYMBOL"].astype(str).str.upper().map(sym_to_ens_n)
+            mapped_283 = df283["SYMBOL"].astype(str).str.upper().map(sym_to_ens_n)
+            try:
+                from oncoref.species_synonyms import load_species_synonyms
+
+                syn_idx_283 = load_species_synonyms("dog")
+                # Fallback through species_synonyms on ENSEMBLE_ID (ROS_Cfam_1.0) and ENTREZID
+                for col_fb in ("ENSEMBLE_ID", "ENTREZID"):
+                    if col_fb in df283.columns:
+                        miss = mapped_283.isna()
+                        if miss.any():
+                            toks = [
+                                str(x).split(".")[0].strip()
+                                for x in df283.loc[miss, col_fb].tolist()
+                            ]
+                            res_fb = syn_idx_283.resolve_many(toks)
+                            fb_vals = [
+                                g if (g and g in symbol_by_gene) else None for _, g, _, _ in res_fb
+                            ]
+                            mapped_283.loc[miss] = fb_vals
+            except FileNotFoundError:
+                pass
+            df283["_gid"] = mapped_283
             df283 = df283.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
             am_cols = ["140_non", "43_non", "45_non", "48_non"]
             tpm283 = _counts_to_tpm(df283[am_cols].astype(float), exonic_series_norm)
@@ -1505,10 +1622,13 @@ def load_dog_healthy_pbmc_scrna_umi(
         "ENSCAFG00000014071",  # PRF1
         "ENSCAFG00000025287",  # GZMB
     }
+    # Note: CD79A (ENSCAFG00000004980) is intentionally omitted from b_gids because in Ensembl 98
+    # CanFam3.1 its gene model captures ubiquitous adjacent RPS19 reads across ~82% of leukocytes
+    # (matching scripts/build_dog_normal_scrna_umi.py).
     b_gids = {
         "ENSCAFG00000010381",  # MS4A1
         "ENSCAFG00000017303",  # CD19
-        "ENSCAFG00000004980",  # CD79A
+        "ENSCAFG00000018150",  # CD79B
     }
     mono_gids = {
         "ENSCAFG00000000426",  # LYZ
@@ -1562,8 +1682,13 @@ def load_dog_healthy_pbmc_scrna_umi(
             s_neut = _score(neut_gids)
             s_plt = _score(plt_gids)
 
-            # Standard droplet QC (>=200 genes & >=500 UMIs for nucleated leukocytes; >=50 genes & >=3 marker UMIs for anucleate platelets)
-            qc_nuc = (n_genes_per_cell >= 200) & (tot_umi_per_cell >= 500)
+            # Standard droplet QC (>=200 genes, >=500 UMIs, & umi_per_gene >= 1.25 gDNA droplet screen
+            # for nucleated leukocytes; >=50 genes & >=3 marker UMIs for anucleate platelets)
+            qc_nuc = (
+                (n_genes_per_cell >= 200)
+                & (tot_umi_per_cell >= 500)
+                & ((tot_umi_per_cell / np.maximum(n_genes_per_cell, 1)) >= 1.25)
+            )
             is_b = qc_nuc & (s_b >= 2) & (s_b >= s_tnk) & (s_b >= s_mono)
             is_plt = (
                 (s_plt >= 3)
@@ -1847,8 +1972,13 @@ def load_pfizer_dog_proteomics_gates(
 
     repro_conds = {c for c, (sc, _) in PFIZER_CONDITION_MAP.items() if sc == "reproductive"}
     repro_by_eid_mix: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
-    for rr in agg[agg["Condition"].isin(repro_conds)].itertuples(index=False):
-        repro_by_eid_mix[(str(rr.entity_id), str(rr.Mixture))][str(rr.Condition)] = float(rr.ppm)
+    all_by_eid_mix: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
+    for rr in agg.itertuples(index=False):
+        all_by_eid_mix[(str(rr.entity_id), str(rr.Mixture))][str(rr.Condition)] = float(rr.ppm)
+        if str(rr.Condition) in repro_conds:
+            repro_by_eid_mix[(str(rr.entity_id), str(rr.Mixture))][str(rr.Condition)] = float(
+                rr.ppm
+            )
     repro_plex_max = {k: max(v.values()) for k, v in repro_by_eid_mix.items() if v}
 
     gate_rows: list[dict] = []
@@ -1864,19 +1994,24 @@ def load_pfizer_dog_proteomics_gates(
         scope, organ = mapped
         raw_ppm = float(r.ppm)
         if scope == "reproductive":
-            # Subtract cross-organ reproductive TMT bleed within the same plex (e.g. Testis -> Ovary in Pool1)
+            # Subtract 10% same-plex TMT bleed from ANY higher channel in the same plex (e.g.
+            # Testis -> Ovary in Pool1 AND Manageable Thyroid -> Fallopian_Tube in Pool3).
             oth_vals = [
-                v for c2, v in repro_by_eid_mix.get((eid, str(r.Mixture)), {}).items() if c2 != cond
+                v for c2, v in all_by_eid_mix.get((eid, str(r.Mixture)), {}).items() if c2 != cond
             ]
             oth_max = max(oth_vals) if oth_vals else 0.0
-            clean_repro_ppm = max(0.0, raw_ppm - 0.10 * oth_max)
+            clean_repro_ppm = (
+                max(0.0, raw_ppm - 0.10 * oth_max) if oth_max > 3.0 * raw_ppm else raw_ppm
+            )
             if clean_repro_ppm >= 10.0:
                 repro_prot_status[(eid, organ)] = "positive"
             continue
         if scope != "normal":
             continue
-        plex_repro = float(repro_plex_max.get((eid, r.Mixture), 0.0))
-        clean_ppm = max(0.0, raw_ppm - 0.10 * plex_repro)
+        plex_repro = float(repro_plex_max.get((eid, str(r.Mixture)), 0.0))
+        # Apply 10% same-plex reproductive bleed subtraction only when the reproductive channel
+        # strongly dominates (>3x somatic), preventing erasure of genuine dual-expressed Vital proteins.
+        clean_ppm = max(0.0, raw_ppm - 0.10 * plex_repro) if plex_repro > 3.0 * raw_ppm else raw_ppm
         if clean_ppm > somatic_max_by_eid_organ[(eid, organ)]:
             somatic_max_by_eid_organ[(eid, organ)] = clean_ppm
 
@@ -2052,14 +2187,14 @@ def load_dog_tumor_cohorts(
     osa238_raw = [
         c
         for c in df238.columns
-        if c != "gene_id" and re.search(r"(?:_tumor$|__Tumor$|_Met_)", str(c), re.IGNORECASE)
+        if c != "gene_id" and re.search(r"(?:_tumor$|__Tumor$|_Met_|_Me_T_)", str(c), re.IGNORECASE)
     ]
     tpm238 = _counts_to_tpm(df238[osa238_raw], exonic_series)
     osa238_cols = _qc_cols(tpm238, osa238_raw)
     peg238 = _project_peg_matrix(tpm238[osa238_cols], groups_df)
     osa238_pids = [
         "GSE238110:"
-        + re.sub(r"(?:__|_)(?:tumor|Met.*|Primary.*)$", "", str(c), flags=re.IGNORECASE)
+        + re.sub(r"(?:__|_)(?:tumor|Met.*|Me_T.*|Primary.*)$", "", str(c), flags=re.IGNORECASE)
         for c in osa238_cols
     ]
     cohort_matrices.append(
@@ -2081,96 +2216,37 @@ def load_dog_tumor_cohorts(
             "source_accession": "GSE238110",
             "n_samples": len(osa238_cols),
             "native_feature_space": "CanFam3 symbol -> ENSCAFG",
-            "quantification": "linear TPM from raw integer counts and CanFam3.1 exonic_bp",
+            "quantification": "linear TPM from RSEM expected counts and CanFam3.1 exonic_bp",
         }
     )
 
-    # 2. OSA_COTC030 (GSE304066, 26 primary amputation canine osteosarcomas, verified raw integer counts -> TPM)
-    p304 = dog_in / "GSE304066_all_sample_raw_count.txt.gz"
-    source_rows.append(
-        {
-            "source_id": "gse304066-osa-cotc030",
-            "pillar": "tumor_rna",
-            "filename": p304.name,
-            "unit": "TPM (from verified raw integer counts)",
-            "strain": "spontaneous companion dogs (NCI COTC030)",
-            "bytes": p304.stat().st_size,
-            "sha256": _sha256(p304),
-        }
-    )
-    df304 = pd.read_csv(p304, sep="\t")
-    df304["_sym"] = df304["gene_id"].astype(str).str.replace(r"_4$", "", regex=True).str.upper()
-    df304["_gid"] = df304["_sym"].map(sym_to_ens)
-    df304 = df304.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
-    osa304_raw = [c for c in df304.columns if c.startswith("COTC030_")]
-    tpm304 = _counts_to_tpm(df304[osa304_raw], exonic_series)
-    osa304_cols = _qc_cols(tpm304, osa304_raw)
-    peg304 = _project_peg_matrix(tpm304[osa304_cols], groups_df)
-    cohort_matrices.append(
-        (
-            "gse304066",
-            "OSA_COTC030",
-            osa304_cols,
-            [f"GSE304066:{c}" for c in osa304_cols],
-            peg304,
-        )
-    )
-    cohort_registry.append(
-        {
-            "cancer_code": "OSA_COTC030",
-            "label": "Spontaneous primary appendicular osteosarcoma (NCI COTC030 trial)",
-            "model_kind": "spontaneous_patient_tumor",
-            "strain": "multi-breed companion dogs",
-            "mhc_haplotype": "diverse DLA",
-            "source_accession": "GSE304066",
-            "n_samples": len(osa304_cols),
-            "native_feature_space": "Canine symbol -> ENSCAFG",
-            "quantification": "linear TPM from verified raw integer counts and CanFam3.1 exonic_bp",
-        }
-    )
+    # Note: GSE304066 (OSA_COTC030) is quarantined per gse304066-osteosarcoma-audit.json.gz
+    # ("blocked_provenance": fractional RSEM counts without effective lengths + unpinned CanFam4
+    # suffixes) and GSE239948 (OSA_CCOGC) is quarantined because its GEO matrix is quantile-normalized
+    # across samples with a hard floor of 3.0 replacing all zeros (24.0% of the matrix = 3.0).
 
-    # 3. OSA_CCOGC (GSE239948, 43 CCOGC multi-breed osteosarcomas, RSEM expected counts -> TPM)
-    p239 = dog_in / "GSE239948_CCOGC.txt.gz"
-    source_rows.append(
-        {
-            "source_id": "gse239948-osa-ccogc",
-            "pillar": "tumor_rna",
-            "filename": p239.name,
-            "unit": "TPM (from CanFam3.1 expected counts)",
-            "strain": "multi-breed companion dogs (CCOGC)",
-            "bytes": p239.stat().st_size,
-            "sha256": _sha256(p239),
-        }
-    )
-    df239 = pd.read_csv(p239, sep="\t")
-    df239["_gid"] = df239["Name"].astype(str).str.upper().map(sym_to_ens)
-    df239 = df239.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
-    osa239_raw = [c for c in df239.columns if c != "Name"]
-    tpm239 = _counts_to_tpm(df239[osa239_raw], exonic_series)
-    osa239_cols = _qc_cols(tpm239, osa239_raw)
-    peg239 = _project_peg_matrix(tpm239[osa239_cols], groups_df)
-    cohort_matrices.append(
-        ("gse239948", "OSA_CCOGC", osa239_cols, [f"GSE239948:{c}" for c in osa239_cols], peg239)
-    )
-    cohort_registry.append(
-        {
-            "cancer_code": "OSA_CCOGC",
-            "label": "Canine Comparative Oncology & Genomics Consortium (CCOGC) osteosarcoma",
-            "model_kind": "spontaneous_patient_tumor",
-            "strain": "Labrador, Greyhound, Rottweiler, Golden Retriever & mixed",
-            "mhc_haplotype": "diverse DLA",
-            "source_accession": "GSE239948",
-            "n_samples": len(osa239_cols),
-            "native_feature_space": "CanFam3.1 symbol -> ENSCAFG",
-            "quantification": "linear TPM from expected counts and CanFam3.1 exonic_bp",
-        }
-    )
-
-    # 4. CMT (GSE119810, 158 spontaneous canine mammary carcinomas on native ENSCAFG, FPKM -> TPM)
+    # 2. CMT (GSE119810, malignant spontaneous canine mammary carcinomas on native ENSCAFG, FPKM -> TPM;
+    # excludes 45 benign mammary adenomas/mixed tumors labeled "tumor grade: Benign" in GEO metadata)
     p119 = dog_in / "GSE119810_CMT_222S_FPKM.csv.gz"
+    p119_sm = dog_in / "GSE119810_series_matrix.txt.gz"
+    benign_119: set[str] = set()
+    if p119_sm.is_file():
+        sm_titles: list[str] = []
+        sm_grades: list[str] = []
+        with gzip.open(p119_sm, "rt", encoding="utf-8", errors="replace") as fh:
+            for ln in fh:
+                if ln.startswith("!Sample_title"):
+                    sm_titles = [x.strip('"') for x in ln.rstrip("\n").split("\t")[1:]]
+                elif ln.startswith("!Sample_characteristics_ch1") and "tumor grade:" in ln:
+                    sm_grades = [x.strip('"') for x in ln.rstrip("\n").split("\t")[1:]]
+        benign_119 = {
+            t
+            for t, g in zip(sm_titles, sm_grades)
+            if "benign" in g.lower() and t.endswith("-tumor")
+        }
     df119 = pd.read_csv(p119, index_col=0)
     df119.index = df119.index.astype(str).str.split(".").str[0]
-    cmt_raw = [c for c in df119.columns if str(c).endswith("-tumor")]
+    cmt_raw = [c for c in df119.columns if str(c).endswith("-tumor") and str(c) not in benign_119]
     tpm119 = _fpkm_to_tpm(df119[cmt_raw])
     cmt_cols = _qc_cols(tpm119, cmt_raw)
     tpm119_t = tpm119[cmt_cols].copy()
@@ -2520,44 +2596,9 @@ def load_dog_tumor_cohorts(
                 }
             )
 
-        # 13. STS_SUB (GSE208664, spontaneous fibrosarcoma, PNST & perivascular wall tumor; deduplicate T1..T3 per dog)
-        p208 = extra_dir / "GSE208664_cSTS_HTSeq_counts.csv.gz"
-        if p208.is_file():
-            source_rows.append(
-                {
-                    "source_id": "gse208664-sts-sub",
-                    "pillar": "tumor_rna",
-                    "filename": p208.name,
-                    "unit": "TPM (from HTSeq raw counts)",
-                    "strain": "multi-breed companion dogs (fibrosarcoma, PNST, PWT)",
-                    "bytes": p208.stat().st_size,
-                    "sha256": _sha256(p208),
-                }
-            )
-            df208 = pd.read_csv(p208, index_col=0)
-            df208["_gid"] = (
-                df208.index.astype(str).str.removeprefix("gene-").str.upper().map(sym_to_ens)
-            )
-            df208 = df208.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
-            sts208_raw = list(df208.columns)
-            tpm208 = _counts_to_tpm(df208[sts208_raw], exonic_series)
-            sts208_cols = _qc_cols(tpm208, sts208_raw)
-            peg208 = _project_peg_matrix(tpm208[sts208_cols], groups_df)
-            sts208_pids = ["GSE208664:" + re.sub(r"-T\d+$", "", str(c)) for c in sts208_cols]
-            cohort_matrices.append(("gse208664", "STS_SUB", sts208_cols, sts208_pids, peg208))
-            cohort_registry.append(
-                {
-                    "cancer_code": "STS_SUB",
-                    "label": "Spontaneous fibrosarcoma, peripheral nerve sheath & perivascular wall sarcoma",
-                    "model_kind": "spontaneous_patient_tumor",
-                    "strain": "multi-breed companion dogs (16 patients)",
-                    "mhc_haplotype": "diverse DLA",
-                    "source_accession": "GSE208664",
-                    "n_samples": len(sts208_cols),
-                    "native_feature_space": "Canine gene-<SYMBOL> -> ENSCAFG",
-                    "quantification": "linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp",
-                }
-            )
+        # Note: GSE208664 (STS_SUB, Ion Torrent FFPE HTSeq counts) is quarantined because every
+        # library falls below the 2,000,000 mapped-count depth floor (302k-900k counts, 7/34 failing
+        # OR gDNA QC >2.5%); STS is cleanly covered by high-depth GSE214154 (median 50.9M counts).
 
         # 14-15. COSCC & CAA (GSE317244, spontaneous oral squamous cell carcinoma & acanthomatous ameloblastoma)
         p317 = extra_dir / "GSE317244_DS1_rawCounts.txt.gz"
@@ -2576,9 +2617,10 @@ def load_dog_tumor_cohorts(
             df317 = pd.read_csv(p317, sep="\t", index_col=0)
             df317.index = df317.index.astype(str).str.split(".").str[0]
             df317 = df317[~df317.index.duplicated(keep="first")]
+            # Note: CAA (canine acanthomatous ameloblastoma) is a benign (non-metastatic) odontogenic
+            # tumor and is excluded from malignant CA qualification; keep malignant COSCC only.
             for o_code, o_pfx, o_lbl in (
                 ("COSCC", "COSCC-", "Spontaneous canine oral squamous cell carcinoma"),
-                ("CAA", "CAA-", "Spontaneous canine oral acanthomatous ameloblastoma"),
             ):
                 o_raw = [c for c in df317.columns if str(c).startswith(o_pfx)]
                 tpm317 = _counts_to_tpm(df317[o_raw], exonic_series)
@@ -2688,85 +2730,11 @@ def load_dog_tumor_cohorts(
                         }
                     )
 
-        # 17. MNG (GSE250310, 62 spontaneous canine meningiomas, ENSCAFG featureCounts + Length)
-        p250 = extra_dir / "GSE250310_counts.txt.gz"
-        if p250.is_file():
-            source_rows.append(
-                {
-                    "source_id": "gse250310-meningioma",
-                    "pillar": "tumor_rna",
-                    "filename": p250.name,
-                    "unit": "TPM (from native ENSCAFG featureCounts)",
-                    "strain": "Golden Retriever, Boxer & multi-breed companion dogs",
-                    "bytes": p250.stat().st_size,
-                    "sha256": _sha256(p250),
-                }
-            )
-            df250 = pd.read_csv(p250, sep="\t", comment="#")
-            df250["Geneid"] = df250["Geneid"].astype(str).str.split(".").str[0]
-            df250 = df250.drop_duplicates("Geneid").set_index("Geneid")
-            mng_raw = list(df250.columns[5:])
-            tpm250 = _counts_to_tpm(df250[mng_raw], df250["Length"].astype(float))
-            mng_cols = _qc_cols(tpm250, mng_raw)
-            peg250 = _project_peg_matrix(tpm250[mng_cols], groups_df)
-            mng_sids = [c.split("_R1_")[0] for c in mng_cols]
-            peg250.columns = mng_sids
-            cohort_matrices.append(
-                ("gse250310", "MNG", mng_sids, [f"GSE250310:{s}" for s in mng_sids], peg250)
-            )
-            cohort_registry.append(
-                {
-                    "cancer_code": "MNG",
-                    "label": "Spontaneous intracranial & spinal meningioma",
-                    "model_kind": "spontaneous_patient_tumor",
-                    "strain": "multi-breed companion dogs",
-                    "mhc_haplotype": "diverse DLA",
-                    "source_accession": "GSE250310",
-                    "n_samples": len(mng_sids),
-                    "native_feature_space": "Ensembl gene (ENSCAFG)",
-                    "quantification": "linear TPM from featureCounts and Length",
-                }
-            )
+        # Note: GSE250310 (MNG, ungraded predominantly benign WHO Grade 1 meningiomas + necropsy
+        # CNS-adjacent tissue) and GSE196108 (ACC, 3'-end CEL-seq + benign cortisol-secreting
+        # adenomas) are quarantined from malignant length-divided bulk-TPM CA qualification.
 
-        # 18. ACC (GSE196108, 49 spontaneous cortisol-secreting adrenocortical tumors ACT1..49)
-        p196 = extra_dir / "GSE196108_Sanders_raw_counts.txt.gz"
-        if p196.is_file():
-            source_rows.append(
-                {
-                    "source_id": "gse196108-acc",
-                    "pillar": "tumor_rna",
-                    "filename": p196.name,
-                    "unit": "TPM (from native ENSCAFG raw counts)",
-                    "strain": "spontaneous companion dogs (cortisol-secreting adrenocortical tumors)",
-                    "bytes": p196.stat().st_size,
-                    "sha256": _sha256(p196),
-                }
-            )
-            df196 = pd.read_csv(p196, sep="\t")
-            df196["gene"] = df196["gene"].astype(str).str.split(".").str[0]
-            df196 = df196.drop_duplicates("gene").set_index("gene")
-            acc_raw = [c for c in df196.columns if c.startswith("ACT")]
-            tpm196 = _counts_to_tpm(df196[acc_raw], exonic_series)
-            acc_cols = _qc_cols(tpm196, acc_raw)
-            peg196 = _project_peg_matrix(tpm196[acc_cols], groups_df)
-            cohort_matrices.append(
-                ("gse196108", "ACC", acc_cols, [f"GSE196108:{c}" for c in acc_cols], peg196)
-            )
-            cohort_registry.append(
-                {
-                    "cancer_code": "ACC",
-                    "label": "Spontaneous functional adrenocortical adenoma & carcinoma",
-                    "model_kind": "spontaneous_patient_tumor",
-                    "strain": "multi-breed companion dogs",
-                    "mhc_haplotype": "diverse DLA",
-                    "source_accession": "GSE196108",
-                    "n_samples": len(acc_cols),
-                    "native_feature_space": "Ensembl gene (ENSCAFG)",
-                    "quantification": "linear TPM from raw counts and CanFam3.1 exonic_bp",
-                }
-            )
-
-        # 19. THCA (GSE289443, 30 spontaneous canine thyroid carcinomas TC*)
+        # 14. THCA (GSE289443, 30 spontaneous canine thyroid carcinomas TC*)
         p289 = extra_dir / "GSE289443_Canine_Thyroid_Carcinoma_Raw_CountData.csv.gz"
         if p289.is_file():
             source_rows.append(
@@ -3137,7 +3105,7 @@ def build_all(
         reference=ref,
         policy_id=POLICY_SCHEMA_ID,
         comparison_id=COMPARISON_ID,
-        comparability_reference="oncoref.dog-canfam31-panel.2026-12-04.1",
+        comparability_reference="oncoref.dog-canfam31-panel.2026-12-05.1",
         comparison_unit="TPM",
         required_normal_contexts=REQUIRED_DOG_NORMAL_CONTEXTS,
         anatomy=anatomy_for_species("dog"),

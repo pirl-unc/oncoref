@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / "tmp/mpl-cache"))
 
 import anndata as ad  # noqa: E402
+import h5py  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import scanpy as sc  # noqa: E402
@@ -84,22 +85,24 @@ TNK_MARKERS = {
     "GZMB",
     "GNLY",
 }
+# Canonical myeloid/macrophage markers (LYZ and FABP4 are intentionally omitted because LYZ is
+# highly expressed in lung AT2/serous epithelium and FABP4 in lung capillary endothelium).
 MYELOID_MARKERS = {
-    "LYZ",
     "CSF1R",
     "MARCO",
-    "FABP4",
     "C1QA",
     "C1QB",
     "AIF1",
     "CD68",
     "S100A8",
     "S100A12",
-    "KIT",
+    "TYROBP",
     "CPA3",
 }
+LEUKOCYTE_CD45_MARKERS = {"PTPRC"}
 CILIATED_GOBLET_MARKERS = {"FOXJ1", "TPPP3", "CAPS", "RSPH1", "MUC5AC", "MUC5B"}
 PLT_MARKERS = {"PPBP", "ITGA2B", "PF4", "GP9"}
+HSPC_ERYTHROID_MARKERS = {"CD34", "KIT", "GATA2", "AVP", "HLF", "HBB", "ALAS2", "GATA1", "KLF1"}
 
 
 def _sha256(path: Path) -> str:
@@ -158,8 +161,9 @@ def _leiden_cluster_study(
     donor_labels = []
     for donor_id, mat in donor_mats:
         n_genes = np.diff(mat.indptr)
-        tot_umi = np.asarray(mat.sum(axis=0)).ravel()
-        keep = (n_genes >= 200) & (tot_umi >= 500)
+        tot_umi = np.asarray(mat.sum(axis=0)).ravel().astype(np.float64)
+        umi_per_gene = np.divide(tot_umi, np.maximum(n_genes, 1))
+        keep = (n_genes >= 200) & (tot_umi >= 500) & (umi_per_gene >= 1.25)
         if keep.sum() < 10:
             continue
         sub = mat[:, keep].tocsc()
@@ -224,6 +228,7 @@ def _classify_cluster_tier(
     b_sc = _m(B_MARKERS)
     tnk_sc = _m(TNK_MARKERS)
     mye_sc = _m(MYELOID_MARKERS)
+    cd45_sc = _m(LEUKOCYTE_CD45_MARKERS)
     cil_sc = _m(CILIATED_GOBLET_MARKERS)
 
     # Exclude Manageable mature B/plasma clusters across all organs (consistent with human & GSE225599)
@@ -234,7 +239,7 @@ def _classify_cluster_tier(
             return "protected", "ciliated_goblet"
         if tnk_sc >= 1.5 and tnk_sc >= mye_sc:
             return "protected", "t_nk_lymphocyte"
-        if mye_sc >= 2.0:
+        if mye_sc >= 2.0 and cd45_sc >= 0.25:
             return "protected", "macrophage_myeloid"
         return "vital", "parenchymal_stromal"
     if organ == "small intestine":
@@ -244,12 +249,81 @@ def _classify_cluster_tier(
             return "protected", "lamina_propria_myeloid"
         return "vital", "duodenal_epithelium_stroma"
     if organ == "bone marrow":
+        hspc_sc = _m(HSPC_ERYTHROID_MARKERS)
         if tnk_sc >= 2.0 and tnk_sc > mye_sc:
             return "protected", "mature_t_nk"
-        return "vital", "marrow_hspc_progenitor"
+        if hspc_sc >= 1.5 and hspc_sc >= mye_sc * 0.5:
+            return "vital", "marrow_hspc_erythroid"
+        return "vital", "marrow_myeloid_stroma"
     if organ == "blood":
         return default_tier, "T/NK lymphocyte"
+    if organ == "eye":
+        if tnk_sc >= 2.0 and tnk_sc >= mye_sc:
+            return "protected", "retina_infiltrating_t_nk"
+        return "vital", "retina_neuro_glia"
+    if organ == "spinal cord":
+        if tnk_sc >= 2.0 and tnk_sc >= mye_sc:
+            return "protected", "spinal_infiltrating_t_nk"
+        if mye_sc >= 2.5:
+            return "protected", "spinal_myeloid"
+        return "vital", "spinal_cns_parenchyma"
     return default_tier, "somatic_cluster"
+
+
+def _read_10x_h5(h5_path: Path) -> tuple[sparse.csc_matrix, list[list[str]]]:
+    with h5py.File(h5_path, "r") as f:
+        grp = f["matrix"]
+        data = grp["data"][:]
+        indices = grp["indices"][:]
+        indptr = grp["indptr"][:]
+        shape = tuple(int(x) for x in grp["shape"][:])
+        fgrp = grp["features"]
+        f_ids = [x.decode("utf-8") if isinstance(x, bytes) else str(x) for x in fgrp["id"][:]]
+        f_names = [x.decode("utf-8") if isinstance(x, bytes) else str(x) for x in fgrp["name"][:]]
+        f_types = (
+            [x.decode("utf-8") if isinstance(x, bytes) else str(x) for x in fgrp["feature_type"][:]]
+            if "feature_type" in fgrp
+            else ["Gene Expression"] * len(f_ids)
+        )
+    mat = sparse.csc_matrix((data, indices, indptr), shape=shape)
+    feats = [[i, n, t] for i, n, t in zip(f_ids, f_names, f_types)]
+    ge_idx = [i for i, r in enumerate(feats) if r[2] == "Gene Expression"]
+    if ge_idx and len(ge_idx) < len(feats):
+        mat = mat[ge_idx, :].tocsc()
+        feats = [feats[i] for i in ge_idx]
+    if mat.data.dtype.kind == "f" and np.any(mat.data != np.floor(mat.data)):
+        raise ValueError(f"{h5_path.name}: fractional counts detected")
+    return mat, feats
+
+
+def _align_donor_matrices(
+    donor_raw: list[tuple[str, sparse.csc_matrix, list[str]]],
+    *,
+    intersect: bool = False,
+) -> tuple[list[tuple[str, sparse.csc_matrix]], list[str]]:
+    if intersect and donor_raw:
+        target_gids = sorted(set.intersection(*(set(gids) for _, _, gids in donor_raw)))
+    else:
+        target_gids = sorted({g for _, _, gids in donor_raw for g in gids})
+    gid_to_idx = {g: i for i, g in enumerate(target_gids)}
+    n_g = len(target_gids)
+    aligned: list[tuple[str, sparse.csc_matrix]] = []
+    for donor_id, mat, gids in donor_raw:
+        if gids == target_gids:
+            aligned.append((donor_id, mat))
+        else:
+            keep = [(i, gid_to_idx[g]) for i, g in enumerate(gids) if g in gid_to_idx]
+            src_idx = np.fromiter((s for s, _ in keep), dtype=np.int32)
+            dst_idx = np.fromiter((d for _, d in keep), dtype=np.int32)
+            proj = sparse.csr_matrix(
+                (
+                    np.ones(len(keep), dtype=np.float32),
+                    (dst_idx, src_idx),
+                ),
+                shape=(n_g, len(gids)),
+            )
+            aligned.append((donor_id, (proj @ mat).tocsc()))
+    return aligned, target_gids
 
 
 def _accumulate_cluster_umi(
@@ -260,19 +334,27 @@ def _accumulate_cluster_umi(
     source_id: str,
     tissue: str,
 ) -> list[dict]:
-    """Emit (gene_id, source_id, donor_id, tissue, cell_type, tier, n_cells, n_positive, n_multi)."""
+    """Emit (gene_id, source_id, donor_id, tissue, cell_type, tier, n_cells, n_positive, n_multi).
+
+    Aggregates cells per disjoint biological lineage ``tag`` (after fine Leiden clustering
+    isolates and excludes Manageable B/plasma clusters) so intact donor populations clear
+    OncoRef's 1,000-cell ``assess_rare_cell_rna`` floor and match across independent studies.
+    """
     rows: list[dict] = []
     for donor_id, mat_csc, cl_arr in donor_clusters:
+        by_lineage: dict[tuple[str, str], list[np.ndarray]] = {}
         for cl in sorted(set(cl_arr)):
             tier, tag = cluster_meta[cl]
             if tier is None:
                 continue
-            cell_idx = np.where(cl_arr == cl)[0]
+            by_lineage.setdefault((tier, tag), []).append(np.where(cl_arr == cl)[0])
+
+        for (tier, tag), idx_parts in sorted(by_lineage.items()):
+            cell_idx = np.concatenate(idx_parts)
             n_cells = len(cell_idx)
             if n_cells < 10:
                 continue
             sub_csr = mat_csc[:, cell_idx].tocsr()
-            cell_type = f"{tag}_c{cl}"
             indptr = sub_csr.indptr
             data = sub_csr.data
             for g_i in range(sub_csr.shape[0]):
@@ -289,7 +371,7 @@ def _accumulate_cluster_umi(
                             "source_id": source_id,
                             "donor_id": donor_id,
                             "tissue": tissue,
-                            "cell_type": cell_type,
+                            "cell_type": tag,
                             "tier": tier,
                             "n_cells": n_cells,
                             "n_positive": n_pos,
@@ -339,7 +421,7 @@ def _process_pbmc_lineages(
             _sc(r_neut),
             _sc(r_plt),
         )
-        qc_nuc = (n_genes >= 200) & (tot_umi >= 500)
+        qc_nuc = (n_genes >= 200) & (tot_umi >= 500) & ((tot_umi / np.maximum(n_genes, 1)) >= 1.25)
         is_b = qc_nuc & (s_b >= 2) & (s_b >= s_tnk) & (s_b >= s_mono)
         is_plt = (s_plt >= 3) & (n_genes >= 50) & (n_genes < 1200) & (s_tnk == 0) & (s_b == 0)
         is_neut = (
@@ -504,11 +586,12 @@ def main() -> int:
         )
         all_rows.extend(r_duod)
 
-    # 3. GSE291209: Healthy Canine Bone Marrow + CD34+ HSPCs (3 adult dogs, donor-deduplicated)
+    # 3. GSE291209: Healthy Canine Bone Marrow (3 dogs unsorted BM_1..3) + FACS-sorted CD34+ HSPCs
+    # (CD34_1..2 kept as a separate cell_type population so FACS enrichment never inflates whole-BM denominators)
     bm_tar = DOG_SC_DIR / "GSE291209/GSE291209_RAW.tar"
     if bm_tar.is_file():
         print(
-            "3/5 Processing GSE291209 healthy canine bone marrow + CD34+ HSPCs (3 dogs)...",
+            "3/7 Processing GSE291209 healthy canine bone marrow + separated CD34+ HSPCs (3 dogs)...",
             flush=True,
         )
         source_rows.append(
@@ -517,20 +600,21 @@ def main() -> int:
                 "pillar": "normal_cell_and_rare_umi",
                 "filename": bm_tar.name,
                 "unit": "UMI counts",
-                "strain": "healthy adult dog bone marrow + CD34+ HSPCs (3 donors, GSE291209)",
+                "strain": "healthy adult dog bone marrow + separated CD34+ HSPCs (3 donors, GSE291209)",
                 "bytes": bm_tar.stat().st_size,
                 "sha256": _sha256(bm_tar),
             }
         )
-        by_donor: dict[str, list[sparse.csc_matrix]] = defaultdict(list)
+        bm_unsorted: list[tuple[str, sparse.csc_matrix]] = []
+        cd34_sorted: list[tuple[str, sparse.csc_matrix]] = []
         gids_ref = None
         with tarfile.open(bm_tar) as tf:
-            for pfx, did in (
-                ("GSM8830796_BM_1", "bm_dog1"),
-                ("GSM8830799_CD34_1", "bm_dog1"),
-                ("GSM8830797_BM_2", "bm_dog2"),
-                ("GSM8830800_CD34_2", "bm_dog2"),
-                ("GSM8830798_BM_3", "bm_dog3"),
+            for pfx, did, is_cd34 in (
+                ("GSM8830796_BM_1", "bm_dog1", False),
+                ("GSM8830799_CD34_1", "bm_dog1", True),
+                ("GSM8830797_BM_2", "bm_dog2", False),
+                ("GSM8830800_CD34_2", "bm_dog2", True),
+                ("GSM8830798_BM_3", "bm_dog3", False),
             ):
                 with gzip.open(
                     tf.extractfile(f"{pfx}_features.tsv.gz"), "rt", encoding="utf-8"
@@ -542,12 +626,12 @@ def main() -> int:
                     mat = mmread(mfh).tocsc()
                 c_mat, gids = _collapse_matrix_to_gids(mat, r2g)
                 gids_ref = gids
-                by_donor[did].append(c_mat)
+                if is_cd34:
+                    cd34_sorted.append((did, c_mat))
+                else:
+                    bm_unsorted.append((did, c_mat))
         assert gids_ref is not None
-        donor_mats = [
-            (did, sparse.hstack(ms, format="csc")) for did, ms in sorted(by_donor.items())
-        ]
-        d_cl, cl_means = _leiden_cluster_study(donor_mats, gids_ref, resolution=0.8)
+        d_cl, cl_means = _leiden_cluster_study(bm_unsorted, gids_ref, resolution=0.8)
         cl_meta = {
             cl: _classify_cluster_tier(m, sym_by_gid, default_tier="vital", organ="bone marrow")
             for cl, m in cl_means.items()
@@ -555,12 +639,32 @@ def main() -> int:
         r_bm = _accumulate_cluster_umi(
             d_cl, gids_ref, cl_meta, source_id="gse291209_dog_marrow_10x", tissue="bone marrow"
         )
+        # Process FACS-sorted CD34+ HSPC fractions separately (still under donor bm_dog1/bm_dog2)
+        d_cl_cd34, cl_means_cd34 = _leiden_cluster_study(cd34_sorted, gids_ref, resolution=0.6)
+        cl_meta_cd34 = {}
+        for cl, m in cl_means_cd34.items():
+            t_c, _ = _classify_cluster_tier(
+                m, sym_by_gid, default_tier="vital", organ="bone marrow"
+            )
+            cl_meta_cd34[cl] = (
+                (None, "b_plasma_manageable_excluded")
+                if t_c is None
+                else ("vital", "cd34_sorted_hspc")
+            )
+        r_cd34 = _accumulate_cluster_umi(
+            d_cl_cd34,
+            gids_ref,
+            cl_meta_cd34,
+            source_id="gse291209_dog_marrow_10x",
+            tissue="bone marrow",
+        )
         print(
-            f"    -> {len(cl_means)} clusters ({sum(1 for t, _ in cl_meta.values() if t is None)} B/plasma excluded), "
-            f"{len(r_bm):,} multi-UMI rows",
+            f"    -> unsorted {len(cl_means)} clusters ({sum(1 for t, _ in cl_meta.values() if t is None)} B/plasma excluded), "
+            f"{len(r_bm):,} rows; CD34+ sorted {len(r_cd34):,} rows",
             flush=True,
         )
         all_rows.extend(r_bm)
+        all_rows.extend(r_cd34)
 
     # 4. GSE301630: Independent Healthy Canine PBMC #2 (6 dogs, CanFam4 -> CanFam3.1 via species_synonyms)
     pbmc2_tar = DOG_SC_DIR / "GSE301630/GSE301630_RAW.tar"
@@ -660,6 +764,102 @@ def main() -> int:
             flush=True,
         )
         all_rows.extend(r_tc)
+
+    # 6. GSE271945: Normal Adult Canine Neuroretina (2 healthy dogs: N350, N354; Vital eye)
+    # Use strict intersection of mapped CanFam3.1 coding genes across N350 (RefSeq) and N354
+    # (CanFam3.1) so unmapped cross-assembly genes are never zero-filled across donors.
+    ret_dir = DOG_SC_DIR / "GSE271945"
+    ret_samples = [
+        ("N350", "GSM8389451_N350"),
+        ("N354", "GSM8389452_N354"),
+    ]
+    if all((ret_dir / f"{pfx}.matrix.mtx.gz").is_file() for _, pfx in ret_samples):
+        print(
+            "6/7 Processing GSE271945 normal adult canine neuroretina (2 dogs: N350, N354; intersected gene universe)...",
+            flush=True,
+        )
+        donor_raw = []
+        for did, pfx in ret_samples:
+            mp = ret_dir / f"{pfx}.matrix.mtx.gz"
+            fp = ret_dir / f"{pfx}.features.tsv.gz"
+            source_rows.append(
+                {
+                    "source_id": f"gse271945-dog-retina-{did.lower()}",
+                    "pillar": "normal_cell_and_rare_umi",
+                    "filename": mp.name,
+                    "unit": "UMI counts",
+                    "strain": f"normal adult canine neuroretina ({did}, GSE271945)",
+                    "bytes": mp.stat().st_size,
+                    "sha256": _sha256(mp),
+                }
+            )
+            with gzip.open(fp, "rt", encoding="utf-8") as ffh:
+                feat_rows = [ln.rstrip("\n").split("\t") for ln in ffh if ln.strip()]
+            r2g, ass = _map_features_to_canfam31(feat_rows, syn_idx, coding_genes)
+            mat = mmread(mp).tocsc()
+            if len(feat_rows) != mat.shape[0]:
+                raise ValueError(f"{pfx}: features ({len(feat_rows)}) != matrix ({mat.shape[0]})")
+            c_mat, gids = _collapse_matrix_to_gids(mat, r2g)
+            donor_raw.append((did, c_mat, gids))
+        d_mats, common_gids = _align_donor_matrices(donor_raw, intersect=True)
+        all_assayed |= set(common_gids)
+        d_cl, cl_means = _leiden_cluster_study(d_mats, common_gids, resolution=0.8)
+        cl_meta = {
+            cl: _classify_cluster_tier(m, sym_by_gid, default_tier="vital", organ="eye")
+            for cl, m in cl_means.items()
+        }
+        r_ret = _accumulate_cluster_umi(
+            d_cl, common_gids, cl_meta, source_id="gse271945_dog_retina_10x", tissue="eye"
+        )
+        print(
+            f"    -> {len(common_gids):,} common genes, {len(cl_means)} clusters "
+            f"({sum(1 for t, _ in cl_meta.values() if t is None)} B/plasma excluded), "
+            f"{len(r_ret):,} multi-UMI rows",
+            flush=True,
+        )
+        all_rows.extend(r_ret)
+
+    # Note: GSE354644 (canine spinal cord GSM10199585) is intentionally excluded because it is
+    # single-nucleus RNA-seq (snRNA-seq; nuclear lysis buffer, MT%=0.28%, Ribo%=0.62%, n=1),
+    # which captures intronic pre-mRNA spillover incompatible with whole-cell scRNA-seq screening.
+
+    # 7. GSE313451: Healthy Non-Leishmania Control Dog PBMCs #3 (3 healthy controls)
+    pbmc3_dir = DOG_SC_DIR / "GSE313451"
+    pbmc3_samples = [
+        ("PUK_pool3", "GSM9368227_cf6_PUK.h5"),
+        ("HC", "GSM9368228_cf6_HC.h5"),
+        ("H3PBMC", "GSM9368229_cf6_H3PBMC.h5"),
+    ]
+    if all((pbmc3_dir / fn).is_file() for _, fn in pbmc3_samples):
+        print(
+            "7/7 Processing GSE313451 healthy non-Leishmania control dog PBMCs #3 (3 controls)...",
+            flush=True,
+        )
+        donor_raw = []
+        for did, fn in pbmc3_samples:
+            hp = pbmc3_dir / fn
+            source_rows.append(
+                {
+                    "source_id": f"gse313451-dog-pbmc3-{did.lower()}",
+                    "pillar": "normal_cell_and_rare_umi",
+                    "filename": hp.name,
+                    "unit": "UMI counts",
+                    "strain": f"healthy non-Leishmania control dog PBMCs ({did}, GSE313451)",
+                    "bytes": hp.stat().st_size,
+                    "sha256": _sha256(hp),
+                }
+            )
+            mat, feat_rows = _read_10x_h5(hp)
+            r2g, ass = _map_features_to_canfam31(feat_rows, syn_idx, coding_genes)
+            all_assayed |= ass
+            c_mat, gids = _collapse_matrix_to_gids(mat, r2g)
+            donor_raw.append((did, c_mat, gids))
+        d_mats, union_gids = _align_donor_matrices(donor_raw)
+        r_pbmc3 = _process_pbmc_lineages(
+            d_mats, union_gids, sym_by_gid, source_id="gse313451_dog_pbmc3_10x"
+        )
+        print(f"    -> {len(r_pbmc3):,} multi-UMI rows", flush=True)
+        all_rows.extend(r_pbmc3)
 
     out_df = pd.DataFrame(all_rows)
     # Compact zero-witness rows for assayed coding genes with 0 multi-UMI detections

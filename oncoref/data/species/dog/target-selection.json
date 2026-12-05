@@ -5,7 +5,7 @@
   "scientific_name": "Canis lupus familiaris",
   "selection_status": "evaluated",
   "policy_id": "oncoref.species-screening-policy.2026-11-21.1",
-  "comparison_id": "oncoref.dog-canfam31-tpm.2026-12-04.1",
+  "comparison_id": "oncoref.dog-canfam31-tpm.2026-12-05.1",
   "comparison_unit": "TPM",
   "symbol_index": "species/dog/symbol-index.csv.gz",
   "reference": {
@@ -27,10 +27,10 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "fe1134c8ebeae1781615549906327febf581551271767e69c51cb998cd03eb11",
-  "data_bytes": 3768691,
-  "host_exposure_sha256": "b85ad5ce5b88d46f20f5fa9788f286ccd849388b2e4cbb73e885ab48e5cd7886",
-  "host_exposure_bytes": 1848200,
+  "data_sha256": "62397a4afb7814420647781f078dca3a4e7867e850650129dd111ce827b0d090",
+  "data_bytes": 3784226,
+  "host_exposure_sha256": "8804fcc86e8254c8d060f8cd7bf95168e69b277d2ea3c030f2c4ac2393f109e7",
+  "host_exposure_bytes": 1969544,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
   "sequences_bytes": 10609284,
   "required_normal_contexts": [
@@ -66,6 +66,7 @@
     "epididymis",
     "lactating_mammary",
     "ovary",
+    "placenta",
     "prostate",
     "resting_mammary",
     "testis",
@@ -76,28 +77,8 @@
   "proteome_only_reproductive_compartments": [
     "fallopian tube"
   ],
-  "tumor_cohorts": [
-    "OSA_NCI",
-    "OSA_COTC030",
-    "OSA_CCOGC",
-    "CMT",
-    "HSA",
-    "LYM",
-    "GLIOMA",
-    "LYM_CHOP",
-    "GLIOMA_G23",
-    "URO",
-    "STS",
-    "STS_SUB",
-    "COSCC",
-    "CAA",
-    "HS",
-    "MNG",
-    "ACC",
-    "THCA",
-    "LEUK"
-  ],
-  "tumor_samples": 936,
+  "tumor_cohorts": 13,
+  "tumor_samples": 693,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -118,42 +99,41 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 122,
-      "Cancer Antigen only": 127,
-      "Reproductive Antigen only": 309,
-      "Other": 2197,
-      "Unsafe": 17327
+      "CTA": 86,
+      "Cancer Antigen only": 103,
+      "Reproductive Antigen only": 359,
+      "Other": 2362,
+      "Unsafe": 17172
     },
     "classifications": {
-      "CTA": 122,
-      "Cancer Antigen only": 127,
-      "Other:Expression": 626,
-      "Other:Review": 1549,
-      "Other:Sequence": 2,
-      "Other:Unscreened tissue": 20,
-      "Reproductive Antigen only": 309,
-      "Unsafe": 17327
+      "CTA": 86,
+      "Cancer Antigen only": 103,
+      "Other:Expression": 763,
+      "Other:Review": 1585,
+      "Other:Sequence": 4,
+      "Other:Unscreened tissue": 10,
+      "Reproductive Antigen only": 359,
+      "Unsafe": 17172
     },
     "sex_restriction_codes": {
-      "CTA-F": 1,
-      "CTA-M": 105,
-      "CTA-MF": 10,
-      "CTA-P": 6,
-      "RA-F-only": 5,
-      "RA-M-only": 295,
+      "CTA-M": 73,
+      "CTA-MF": 9,
+      "CTA-P": 4,
+      "RA-F-only": 6,
+      "RA-M-only": 343,
       "RA-MF-only": 7,
-      "RA-P-only": 2
+      "RA-P-only": 3
     },
     "sex_restriction_classes": {
       "Female-restricted": 6,
-      "Male-restricted": 400,
-      "Pregnancy / peripartum-only": 8,
-      "Shared male & female": 17
+      "Male-restricted": 416,
+      "Pregnancy / peripartum-only": 7,
+      "Shared male & female": 16
     },
     "cta_activation_modes": {
-      "ectopic": 116,
-      "ectopic_and_lineage_retained": 2,
-      "lineage_retained": 4
+      "ectopic": 80,
+      "ectopic_and_lineage_retained": 1,
+      "lineage_retained": 5
     }
   }
 }
