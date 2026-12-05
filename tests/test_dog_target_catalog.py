@@ -48,10 +48,11 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 122
-    assert int((ca & ~ra).sum()) == 127
-    assert int((ra & ~ca).sum()) == 309
-    assert int(cat.category.eq("Unsafe").sum()) == 17327
+    assert int(cta.sum()) == 86
+    assert int((ca & ~ra).sum()) == 103
+    assert int((ra & ~ca).sum()) == 359
+    assert int(cat.category.eq("Unsafe").sum()) == 17172
+    assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
     assert set(cat.loc[cta, "tumor_activation_mode"]) == {
         "ectopic",
@@ -68,30 +69,24 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert (sources["bytes"] > 0).all()
 
     cohorts = canine.tumor_cohorts()
-    assert len(cohorts) == 19
+    assert len(cohorts) == 13
     assert set(cohorts.cancer_code) == {
         "OSA_NCI",
-        "OSA_COTC030",
-        "OSA_CCOGC",
         "CMT",
         "HSA",
         "LYM",
-        "LYM_CHOP",
         "GLIOMA",
+        "LYM_CHOP",
         "GLIOMA_G23",
         "URO",
         "STS",
-        "STS_SUB",
         "COSCC",
-        "CAA",
         "HS",
-        "MNG",
-        "ACC",
         "THCA",
         "LEUK",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 936
+    assert int(cohorts.n_samples.sum()) == 693
 
     cell_lines = canine.cell_lines()
     assert len(cell_lines) == 12
@@ -135,6 +130,10 @@ def test_dog_comparative_anatomy_host_context_and_four_way_sex_subsets(capsys):
     sample_eid = canine.target_selection("PRAME").iloc[0].entity_id
     assert exp[sample_eid]["fallopian tube"]["coverage"] == "proteome_only"
     assert exp[sample_eid]["uterine_horn"]["coverage"] == "measured"
+    assert exp[sample_eid]["placenta"]["coverage"] == "measured"
+    # Whole-cell canine scRNA-seq (excluding snRNA-seq GSE354644) holds HSPC marker GCSAML & excludes lung LEKR1
+    assert canine.target_selection("GCSAML").iloc[0].classification == "Other:Review"
+    assert canine.target_selection("LEKR1").iloc[0].classification == "Unsafe"
 
     # Direct HostContext protecting fallopian tube fails closed ("unresolved") on proteome_only
     ft_res = host_context.assess(
@@ -163,14 +162,13 @@ def test_dog_comparative_anatomy_host_context_and_four_way_sex_subsets(capsys):
     assert "HS_BD" in str(cl_only.qualifying_cell_lines)
     assert "CLBL-1" in str(canine.target_selection("DDX43").iloc[0].qualifying_cell_lines)
     assert {"CSN2", "CSN3"} <= set(cta_mf.protein_group_label)
-    assert {"BMP15"} <= set(cta_f.protein_group_label)
     assert {"BMP15", "ZP3", "KPNA7"} <= set(ra_f.protein_group_label)
-    assert {"IGF2BP1", "GPR50", "CHRNG"} <= set(cta_p.protein_group_label)
+    assert {"IGF2BP1", "CHRNG"} <= set(cta_p.protein_group_label)
     # Activated canine TIL markers (PDCD1, TNFRSF4, IFNG) are excluded from CTA/CA, and
-    # unscreened dental/taste markers (ODAM, AMTN, OTOP1) are held in Other:Unscreened tissue
+    # unscreened dental markers (ODAM, AMTN) are held in Other:Unscreened tissue
     for til_gene in ("PDCD1", "TNFRSF4", "IFNG"):
         assert canine.target_selection(til_gene).iloc[0].classification == "Unsafe"
-    for unmeas_gene in ("ODAM", "AMTN", "OTOP1"):
+    for unmeas_gene in ("ODAM", "AMTN"):
         assert (
             canine.target_selection(unmeas_gene).iloc[0].classification == "Other:Unscreened tissue"
         )
@@ -232,7 +230,7 @@ def test_dog_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-dog-20261204" in prov["url"]
+        assert "reference-dog-20261205-2" in prov["url"]
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha

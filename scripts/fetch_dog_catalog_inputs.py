@@ -85,6 +85,10 @@ EXPLICIT_URLS: dict[str, str] = {
         "https://massive.ucsd.edu/ProteoSAFe/DownloadResultFile?"
         "file=f.MSV000099744/sequence/Dog_UP000002254_9615_noisoform.fasta"
     ),
+    "GSE119810_series_matrix.txt.gz": (
+        "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE119nnn/GSE119810/matrix/"
+        "GSE119810_series_matrix.txt.gz"
+    ),
 }
 
 EXTRA_DIR_FILES = frozenset(
@@ -131,6 +135,46 @@ EXPANDED_DOG_SC_FILES: list[tuple[str, str]] = [
         )
         for i in (1, 2, 3, 4)
         for sfx in ("barcodes.tsv.gz", "features.tsv.gz", "matrix.mtx.gz")
+    ],
+    # Normal adult canine neuroretina (GSE271945: N350, N354)
+    *[
+        (
+            f"GSE271945/{gsm}_{did}.{sfx}",
+            f"https://ftp.ncbi.nlm.nih.gov/geo/samples/{gsm[:-3]}nnn/{gsm}/suppl/{gsm}_{did}.{sfx}",
+        )
+        for gsm, did in (("GSM8389451", "N350"), ("GSM8389452", "N354"))
+        for sfx in ("barcodes.tsv.gz", "features.tsv.gz", "matrix.mtx.gz")
+    ],
+    # Healthy non-Leishmania control dog PBMCs #3 (GSE313451)
+    *[
+        (
+            f"GSE313451/{fn}",
+            f"https://ftp.ncbi.nlm.nih.gov/geo/samples/{gsm[:-3]}nnn/{gsm}/suppl/{fn}",
+        )
+        for gsm, fn in (
+            ("GSM9368227", "GSM9368227_cf6_PUK.h5"),
+            ("GSM9368228", "GSM9368228_cf6_HC.h5"),
+            ("GSM9368229", "GSM9368229_cf6_H3PBMC.h5"),
+        )
+    ],
+]
+
+PLACENTA_EXTRA_FILES: list[tuple[str, str]] = [
+    # GSE126031: 6 healthy canine placentas (3 mid-gestation + 3 prepartum; excludes antigestagen abortion group3)
+    *[
+        (
+            f"placenta/{fn}",
+            f"https://ftp.ncbi.nlm.nih.gov/geo/samples/{gsm[:-3]}nnn/{gsm}/suppl/{fn}",
+        )
+        for gsm, fn in (
+            ("GSM3589422", "GSM3589422_Nescafe_onlyPL.txt.gz"),
+            ("GSM3589423", "GSM3589423_Gold_onlyPL.txt.gz"),
+            ("GSM3589424", "GSM3589424_Kurtulus_onlyPL.txt.gz"),
+            ("GSM3589425", "GSM3589425_Amy_onlyPL.txt.gz"),
+            ("GSM3589426", "GSM3589426_Kimba_onlyPL.txt.gz"),
+            ("GSM3589427", "GSM3589427_Senta_onlyPL.txt.gz"),
+            ("GSM2086258", "GSM2086258_canis_familiaris_genes.fpkm_tracking.gz"),
+        )
     ],
 ]
 
@@ -236,6 +280,7 @@ def main(argv: list[str] | None = None) -> int:
             if (
                 fn.startswith("dog-expanded-scrna-")
                 or fn.startswith("sample")
+                or fn.startswith("GSM")
                 or fn
                 in {
                     "GSE254005_RAW.tar",
@@ -253,6 +298,12 @@ def main(argv: list[str] | None = None) -> int:
             sha = row["sha256"].strip() or None
             size = int(row["bytes"]) if row["bytes"].strip().isdigit() else None
             jobs.append((dest, url, sha, size))
+
+    for rel, url in PLACENTA_EXTRA_FILES:
+        dest = args.extra_dir / rel
+        if dest not in seen_dests:
+            seen_dests.add(dest)
+            jobs.append((dest, url, None, None))
 
     if not args.skip_expanded_sc:
         for rel, url in EXPANDED_DOG_SC_FILES:

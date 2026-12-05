@@ -406,11 +406,13 @@ def _policies() -> dict[int, SpeciesPolicy]:
         overview=(
             "Complete 8-pillar genome-wide quantitative canine oncology evaluation across the "
             "SHA-256-pinned Ensembl 98 CanFam3.1 host proteome (20,199 coding genes), 24 required "
-            "(36 evaluated) adult somatic normal contexts, 6 healthy adult canine 10x scRNA-seq "
-            "atlases (lung, duodenum, bone marrow + CD34+ HSPCs, two independent PBMC cohorts, "
-            "and Beagle T cells), Pfizer 38-tissue quantitative TMT proteomics (MSV000099744), "
-            "comparative canine reproductive/embryonic compartments, 19 spontaneous canine patient "
-            "tumor cohorts across 13 histologies, and 12 canine cancer cell lines."
+            "(36 evaluated) adult somatic normal contexts, 8 healthy adult canine whole-cell 10x "
+            "scRNA-seq atlases across 5 organs (lung, duodenum, bone marrow + separated CD34+ "
+            "HSPCs, neuroretina, three independent PBMC cohorts, and Beagle T cells), Pfizer "
+            "38-tissue quantitative TMT proteomics (MSV000099744), comparative canine reproductive, "
+            "placental (7 healthy canine placentas), and embryonic compartments, 13 malignant "
+            "spontaneous canine patient tumor cohorts across 11 histologies (693 samples), and "
+            "12 canine cancer cell lines."
         ),
         datasets=(
             SpeciesDatasetBinding(
@@ -442,12 +444,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "normal_cell_and_rare_umi",
-                "gse225599_pbmc + emtab14296_lung + gse254005_duodenum + gse291209_marrow + gse301630_pbmc2 + gse218355_tcells",
-                "6 healthy adult canine 10x scRNA-seq UMI atlases: E-MTAB-14296 lung (4 dogs), GSE254005 healthy duodenum controls (3 dogs), GSE291209 bone marrow + CD34+ HSPCs (3 dogs), GSE225599 PBMC #1 (7 dogs), GSE301630 PBMC #2 (6 dogs), and GSE218355 Beagle T cells (3 verified dogs)",
+                "gse225599_pbmc + emtab14296_lung + gse254005_duodenum + gse291209_marrow + gse301630_pbmc2 + gse218355_tcells + gse271945_retina + gse313451_pbmc3",
+                "8 healthy adult canine whole-cell 10x scRNA-seq UMI atlases across 5 organs: E-MTAB-14296 lung (4 dogs), GSE254005 healthy duodenum controls (3 dogs), GSE291209 bone marrow + separated CD34+ HSPCs (3 dogs), GSE271945 neuroretina (2 dogs, intersected CanFam3.1 universe), GSE225599 PBMC #1 (7 dogs), GSE301630 PBMC #2 (6 dogs), GSE313451 PBMC #3 (3 healthy controls), and GSE218355 Beagle T cells (3 verified dogs)",
                 "UMI counts",
                 "active_in_catalog",
-                "Evaluates donor-resolved Vital parenchymal/HSPC/platelet and Protected immune/ciliated/epithelial populations (excluding Manageable B/plasma lineages) on CanFam3.1 ENSCAFG IDs via assess_rare_cell_rna (1.88M multi-UMI rows; 7,368 established PEGs)",
-                "Covers lung, small intestine, bone marrow, and three independent circulating leukocyte atlases; adult canine brain, heart, kidney, and liver single-cell UMI atlases remain future additions.",
+                "Evaluates donor-resolved biological lineages (Vital parenchymal/neuroretina/HSPC/platelet and Protected immune/ciliated/epithelial populations, excluding Manageable B/plasma lineages, CanFam3.1 CD79A/RPS19 readthrough, snRNA-seq, and umi_per_gene < 1.25 gDNA droplets) on CanFam3.1 ENSCAFG IDs via assess_rare_cell_rna (8,916 established PEGs)",
+                "Covers lung, small intestine, bone marrow, neuroretina, and four independent circulating leukocyte atlases; whole-cell adult canine brain, spinal cord, heart, kidney, and liver single-cell UMI atlases remain future additions.",
             ),
             SpeciesDatasetBinding(
                 "normal_protein",
@@ -460,20 +462,20 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "reproductive_and_developmental_rna",
-                "bgee_repro_embryo + gse219045_dog_repro + gse119810_normal_mammary + pfizer_fallopian_endometrium",
-                "Bgee 15.2 testis/ovary/placenta/d33-d44 embryos, GSE219045 male/female reproductive tract, GSE119810 normal resting/lactating mammary & Pfizer Fallopian_Tube/Endometrium proteomics",
+                "bgee_repro_embryo + gse219045_dog_repro + gse119810_normal_mammary + gse126031_gse79121_placenta + pfizer_fallopian_endometrium",
+                "Bgee 15.2 testis/ovary/d33-d44 embryos, GSE219045 male/female reproductive tract, GSE119810 normal resting/lactating mammary, GSE126031 (6 mid-gestation/prepartum) + GSE79121 (1 term) healthy canine placentas & Pfizer Fallopian_Tube/Endometrium proteomics",
                 "TPM; molar ppm (Fallopian_Tube)",
                 "active_in_catalog",
-                "RA qualifies at >=10 x H0 across canine compartments (uterine_horn, absent seminal vesicle, milk-operon secretory separation) and populates canine HostContext",
+                "RA qualifies at >=10 x H0 across canine compartments (uterine_horn, absent seminal vesicle, 7 healthy placentas covering 17,494 PEGs, milk-operon secretory separation) and populates canine HostContext",
                 "Canine fallopian tube lacks a public RNA-seq atlas and is screened via Pfizer quantitative proteomics (coverage='proteome_only').",
             ),
             SpeciesDatasetBinding(
                 "tumor_rna",
-                "dog_19_spontaneous_cohorts_plus_12_cell_lines",
-                "19 spontaneous companion-dog patient tumor cohorts across 13 histologies (OSA, CMT, HSA, LYM, GLIOMA, URO, STS, COSCC, CAA, HS, MNG, ACC, THCA, LEUK) + 12 canine cancer cell lines (CLBL-1, 8 MGT, 3 HS)",
+                "dog_13_malignant_spontaneous_cohorts_plus_12_cell_lines",
+                "13 malignant spontaneous companion-dog patient tumor cohorts across 11 histologies (OSA, CMT, HSA, LYM, GLIOMA, URO, STS, COSCC, HS, THCA, LEUK; 693 samples) + 12 canine cancer cell lines (CLBL-1, 8 MGT, 3 HS)",
                 "TPM",
                 "active_in_catalog",
-                "CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA) spontaneous in-vivo patient tumor at >=10 x H0; cell lines populate cell_line_* model-selection reference only",
+                "CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA) malignant spontaneous in-vivo patient tumor at >=10 x H0 (excluding benign tumors, 3'-tag CEL-seq, quantile-floor matrices, and ultra-low-depth FFPE libraries); cell lines populate cell_line_* model-selection reference only",
                 "Spontaneous oral melanoma linear-TPM patient cohorts remain a priority future histology.",
             ),
             SpeciesDatasetBinding(
@@ -504,8 +506,9 @@ def _policies() -> dict[int, SpeciesPolicy]:
             "GRCm39 host proteome (66,668 proteins), 24 required adult somatic normal contexts "
             "(Bgee 15.2 + GSE322844 WT liver under dual-point Olfr gDNA QC after quarantining the "
             "organ-swapped GSE219045 mouse table), ImmGen + IL-15/IL-2/ionomycin NK & Treg sorted "
-            "immune gates, Tabula Muris + CZ CELLxGENE Census 2025-11-08 (3.43M adult somatic UMI "
-            "cells across 20 studies and 19 Vital/Protected organs), MGI GXD 6.27 adult protein "
+            "immune gates, Tabula Muris + CZ CELLxGENE Census 2025-11-08 + Allen Brain Cell Atlas "
+            "WMB-10Xv3 + 16 adult mouse GEO 10x organ atlases (5.14M adult somatic UMI cells across "
+            "26 Vital/Protected organs), MGI GXD 6.27 adult protein "
             "staining, all 16 murine reproductive/embryonic compartments (including GSE66582 "
             "preimplantation embryos and GSE347412 WT vaginal RNA), 32 QC-passing in-vivo "
             "syngeneic/GEMM/carcinogen tumor cohorts (608 tumors), and 7 pure in-vitro cancer "

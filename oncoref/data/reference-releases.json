@@ -2122,7 +2122,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-04",
+      "default_version": "2026-12-05.2",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2144,6 +2144,20 @@
           "archive_sha256": "fe1134c8ebeae1781615549906327febf581551271767e69c51cb998cd03eb11",
           "bytes": 3768691,
           "taxon_id": 9615
+        },
+        "2026-12-05": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261205/dog-target-selection.csv.gz",
+          "sha256": "1037a24f385d0e84c16971d27451bcdd94279a6106bd958a5f5ea074685bb0d3",
+          "archive_sha256": "1037a24f385d0e84c16971d27451bcdd94279a6106bd958a5f5ea074685bb0d3",
+          "bytes": 3768430,
+          "taxon_id": 9615
+        },
+        "2026-12-05.2": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261205-2/dog-target-selection.csv.gz",
+          "sha256": "62397a4afb7814420647781f078dca3a4e7867e850650129dd111ce827b0d090",
+          "archive_sha256": "62397a4afb7814420647781f078dca3a4e7867e850650129dd111ce827b0d090",
+          "bytes": 3784226,
+          "taxon_id": 9615
         }
       }
     },
@@ -2153,7 +2167,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-04",
+      "default_version": "2026-12-05.2",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-host-exposure.csv.gz",
@@ -2175,6 +2189,20 @@
           "archive_sha256": "b85ad5ce5b88d46f20f5fa9788f286ccd849388b2e4cbb73e885ab48e5cd7886",
           "bytes": 1848200,
           "taxon_id": 9615
+        },
+        "2026-12-05": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261205/dog-host-exposure.csv.gz",
+          "sha256": "4c7578dbbdbb9454f2bcc2a508af9528a82d170a8679f26c5417d1e4022d7a08",
+          "archive_sha256": "4c7578dbbdbb9454f2bcc2a508af9528a82d170a8679f26c5417d1e4022d7a08",
+          "bytes": 1979462,
+          "taxon_id": 9615
+        },
+        "2026-12-05.2": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261205-2/dog-host-exposure.csv.gz",
+          "sha256": "8804fcc86e8254c8d060f8cd7bf95168e69b277d2ea3c030f2c4ac2393f109e7",
+          "archive_sha256": "8804fcc86e8254c8d060f8cd7bf95168e69b277d2ea3c030f2c4ac2393f109e7",
+          "bytes": 1969544,
+          "taxon_id": 9615
         }
       }
     },
@@ -2184,7 +2212,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "protein",
-      "default_version": "2026-12-04",
+      "default_version": "2026-12-05.2",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-proteome-sequences.csv.gz",
@@ -2202,6 +2230,20 @@
         },
         "2026-12-04": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261204/dog-proteome-sequences.csv.gz",
+          "sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
+          "archive_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
+          "bytes": 10609284,
+          "taxon_id": 9615
+        },
+        "2026-12-05": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261205/dog-proteome-sequences.csv.gz",
+          "sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
+          "archive_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
+          "bytes": 10609284,
+          "taxon_id": 9615
+        },
+        "2026-12-05.2": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261205-2/dog-proteome-sequences.csv.gz",
           "sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
           "archive_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
           "bytes": 10609284,
