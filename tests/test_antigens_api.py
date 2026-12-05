@@ -23,6 +23,7 @@ def test_antigens_top_level_export_and_summary():
 
     assert by_sp.loc["human", "CTA"] == 322
     assert by_sp.loc["human", "CTA_ectopic"] == 311
+    assert by_sp.loc["human", "tumor_cohorts"] == 135
     assert (
         by_sp.loc["human", "CTA_M"]
         + by_sp.loc["human", "CTA_P"]

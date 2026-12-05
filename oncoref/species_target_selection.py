@@ -2541,27 +2541,65 @@ def packaged_species_screening_sources(species: Species | str | int = "mouse") -
 
 
 def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd.DataFrame:
-    """Return the strain-explicit tumor cohort registry for an evaluated species."""
+    """Return the tumor cohort registry for an evaluated species (human, dog, or mouse)."""
     from importlib.resources import files
 
     resolved = resolve_species(species)
     path = files("oncoref").joinpath(f"data/species/{resolved.name}/tumor-cohorts.csv")
-    if not path.is_file():
-        return pd.DataFrame(
-            columns=[
-                "cancer_code",
-                "label",
-                "model_kind",
-                "strain",
-                "mhc_haplotype",
-                "source_accession",
-                "n_samples",
-                "native_feature_space",
-                "quantification",
-            ]
-        )
-    with path.open("rb") as handle:
-        return pd.read_csv(handle)
+    if path.is_file():
+        with path.open("rb") as handle:
+            return pd.read_csv(handle)
+
+    if resolved.taxon_id == 9606:
+        data_root = files("oncoref").joinpath("data")
+        inv_path = data_root.joinpath("antigen-source-inventory.csv")
+        sm_path = data_root.joinpath("source-matrices.csv")
+        add_path = data_root.joinpath("human-737-tumor-observations.json")
+        if inv_path.is_file() and sm_path.is_file():
+            with inv_path.open("rb") as fh:
+                inv = pd.read_csv(fh)
+            baseline = set(
+                inv.loc[inv["role"].eq("tumor expression"), "dataset"]
+                .astype(str)
+                .str.removeprefix("per-sample:")
+            )
+            if add_path.is_file():
+                additions = json.loads(add_path.read_text(encoding="utf-8"))
+                baseline |= {str(c["cancer_code"]) for c in additions.get("cohorts", [])}
+            with sm_path.open("rb") as fh:
+                sm = pd.read_csv(fh)
+            sm = (
+                sm[sm["cancer_code"].isin(baseline)]
+                .sort_values("cancer_code")
+                .reset_index(drop=True)
+            )
+            return pd.DataFrame(
+                {
+                    "cancer_code": sm["cancer_code"].astype(str),
+                    "label": sm["cancer_code"].astype(str),
+                    "model_kind": "human_patient_tumor",
+                    "strain": "Homo sapiens",
+                    "mhc_haplotype": "polymorphic HLA",
+                    "source_accession": sm["source_cohort"].astype(str),
+                    "n_samples": sm["n_samples"].astype(int),
+                    "native_feature_space": "GRCh38 Ensembl 115",
+                    "quantification": "TPM",
+                }
+            )
+
+    return pd.DataFrame(
+        columns=[
+            "cancer_code",
+            "label",
+            "model_kind",
+            "strain",
+            "mhc_haplotype",
+            "source_accession",
+            "n_samples",
+            "native_feature_space",
+            "quantification",
+        ]
+    )
 
 
 def packaged_species_cell_lines(species: Species | str | int = "mouse") -> pd.DataFrame:
