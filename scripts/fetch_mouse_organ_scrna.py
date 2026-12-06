@@ -3,7 +3,7 @@
 """Fetch verified healthy adult WT mouse organ 10x scRNA-seq GEO inputs.
 
 Downloads strictly healthy, adult, unperturbed wild-type control GSM files across
-16 independent NCBI GEO 10x UMI studies covering all 10 adult somatic organs missing
+14 independent NCBI GEO 10x UMI whole-cell studies covering 9 adult somatic organs missing
 or under-replicated in Tabula Muris + CELLxGENE Census:
   - Esophagus (protected):     GSE339073 (GSM9888060), GSE311819 (GSM9332710)
   - Stomach (protected):       GSE319373 (4 WT GSMs), GSE346333 (GSM10032091)
@@ -11,10 +11,10 @@ or under-replicated in Tabula Muris + CELLxGENE Census:
   - Adrenal gland (vital):     GSE253849 (11 adult mouse GSMs: GSM8028742..GSM8028752)
   - Spinal cord (vital):       GSE162610 (3 uninjured WT GSMs: GSM4955359..GSM4955361)
   - Eye / Cornea (vital):      GSE336843 (WT-1, WT-2), GSE294213 (unsutured control)
-  - Salivary gland (protected):GSE150327 (Adult SMG), GSE273445 (Non-IR adult SMG)
+  - Salivary gland (protected): GSE150327 (Adult SMG; GSE273445 excluded as snRNA-seq)
   - Bone / Osteoclast (vital): GSE289940 (Con_L1/L2), GSE315430 (Adult long bone)
   - Bronchus / Trachea (vital):GSE318853 (Ctrl dorsal + ventral trachea)
-  - Colon (protected):         GSE285985 (11 adult 6w-1yr WT GSMs across 9 mice)
+  (GSE273445 salivary gland and GSE285985 colon excluded as snRNA-seq nuclei.)
 
 Saves files under ``tmp/normal-atlas/mouse-organs/<GSE>/`` with resume and concurrent
 fetching; avoids downloading irrelevant knockout/infected/human samples from full
@@ -142,12 +142,11 @@ MOUSE_ORGAN_GEO_FILES: list[tuple[str, str]] = [
     *_mtx_triplet("GSE336843", "GSM9843634", "GSM9843634_WT-1", features_name="genes.tsv.gz"),
     *_mtx_triplet("GSE336843", "GSM9843635", "GSM9843635_WT-2", features_name="genes.tsv.gz"),
     *_mtx_triplet("GSE294213", "GSM8900428", "GSM8900428_nosut"),
-    # 7. Salivary gland (protected)
+    # 7. Salivary gland (protected; GSE273445 excluded because it is snRNA-seq nuclei)
     (
         "GSE150327/GSM4546898_Adult_filtered_feature_bc_matrix.h5",
         _gsm_url("GSM4546898", "GSM4546898_Adult_filtered_feature_bc_matrix.h5"),
     ),
-    *_mtx_triplet("GSE273445", "GSM8428625", "GSM8428625_NoIR_SMG"),
     # 8. Bone & Osteoclasts (vital)
     *_mtx_triplet("GSE289940", "GSM8801893", "GSM8801893_Con_L1"),
     *_mtx_triplet("GSE289940", "GSM8801894", "GSM8801894_Con_L2"),
@@ -155,18 +154,7 @@ MOUSE_ORGAN_GEO_FILES: list[tuple[str, str]] = [
     # 9. Bronchus / Trachea (vital, 2nd independent study alongside Tabula Muris)
     *_mtx_triplet("GSE318853", "GSM9504717", "GSM9504717_Ctrl_D"),
     *_mtx_triplet("GSE318853", "GSM9504718", "GSM9504718_Ctrl_V"),
-    # 10. Colon (protected, 2nd independent study alongside CELLxGENE Census; 9 adult WT mice)
-    *_mtx_triplet("GSE285985", "GSM8714511", "GSM8714511_6w_All_M_M1"),
-    *_mtx_triplet("GSE285985", "GSM8714512", "GSM8714512_8w_All_F_M1"),
-    *_mtx_triplet("GSE285985", "GSM8714513", "GSM8714513_8w_Distal_M_M3"),
-    *_mtx_triplet("GSE285985", "GSM8714514", "GSM8714514_8w_Distal_M_M4"),
-    *_mtx_triplet("GSE285985", "GSM8714515", "GSM8714515_8w_Distal_M_M5"),
-    *_mtx_triplet("GSE285985", "GSM8714516", "GSM8714516_8w_Distal_M_M2"),
-    *_mtx_triplet("GSE285985", "GSM8714517", "GSM8714517_8w_Middle_M_M2"),
-    *_mtx_triplet("GSE285985", "GSM8714518", "GSM8714518_8w_Distal_F_M3"),
-    *_mtx_triplet("GSE285985", "GSM8714519", "GSM8714519_8w_Middle_F_M3"),
-    *_mtx_triplet("GSE285985", "GSM8714520", "GSM8714520_6m_All_M_M1"),
-    *_mtx_triplet("GSE285985", "GSM8714521", "GSM8714521_1yr_All_M_M1"),
+    # (GSE285985 colon excluded because it is snRNA-seq nuclei; whole-cell colon is in Census/Tabula Muris)
 ]
 
 
@@ -195,7 +183,7 @@ def main() -> int:
             for rel, url in MOUSE_ORGAN_GEO_FILES
         }
         for fut in concurrent.futures.as_completed(futs):
-            rel, size = fut.result()
+            _rel, size = fut.result()
             done += 1
             total_bytes += size
             if done % 15 == 0 or done == len(MOUSE_ORGAN_GEO_FILES):

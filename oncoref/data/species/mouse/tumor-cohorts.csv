@@ -11,23 +11,23 @@ CT2A_TUMOR,CT-2A orthotopic high-grade astrocytoma,syngeneic_graft,C57BL/6,H-2b,
 SB28_TUMOR,SB28 orthotopic poorly immunogenic glioblastoma,syngeneic_graft,C57BL/6,H-2b,GSE341165,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from STAR raw counts and Ensembl 115 exonic_bp
 MADR_GLIOMA,MADR-mEGFRvIII autochthonous glioma,primary_gemm,C57BL/6,H-2b,GSE341165,3,MGI/Ensembl official symbol -> ENSMUSG,linear TPM from STAR raw counts and Ensembl 115 exonic_bp
 SCLC_GEMM,Primary Rb1;Trp53;Myc / Rbl2 small-cell lung cancer GEMM,primary_gemm,Mixed C57BL/6;129,H-2b,GSE89660,14,Sequence-anchored symbol -> ENSMUSG,linear TPM from full-transcriptome FPKM
-HGSOC_INVIVO,High-grade serous ovarian carcinoma orthotopic/IP in-vivo tumors,syngeneic_graft,C57BL/6,H-2b,GSE242835,38,Sequence-anchored symbol -> ENSMUSG,author linear TPM
+HGSOC_INVIVO,High-grade serous ovarian carcinoma orthotopic/IP in-vivo tumors,syngeneic_graft,C57BL/6 & FVB/N,H-2b/H-2q,GSE242835,38,Sequence-anchored symbol -> ENSMUSG,author linear TPM
 MPNST_GEMM,Primary malignant peripheral nerve sheath tumor GEMM,primary_gemm,C57BL/6,H-2b,GSE172221,22,Ensembl gene (ENSMUSG),author RSEM linear TPM
 OSA_GEMM,Primary Osx1-Cre;Rb1;Trp53 osteosarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE226634,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
-OSCC_4NQO,Primary 4NQO carcinogen-induced oral squamous cell carcinoma,carcinogen_primary,C57BL/6,H-2b,GSE229289,12,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
-BLCA_BBN,BBN carcinogen-induced urothelial bladder carcinoma in-vivo tumors,carcinogen_primary,C57BL/6,H-2b,GSE220999,24,Ensembl gene (ENSMUSG),linear TPM from RSEM counts and Ensembl 115 exonic_bp
+OSCC_4NQO,Primary invasive 4NQO carcinogen-induced oral squamous cell carcinoma,carcinogen_primary,C57BL/6,H-2b,GSE229289,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+BLCA_BBN,BBN-derived BURP urothelial bladder carcinoma syngeneic allografts,syngeneic_graft,C57BL/6,H-2b,GSE220999,24,Ensembl gene (ENSMUSG),linear TPM from RSEM counts and Ensembl 115 exonic_bp
 PDAC_KPC,Primary autochthonous KPC pancreatic ductal adenocarcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE290898,24,Ensembl gene (ENSMUSG),linear TPM from normalized counts and Ensembl 115 exonic_bp
-NB_MYCN,Primary TH-MYCN neuroblastoma GEMM (vehicle),primary_gemm,129X1/SvJ,H-2b,GSE179550,6,Ensembl gene (ENSMUSG),linear TPM from full-transcriptome FPKM
+NB_MYCN,Syngeneic 9464D/975A2 neuroblastoma allografts (vehicle),syngeneic_graft,C57BL/6,H-2b,GSE179550,6,Ensembl gene (ENSMUSG),linear TPM from full-transcriptome FPKM
 MEL_BP_GEMM,Primary 4-OHT Braf;Pten cutaneous melanoma GEMM,primary_gemm,C57BL/6,H-2b,GSE151134,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
-MEL_M1M4,M1–M4 genetically diverse melanoma in-vivo allografts (untreated/isotype),syngeneic_graft,C57BL/6 & FVB,H-2b/H-2q,GSE144946,29,Sequence-anchored symbol -> ENSMUSG,linear TPM from full-transcriptome RPKM
+MEL_M1M4,M1–M4 genetically diverse melanoma in-vivo allografts (untreated/isotype),syngeneic_graft,C57BL/6,H-2b,GSE144946,29,Sequence-anchored symbol -> ENSMUSG,linear TPM from full-transcriptome RPKM
 CRC_AOMDSS,Primary AOM/DSS carcinogen-induced colorectal carcinoma,carcinogen_primary,C57BL/6,H-2b,GSE178145,6,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
-MAMMARY_PYMT,Primary MMTV-PyMT mammary carcinoma GEMM,primary_gemm,FVB/N,H-2q,GSE196626,12,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+MAMMARY_PYMT,Primary MMTV-PyMT mammary carcinoma GEMM,primary_gemm,C57BL/6J,H-2b,GSE196626,12,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
 MAMMARY_MULTI,Multi-GEMM untreated in-vivo mammary / TNBC tumor atlas,primary_gemm,FVB/BALB/c/C57BL/6,H-2q/H-2d/H-2b,GSE124821,175,Sequence-anchored symbol -> ENSMUSG,linear TPM from UQ-normalized counts and Ensembl 115 exonic_bp
-MAMMARY_MM9,Primary MMTV-PyMT/Myc/Neu mammary GEMM cohort (49 distinct mice),primary_gemm,FVB/N,H-2q,GSE150928,49,AA21 sequence-anchored mm9 symbol -> GRCm39 ENSMUSG,linear TPM from full-transcriptome RPKM
+MAMMARY_MM9,Primary MMTV-PyMT/Myc/Neu mammary GEMM cohort (49 distinct mice),primary_gemm,Multi-strain (FVB/CAST/MOLF/BL10/BL6),H-2q/H-2b/multi,GSE150928,49,AA21 sequence-anchored mm9 symbol -> GRCm39 ENSMUSG,linear TPM from full-transcriptome RPKM
 SS_SNF5_GEMM,Primary SS18-SSX synovial sarcoma and Smarcb1-/- mouse tumor GEMM,primary_gemm,C57BL/6,H-2b,GSE153856,22,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
 SS18SSX_GEMM,Primary SS18::SSX1/2 synovial sarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE269772,46,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
-NEPC_GEMM,Primary NPp53SBT2 neuroendocrine prostate cancer GEMM,primary_gemm,C57BL/6,H-2b,GSE271053,43,Sequence-anchored symbol -> ENSMUSG,linear TPM from raw counts and Ensembl 115 exonic_bp
+NEPC_GEMM,Primary NPp53SBT2 neuroendocrine & adenocarcinoma prostate GEMM,primary_gemm,C57BL/6,H-2b,GSE271053,40,Sequence-anchored symbol -> ENSMUSG,linear TPM from raw counts and Ensembl 115 exonic_bp
 CCRCC_VHL_GEMM,Primary Vhl-deficient clear-cell renal cell carcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE275231,10,Ensembl gene (ENSMUSG),linear TPM from raw counts and gene_length
 RMS_GEMM,Primary aP2-Cre;SmoM2 and Ptch1-/- rhabdomyosarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE283870,8,Ensembl gene (ENSMUSG),author stranded RSEM linear TPM
-CSCC_GEMM,Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM,primary_gemm,C57BL/6,H-2b,GSE300269,5,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
-STS_TWIST2_GEMM,Primary Twist2+ fusion-negative rhabdomyosarcoma & UPS soft-tissue sarcoma GEMM,primary_gemm,C57BL/6,H-2b,GSE344298,9,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+CSCC_GEMM,Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM (FACS-sorted tumor cells),primary_gemm,C57BL/6,H-2b,GSE300269,5,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp
+STS_TWIST2_GEMM,Primary Twist2+ FN-RMS & UPS soft-tissue sarcoma GEMM (FACS-sorted tumor cells),primary_gemm,C57BL/6,H-2b,GSE344298,9,Ensembl gene (ENSMUSG),linear TPM from raw counts and Ensembl 115 exonic_bp

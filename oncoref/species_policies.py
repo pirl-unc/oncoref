@@ -504,15 +504,16 @@ def _policies() -> dict[int, SpeciesPolicy]:
         overview=(
             "Complete 8-pillar genome-wide murine evaluation across the SHA-256-pinned Ensembl 115 "
             "GRCm39 host proteome (66,668 proteins), 24 required adult somatic normal contexts "
-            "(Bgee 15.2 + GSE322844 WT liver under dual-point Olfr gDNA QC after quarantining the "
-            "organ-swapped GSE219045 mouse table), ImmGen + IL-15/IL-2/ionomycin NK & Treg sorted "
-            "immune gates, Tabula Muris + CZ CELLxGENE Census 2025-11-08 + Allen Brain Cell Atlas "
-            "WMB-10Xv3 + 16 adult mouse GEO 10x organ atlases (5.14M adult somatic UMI cells across "
-            "26 Vital/Protected organs), MGI GXD 6.27 adult protein "
-            "staining, all 16 murine reproductive/embryonic compartments (including GSE66582 "
-            "preimplantation embryos and GSE347412 WT vaginal RNA), 32 QC-passing in-vivo "
-            "syngeneic/GEMM/carcinogen tumor cohorts (608 tumors), and 7 pure in-vitro cancer "
-            "cell lines."
+            "(11 Bgee 15.2 adult experiments under dual-point Olfr gDNA QC after quarantining the "
+            "organ-swapped GSE219045 mouse table and excluding <=4-week juvenile & pregnant "
+            "SRP162729 libraries), ImmGen + IL-15/splenic NK sorted immune gates (ionomycin-anergic "
+            "NK held in Other:Review), Tabula Muris + CZ CELLxGENE Census 2025-11-08 + Allen Brain "
+            "Cell Atlas WMB-10Xv3 + 14 whole-cell adult mouse GEO 10x organ atlases (5.09M adult "
+            "somatic UMI cells across 26 Vital/Protected organs), MGI GXD 6.27 adult protein "
+            "staining, all 16 murine reproductive/embryonic compartments (including WT GSE256440 "
+            "seminal vesicle, non-pregnant GSE198799 duplex uterus, GSE66582 preimplantation "
+            "embryos, and GSE347412 WT vaginal RNA), 32 QC-passing in-vivo syngeneic/GEMM/"
+            "carcinogen tumor cohorts (599 tumors), and 7 pure in-vitro cancer cell lines."
         ),
         datasets=(
             SpeciesDatasetBinding(
@@ -526,8 +527,8 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "healthy_baseline_rna",
-                "bgee_v15_2_mouse_12exps + gse322844_wt_liver",
-                "Bgee 15.2 adult murine multi-organ RNA-seq (12 experiments, dual-point Olfr gDNA QC) & GSE322844 WT liver (GSE219045 mouse table quarantined due to organ-column swaps)",
+                "bgee_v15_2_mouse_11exps",
+                "Bgee 15.2 adult murine multi-organ RNA-seq (11 adult experiments, dual-point Olfr gDNA QC; <=4-week juvenile, pregnant SRP162729, GSE322844, and organ-swapped GSE219045 excluded)",
                 "TPM",
                 "active_in_catalog",
                 "Within-organ donor P95 across 24 required non-thymic adult somatic contexts sets N; H0 = max(N, D, 1 TPM); dual-point Olfr QC (<=2.5% >=5 TPM & <=5% >=2 TPM); thymus stays in thymic scope",
@@ -535,20 +536,20 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "normal_bulk_and_immune_safety",
-                "bgee_v15_2_mouse_somatic + immgen_gse109125_gse122108 + gse181223_bmdm + gse287306_gse336796_gse302070_nk_treg + sarma1999",
-                "Bgee 15.2 somatic RNA (dual-point Olfr QC), ImmGen sorted/activated immune, LPS BMDMs, splenic/IL-15/IL-2/ionomycin NK & Treg panels & LAK granzyme/Sarma 1999 gates",
+                "bgee_v15_2_mouse_somatic + immgen_gse109125_gse122108 + gse181223_bmdm + gse287306_gse336796_nk + sarma1999",
+                "Bgee 15.2 somatic RNA (dual-point Olfr QC), ImmGen sorted/activated immune, LPS BMDMs, splenic/IL-15/vehicle NK panels (ionomycin NK held in Review) & LAK granzyme/Sarma 1999 gates",
                 "TPM; qualitative RT-PCR/Southern",
                 "active_in_catalog",
-                "Quantitative somatic & sorted/activated immune panels apply Vital <=4, Protected <=8, Manageable <=16 (Unsafe >128) TPM without negative-IHC multipliers; excludes LAK cytolytic granzymes Gzmd/e/f/g and holds Trap1a",
+                "Quantitative somatic & sorted/activated immune panels apply Vital <=4, Protected <=8, Manageable <=16 (Unsafe >128) TPM without negative-IHC multipliers under dual-point Olfr QC; excludes LAK cytolytic granzymes Gzmd/e/f/g and holds Trap1a",
                 "Sorted ULI FACS populations require >=2-replicate support (min(P95, second_highest)) to reject single-tube carryover.",
             ),
             SpeciesDatasetBinding(
                 "normal_cell_and_rare_umi",
-                "tabula_muris_consortium + cellxgene_census_mouse_2025_11_08 + allen_wmb_10xv3 + mouse_organ_geo_16gse",
-                "Tabula Muris 10x droplet + CZ CELLxGENE Census 2025-11-08 (3.43M cells) + Allen Brain Cell Atlas WMB-10Xv3 (1.41M whole cells across 9 subcortical/brainstem/cerebellar regions, 176 donors) + 16 healthy adult WT mouse GEO 10x organ atlases (298k non-B somatic cells across esophagus, stomach, pituitary, adrenal, spinal cord, cornea, salivary gland, bone, trachea, colon) = 5,137,122 adult somatic UMI cells across 26 Vital/Protected organs",
+                "tabula_muris_consortium + cellxgene_census_mouse_2025_11_08 + allen_wmb_10xv3 + mouse_organ_geo_14gse",
+                "Tabula Muris 10x droplet (non-B somatic) + CZ CELLxGENE Census 2025-11-08 (3.43M cells, whole-cell preferred on paired donors; snRNA-seq retained for fragile Purkinje/neuronal/myofiber cells) + Allen Brain Cell Atlas WMB-10Xv3 (1.41M whole cells across 9 subcortical/brainstem/cerebellar regions, 176 donors) + 14 whole-cell adult WT mouse GEO 10x organ atlases (254k non-B somatic cells across esophagus, stomach, pituitary, adrenal, spinal cord, cornea, salivary gland, bone, trachea) = 5,092,417 adult somatic UMI cells across 26 Vital/Protected organs",
                 "UMI counts",
                 "active_in_catalog",
-                "Enters assess_rare_cell_rna (strict integer UMI counts, excluding Manageable B/plasma lineages, shotgun gDNA droplets, and pelvic accessory-gland co-dissections; deduplicating overlapping Tabula Muris donors under tabula_muris_consortium and Allen Institute brain mice across Yao 2021/2023 & BICCN MOp under allen_mouse_brain_consortium; preferring whole-cell over nucleus on paired donors) with Ensembl 115 31-mer/host mapping-risk flags",
+                "Enters assess_rare_cell_rna (strict integer UMI counts, excluding Manageable B/plasma lineages, shotgun gDNA droplets, unlabeled GEO snRNA-seq GSE273445/GSE285985, and pelvic accessory-gland co-dissections; deduplicating overlapping Tabula Muris donors under tabula_muris_consortium and Allen Institute brain mice across Yao 2021/2023 & BICCN MOp under allen_mouse_brain_consortium) with Ensembl 115 31-mer/host mapping-risk flags",
                 "Whole-body adult mouse single-cell coverage spans 26 Vital/Protected organs; specialized unmeasured home tissues (hair follicle, enamel organ, inner ear cochlea) remain protected via Other:Unscreened tissue holds.",
             ),
             SpeciesDatasetBinding(
@@ -563,20 +564,20 @@ def _policies() -> dict[int, SpeciesPolicy]:
             SpeciesDatasetBinding(
                 "reproductive_and_developmental_rna",
                 "bgee_repro_embryo + gse66582_embryo + gse347412_vagina + accessory_tract_lactation_7gse",
-                "Bgee 15.2 gonads/placenta/embryo, GSE66582 preimplantation embryos, GSE347412 WT adult vagina, plus WT anterior prostate (coagulating_gland), ventral prostate, seminal vesicle, oviduct (zero-restored), uterine horn, endometrium, cervix & lactating mammary",
+                "Bgee 15.2 gonads/placenta/embryo, GSE66582 preimplantation embryos, GSE347412 WT adult vagina, plus WT anterior prostate (coagulating_gland), ventral prostate, WT GSE256440 seminal vesicle, oviduct (zero-restored), non-pregnant GSE198799 duplex uterus/uterine horn, endometrium, cervix & lactating mammary",
                 "TPM",
                 "active_in_catalog",
-                "RA qualifies at >=10 x H0 across all 16 murine compartments (including coagulating_gland, seminal vesicle, uterine_horn, lactating_mammary, vagina, preimplantation embryo) and populates 16-organ HostContext",
+                "RA qualifies at >=10 x H0 across all 16 murine compartments (including coagulating_gland, seminal vesicle, uterine_horn, non-pregnant uterus, lactating_mammary, vagina, preimplantation embryo) and populates 16-organ HostContext",
                 "Embryo libraries remain bulk/stage developmental samples (scope_complete=False under pregnancy protection).",
             ),
             SpeciesDatasetBinding(
                 "tumor_rna",
                 "mouse_32_invivo_cohorts_plus_7_cell_lines",
-                "32 QC-passing strain-explicit in-vivo murine tumor cohorts (608 tumors across syngeneic grafts, orthotopic gliomas, primary GEMMs including synovial sarcoma, NEPC, mammary, SCLC, MPNST, OSA, PDAC, ccRCC, RMS, cSCC, STS, and carcinogen-induced OSCC/BLCA/CRC) + 7 pure cancer cell lines (4T1, P815, EO771, Hepa1-6, ID8, GL261_LINE, MB49)",
+                "32 QC-passing strain-explicit in-vivo murine tumor cohorts (599 tumors across syngeneic grafts, orthotopic gliomas, primary GEMMs including synovial sarcoma, NEPC/PRAD, mammary, SCLC, MPNST, OSA, PDAC, ccRCC, RMS, cSCC, STS, and carcinogen-induced invasive OSCC/CRC) + 7 pure cancer cell lines (4T1, P815, EO771, Hepa1-6, ID8, GL261_LINE, MB49)",
                 "TPM",
                 "active_in_catalog",
                 "CA qualifies strictly in >=1 QC-passing (>=200 measured Olfr, dual-point gDNA QC) in-vivo tumor sample at >=10 x H0 on Ensembl 115 TPM via sequence-anchored species_synonyms; pure cell lines populate cell_line_* purity/model-selection reference only",
-                "Covers 32 syngeneic, orthotopic, primary GEMM, and carcinogen-induced models across C57BL/6, BALB/c, FVB, and 129X1/SvJ; author-prefiltered matrices with <200 measured Olfr genes fail closed.",
+                "Covers 32 syngeneic, orthotopic, primary GEMM, and carcinogen-induced models across C57BL/6, BALB/c, FVB, and multi-strain backgrounds; pre-invasive CIS, cross-batch technical duplicates, and author-prefiltered matrices with <200 measured Olfr genes are excluded.",
             ),
             SpeciesDatasetBinding(
                 "curated_literature_and_clinical",

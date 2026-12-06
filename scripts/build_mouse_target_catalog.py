@@ -797,13 +797,13 @@ def _is_adult_healthy_bgee_stage(stage_name: str, scope: str) -> bool:
     s = str(stage_name).lower()
     if scope == "developmental":
         return any(k in s for k in ("theiler", "neurula", "embryo", "gastrula"))
-    if any(
-        bad in s
-        for bad in ("theiler", "neurula", "embryo", "neonate", "1-week", "2-week", "3-week")
-    ):
+    if any(bad in s for bad in ("theiler", "neurula", "embryo", "neonate")):
+        return False
+    # Exclude pre-adult neonatal/juvenile stages (<=4 weeks) using word boundaries so "12-week" stays adult!
+    if re.search(r"(?:\b4-6 days\b|\b[1-4]-week\b)", s):
         return False
     # Exclude senescent >15-month libraries so healthy adult baseline reflects prime/mature adult physiology
-    return not any(old in s for old in ("18-month", "21-month", "24-month", "27-month"))
+    return not bool(re.search(r"\b(?:18|21|24|27)-month\b", s))
 
 
 def _mouse_olfr_gene_ids(symbol_by_gene: dict[str, str]) -> set[str]:
@@ -892,7 +892,7 @@ def load_bgee_and_normal_panels(
         "SRP181218",
         "GSE41637",
         "SRP262332",
-        "SRP162729",
+        # Note: SRP162729 ("Gene expression in day 4 pregnant uterus") is excluded from non-pregnant adult uterus.
         "GSE43520",
         "DRP003810",
         "ERP002178",
@@ -996,31 +996,9 @@ def load_bgee_and_normal_panels(
     # somatic organs and 16 reproductive compartments remain 100% covered natively by Bgee 15.2 plus
     # dedicated per-compartment GEO cohorts below.
 
-    # 2b. GSE322844 untreated WT murine liver controls (Control1..5, ENSMUSG FPKM -> exact linear TPM)
-    p322_ctrl = extra_dir / "GSE322844_Control_FPKM.csv.gz"
-    if p322_ctrl.is_file():
-        source_rows.append(
-            {
-                "source_id": "gse322844-wt-liver",
-                "pillar": "healthy_baseline_rna",
-                "filename": p322_ctrl.name,
-                "unit": "TPM (from native ENSMUSG FPKM)",
-                "strain": "untreated wild-type C57BL/6 liver (n=5)",
-                "bytes": p322_ctrl.stat().st_size,
-                "sha256": _sha256(p322_ctrl),
-            }
-        )
-        df322_c = pd.read_csv(p322_ctrl, sep=";")
-        df322_c["gene_id"] = df322_c["gene_id"].astype(str).str.split(".").str[0]
-        ctrl_cols_322 = [c for c in df322_c.columns if c.startswith("Control")]
-        df322_c = df322_c.groupby("gene_id", sort=False)[ctrl_cols_322].sum()
-        tpm322_c = _fpkm_to_tpm(df322_c)
-        olfr322_c = _olfr_share_ge5(tpm322_c, olfr_gids)
-        qc322_c = [c for c in ctrl_cols_322 if _passes_olfr_qc(olfr322_c, c)]
-        if qc322_c:
-            peg322_c = _project_peg_matrix(tpm322_c[qc322_c], groups_df)
-            for c in qc322_c:
-                somatic_peg_cols["liver"][f"gse322844:{c}"] = peg322_c[c]
+    # Note: GSE322844 ("Control_FPKM" / "DEN_FPKM") is excluded because its GEO tables contain
+    # DESeq2 size-factor normalized counts (not FPKM) and only 77/106 measured Olfr genes (<200
+    # gDNA QC floor); adult WT mouse liver is already cleanly covered natively by Bgee 15.2.
 
     # 3. Supplementary accessory reproductive & lactating mammary datasets (completing all 16 mouse compartments!)
     exonic_series = pd.Series(exonic_bp, dtype=float)
@@ -1097,40 +1075,38 @@ def load_bgee_and_normal_panels(
             )
         )
 
-    # 3c. GSE263021 normal seminal vesicle (native ENSMUSG counts -> TPM)
-    p263 = input_dir / "GSE263021_raw_counts_matrix.tsv.gz"
+    # 3c. GSE256440 healthy WT adult mouse seminal vesicle (3-mo & 13-mo; excludes 21-mo senescent;
+    # replaces tumor-adjacent Trim28+/D9 mutant GSE263021; native ENSMUSG integer raw counts -> TPM)
+    p256 = input_dir / "GSE256440_Count_SV_9Samples_reads_counts.xlsx"
     source_rows.append(
         {
-            "source_id": "gse263021-seminal-vesicle",
+            "source_id": "gse256440-seminal-vesicle",
             "pillar": "reproductive_and_developmental_rna",
-            "filename": p263.name,
-            "unit": "TPM (from native ENSMUSG counts)",
-            "strain": "C57BL/6J background",
-            "bytes": p263.stat().st_size,
-            "sha256": _sha256(p263),
+            "filename": p256.name,
+            "unit": "TPM (from native ENSMUSG raw counts)",
+            "strain": "C57BL/6 WT adult seminal vesicle (3-mo & 13-mo, n=6)",
+            "bytes": p256.stat().st_size,
+            "sha256": _sha256(p256),
         }
     )
-    df263 = pd.read_csv(p263, sep="\t", index_col=0)
-    df263.index = df263.index.astype(str).str.split(".").str[0]
-    sv_cols = [
-        "1228SVh_L000",
-        "1230SVh_L000",
-        "1436SVh_L000",
-        "1793SVh_L000",
-        "3552SVh_L000",
-        "3560SVh_L000",
-    ]
-    tpm263 = _counts_to_tpm(df263[sv_cols], exonic_series)
-    peg263 = _project_peg_matrix(tpm263, groups_df)
-    for c in sv_cols:
+    df256 = pd.read_excel(p256, engine="openpyxl")
+    df256["AccID"] = df256["AccID"].astype(str).str.split(".").str[0]
+    df256 = df256.drop_duplicates("AccID").set_index("AccID")
+    sv_cols = ["3-mo1", "3-mo2", "3-mo3", "13-mo1", "13-mo2", "13-mo3"]
+    tpm256 = _counts_to_tpm(df256[sv_cols].astype(float), exonic_series)
+    olfr256_5 = _olfr_share_ge5(tpm256, olfr_gids)
+    olfr256_2 = _olfr_share_ge2(tpm256, olfr_gids)
+    qc_sv = [c for c in sv_cols if _passes_olfr_qc(olfr256_5, c, olfr_share_ge2=olfr256_2)]
+    peg256 = _project_peg_matrix(tpm256[qc_sv], groups_df)
+    for c in qc_sv:
         repro_records.append(
             (
-                "gse263021-seminal-vesicle",
+                "gse256440-seminal-vesicle",
                 c,
-                f"gse263021:{c}",
+                f"gse256440:{c}",
                 "reproductive",
                 "seminal vesicle",
-                peg263[c],
+                peg256[c],
             )
         )
 
@@ -1181,18 +1157,25 @@ def load_bgee_and_normal_panels(
     df198 = df198.drop_duplicates("gene").set_index("gene")
     uh_cols = ["G_62_2L", "H_62_2R", "M_61_5L", "N_61_5R", "O_46L3L", "P_46L3R"]
     tpm198 = _counts_to_tpm(df198[uh_cols], exonic_series)
-    peg198 = _project_peg_matrix(tpm198, groups_df)
-    for c in uh_cols:
-        repro_records.append(
-            (
-                "gse198799-uterine-horn",
-                c,
-                f"gse198799:{c}",
-                "reproductive",
-                "uterine_horn",
-                peg198[c],
+    olfr198 = _olfr_share_ge5(tpm198, olfr_gids)
+    olfr198_2 = _olfr_share_ge2(tpm198, olfr_gids)
+    uh_qc = [c for c in uh_cols if _passes_olfr_qc(olfr198, c, olfr_share_ge2=olfr198_2)]
+    peg198 = _project_peg_matrix(tpm198[uh_qc], groups_df)
+    # In Mus musculus the non-pregnant adult uterus is a duplex pair of uterine horns;
+    # use uninjured non-pregnant GSE198799 for both "uterine_horn" and whole "uterus"
+    # (replacing day-4 pregnant Bgee SRP162729).
+    for c in uh_qc:
+        for comp_name in ("uterine_horn", "uterus"):
+            repro_records.append(
+                (
+                    "gse198799-uterine-horn",
+                    c,
+                    f"gse198799:{c}",
+                    "reproductive",
+                    comp_name,
+                    peg198[c],
+                )
             )
-        )
 
     # 3f. GSE223136 WT C57BL/6 estrous endometrium (native ENSMUSG + Length)
     p223 = input_dir / "GSE223136_counts2.tsv.gz"
@@ -1630,7 +1613,12 @@ def load_mouse_immune_panels(
     tot109 = sub109.sum(axis=0)
     tpm109 = _counts_to_tpm(sub109, exonic_series)
     olfr109 = _olfr_share_ge5(tpm109, olfr_gids)
-    keep109 = [c for c in cols109 if tot109[c] >= 500_000 and _passes_olfr_qc(olfr109, c)]
+    olfr109_2 = _olfr_share_ge2(tpm109, olfr_gids)
+    keep109 = [
+        c
+        for c in cols109
+        if tot109[c] >= 500_000 and _passes_olfr_qc(olfr109, c, olfr_share_ge2=olfr109_2)
+    ]
     peg109 = _project_peg_matrix(tpm109[keep109], groups_df)
     by_pop109: dict[str, list[str]] = defaultdict(list)
     for c in keep109:
@@ -1656,7 +1644,12 @@ def load_mouse_immune_panels(
     tot122 = sub122.sum(axis=0)
     tpm122 = _counts_to_tpm(sub122, exonic_series)
     olfr122 = _olfr_share_ge5(tpm122, olfr_gids)
-    keep122 = [c for c in cols122 if tot122[c] >= 500_000 and _passes_olfr_qc(olfr122, c)]
+    olfr122_2 = _olfr_share_ge2(tpm122, olfr_gids)
+    keep122 = [
+        c
+        for c in cols122
+        if tot122[c] >= 500_000 and _passes_olfr_qc(olfr122, c, olfr_share_ge2=olfr122_2)
+    ]
     peg122 = _project_peg_matrix(tpm122[keep122], groups_df)
     by_pop122: dict[str, list[str]] = defaultdict(list)
     for c in keep122:
@@ -1690,7 +1683,10 @@ def load_mouse_immune_panels(
             df287_nk = df287_nk.drop_duplicates("Ensembl Gene ID").set_index("Ensembl Gene ID")
             tpm287_nk = _counts_to_tpm(df287_nk[nk_cols], exonic_series)
             olfr287_nk = _olfr_share_ge5(tpm287_nk, olfr_gids)
-            qc287_nk = [c for c in nk_cols if _passes_olfr_qc(olfr287_nk, c)]
+            olfr287_nk2 = _olfr_share_ge2(tpm287_nk, olfr_gids)
+            qc287_nk = [
+                c for c in nk_cols if _passes_olfr_qc(olfr287_nk, c, olfr_share_ge2=olfr287_nk2)
+            ]
             if qc287_nk:
                 peg287_nk = _project_peg_matrix(tpm287_nk[qc287_nk], groups_df)
                 for pfx_nk in ("naiveNK", "IL15NK"):
@@ -1721,7 +1717,10 @@ def load_mouse_immune_panels(
             df336_sp = df336_sp.drop_duplicates("X").set_index("X")
             tpm336_sp = df336_sp[wt_sp_cols].astype(float)
             olfr336_sp = _olfr_share_ge5(tpm336_sp, olfr_gids)
-            qc336_sp = [c for c in wt_sp_cols if _passes_olfr_qc(olfr336_sp, c)]
+            olfr336_sp2 = _olfr_share_ge2(tpm336_sp, olfr_gids)
+            qc336_sp = [
+                c for c in wt_sp_cols if _passes_olfr_qc(olfr336_sp, c, olfr_share_ge2=olfr336_sp2)
+            ]
             if len(qc336_sp) >= 2:
                 peg336_sp = _project_peg_matrix(tpm336_sp[qc336_sp], groups_df)
                 pop_summaries["GSE336796:WT_SP_NK"] = (
@@ -1748,72 +1747,52 @@ def load_mouse_immune_panels(
             df336_io = df336_io.drop_duplicates("gene_id").set_index("gene_id")
             tpm336_io = df336_io[io_cols].astype(float)
             olfr336_io = _olfr_share_ge5(tpm336_io, olfr_gids)
-            qc336_io = [c for c in io_cols if _passes_olfr_qc(olfr336_io, c)]
-            peg336_io = _project_peg_matrix(tpm336_io[qc336_io], groups_df)
-            for lbl_io, cs_io in (
-                ("WT_Vehicle_NK", [c for c in qc336_io if c.startswith("V")]),
-                ("WT_Iono_NK", [c for c in qc336_io if c.startswith("I")]),
-            ):
-                if len(cs_io) >= 2:
-                    pop_summaries[f"GSE336796:{lbl_io}"] = (
-                        "protected",
-                        _replicated_p95(peg336_io[cs_io]),
-                    )
-
-        # 6. GSE302070 WT splenic PBS & IL-2-IC-stimulated Tregs, NK cells & B cells
-        p302 = extra_dir / "GSE302070_Genes_count_table.tsv.gz"
-        if p302.is_file():
-            source_rows.append(
-                {
-                    "source_id": "gse302070-il2-splenic-subsets",
-                    "pillar": "normal_bulk_and_immune_safety",
-                    "filename": p302.name,
-                    "unit": "TPM (from sorted splenic raw counts)",
-                    "strain": "Foxp3-GFP C57BL/6 splenic Tregs, NK & B cells (PBS & IL-2-IC)",
-                    "bytes": p302.stat().st_size,
-                    "sha256": _sha256(p302),
-                }
-            )
-            df302 = pd.read_csv(p302, sep="\t")
-            gid302 = df302["GeneSymbol"].astype(str).map(sym_to_ens)
-            cols302 = [
-                c
-                for c in df302.columns
-                if c != "GeneSymbol"
-                and c.startswith(
-                    (
-                        "24hPBSTreg",
-                        "24hPBSNK",
-                        "24hrPBSBcell",
-                        "24hrHF10Treg",
-                        "24hrHF10NK",
-                        "24hrHF10Bcell",
-                    )
-                )
+            olfr336_io2 = _olfr_share_ge2(tpm336_io, olfr_gids)
+            qc336_io = [
+                c for c in io_cols if _passes_olfr_qc(olfr336_io, c, olfr_share_ge2=olfr336_io2)
             ]
-            sub302 = df302.loc[gid302.notna(), cols302].copy()
-            sub302.index = gid302[gid302.notna()].to_numpy()
-            sub302 = sub302.groupby(level=0, sort=False).sum()
-            tpm302 = _counts_to_tpm(sub302, exonic_series)
-            olfr302 = _olfr_share_ge5(tpm302, olfr_gids)
-            qc302 = [c for c in cols302 if _passes_olfr_qc(olfr302, c)]
-            if qc302:
-                peg302 = _project_peg_matrix(tpm302[qc302], groups_df)
-                by_p302: dict[str, list[str]] = defaultdict(list)
-                for c in qc302:
-                    by_p302[c.rsplit("_", 1)[0]].append(c)
-                for pop_k, cs_k in sorted(by_p302.items()):
-                    if len(cs_k) >= 2:
-                        tier_k = "manageable" if "Bcell" in pop_k else "protected"
-                        pop_summaries[f"GSE302070:{pop_k}"] = (
-                            tier_k,
-                            _replicated_p95(peg302[cs_k]),
-                        )
+            peg336_io = _project_peg_matrix(tpm336_io[qc336_io], groups_df)
+            # Keep physiological WT_Vehicle_NK as a hard Protected immune gate; demote supraphysiological
+            # ionomycin-induced anergic NK (WT_Iono_NK) to an Other:Review hold rather than hard Unsafe.
+            cs_veh = [c for c in qc336_io if c.startswith("V")]
+            if len(cs_veh) >= 2:
+                pop_summaries["GSE336796:WT_Vehicle_NK"] = (
+                    "protected",
+                    _replicated_p95(peg336_io[cs_veh]),
+                )
+            cs_iono = [c for c in qc336_io if c.startswith("I")]
+            if len(cs_iono) >= 2:
+                pop_summaries["GSE336796:WT_Iono_NK"] = (
+                    "protected_hold",
+                    _replicated_p95(peg336_io[cs_iono]),
+                )
+
+        # Note: GSE302070 (IL-2-IC splenic subsets) is excluded because every column in its GEO count
+        # table is a single-replicate (_a) library that never passes the >=2-replicate immune gate.
 
     prot_df = pd.DataFrame({k: s for k, (t, s) in pop_summaries.items() if t == "protected"})
+    prot_hold_df = pd.DataFrame(
+        {k: s for k, (t, s) in pop_summaries.items() if t == "protected_hold"}
+    )
     man_df = pd.DataFrame({k: s for k, (t, s) in pop_summaries.items() if t == "manageable"})
 
     gate_rows: list[dict] = []
+    if not prot_hold_df.empty:
+        valid_ph = prot_hold_df.notna().any(axis=1)
+        ph_sub = prot_hold_df.loc[valid_ph]
+        ph_max = ph_sub.max(axis=1)
+        ph_pop = ph_sub.idxmax(axis=1)
+        for eid, val in ph_max.items():
+            if val > 8.0:
+                gate_rows.append(
+                    {
+                        "entity_id": str(eid),
+                        "layer": "Murine supraphysiological activated immune review",
+                        "unsafe": False,
+                        "hold": True,
+                        "reason": f"{ph_pop.loc[eid]} (ionomycin-stimulated NK hold): {val:.4g} TPM > 8",
+                    }
+                )
     if not prot_df.empty:
         valid_p = prot_df.notna().any(axis=1)
         p_sub = prot_df.loc[valid_p]
@@ -1983,6 +1962,13 @@ def load_mgi_gxd_protein_gates(
     ), source_rows
 
 
+_MOUSE_MANAGEABLE_B_PLASMA_RE = re.compile(
+    r"(?:\b(?:naive |memory |immature |mature |germinal center |follicular |marginal zone |"
+    r"transitional |precursor |late pro-|pro-|pre-)?b cell\b|\bplasma cell\b|\bplasmablast\b)",
+    re.IGNORECASE,
+)
+
+
 def load_tabula_muris_rare_cell_umi(
     input_dir: Path,
     sym_to_ens: dict[str, str],
@@ -2016,12 +2002,18 @@ def load_tabula_muris_rare_cell_umi(
     sym_sig = hashlib.sha256(
         "\n".join(f"{k}={v}" for k, v in sorted(sym_to_ens.items())).encode("utf-8")
     ).hexdigest()[:12]
-    cache_path = input_dir / f".tabula-muris-umi-v2-{zip_sha[:12]}-{ann_sha[:12]}-{sym_sig}.csv.gz"
+    cache_path = input_dir / f".tabula-muris-umi-v3-{zip_sha[:12]}-{ann_sha[:12]}-{sym_sig}.csv.gz"
     if cache_path.is_file():
         return pd.read_csv(cache_path), source_rows
 
     ann = pd.read_csv(ann_path, low_memory=False)
     ann = ann[ann["tissue"].isin(TM_TISSUE_MAP) & ann["cell_ontology_class"].notna()].copy()
+    # Exclude Manageable B-cell / plasma-cell lineages consistently with Census & organ atlases
+    tm_ct = ann["cell_ontology_class"].astype(str)
+    tm_b_plasma = tm_ct.str.contains(_MOUSE_MANAGEABLE_B_PLASMA_RE, na=False) & ~tm_ct.str.contains(
+        "reticular cell", case=False, na=False
+    )
+    ann = ann[~tm_b_plasma].copy()
     # Map (channel, barcode_prefix) -> (donor_id, tissue, tier, cell_type)
     ann["_bc_core"] = ann["cell"].astype(str).str.rsplit("_", n=1).str[-1]
     by_channel: dict[str, dict[str, tuple[str, str, str, str]]] = {}
@@ -2113,7 +2105,8 @@ def load_tabula_muris_rare_cell_umi(
                         multi_counts[key] += 1
 
     valid_pops = {pop: n for pop, n in pop_n_cells.items() if n >= 10}
-    sample_pop = next(iter(sorted(valid_pops)))
+    # Pick a >=1,000-cell population for zero-witness rows so assess_rare_cell_rna marks genes below_screen
+    sample_pop = max(valid_pops.items(), key=lambda kv: kv[1])[0]
     sample_n = valid_pops[sample_pop]
 
     umi_rows = []
@@ -2163,13 +2156,6 @@ def load_tabula_muris_rare_cell_umi(
     return umi_df, source_rows
 
 
-_MOUSE_MANAGEABLE_B_PLASMA_RE = re.compile(
-    r"(?:\b(?:naive |memory |immature |mature |germinal center |follicular |marginal zone |"
-    r"transitional |precursor |late pro-|pro-|pre-)?b cell\b|\bplasma cell\b|\bplasmablast\b)",
-    re.IGNORECASE,
-)
-
-
 def load_mouse_census_rare_cell_umi(
     census_dir: Path,
     coding_genes: set[str],
@@ -2183,7 +2169,10 @@ def load_mouse_census_rare_cell_umi(
     - exclusion of Manageable B-cell / plasma-cell lineages (keeping stromal reticular cells)
     - alignment of ``trachea`` -> ``bronchus`` (vital) with Tabula Muris & bulk tiers
     - preference for whole-cell ``scRNA-seq`` over ``snRNA-seq`` when the exact same donor
-      and cell type were profiled by both suspension types.
+      and cell type were profiled by both suspension types, while retaining ``snRNA-seq``
+      for fragile cell types that lyse during whole-cell dissociation (e.g., cerebellar
+      Purkinje neurons expressing Sycp1/Lhx5/Skor1/Ros1, trigeminal neurons, myofibers),
+      matching Human OncoRef's CELLxGENE Census + Siletti snRNA-seq architecture.
     """
     umi_path = census_dir / "mouse-census-rare-cell-umi.csv.gz"
     if not umi_path.is_file():
@@ -2217,9 +2206,9 @@ def load_mouse_census_rare_cell_umi(
     if exclude_nucleus and "suspension_type" in df.columns:
         df = df[~df["suspension_type"].astype(str).eq("nucleus")].copy()
     ct_str = df["cell_type"].astype(str)
-    is_b_plasma = ct_str.str.contains(_MOUSE_MANAGEABLE_B_PLASMA_RE, na=False) & ~ct_str.str.contains(
-        "reticular cell", case=False, na=False
-    )
+    is_b_plasma = ct_str.str.contains(
+        _MOUSE_MANAGEABLE_B_PLASMA_RE, na=False
+    ) & ~ct_str.str.contains("reticular cell", case=False, na=False)
     df = df[~is_b_plasma].copy()
     # Strip redundant "<source_id>:" prefix if present so donor_id matches Tabula Muris 10x
     df["source_id"] = df["source_id"].astype(str)
@@ -2816,17 +2805,6 @@ def load_mouse_tumor_cohorts(
         # 9. B78_MEL (GSE304809, C57BL/6 B78 melanoma in-vivo PBS grafts Sam3, Sam4, Sam5)
         p304 = extra_dir / "GSE304809_raw_counts_all_samples.tsv.gz"
         if p304.is_file():
-            source_rows.append(
-                {
-                    "source_id": "gse304809-b78-melanoma",
-                    "pillar": "tumor_rna",
-                    "filename": p304.name,
-                    "unit": "TPM (from RSEM raw counts)",
-                    "strain": "C57BL/6 (H-2b, B78 melanoma in-vivo PBS grafts)",
-                    "bytes": p304.stat().st_size,
-                    "sha256": _sha256(p304),
-                }
-            )
             df304 = pd.read_csv(p304, sep="\t")
             df304["_gid"] = df304["Gene"].astype(str).map(sym_to_ens)
             df304 = df304.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
@@ -2834,6 +2812,17 @@ def load_mouse_tumor_cohorts(
             tpm304 = _counts_to_tpm(df304[b78_raw], exonic_series)
             b78_cols = _qc_cols(tpm304, b78_raw)
             if b78_cols:
+                source_rows.append(
+                    {
+                        "source_id": "gse304809-b78-melanoma",
+                        "pillar": "tumor_rna",
+                        "filename": p304.name,
+                        "unit": "TPM (from RSEM raw counts)",
+                        "strain": "C57BL/6 (H-2b, B78 melanoma in-vivo PBS grafts)",
+                        "bytes": p304.stat().st_size,
+                        "sha256": _sha256(p304),
+                    }
+                )
                 peg304 = _project_peg_matrix(tpm304[b78_cols], groups_df)
                 b78_sids = [f"B78_{c}" for c in b78_cols]
                 peg304.columns = b78_sids
@@ -2932,52 +2921,8 @@ def load_mouse_tumor_cohorts(
                         }
                     )
 
-        # 14. DEN_HCC (GSE322844, carcinogen-induced primary murine hepatocellular carcinoma DEN1..6)
-        p322_den = extra_dir / "GSE322844_DEN_FPKM.csv.gz"
-        if p322_den.is_file():
-            source_rows.append(
-                {
-                    "source_id": "gse322844-den-hcc",
-                    "pillar": "tumor_rna",
-                    "filename": p322_den.name,
-                    "unit": "TPM (from native ENSMUSG FPKM)",
-                    "strain": "C57BL/6 diethylnitrosamine-induced primary HCC",
-                    "bytes": p322_den.stat().st_size,
-                    "sha256": _sha256(p322_den),
-                }
-            )
-            df322_d = pd.read_csv(p322_den, sep=";")
-            df322_d["gene_id"] = df322_d["gene_id"].astype(str).str.split(".").str[0]
-            den_raw = [c for c in df322_d.columns if c.startswith("DEN")]
-            df322_d = df322_d.groupby("gene_id", sort=False)[den_raw].sum()
-            tpm322_d = _fpkm_to_tpm(df322_d)
-            den_cols = _qc_cols(tpm322_d, den_raw)
-            if den_cols:
-                tpm322_t = tpm322_d[den_cols].copy()
-                tpm322_t.loc[tpm322_t.index.isin(risk_gids)] = np.nan
-                peg322_d = _project_peg_matrix(tpm322_t, groups_df)
-                cohort_matrices.append(
-                    (
-                        "gse322844",
-                        "DEN_HCC",
-                        den_cols,
-                        [f"GSE322844:{c}" for c in den_cols],
-                        peg322_d,
-                    )
-                )
-                cohort_registry.append(
-                    {
-                        "cancer_code": "DEN_HCC",
-                        "label": "Diethylnitrosamine (DEN) carcinogen-induced primary hepatocellular carcinoma",
-                        "model_kind": "carcinogen_primary",
-                        "strain": "C57BL/6",
-                        "mhc_haplotype": "H-2b",
-                        "source_accession": "GSE322844",
-                        "n_samples": len(den_cols),
-                        "native_feature_space": "Ensembl gene (ENSMUSG)",
-                        "quantification": "within-sample linear TPM from FPKM",
-                    }
-                )
+        # Note: GSE322844 (DEN_HCC) is excluded because its GEO file is DESeq2 size-factor
+        # normalized counts (not FPKM) with only 106 measured Olfr genes (<200 gDNA QC floor).
 
         # Additional pure in-vitro murine cancer cell lines: EO771, Hepa1-6, ID8, GL261_LINE, MB49, MOC1, MOC22
         p309 = extra_dir / "GSE309307_raw_counts-mouse.txt.gz"
@@ -3187,17 +3132,6 @@ def load_mouse_tumor_cohorts(
         ):
             p_moc = extra_dir / moc_fn
             if p_moc.is_file():
-                source_rows.append(
-                    {
-                        "source_id": f"gse326892-{moc_id.lower()}-line",
-                        "pillar": "tumor_rna",
-                        "filename": p_moc.name,
-                        "unit": "TPM (from log2(count+1) raw counts)",
-                        "strain": f"C57BL/6 (H-2b, {moc_id} oral cancer cell line controls)",
-                        "bytes": p_moc.stat().st_size,
-                        "sha256": _sha256(p_moc),
-                    }
-                )
                 df_moc = pd.read_csv(p_moc, sep="\t")
                 df_moc["_gid"] = df_moc["id"].astype(str).map(sym_to_ens)
                 df_moc = df_moc.dropna(subset=["_gid"]).drop_duplicates("_gid").set_index("_gid")
@@ -3207,6 +3141,17 @@ def load_mouse_tumor_cohorts(
                 tpm_moc = _counts_to_tpm(cnt_moc, exonic_series)
                 moc_qc = _qc_cols(tpm_moc, moc_cols_raw)
                 if moc_qc:
+                    source_rows.append(
+                        {
+                            "source_id": f"gse326892-{moc_id.lower()}-line",
+                            "pillar": "tumor_rna",
+                            "filename": p_moc.name,
+                            "unit": "TPM (from log2(count+1) raw counts)",
+                            "strain": f"C57BL/6 (H-2b, {moc_id} oral cancer cell line controls)",
+                            "bytes": p_moc.stat().st_size,
+                            "sha256": _sha256(p_moc),
+                        }
+                    )
                     peg_moc = _project_peg_matrix(tpm_moc[moc_qc], groups_df)
                     cell_line_matrices.append(("gse326892", moc_id, "HNSCC", moc_qc, peg_moc))
                     cell_line_registry.append(
@@ -3322,8 +3267,8 @@ def load_mouse_tumor_cohorts(
                 "HGSOC_INVIVO",
                 "High-grade serous ovarian carcinoma orthotopic/IP in-vivo tumors",
                 "syngeneic_graft",
-                "C57BL/6",
-                "H-2b",
+                "C57BL/6 & FVB/N",
+                "H-2b/H-2q",
                 "Sequence-anchored symbol -> ENSMUSG",
                 "author linear TPM",
                 tpm242,
@@ -3388,14 +3333,15 @@ def load_mouse_tumor_cohorts(
                 [p226],
             )
 
-        # 19. OSCC_4NQO (GSE229289, n=12 primary 4NQO oral squamous cell carcinomas)
+        # 19. OSCC_4NQO (GSE229289, n=6 primary invasive 4NQO oral squamous cell carcinomas;
+        # excludes pre-invasive Carcinoma in situ / Dysplasia / Hyperplasia / Normal)
         p229 = ms_dir / "GSE229289" / "GSE229289_readcount_table.txt.gz"
         p229_sm = ms_dir / "GSE229289" / "GSE229289_series_matrix.txt.gz"
         if p229.is_file() and p229_sm.is_file():
             sm229 = _parse_geo_series_matrix(p229_sm)
             oscc_cols = []
             for r in sm229.itertuples(index=False):
-                if "carcinoma" in str(getattr(r, "c1", "")).lower():
+                if "invasive carcinoma" in str(getattr(r, "c1", "")).lower():
                     m_tok = re.search(r"\(([A-Z]\d+)\)", str(r.title))
                     if m_tok:
                         oscc_cols.append(m_tok.group(1))
@@ -3408,7 +3354,7 @@ def load_mouse_tumor_cohorts(
                 "gse229289-oscc-4nqo",
                 "GSE229289",
                 "OSCC_4NQO",
-                "Primary 4NQO carcinogen-induced oral squamous cell carcinoma",
+                "Primary invasive 4NQO carcinogen-induced oral squamous cell carcinoma",
                 "carcinogen_primary",
                 "C57BL/6",
                 "H-2b",
@@ -3418,7 +3364,7 @@ def load_mouse_tumor_cohorts(
                 [p229],
             )
 
-        # 20. BLCA_BBN (GSE220999, n=24 BBN-induced urothelial bladder tumors)
+        # 20. BLCA_BBN (GSE220999, n=24 BBN-derived BURP urothelial bladder syngeneic allografts)
         p220 = ms_dir / "GSE220999" / "GSE220999_BURP_rsem.gene.estimated.counts.csv.gz"
         if p220.is_file():
             df220 = pd.read_csv(p220, index_col=0)
@@ -3429,8 +3375,8 @@ def load_mouse_tumor_cohorts(
                 "gse220999-blca-bbn",
                 "GSE220999",
                 "BLCA_BBN",
-                "BBN carcinogen-induced urothelial bladder carcinoma in-vivo tumors",
-                "carcinogen_primary",
+                "BBN-derived BURP urothelial bladder carcinoma syngeneic allografts",
+                "syngeneic_graft",
                 "C57BL/6",
                 "H-2b",
                 "Ensembl gene (ENSMUSG)",
@@ -3461,7 +3407,7 @@ def load_mouse_tumor_cohorts(
                 [p290],
             )
 
-        # 22. NB_MYCN (GSE179550, n=6 vehicle-treated primary TH-MYCN neuroblastoma GEMMs)
+        # 22. NB_MYCN (GSE179550, n=6 vehicle-treated syngeneic 9464D/975A2 TH-MYCN-derived allografts)
         p179 = ms_dir / "GSE179550" / "GSE179550_RAW.tar"
         if p179.is_file():
             cols179 = {}
@@ -3483,9 +3429,9 @@ def load_mouse_tumor_cohorts(
                     "gse179550-nb-mycn",
                     "GSE179550",
                     "NB_MYCN",
-                    "Primary TH-MYCN neuroblastoma GEMM (vehicle)",
-                    "primary_gemm",
-                    "129X1/SvJ",
+                    "Syngeneic 9464D/975A2 neuroblastoma allografts (vehicle)",
+                    "syngeneic_graft",
+                    "C57BL/6",
                     "H-2b",
                     "Ensembl gene (ENSMUSG)",
                     "linear TPM from full-transcriptome FPKM",
@@ -3540,8 +3486,8 @@ def load_mouse_tumor_cohorts(
                 "MEL_M1M4",
                 "M1–M4 genetically diverse melanoma in-vivo allografts (untreated/isotype)",
                 "syngeneic_graft",
-                "C57BL/6 & FVB",
-                "H-2b/H-2q",
+                "C57BL/6",
+                "H-2b",
                 "Sequence-anchored symbol -> ENSMUSG",
                 "linear TPM from full-transcriptome RPKM",
                 tpm144,
@@ -3593,8 +3539,8 @@ def load_mouse_tumor_cohorts(
                 "MAMMARY_PYMT",
                 "Primary MMTV-PyMT mammary carcinoma GEMM",
                 "primary_gemm",
-                "FVB/N",
-                "H-2q",
+                "C57BL/6J",
+                "H-2b",
                 "Ensembl gene (ENSMUSG)",
                 "linear TPM from raw counts and Ensembl 115 exonic_bp",
                 tpm196,
@@ -3660,8 +3606,8 @@ def load_mouse_tumor_cohorts(
                     "MAMMARY_MM9",
                     "Primary MMTV-PyMT/Myc/Neu mammary GEMM cohort (49 distinct mice)",
                     "primary_gemm",
-                    "FVB/N",
-                    "H-2q",
+                    "Multi-strain (FVB/CAST/MOLF/BL10/BL6)",
+                    "H-2q/H-2b/multi",
                     "AA21 sequence-anchored mm9 symbol -> GRCm39 ENSMUSG",
                     "linear TPM from full-transcriptome RPKM",
                     tpm150,
@@ -3714,10 +3660,21 @@ def load_mouse_tumor_cohorts(
                 [p269_a, p269_b],
             )
 
-        # 31. NEPC_GEMM (GSE271053, n=43 primary NPp53SBT2 neuroendocrine prostate cancer GEMMs)
+        # 31. NEPC_GEMM (GSE271053, n=40 primary NPp53SBT2 neuroendocrine & adenocarcinoma prostate GEMMs;
+        # excludes 3 cross-batch control technical duplicates flagged in GEO series matrix)
         p271 = ms2_dir / "GSE271053" / "GSE271053_raw_counts.txt.gz"
+        p271_sm = ms2_dir / "GSE271053" / "GSE271053_series_matrix.txt.gz"
         if p271.is_file():
             df271 = pd.read_csv(p271, sep=r"\s+")
+            if p271_sm.is_file():
+                sm271 = _parse_geo_series_matrix(p271_sm)
+                drop271 = {
+                    str(r.title).strip()
+                    for r in sm271.itertuples(index=False)
+                    if "cross batch control" in str(getattr(r, "c1", "")).lower()
+                }
+                keep271 = [c for c in df271.columns if c not in drop271]
+                df271 = df271[keep271]
             tpm271 = _map_matrix_via_synonyms(
                 df271, syn_idx, is_counts=True, lengths_bp=exonic_series
             )
@@ -3725,7 +3682,7 @@ def load_mouse_tumor_cohorts(
                 "gse271053-nepc-gemm",
                 "GSE271053",
                 "NEPC_GEMM",
-                "Primary NPp53SBT2 neuroendocrine prostate cancer GEMM",
+                "Primary NPp53SBT2 neuroendocrine & adenocarcinoma prostate GEMM",
                 "primary_gemm",
                 "C57BL/6",
                 "H-2b",
@@ -3810,7 +3767,7 @@ def load_mouse_tumor_cohorts(
                 "gse300269-cscc-gemm",
                 "GSE300269",
                 "CSCC_GEMM",
-                "Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM",
+                "Primary K14-Cre;Trp53 / Wwox cutaneous squamous cell carcinoma GEMM (FACS-sorted tumor cells)",
                 "primary_gemm",
                 "C57BL/6",
                 "H-2b",
@@ -3838,7 +3795,7 @@ def load_mouse_tumor_cohorts(
                 "gse344298-sts-twist2-gemm",
                 "GSE344298",
                 "STS_TWIST2_GEMM",
-                "Primary Twist2+ fusion-negative rhabdomyosarcoma & UPS soft-tissue sarcoma GEMM",
+                "Primary Twist2+ FN-RMS & UPS soft-tissue sarcoma GEMM (FACS-sorted tumor cells)",
                 "primary_gemm",
                 "C57BL/6",
                 "H-2b",
@@ -4306,7 +4263,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--census-dir", type=Path, default=DEFAULT_CENSUS_DIR)
     parser.add_argument("--abc-dir", type=Path, default=DEFAULT_ABC_DIR)
     parser.add_argument("--organs-dir", type=Path, default=DEFAULT_ORGANS_DIR)
-    parser.add_argument("--exclude-nucleus", action="store_true")
+    parser.add_argument(
+        "--exclude-nucleus",
+        action="store_true",
+        help="Exclude snRNA-seq nucleus suspensions from CELLxGENE Census (retained by default for fragile Purkinje/neuronal/myofiber cells).",
+    )
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     build_all(
