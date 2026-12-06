@@ -87,7 +87,7 @@ def test_mouse_sources_and_strain_explicit_tumor_cohorts():
         "STS_TWIST2_GEMM",
     } <= set(cohorts.cancer_code)
     assert (cohorts.n_samples >= 3).all()
-    assert int(cohorts.n_samples.sum()) == 608
+    assert int(cohorts.n_samples.sum()) == 599
 
     cell_lines = mouse.cell_lines()
     assert set(cell_lines.model_id) == {
@@ -147,7 +147,7 @@ def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
     cta_f = antigen_sets.proteins("CTA-F", species="mouse")
     cta_mf = antigen_sets.proteins("CTA-MF", species="mouse")
     total_cta = antigen_sets.proteins("CTA", species="mouse")
-    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 175
+    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 179
     assert {"Sbp", "Plac1", "Tex19.1", "Magea13", "Dmrt1"} <= set(cta_m.protein_group_label)
     assert {"Serpinb9e", "Pramel13", "Magea8"} <= set(cta_e.protein_group_label)
 
@@ -281,7 +281,7 @@ def test_mouse_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-mouse-20261204-2" in prov["url"]
+        assert "reference-mouse-20261206" in prov["url"]
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha
@@ -295,9 +295,10 @@ def test_mouse_allen_abc_and_16_organ_scrna_catches():
         assert cat.loc[sym, "rare_cell_status"] == "established", (
             f"Expected {sym} established rare-cell"
         )
-    # Canonical clean mouse CTAs remain protected (including Ccna1 restored by Allen consortium dedup)
+    # Canonical clean mouse CTAs remain protected (and Ccna1 remains below_screen safe via Allen consortium dedup)
+    assert cat.loc["Ccna1", "rare_cell_status"] == "below_screen"
+    assert cat.loc["Ccna1", "category"] in {"CTA", "Reproductive Antigen only"}
     for sym in (
-        "Ccna1",
         "Plac1",
         "Magea8",
         "Magea13",

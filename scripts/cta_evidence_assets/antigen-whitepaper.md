@@ -28,7 +28,7 @@ The three examples show human *PRDM9* RNA in selected tissues, individual mouse 
 |---|---|---|---|
 | Human | [GTEx][gtex], [HPA][hpa] | [HPA][hpa], [CELLxGENE][census] | [HPA immunohistochemistry][hpa] |
 | Dog | [Bgee](https://www.bgee.org/), [multi-organ atlas][organ-atlas], 7 healthy placentas (`GSE126031`, `GSE79121`) | 8 healthy whole-cell 10x atlases across 5 organs (`E-MTAB-14296` lung, `GSE254005` duodenum, `GSE291209` marrow + separated CD34+ HSPCs, `GSE271945` neuroretina, `GSE225599`/`GSE301630`/`GSE313451` PBMCs, `GSE218355` T cells) | [38-tissue mass spectrometry](https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=MSV000099744) |
-| Mouse | [Bgee](https://www.bgee.org/), WT liver (`GSE322844`) | [Tabula Muris](https://doi.org/10.1038/s41586-018-0590-4), [CELLxGENE Census][census], Allen Brain Cell Atlas `WMB-10Xv3`, 16 adult GEO 10x organ atlases (`5.14M` adult somatic cells, 26 Vital/Protected organs) | [MGI GXD immunohistochemistry and immunoblot](https://www.informatics.jax.org/expression.shtml) |
+| Mouse | [Bgee](https://www.bgee.org/) (11 adult experiments) | [Tabula Muris](https://doi.org/10.1038/s41586-018-0590-4), [CELLxGENE Census][census], Allen Brain Cell Atlas `WMB-10Xv3`, 14 whole-cell adult GEO 10x organ atlases (`5.09M` adult somatic cells, 26 Vital/Protected organs) | [MGI GXD immunohistochemistry and immunoblot](https://www.informatics.jax.org/expression.shtml) |
 
 [organ-atlas]: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE219045
 

@@ -2,9 +2,9 @@
 # Licensed under the Apache License, Version 2.0.
 """Build donor-resolved healthy adult WT mouse organ 10x scRNA-seq rare-cell UMI panel.
 
-Processes 16 verified healthy adult wild-type Mus musculus 10x Genomics UMI single-cell
+Processes 14 verified healthy adult wild-type Mus musculus 10x Genomics UMI whole-cell
 atlases cached under ``tmp/normal-atlas/mouse-organs/`` (fetched by
-``scripts/fetch_mouse_organ_scrna.py``), closing all 10 adult somatic organ blind spots
+``scripts/fetch_mouse_organ_scrna.py``), closing 9 adult somatic organ blind spots
 and single-study replication gaps relative to Tabula Muris + CELLxGENE Census:
   1. Esophagus (protected):      GSE339073 (WT), GSE311819 (WT)
   2. Stomach (protected):        GSE319373 (4 WT mice), GSE346333 (WT uninfected)
@@ -12,10 +12,10 @@ and single-study replication gaps relative to Tabula Muris + CELLxGENE Census:
   4. Adrenal gland (vital):      GSE253849 (11 adult female/mixed/male WT mice)
   5. Spinal cord (vital):        GSE162610 (3 uninjured adult WT mice; curated labels)
   6. Eye / Cornea (vital):       GSE336843 (2 WT mice), GSE294213 (unsutured WT)
-  7. Salivary gland (protected): GSE150327 (adult SMG), GSE273445 (non-IR adult SMG)
+  7. Salivary gland (protected): GSE150327 (adult SMG; GSE273445 excluded as snRNA-seq)
   8. Bone & Osteoclast (vital):  GSE289940 (control long bone/BM), GSE315430 (adult)
   9. Bronchus / Trachea (vital): GSE318853 (control dorsal+ventral trachea)
- 10. Colon (protected):          GSE285985 (9 unique adult 6w-1yr WT mice)
+  (Note: GSE273445 salivary gland and GSE285985 colon are excluded as snRNA-seq nuclei.)
 
 Enforces strict integer UMI counts (``n_fractional == 0``), canonical GRCm39 Ensembl 115
 gene mapping via ``oncoref.species_synonyms``, deterministic Scanpy Leiden clustering
@@ -169,9 +169,8 @@ def _assert_integer_umi(mat: sparse.spmatrix, label: str) -> None:
     data = mat.data
     if data.size == 0:
         return
-    if data.dtype.kind == "f":
-        if np.any(data != np.floor(data)):
-            raise ValueError(f"{label}: non-integer counts detected in UMI matrix")
+    if data.dtype.kind == "f" and np.any(data != np.floor(data)):
+        raise ValueError(f"{label}: non-integer counts detected in UMI matrix")
     if np.any(data < 0):
         raise ValueError(f"{label}: negative values detected in UMI matrix")
 
@@ -500,7 +499,7 @@ def _accumulate_cluster_umi(
 
         for (tier, tag), idx_parts in sorted(by_lineage.items()):
             cell_idx = np.concatenate(idx_parts)
-            n_cells = int(len(cell_idx))
+            n_cells = len(cell_idx)
             if n_cells < MIN_POP_CELLS:
                 continue
             sub_csr = mat_csc[target_idx, :][:, cell_idx].tocsr()
@@ -913,7 +912,7 @@ def _study_specs(organs_dir: Path) -> list[dict]:
             "label_prefix": "cornea",
             "donors": [("GSM8900428_nosut", "mtx", mtx("GSE294213", "GSM8900428_nosut"))],
         },
-        # 6. Salivary gland (protected)
+        # 6. Salivary gland (protected; note: GSE273445 is excluded because it is snRNA-seq nuclei)
         {
             "gse": "GSE150327",
             "organ": "salivary gland",
@@ -925,12 +924,6 @@ def _study_specs(organs_dir: Path) -> list[dict]:
                     organs_dir / "GSE150327" / "GSM4546898_Adult_filtered_feature_bc_matrix.h5",
                 )
             ],
-        },
-        {
-            "gse": "GSE273445",
-            "organ": "salivary gland",
-            "default_tier": "protected",
-            "donors": [("GSM8428625_NoIR", "mtx", mtx("GSE273445", "GSM8428625_NoIR_SMG"))],
         },
         # 7. Bone & Osteoclasts (vital)
         {
@@ -960,25 +953,9 @@ def _study_specs(organs_dir: Path) -> list[dict]:
                 ("Ctrl", "mtx", mtx("GSE318853", "GSM9504718_Ctrl_V")),
             ],
         },
-        # 9. Colon (protected, 2nd independent study alongside CELLxGENE Census; 9 unique adult mice)
-        {
-            "gse": "GSE285985",
-            "organ": "colon",
-            "default_tier": "protected",
-            "donors": [
-                ("6w_M_M1", "mtx", mtx("GSE285985", "GSM8714511_6w_All_M_M1")),
-                ("8w_F_M1", "mtx", mtx("GSE285985", "GSM8714512_8w_All_F_M1")),
-                ("8w_M_M3", "mtx", mtx("GSE285985", "GSM8714513_8w_Distal_M_M3")),
-                ("8w_M_M4", "mtx", mtx("GSE285985", "GSM8714514_8w_Distal_M_M4")),
-                ("8w_M_M5", "mtx", mtx("GSE285985", "GSM8714515_8w_Distal_M_M5")),
-                ("8w_M_M2", "mtx", mtx("GSE285985", "GSM8714516_8w_Distal_M_M2")),
-                ("8w_M_M2", "mtx", mtx("GSE285985", "GSM8714517_8w_Middle_M_M2")),
-                ("8w_F_M3", "mtx", mtx("GSE285985", "GSM8714518_8w_Distal_F_M3")),
-                ("8w_F_M3", "mtx", mtx("GSE285985", "GSM8714519_8w_Middle_F_M3")),
-                ("6m_M_M1", "mtx", mtx("GSE285985", "GSM8714520_6m_All_M_M1")),
-                ("1yr_M_M1", "mtx", mtx("GSE285985", "GSM8714521_1yr_All_M_M1")),
-            ],
-        },
+        # Note: GSE285985 (colon) is excluded because its GEO protocol uses nuclear extraction
+        # buffer on frozen tissue (snRNA-seq; 0.68-0.86% MT%, 0.82% Ribo%, 32% Xkr4 detection).
+        # Whole-cell adult mouse colon is covered by CELLxGENE Census + Tabula Muris.
     ]
 
 
@@ -1065,7 +1042,7 @@ def main() -> int:
                 "tissue": "esophagus",
                 "cell_type": "assayed_zero_witness",
                 "tier": "protected",
-                "n_cells": 100,
+                "n_cells": 1000,
                 "n_positive": 0,
                 "n_multi": 0,
                 "n_fractional": 0,

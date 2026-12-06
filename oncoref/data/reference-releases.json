@@ -1945,7 +1945,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-04.2",
+      "default_version": "2026-12-06",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-target-selection.csv.gz",
@@ -1995,6 +1995,13 @@
           "archive_sha256": "de34e8a1adf9747a4238748fcb305d45da5c73052bd8451ead052ab3b940958c",
           "bytes": 3162607,
           "taxon_id": 10090
+        },
+        "2026-12-06": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261206/mouse-target-selection.csv.gz",
+          "sha256": "14db7d0593081c8fe79dde0b83db339a11b5fa2a8ac0117d837a5c3f00cb98bd",
+          "archive_sha256": "14db7d0593081c8fe79dde0b83db339a11b5fa2a8ac0117d837a5c3f00cb98bd",
+          "bytes": 3132506,
+          "taxon_id": 10090
         }
       }
     },
@@ -2004,7 +2011,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-04.2",
+      "default_version": "2026-12-06",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-host-exposure.csv.gz",
@@ -2054,6 +2061,13 @@
           "archive_sha256": "7b8afb41b02cb24570808ec47d95916fac215a8873c3fff7bca4500f08c6b9f6",
           "bytes": 2523892,
           "taxon_id": 10090
+        },
+        "2026-12-06": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261206/mouse-host-exposure.csv.gz",
+          "sha256": "b6c3988985ca90e83581c499a393b2ab2dd57a553846478e383e0d0c15428cdc",
+          "archive_sha256": "b6c3988985ca90e83581c499a393b2ab2dd57a553846478e383e0d0c15428cdc",
+          "bytes": 2456945,
+          "taxon_id": 10090
         }
       }
     },
@@ -2063,7 +2077,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "protein",
-      "default_version": "2026-12-04.2",
+      "default_version": "2026-12-06",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-proteome-sequences.csv.gz",
@@ -2109,6 +2123,13 @@
         },
         "2026-12-04.2": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261204-2/mouse-proteome-sequences.csv.gz",
+          "sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
+          "archive_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
+          "bytes": 11560752,
+          "taxon_id": 10090
+        },
+        "2026-12-06": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261206/mouse-proteome-sequences.csv.gz",
           "sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
           "archive_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
           "bytes": 11560752,
