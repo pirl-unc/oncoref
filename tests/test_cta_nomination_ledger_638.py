@@ -103,7 +103,7 @@ def test_mapped_ledger_preserves_separate_memberships_and_primary_adjudications(
     # Clinical TCR-T / ImmTAC benchmark & product regimens link strictly by Ensembl gene_id.
     ctag1b = cta_nomination_ledger.nomination_ledger("ENSG00000184033").iloc[0]
     assert ctag1b["symbol"] == "CTAG1B"
-    assert ctag1b["clinical_trial_regimen_ids"] == ["ny_eso_1_1g4_c259", "tbi1301"]
+    assert ctag1b["clinical_trial_regimen_ids"] == ["ny_eso_1_1g4_c259", "ny_eso_1_tbi1301"]
     magea4 = cta_nomination_ledger.nomination_ledger("ENSG00000147381").iloc[0]
     assert magea4["clinical_trial_regimen_ids"] == ["magea4_afami_cel"]
     magea3 = cta_nomination_ledger.nomination_ledger("ENSG00000221867").iloc[0]
