@@ -1,0 +1,86 @@
+# CTA Landscape, Population Prevalence, TMB & ICI Figure Outline
+
+This page documents the reproducible, `pirlygenes`-parity CTA landscape plotting suite in `oncoref` ([`scripts/build_cta_landscape_figures.py`](https://github.com/pirl-unc/oncoref/blob/main/scripts/build_cta_landscape_figures.py), modular implementation under `scripts/cta_landscape/`). Every figure is rendered directly from `oncoref`-owned source matrices (`source-v5.22.16`), curated TMB/ICI/aPD-1 clinical anchors, ACS/GLOBOCAN burden weights, and Ensembl 115 background-subtracted 9-mer peptide counts—preserving exact `pirlygenes` visual styling, typography, deterministic non-overlapping scatter-label placement, symlog zero-preserving scales, clinical-trial sample-size opacity ramps, and colorectal tier pooling (`CRC` / `CRC_MSI` / `CRC_MSS`).
+
+```bash
+python scripts/build_cta_landscape_figures.py --output-dir tmp/cta-landscape/run_latest
+```
+
+A full run generates **153 figures** (high-resolution `.png` + vector `.pdf` pairs), deduplicated patient-count and burden CSV tables, a JSON manifest (`figure-manifest.json`), and a compiled PDF book (`cta-landscape-figures.pdf`).
+
+---
+
+## Key Quantitative Takeaways (`source-v5.22.16`, `322` Human CTAs)
+
+| Metric | Value | Headline Finding |
+| --- | --- | --- |
+| **US Annual Cancer Incidence Addressable (`≥p95`)** | **31.1%** (`28.5%` excl. MAGE-A/B/C) | Top CTA **`PRAME` (`10.5%`)**, followed by **`XAGE1A/B` (`~8.0%`)**, **`MAGE-A4`**, **`RLN1`**, **`CSAG1`**, **`TGM4`**, **`MAGE-A6`**, **`CTAG2`**, **`NY-ESO-1`** (`89` cohorts → `26` deduplicated categories, `90.1%` ceiling) |
+| **US Annual Cancer Deaths Addressable (`≥p95`)** | **27.6%** (`24.6%` excl. MAGE-A/B/C) | Top CTA **`XAGE1A/B` (`10.2%`)** driven by lung cancer, followed by **`PRAME` (`~7.1%`)**, **`MAGE-A4`**, **`MAGE-A6`**, **`CTAG2`**, **`CSAG1`**, **`NY-ESO-1`** (`83.8%` ceiling; `37.0%` at `≥p90`) |
+| **Worldwide Burden Addressable (`≥p95`)** | **25.7%** incidence / **27.4%** deaths | `35.6%` / `38.0%` at `≥p90`; **`XAGE1A/B`** leads global mortality (`10.2%`) |
+| **TMB vs Checkpoint Recapitulation** | **ρ = +0.675** (strict aPD-1) / **+0.669** (broad ICI) | Strongly recapitulates Yarchoan/Goodman across `61` curated ICI cohorts (`58` strict anti-PD-1); viral etiology **ρ = +0.321 / +0.298** |
+| **CTA Burden vs Checkpoint & TMB** | **ρ = +0.06 to +0.14** vs ORR | CTAs are largely **orthogonal to TMB**: mutation-poor sarcomas (`SARC_CHOR`, `SARC_SYN`, `SARC_DSRCT`, `SARC_RMS_ERMS`), `TGCT`, and `UCEC_CNL`/`CNH` occupy the high-coverage `"antigen-rich / mutation-poor"` quadrant |
+| **Immune Exclusion & Causal Model** | **R² = 0.565, ρ = +0.683** (`n = 44`) | Curated `TGF-β` (**ρ = −0.176**) and `Wnt` (**ρ = −0.141** ICI) signatures track inversely with response; **83.9%** (`52/62`) of cancer types carry at least one antigen or suppression handle |
+
+---
+
+## Six Figures Selected for the OncoRef Preprint
+
+Six high-signal figures from this suite are integrated directly into **Section 7** of the [OncoRef Antigen Preprint](../preprint/index.md):
+
+1. **[Preprint Figure 13](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p95`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**27.6%**).
+2. **[Preprint Figure 14](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p95`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**31.1%**).
+3. **[Preprint Figure 15](../preprint/figures/fig15-cta-stacked-coverage-top20.png)** (`cta_stacked_coverage/p95_top20`): Per-cancer greedy co-occurrence-aware CTA composition across the top 20 cancer types.
+4. **[Preprint Figure 16](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png)** (`apd1_vs_tmb_ici/xlog_ylin_minn20`): Pan-cancer TMB vs broad ICI objective response recapitulation across `61` curated cancer types.
+5. **[Preprint Figure 17](../preprint/figures/fig17-cta-coverage-vs-tmb.png)** (`cta_coverage_vs_tmb/p95`): Per-cancer CTA patient coverage (`≥p95`) vs curated TMB, highlighting the `"antigen-rich / mutation-poor"` therapeutic quadrant.
+6. **[Preprint Figure 18](../preprint/figures/fig18-ici-causal-factor-contributions.png)** (`apd1_ici_factor_contributions`): Grouped Spearman ρ associations for antigen drivers (`TMB`, 6 CTA metrics, `viral status`) and `TGF-β`/`Wnt` immune suppressors against strict anti-PD-1 monotherapy vs broad ICI ORR.
+
+---
+
+## Complete Topic Catalog (`153` Figures)
+
+### Topic 1 — Population Prevalence & Addressable Burden (`25` figures)
+
+| Folder / Pattern | Variants | Purpose |
+| --- | --- | --- |
+| `cta_addressable/cta_addressable_us_incidence_{p95,p90,t50}{,_noMAGE}.png` | 6 | Top-40 CTAs + gold `All CTAs` union bar weighted by ACS US incidence; viridis breadth coloring |
+| `cta_addressable/cta_addressable_us_mortality_{p95,p90,t50}{,_noMAGE}.png` | 6 | Top-40 CTAs + gold `All CTAs` union bar weighted by ACS US deaths |
+| `cta_addressable/cta_addressable_world_incidence_{p95,p90,t50}{,_noMAGE}.png` | 6 | GLOBOCAN worldwide incidence addressability |
+| `cta_addressable/cta_addressable_world_mortality_{p95,p90,t50}{,_noMAGE}.png` | 6 | GLOBOCAN worldwide mortality addressability |
+| `cta_addressable/cta_burden_categories.png` | 1 | Transparency reference mapping constituent cancer cohorts into 26 deduplicated burden categories |
+
+### Topic 2 — Per-Cancer CTA Coverage, Greedy Panels & Expression Heatmaps (`34` figures)
+
+| Folder / Pattern | Variants | Purpose |
+| --- | --- | --- |
+| `cta_stacked_coverage/{p95,p95_top20,p95_bottom20,p90,p90_top20,p90_bottom20,t50}.png` | 7 | Co-occurrence-aware greedy CTA new-patient coverage colored by antigen family |
+| `cta_expression_heatmaps/cta_{breadth,maxcta,size}_{median,q3,q1}{,_linear,_coarse}.png` | 21 | Top-30 cohorts × coverage-maximizing top-30 CTAs on log, linear, and clinically anchored `coarse` TPM scales |
+| `cta_covering_set/cta_covering_set_{median,q3}.png` | 2 | Compact 1–10 CTA panels weighted by US annual incidence (`>30` clean TPM) |
+| `cta_patient_count_heatmap/t50.png`, `cta_patient_pct_heatmap/t50.png` | 2 | Patient count and cohort-prevalence (%) heatmaps across top 40 CTAs |
+| `cta_coverage_curves/t50.png`, `cta_pct_bar/GBM_t50.png` | 2 | Overlaid multi-cohort cumulative coverage curves and focus-cohort breadth bar |
+
+### Topic 3 — TMB & Immune-Checkpoint (aPD-1 / ICI) Response Recapitulation (`25` figures)
+
+| Folder / Pattern | Variants | Purpose |
+| --- | --- | --- |
+| `apd1_response/apd1_vs_tmb_ici/x{log,lin}_y{lin,log}_{minn20,alln}.png` | 8 | Broad ICI ORR vs TMB across all 4 axis scales (symlog zero-heel) with opacity-by-`n` and PD-L1 / dual-checkpoint markers |
+| `apd1_response/apd1_vs_tmb_strict_pd1/x{log,lin}_y{lin,log}.png` | 4 | Strict single-agent anti-PD-1 monotherapy ORR vs TMB across all 4 axis scales |
+| `apd1_response/apd1_orr_bars_{ici,strict_pd1}/{all,part*}.png` | 9 | Sorted ORR horizontal bars colored by lineage with evidence-weight opacity |
+| `ici_vs_tmb/x{log,lin}_y{lin,log}.png` | 4 | Context ICI vs TMB scatters matching the CTA scatter visual grammar |
+
+### Topic 4 — CTA Coverage & Peptide Burden vs TMB, ICI, aPD-1, US Incidence & Mortality (`60` figures)
+
+| Folder / Pattern | Variants | Purpose |
+| --- | --- | --- |
+| `cta_coverage_vs_{tmb,ici,apd1,incidence_usa,mortality_usa}/{p95,p90,t50}.png` | 15 | Patient coverage plateau vs TMB (shaded `antigen-rich / mutation-poor` quadrant), ICI, strict aPD-1, US incidence, US mortality |
+| `cta_mean_count_vs_{tmb,ici,apd1,incidence_usa,mortality_usa}/{p95,p90,t50}.png` | 15 | Mean active CTA RNA features per patient across all 5 axes |
+| `cta_9mer_load_vs_{tmb,ici,apd1,incidence_usa,mortality_usa}/{p95,p90,t50}.png` | 15 | Mean background-subtracted CTA-specific 9-mer payload per patient across all 5 axes |
+| `cta_total_tpm_vs_{tmb,ici,apd1,incidence_usa,mortality_usa}/{p95,p90,t50}.png` | 15 | Mean summed active CTA TPM per patient across all 5 axes |
+
+### Topic 5 — Causal Drivers, Immune Exclusion & ICI Landscape Synthesis (`9` figures)
+
+| Folder / Pattern | Variants | Purpose |
+| --- | --- | --- |
+| `apd1_ici_contributions/apd1_ici_factor_contributions.png` | 1 | Side-by-side Spearman ρ bars for strict anti-PD-1 vs broad ICI ORR across drivers and suppressors |
+| `ici_landscape/{ici_causal_heatmap,ici_antigen_load,ici_favorability,ici_cta_metrics_heatmap}.png` | 4 | Z-scored causal heatmap sorted by ORR, composite antigen load, net ICI favorability, and 4-threshold CTA matrix |
+| `apd1_causal_model/apd1_causal_factors/{standardized_drivers,predicted_vs_actual,antigen_x_exclusion_map}.png` | 3 | Standardized causal OLS (excluding circular IFN/infiltrate markers), RCC indel/ERV residual diagnostics, and 2-axis map |
+| `antigen_or_suppression/antigen_or_suppression_score.png` | 1 | 2D immune-handle quadrant map (`antigen ≥1 source` vs `TGF-β/Wnt suppression`), colored by ORR and sized by `√n` |

@@ -92,6 +92,60 @@ PALETTE = {
     "light": "#f8fafc",
 }
 
+# Six pirlygenes-parity landscape figures plucked into Section 7 of the preprint.
+PLUCKED_LANDSCAPE_FIGURES: tuple[tuple[str, str], ...] = (
+    ("fig13-cta-addressable-us-mortality", "cta_addressable/cta_addressable_us_mortality_p95"),
+    ("fig14-cta-addressable-us-incidence", "cta_addressable/cta_addressable_us_incidence_p95"),
+    ("fig15-cta-stacked-coverage-top20", "cta_stacked_coverage/p95_top20"),
+    ("fig16-tmb-vs-ici-recapitulation", "apd1_response/apd1_vs_tmb_ici/xlog_ylin_minn20"),
+    ("fig17-cta-coverage-vs-tmb", "cta_coverage_vs_tmb/p95"),
+    (
+        "fig18-ici-causal-factor-contributions",
+        "apd1_ici_contributions/apd1_ici_factor_contributions",
+    ),
+)
+
+
+def sync_landscape_figures(landscape_dir: Path, fig_dir: Path, summary_path: Path) -> dict:
+    """Copy the 6 plucked PNG/PDF figures and write a deterministic summary receipt."""
+    manifest_path = landscape_dir / "figure-manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Missing CTA landscape manifest: {manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    for dest_stem, src_rel in PLUCKED_LANDSCAPE_FIGURES:
+        for ext in (".png", ".pdf"):
+            src = landscape_dir / f"{src_rel}{ext}"
+            if not src.is_file():
+                raise FileNotFoundError(f"Missing plucked landscape figure: {src}")
+            shutil.copy2(src, fig_dir / f"{dest_stem}{ext}")
+    addr = manifest["addressable"]
+    contrib = manifest["ici_landscape"]["factor_contributions"]
+    summary = {
+        "schema": "oncoref.preprint.cta-landscape-summary.v1",
+        "source_matrix_version": manifest["source_matrix_version"],
+        "policy_id": manifest["policy_id"],
+        "n_landscape_figures": int(manifest["n_figures"]),
+        "n_cta_features": int(manifest["counts"]["n_features"]),
+        "n_patient_samples": int(manifest["counts"]["n_samples"]),
+        "n_cohorts": int(manifest["counts"]["n_cohorts"]),
+        "us_mortality_p95": addr["cta_addressable_us_mortality_p95"],
+        "us_mortality_p95_nomage": addr["cta_addressable_us_mortality_p95_noMAGE"],
+        "us_mortality_p90": addr["cta_addressable_us_mortality_p90"],
+        "us_incidence_p95": addr["cta_addressable_us_incidence_p95"],
+        "us_incidence_p95_nomage": addr["cta_addressable_us_incidence_p95_noMAGE"],
+        "us_incidence_p90": addr["cta_addressable_us_incidence_p90"],
+        "world_mortality_p95": addr["cta_addressable_world_mortality_p95"],
+        "world_incidence_p95": addr["cta_addressable_world_incidence_p95"],
+        "apd1_response": manifest["apd1_response"],
+        "factor_contributions": contrib,
+        "causal_model": manifest["ici_landscape"]["causal_model"],
+        "antigen_or_suppression": manifest["ici_landscape"]["antigen_or_suppression"],
+    }
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return summary
+
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -1338,6 +1392,7 @@ def build_preprint_texts(
     gs_eval: pd.DataFrame,
     topo_df: pd.DataFrame,
     uniprot_sha: str,
+    landscape_summary: dict | None = None,
 ) -> tuple[str, str]:
     """Build synchronized Markdown (index.md) and academic LaTeX (.tex) manuscripts."""
     d_coh = canine.tumor_cohorts()
@@ -1345,6 +1400,7 @@ def build_preprint_texts(
     m_cl = mouse.cell_lines()
 
     d_samples = int(pd.to_numeric(d_coh["n_samples"], errors="coerce").sum())
+    d_n_cohorts = len(d_coh)
     m_samples = int(pd.to_numeric(m_coh["n_samples"], errors="coerce").sum())
     m_n_cohorts = len(m_coh)
     m_n_lines = len(m_cl)
@@ -1474,7 +1530,7 @@ def build_preprint_texts(
             "Ensembl 98 (CanFam3.1)",
             "20,082 (20,199)",
             "8 / 8",
-            f"19 cohorts ({d_samples} pts) + 12 lines",
+            f"{d_n_cohorts} cohorts ({d_samples} pts) + 12 lines",
             f"{d_cta_n} ({d_cta_m} M / {d_cta_p} P / {d_cta_f} F / {d_cta_mf} MF)",
             f"{d_ca_only:,}",
             f"{d_ra_only:,}",
@@ -1623,6 +1679,31 @@ def build_preprint_texts(
         .tolist()
     )
     cta_f_md = ", ".join(f"`{s}`" for s in cta_f_labels)
+
+    ls = landscape_summary or {}
+    ls_us_mort_p95 = float(ls.get("us_mortality_p95", {}).get("all_ctas_pct", 27.6))
+    ls_us_mort_p95_nm = float(ls.get("us_mortality_p95_nomage", {}).get("all_ctas_pct", 24.6))
+    ls_us_mort_p90 = float(ls.get("us_mortality_p90", {}).get("all_ctas_pct", 37.0))
+    ls_xage_mort = float(ls.get("us_mortality_p95", {}).get("top_cta_pct", 10.2))
+    ls_us_inc_p95 = float(ls.get("us_incidence_p95", {}).get("all_ctas_pct", 31.1))
+    ls_us_inc_p95_nm = float(ls.get("us_incidence_p95_nomage", {}).get("all_ctas_pct", 28.5))
+    ls_us_inc_p90 = float(ls.get("us_incidence_p90", {}).get("all_ctas_pct", 41.2))
+    ls_prame_inc = float(ls.get("us_incidence_p95", {}).get("top_cta_pct", 10.5))
+    ls_n_ici = int(ls.get("apd1_response", {}).get("n_ici_scatter", 61))
+    fc = ls.get("factor_contributions", {})
+    ls_rho_tmb_apd1 = float(fc.get("median TMB", {}).get("rho_apd1", 0.675))
+    ls_rho_tmb_ici = float(fc.get("median TMB", {}).get("rho_ici", 0.669))
+    ls_rho_viral_apd1 = float(fc.get("viral status", {}).get("rho_apd1", 0.321))
+    ls_rho_viral_ici = float(fc.get("viral status", {}).get("rho_ici", 0.298))
+    ls_rho_cta_p90_apd1 = float(fc.get("CTA coverage p90", {}).get("rho_apd1", 0.131))
+    ls_rho_cta_p90_ici = float(fc.get("CTA coverage p90", {}).get("rho_ici", 0.140))
+    ls_rho_tgfb_apd1 = float(fc.get("TGF-beta signature", {}).get("rho_apd1", -0.176))
+    ls_rho_wnt_ici = float(fc.get("Wnt signature", {}).get("rho_ici", -0.141))
+    cm = ls.get("causal_model", {})
+    ls_causal_r2 = float(cm.get("r2", 0.565))
+    ls_causal_rho = float(cm.get("spearman", 0.683))
+    ls_causal_n = int(cm.get("n_cohorts", 44))
+    ls_or_cov = float(ls.get("antigen_or_suppression", {}).get("coverage_pct", 83.9))
 
     # ---------------- MARKDOWN PREPRINT ----------------
     md_lines = [
@@ -1908,11 +1989,47 @@ def build_preprint_texts(
         "",
         "---",
         "",
-        "## 7. Limitations and Open Data",
+        "## 7. Pan-Cancer CTA Population Addressability, Coverage, and Checkpoint Complementarity",
+        "",
+        "To connect OncoRef's safety-screened **322** human `CTAs` (`354` gene loci collapsed to `325` cDNA-identical RNA features) to patient-level epidemiology and checkpoint immunotherapy, we built a reproducible **153-figure** pan-cancer landscape suite (`scripts/build_cta_landscape_figures.py`; [full topic-organized figure outline](../cta-landscape-figures/index.md)) spanning `10,796` tumors across `93` per-sample RNA-seq cohorts (`source-v5.22.16`), curated `TMB` and `ICI`/`anti-PD-1` trial outcomes, and `ACS`/`GLOBOCAN` incidence and mortality weights. Six representative figures are highlighted below:",
+        "",
+        "### 7.1 Population-Weighted Addressable Incidence and Mortality",
+        "",
+        "![Annual US cancer deaths addressable by CTA](figures/fig13-cta-addressable-us-mortality.png)",
+        "",
+        f"*Figure 13.* Annual US cancer deaths addressable by individual CTAs (top 40, colored by number of expressed cancer categories) and the whole CTA panel (**All CTAs: {ls_us_mort_p95:.1f}%** at `≥95th` within-sample percentile; **{ls_us_mort_p95_nm:.1f}%** excluding `MAGE-A/B/C`; **{ls_us_mort_p90:.1f}%** at `≥90th` percentile across `83.8%` of US cancer deaths).",
+        "",
+        "![Annual US cancer incidence addressable by CTA](figures/fig14-cta-addressable-us-incidence.png)",
+        "",
+        f"*Figure 14.* Companion annual US cancer incidence addressable by CTA (**All CTAs: {ls_us_inc_p95:.1f}%** at `≥95th` percentile; **{ls_us_inc_p95_nm:.1f}%** excluding `MAGE-A/B/C`; **{ls_us_inc_p90:.1f}%** at `≥90th` percentile across `90.1%` of US incidence). Note the incidence-versus-mortality inversion: **`PRAME`** leads incidence (**{ls_prame_inc:.1f}%**) via melanoma, endometrial, and breast tumors, whereas **`XAGE1A/B`** leads US deaths (**{ls_xage_mort:.1f}%**) via lung adenocarcinoma.",
+        "",
+        "### 7.2 Per-Cancer Greedy CTA Coverage Composition",
+        "",
+        "![Per-cancer greedy CTA coverage top 20](figures/fig15-cta-stacked-coverage-top20.png)",
+        "",
+        "*Figure 15.* Co-occurrence-aware greedy CTA coverage across the top 20 cancer types (`≥95th` within-sample percentile). Each horizontal bar adds previously uncovered patients in order of marginal gain, showing that compact antigen combinations cover `60%–100%` of patients in copy-number-low endometrial cancer (`UCEC_CNL`, `PRAME`), chordoma (`SARC_CHOR`, `TBXT`), melanoma (`SKCM`, `PRAME`), synovial sarcoma (`SARC_SYN`, `PRAME`/`CTAG`/`SSX`), `DSRCT` (`HMGB1P1`), testicular germ-cell tumors (`TGCT`, `DPPA5`/`DPPA3`/`CER1`), uterine carcinosarcoma (`UCS`), and lung adenocarcinoma (`LUAD`, `XAGE1A/B`, plus `MAGE-A4` in `NSCLC`).",
+        "",
+        "### 7.3 Recapitulating TMB–Checkpoint Response and Mapping the Mutation-Poor CTA Quadrant",
+        "",
+        "![TMB vs immune-checkpoint objective response rate recapitulation](figures/fig16-tmb-vs-ici-recapitulation.png)",
+        "",
+        f"*Figure 16.* Recapitulation of the established pan-cancer gradient between curated median `TMB` and clinical immune-checkpoint (`ICI`) objective response rate across **{ls_n_ici}** curated cancer types (`min-n ≥ 20` filter where an ancestor covers thin subtypes; marker opacity encodes evaluable trial `n`, double circles mark dual `ipi+nivo` fallbacks). Across cohorts, `TMB` strongly tracks response (**Spearman ρ = {ls_rho_tmb_apd1:+.2f}** for strict anti-PD-1 monotherapy; **{ls_rho_tmb_ici:+.2f}** for broad `ICI`), validating the curated clinical reference layer.",
+        "",
+        "![Per-cancer CTA patient coverage vs curated TMB](figures/fig17-cta-coverage-vs-tmb.png)",
+        "",
+        "*Figure 17.* Per-cancer CTA patient coverage (`≥95th` within-sample percentile) versus curated median `TMB` (`n = 66` cohorts). Shaded upper-left quadrant (**`antigen-rich / mutation-poor`**, `TMB ≤ 3 mut/Mb` and `≥50%` patient coverage) highlights malignancies—including chordoma (`SARC_CHOR`), synovial sarcoma (`SARC_SYN`), `DSRCT`, embryonal rhabdomyosarcoma (`SARC_RMS_ERMS`), germ-cell tumors (`TGCT`), and `UCEC_CNL`/`UCEC_CNH`—where shared CTAs provide high patient coverage despite low mutational neoantigen burden.",
+        "",
+        "![Causal-factor associations with anti-PD-1 and broad ICI response](figures/fig18-ici-causal-factor-contributions.png)",
+        "",
+        f"*Figure 18.* Cross-cancer Spearman ρ of non-circular antigen drivers (`median TMB`, six per-sample CTA coverage/count/9-mer payload metrics, and `viral status`) and immune-exclusion suppressors (`TGF-β` and `Wnt` signatures plus secreted genes) against strict anti-PD-1 monotherapy versus broad `ICI` response. `TMB` (**ρ = {ls_rho_tmb_apd1:+.2f} / {ls_rho_tmb_ici:+.2f}**) and `viral status` (**ρ = {ls_rho_viral_apd1:+.2f} / {ls_rho_viral_ici:+.2f}**) dominate checkpoint response, whereas CTA metrics show modest positive associations (**ρ = {ls_rho_cta_p90_apd1:+.2f} / {ls_rho_cta_p90_ici:+.2f}** at `≥p90` coverage) and `TGF-β`/`Wnt` exclusion signatures trend negatively (**ρ = {ls_rho_tgfb_apd1:+.2f}** and **{ls_rho_wnt_ici:+.2f}**)—confirming that CTA-directed therapy complements rather than merely duplicates high-TMB checkpoint blockade (5-factor causal OLS `R² = {ls_causal_r2:.2f}`, Spearman `ρ = {ls_causal_rho:+.2f}`, `n = {ls_causal_n}`; `{ls_or_cov:.1f}%` of cancer types carry an antigen or suppression handle).",
+        "",
+        "---",
+        "",
+        "## 8. Limitations and Open Data",
         "",
         "By keeping **healthy-tissue safety (`Stage 1`)**, **coverage checks (`Stage 2`)**, **10-fold tumor and reproductive enrichment (`Stage 3`)**, **patient-specific organ protection (`HostContext`)**, and **surface-versus-intracellular routing** cleanly separated, `OncoRef` replaces static, conflicting CTA gene lists with an auditable framework across humans, dogs, and mice.",
         "",
-        f"Six practical limitations should guide anyone using these results in the lab: *(i)* **Bulk tumor purity and single-sample hits:** in humans (`135` cohorts, `74` single-sample `CTAs`), we do not yet systematically cross-check bulk tumor peaks against pure cancer cell lines (`DepMap`/`CCLE`) or tumor single-cell data, so spatial staining (`IHC`/`RNAscope` [34]) or single-cell confirmation is needed to rule out normal stromal or immune cells (as happened with osteoclast `OCSTAMP`); *(ii)* **Quiet RNA does not guarantee `pMHC` presentation or rule out distant peptide mimicry**, so immunopeptidomics (`MS/MS`), processing tests (`WT1`), and receptor-level cross-reactivity screens (`MAGEA3 → TTN`) remain mandatory; *(iii)* **Strict 20-amino-acid canonical grouping** currently holds out `{n_zero_seq}` zero-sequence human `PEGs` (selenoproteins and non-AUG starts), motivating a move to full 21-amino-acid, all-isoform modeling; *(iv)* **Raw counts across species depend on cohort size and atlas depth**, so baseline totals (`322` vs. `118` vs. `8`) must be read alongside cohort-matched expansion (`8 → 50` mouse CTAs) and replication counts; *(v)* **Pregnancy safety fails closed (`pregnant=True`)** because early-embryo datasets do not cover mid-to-late fetal organs; and *(vi)* **Predicted surface topology reflects the canonical protein**, requiring live-cell flow cytometry, shedding tests, and paralog checks (`CRIPTO3` vs. `TDGF1`).",
+        f"Six practical limitations should guide anyone using these results in the lab: *(i)* **Bulk tumor purity and single-sample hits:** in humans (`135` cohorts, `74` single-sample `CTAs`), we do not yet systematically cross-check bulk tumor peaks against pure cancer cell lines (`DepMap`/`CCLE`) or tumor single-cell data, so spatial staining (`IHC`/`RNAscope` [34]) or single-cell confirmation is needed to rule out normal stromal or immune cells (as happened with osteoclast `OCSTAMP`); *(ii)* **Quiet RNA does not guarantee `pMHC` presentation or rule out distant peptide mimicry**, so immunopeptidomics (`MS/MS`), processing tests (`WT1`), and receptor-level cross-reactivity screens (`MAGEA3 → TTN`) remain mandatory; *(iii)* **Strict 20-amino-acid canonical grouping** currently holds out `{n_zero_seq}` zero-sequence human `PEGs` (selenoproteins and non-AUG starts), motivating a move to full 21-amino-acid, all-isoform modeling; *(iv)* **Raw counts across species depend on cohort size and atlas depth**, so baseline totals (`322` human vs. `{d_cta_n}` dog vs. `{m_cta_n}` mouse) must be read alongside cohort-matched expansion (`8 → {m_cta_n}` mouse CTAs) and replication counts; *(v)* **Pregnancy safety fails closed (`pregnant=True`)** because early-embryo datasets do not cover mid-to-late fetal organs; and *(vi)* **Predicted surface topology reflects the canonical protein**, requiring live-cell flow cytometry, shedding tests, and paralog checks (`CRIPTO3` vs. `TDGF1`).",
         "",
         f"**Data and Code Availability:** All catalogs, SHA-256 provenance files, `PeptideIndex` self-subtraction tools, `oncoref.species_synonyms` cross-assembly crosswalks, and build scripts (`scripts/build_ca_only_functional_review.py`, `scripts/promote_integrated_human_catalog.py`, `scripts/build_antigen_preprint.py`, `scripts/build_antigen_whitepaper_pdf.py`) are open-source under Apache 2.0 at `https://github.com/pirl-unc/oncoref` (PyPI: `pip install oncoref=={pkg_ver}`).",
         "",
@@ -1992,24 +2109,24 @@ def build_preprint_texts(
                 "Ensembl 98",
                 "20,082 (20,199)",
                 "8/8",
-                f"19 coh ({d_samples}) + 12 CL",
-                "118 (100M/7P/1F/10MF)",
-                "127",
-                "313",
-                "2,201",
-                "17,323",
+                f"{d_n_cohorts} coh ({d_samples}) + 12 CL",
+                f"{d_cta_n} ({d_cta_m}M/{d_cta_p}P/{d_cta_f}F/{d_cta_mf}MF)",
+                f"{d_ca_only:,}",
+                f"{d_ra_only:,}",
+                f"{d_other:,}",
+                f"{d_unsafe:,}",
             ],
             [
                 "Mouse (10090)",
                 "Ensembl 115",
                 "21,433 (21,760)",
                 "8/8",
-                f"14 coh ({m_samples}) + 9 CL",
-                "8 (5M/2P/0F/1MF)",
-                "30",
-                "303",
-                "2,514",
-                "18,578",
+                f"{m_n_cohorts} coh ({m_samples}) + {m_n_lines} CL",
+                f"{m_cta_n} ({m_cta_m}M/{m_cta_p}P/{m_cta_f}F/{m_cta_mf}MF)",
+                f"{m_ca_only:,}",
+                f"{m_ra_only:,}",
+                f"{m_other:,}",
+                f"{m_unsafe:,}",
             ],
         ],
     )
@@ -2242,6 +2359,47 @@ def build_preprint_texts(
         "",
         r"Of the \textbf{24} healthy-tissue-silent cell-surface candidates (22 \texttt{CTAs} + 2 \texttt{CA only}; 19 with $\ge 50\text{ aa}$ outer domains, 5 with 24--48 aa loops; Table~\ref{tab:surface}, Fig.~\ref{fig:surface}), \textbf{11} appear in $\ge 5$ tumors: \texttt{CTA-M}/\texttt{CTA-F} \textbf{\texttt{ADAM2}} (512 aa, 54 pts, 683 safe $\ge 2$-mm 9-mers), \textbf{\texttt{FMR1NB}} (94 aa, 51 witnesses / 49 pts, 38 HPA IHC detections), \textbf{\texttt{ADAM18}} (503 aa, 40 pts, 691 safe 9-mers), \textbf{\texttt{CT83}} (92 aa, 22 pts [34]), \textbf{\texttt{IZUMO1R}} (209 aa \texttt{GPI}, 18 anonymous \texttt{MENINGIOMA} samples), \textbf{\texttt{ZP4}} (444 aa, 11 pts), \textbf{\texttt{KCNU1}} (24 aa loop, 10 pts), and \textbf{\texttt{SPACA1}} (192 aa, 5 witnesses), plus pregnancy-only \texttt{CTA-P} \textbf{\texttt{ERVV-2}} (300 aa, 19 witnesses), \textbf{\texttt{CIROP}} (715 aa, 17 anonymous \texttt{MENINGIOMA} samples), and \textbf{\texttt{BTN1A1}} (216 aa checkpoint, 6 pts, 20 HPA IHC detections [33]). The other 13 need caution: \textbf{\texttt{CRIPTO3}} (\texttt{TDGF1P3}, 12 witnesses) shares 71.1\% exact 9-mers (0 safe $\ge 2$-mm 9-mers) with \texttt{Unsafe} \texttt{CRIPTO}/\texttt{TDGF1}; 5 appear in 2--4 tumors (\texttt{ERVV-1}, \texttt{LYPD4}, \texttt{SLC36A3}, \texttt{TMEM89}, \texttt{ZAN}); and 7 are single-tumor ($n=1$) hits (\texttt{PKDREJ}, \texttt{ANTXRL}, \texttt{FAM187B}, \texttt{LRRC52}, \texttt{TMEM95}, \texttt{CLDN34}, \texttt{CXorf66}). Only 8/24 have HPA tumor antibody staining (5 positive), so live-cell flow cytometry is essential before moving forward.",
         "",
+        r"\section{Pan-Cancer CTA Population Addressability, Coverage, and Checkpoint Complementarity}",
+        r"To connect OncoRef's safety-screened \textbf{322} human \texttt{CTAs} (354 loci collapsed to 325 cDNA-identical RNA features) to population epidemiology and checkpoint immunotherapy, we generated a reproducible 153-figure pan-cancer landscape suite (\texttt{scripts/build\_cta\_landscape\_figures.py}) spanning 10,796 tumors across 93 per-sample RNA-seq cohorts (\texttt{source-v5.22.16}), curated \texttt{TMB} and \texttt{ICI}/\texttt{anti-PD-1} trial outcomes, and \texttt{ACS}/\texttt{GLOBOCAN} incidence and mortality weights. Six representative figures summarize the clinical footprint (Figs.~\ref{fig:addr-mort}--\ref{fig:ici-factors}).",
+        "",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.84\textwidth]{figures/fig13-cta-addressable-us-mortality.pdf}",
+        rf"\caption{{\textbf{{Annual US cancer deaths addressable by CTA.}} Top-40 individual CTAs (colored by number of expressed cancer categories) and the whole CTA union (\textbf{{All CTAs: {ls_us_mort_p95:.1f}\%}} at $\ge 95$th within-sample percentile; {ls_us_mort_p95_nm:.1f}\% excluding \texttt{{MAGE-A/B/C}}; {ls_us_mort_p90:.1f}\% at $\ge 90$th percentile across 83.8\% of US cancer deaths).}}",
+        r"\label{fig:addr-mort}",
+        r"\end{figure}",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.84\textwidth]{figures/fig14-cta-addressable-us-incidence.pdf}",
+        rf"\caption{{\textbf{{Annual US cancer incidence addressable by CTA.}} Whole-panel union reaches \textbf{{{ls_us_inc_p95:.1f}\%}} at $\ge 95$th percentile ({ls_us_inc_p95_nm:.1f}\% excluding \texttt{{MAGE-A/B/C}}; {ls_us_inc_p90:.1f}\% at $\ge 90$th percentile across 90.1\% of US incidence). \texttt{{PRAME}} leads incidence ({ls_prame_inc:.1f}\%) while \texttt{{XAGE1A/B}} leads mortality ({ls_xage_mort:.1f}\%) via lung adenocarcinoma.}}",
+        r"\label{fig:addr-inc}",
+        r"\end{figure}",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.95\textwidth]{figures/fig15-cta-stacked-coverage-top20.pdf}",
+        r"\caption{\textbf{Per-cancer greedy CTA coverage composition (top 20 cancer types, $\ge 95$th percentile).} Each horizontal segment adds previously uncovered patients in order of marginal new-patient gain, colored by antigen family.}",
+        r"\label{fig:stacked-cov}",
+        r"\end{figure}",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.95\textwidth]{figures/fig16-tmb-vs-ici-recapitulation.pdf}",
+        rf"\caption{{\textbf{{Pan-cancer TMB vs.\ immune-checkpoint objective response recapitulation.}} Across {ls_n_ici} curated cancer types ($\text{{min-}}n \ge 20$ where an ancestor covers thin subtypes; opacity encodes evaluable trial $n$, double rings mark dual \texttt{{ipi+nivo}}), \texttt{{TMB}} strongly tracks response (Spearman $\rho = {ls_rho_tmb_apd1:+.2f}$ strict anti-PD-1; ${ls_rho_tmb_ici:+.2f}$ broad \texttt{{ICI}}).}}",
+        r"\label{fig:tmb-ici}",
+        r"\end{figure}",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.95\textwidth]{figures/fig17-cta-coverage-vs-tmb.pdf}",
+        r"\caption{\textbf{Per-cancer CTA patient coverage ($\ge 95$th percentile) vs.\ curated TMB.} The shaded \emph{antigen-rich / mutation-poor} quadrant ($\text{TMB} \le 3\text{ mut/Mb}$, $\ge 50\%$ coverage) highlights sarcomas (\texttt{SARC\_CHOR}, \texttt{SARC\_SYN}, \texttt{SARC\_DSRCT}, \texttt{SARC\_RMS\_ERMS}), germ-cell tumors (\texttt{TGCT}), and \texttt{UCEC\_CNL}/\texttt{CNH}.}",
+        r"\label{fig:cov-tmb}",
+        r"\end{figure}",
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.88\textwidth]{figures/fig18-ici-causal-factor-contributions.pdf}",
+        rf"\caption{{\textbf{{Causal-factor Spearman associations with anti-PD-1 vs.\ broad-ICI response.}} Non-circular antigen drivers (\texttt{{TMB}}, six per-sample CTA metrics, viral status) vs.\ \texttt{{TGF-$\beta$}}/\texttt{{Wnt}} immune-exclusion suppressors across curated cohorts (5-factor causal OLS $R^2 = {ls_causal_r2:.2f}$, $\rho = {ls_causal_rho:+.2f}$, $n = {ls_causal_n}$; {ls_or_cov:.1f}\% of cancer types carry an antigen or suppression handle).}}",
+        r"\label{fig:ici-factors}",
+        r"\end{figure}",
+        rf"Weighting deduplicated per-category patient prevalence by \texttt{{ACS}} US epidemiology shows that OncoRef's \texttt{{CTA}} catalog addresses \textbf{{{ls_us_mort_p95:.1f}\%}} of annual US cancer deaths and \textbf{{{ls_us_inc_p95:.1f}\%}} of US incidence at the strict $\ge 95$th within-sample percentile ({ls_us_mort_p90:.1f}\% and {ls_us_inc_p90:.1f}\% at $\ge 90$th percentile; Figs.~\ref{{fig:addr-mort}}--\ref{{fig:addr-inc}}), with non-MAGE targets alone retaining {ls_us_mort_p95_nm:.1f}\% of deaths and {ls_us_inc_p95_nm:.1f}\% of incidence. Compact greedy panels reach 60\%--100\% patient coverage across endometrial subtypes, chordoma, melanoma, synovial sarcoma, \texttt{{DSRCT}}, \texttt{{TGCT}}, \texttt{{UCS}}, and lung adenocarcinoma (Fig.~\ref{{fig:stacked-cov}}). Across checkpoint-treated malignancies, curated \texttt{{TMB}} ($\rho = {ls_rho_tmb_apd1:+.2f}$ / ${ls_rho_tmb_ici:+.2f}$) and viral etiology ($\rho = {ls_rho_viral_apd1:+.2f}$ / ${ls_rho_viral_ici:+.2f}$) recapitulate the known drivers of \texttt{{anti-PD-1}}/\texttt{{ICI}} efficacy, whereas \texttt{{CTA}} burden shows modest positive association ($\rho = {ls_rho_cta_p90_apd1:+.2f}$ / ${ls_rho_cta_p90_ici:+.2f}$ at $\ge\text{{p90}}$) and \texttt{{TGF-$\beta$}}/\texttt{{Wnt}} signatures trend negatively ($\rho = {ls_rho_tgfb_apd1:+.2f}$ / ${ls_rho_wnt_ici:+.2f}$; Figs.~\ref{{fig:tmb-ici}}--\ref{{fig:ici-factors}}), confirming that shared \texttt{{CTAs}} provide an orthogonal therapeutic target class for mutation-poor, checkpoint-refractory tumors.",
+        "",
         r"\section{Limitations and Open Data}",
         rf"Six practical limitations apply: (i) human bulk tumor cohorts (74 single-tumor \texttt{{CTAs}}) lack systematic cell-line (\texttt{{DepMap}}/\texttt{{CCLE}}) or tumor single-cell checks to rule out infiltrating stromal or immune cells; (ii) quiet RNA does not guarantee \texttt{{pMHC}} display or rule out distant peptide mimics (\texttt{{MAGEA3}} $\rightarrow$ \texttt{{TTN}}); (iii) strict 20-amino-acid grouping holds back {n_zero_seq} zero-sequence human \texttt{{PEGs}} (selenoproteins and non-AUG starts); (iv) raw counts across species depend on tumor cohort size and normal-atlas depth; (v) pregnancy safety fails closed (\texttt{{pregnant=True}}); and (vi) predicted surface domains require live-cell flow cytometry, shedding tests, and paralog checks. All data, SHA-256 receipts, \texttt{{oncoref.species\_synonyms}} crosswalks, and build scripts (\texttt{{oncoref=={pkg_ver}}}) are open-source under Apache 2.0 at \url{{https://github.com/pirl-unc/oncoref}}.",
         "",
@@ -2331,6 +2489,12 @@ def main() -> None:
         help="Optional source path for uniprot-candidate-topology.json.gz",
     )
     parser.add_argument(
+        "--landscape-dir",
+        type=Path,
+        default=None,
+        help="Optional CTA landscape run directory (syncs fig13-fig18 and summary receipt)",
+    )
+    parser.add_argument(
         "--compile-pdf", action="store_true", help="Compile LaTeX to PDF via xelatex"
     )
     parser.add_argument(
@@ -2380,8 +2544,27 @@ def main() -> None:
     gs_eval = tcr_trials.evaluate_against_gold_standard()
     topo_df = build_topology_dataframe(uniprot_gz)
 
+    landscape_summary_path = data_dir / "cta-landscape-summary.json"
+    if args.landscape_dir is not None and not args.check:
+        landscape_summary = sync_landscape_figures(
+            args.landscape_dir.resolve(), fig_dir, landscape_summary_path
+        )
+    elif landscape_summary_path.is_file():
+        landscape_summary = json.loads(landscape_summary_path.read_text(encoding="utf-8"))
+    else:
+        landscape_summary = None
+
     csv_payload = topo_df.to_csv(index=False, lineterminator="\n")
-    md_text, tex_text = build_preprint_texts(h_ts, d_ts, m_ts, ca_rev, gs_eval, topo_df, gz_sha)
+    md_text, tex_text = build_preprint_texts(
+        h_ts,
+        d_ts,
+        m_ts,
+        ca_rev,
+        gs_eval,
+        topo_df,
+        gz_sha,
+        landscape_summary=landscape_summary,
+    )
 
     expected_files = {
         uniprot_meta: meta_payload,

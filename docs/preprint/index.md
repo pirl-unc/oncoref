@@ -90,7 +90,7 @@ Downstream, `HostContext` splits all `RA` and `CTA` proteins into four mutually 
 | Species (Taxon) | Pinned Proteome | PEGs (Loci) | Active Pillars | Tumor & Cell-Line Scope | CTA (Sex Classes) | CA only | RA only | Other | Unsafe |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Homo sapiens (9606) | Ensembl 115 (GRCh38) | 19,893 (20,099) | 8 / 8 | 135 cohorts | 322 (222 M / 48 P / 12 F / 40 MF) | 53 | 146 | 1,116 | 18,256 |
-| Canis lupus familiaris (9615) | Ensembl 98 (CanFam3.1) | 20,082 (20,199) | 8 / 8 | 19 cohorts (693 pts) + 12 lines | 86 (73 M / 4 P / 0 F / 9 MF) | 103 | 359 | 2,362 | 17,172 |
+| Canis lupus familiaris (9615) | Ensembl 98 (CanFam3.1) | 20,082 (20,199) | 8 / 8 | 13 cohorts (693 pts) + 12 lines | 86 (73 M / 4 P / 0 F / 9 MF) | 103 | 359 | 2,362 | 17,172 |
 | Mus musculus (10090) | Ensembl 115 (GRCm39) | 21,433 (21,760) | 8 / 8 | 32 cohorts (599 tumors) + 7 lines | 179 (112 M / 34 P / 10 F / 23 MF) | 106 | 945 | 2,393 | 17,810 |
 
 ![Candidate antigens across human, dog, and mouse](figures/fig3-multispecies-candidate-counts.png)
@@ -280,11 +280,47 @@ Of the **24** healthy-tissue-silent cell-surface candidates (`22 CTAs + 2 CA onl
 
 ---
 
-## 7. Limitations and Open Data
+## 7. Pan-Cancer CTA Population Addressability, Coverage, and Checkpoint Complementarity
+
+To connect OncoRef's safety-screened **322** human `CTAs` (`354` gene loci collapsed to `325` cDNA-identical RNA features) to patient-level epidemiology and checkpoint immunotherapy, we built a reproducible **153-figure** pan-cancer landscape suite (`scripts/build_cta_landscape_figures.py`; [full topic-organized figure outline](../cta-landscape-figures/index.md)) spanning `10,796` tumors across `93` per-sample RNA-seq cohorts (`source-v5.22.16`), curated `TMB` and `ICI`/`anti-PD-1` trial outcomes, and `ACS`/`GLOBOCAN` incidence and mortality weights. Six representative figures are highlighted below:
+
+### 7.1 Population-Weighted Addressable Incidence and Mortality
+
+![Annual US cancer deaths addressable by CTA](figures/fig13-cta-addressable-us-mortality.png)
+
+*Figure 13.* Annual US cancer deaths addressable by individual CTAs (top 40, colored by number of expressed cancer categories) and the whole CTA panel (**All CTAs: 27.6%** at `≥95th` within-sample percentile; **24.6%** excluding `MAGE-A/B/C`; **37.0%** at `≥90th` percentile across `83.8%` of US cancer deaths).
+
+![Annual US cancer incidence addressable by CTA](figures/fig14-cta-addressable-us-incidence.png)
+
+*Figure 14.* Companion annual US cancer incidence addressable by CTA (**All CTAs: 31.1%** at `≥95th` percentile; **28.5%** excluding `MAGE-A/B/C`; **41.2%** at `≥90th` percentile across `90.1%` of US incidence). Note the incidence-versus-mortality inversion: **`PRAME`** leads incidence (**10.5%**) via melanoma, endometrial, and breast tumors, whereas **`XAGE1A/B`** leads US deaths (**10.2%**) via lung adenocarcinoma.
+
+### 7.2 Per-Cancer Greedy CTA Coverage Composition
+
+![Per-cancer greedy CTA coverage top 20](figures/fig15-cta-stacked-coverage-top20.png)
+
+*Figure 15.* Co-occurrence-aware greedy CTA coverage across the top 20 cancer types (`≥95th` within-sample percentile). Each horizontal bar adds previously uncovered patients in order of marginal gain, showing that compact antigen combinations cover `60%–100%` of patients in copy-number-low endometrial cancer (`UCEC_CNL`, `PRAME`), chordoma (`SARC_CHOR`, `TBXT`), melanoma (`SKCM`, `PRAME`), synovial sarcoma (`SARC_SYN`, `PRAME`/`CTAG`/`SSX`), `DSRCT` (`HMGB1P1`), testicular germ-cell tumors (`TGCT`, `DPPA5`/`DPPA3`/`CER1`), uterine carcinosarcoma (`UCS`), and lung adenocarcinoma (`LUAD`, `XAGE1A/B`, plus `MAGE-A4` in `NSCLC`).
+
+### 7.3 Recapitulating TMB–Checkpoint Response and Mapping the Mutation-Poor CTA Quadrant
+
+![TMB vs immune-checkpoint objective response rate recapitulation](figures/fig16-tmb-vs-ici-recapitulation.png)
+
+*Figure 16.* Recapitulation of the established pan-cancer gradient between curated median `TMB` and clinical immune-checkpoint (`ICI`) objective response rate across **61** curated cancer types (`min-n ≥ 20` filter where an ancestor covers thin subtypes; marker opacity encodes evaluable trial `n`, double circles mark dual `ipi+nivo` fallbacks). Across cohorts, `TMB` strongly tracks response (**Spearman ρ = +0.68** for strict anti-PD-1 monotherapy; **+0.67** for broad `ICI`), validating the curated clinical reference layer.
+
+![Per-cancer CTA patient coverage vs curated TMB](figures/fig17-cta-coverage-vs-tmb.png)
+
+*Figure 17.* Per-cancer CTA patient coverage (`≥95th` within-sample percentile) versus curated median `TMB` (`n = 66` cohorts). Shaded upper-left quadrant (**`antigen-rich / mutation-poor`**, `TMB ≤ 3 mut/Mb` and `≥50%` patient coverage) highlights malignancies—including chordoma (`SARC_CHOR`), synovial sarcoma (`SARC_SYN`), `DSRCT`, embryonal rhabdomyosarcoma (`SARC_RMS_ERMS`), germ-cell tumors (`TGCT`), and `UCEC_CNL`/`UCEC_CNH`—where shared CTAs provide high patient coverage despite low mutational neoantigen burden.
+
+![Causal-factor associations with anti-PD-1 and broad ICI response](figures/fig18-ici-causal-factor-contributions.png)
+
+*Figure 18.* Cross-cancer Spearman ρ of non-circular antigen drivers (`median TMB`, six per-sample CTA coverage/count/9-mer payload metrics, and `viral status`) and immune-exclusion suppressors (`TGF-β` and `Wnt` signatures plus secreted genes) against strict anti-PD-1 monotherapy versus broad `ICI` response. `TMB` (**ρ = +0.68 / +0.67**) and `viral status` (**ρ = +0.32 / +0.30**) dominate checkpoint response, whereas CTA metrics show modest positive associations (**ρ = +0.13 / +0.14** at `≥p90` coverage) and `TGF-β`/`Wnt` exclusion signatures trend negatively (**ρ = -0.18** and **-0.14**)—confirming that CTA-directed therapy complements rather than merely duplicates high-TMB checkpoint blockade (5-factor causal OLS `R² = 0.56`, Spearman `ρ = +0.68`, `n = 44`; `83.9%` of cancer types carry an antigen or suppression handle).
+
+---
+
+## 8. Limitations and Open Data
 
 By keeping **healthy-tissue safety (`Stage 1`)**, **coverage checks (`Stage 2`)**, **10-fold tumor and reproductive enrichment (`Stage 3`)**, **patient-specific organ protection (`HostContext`)**, and **surface-versus-intracellular routing** cleanly separated, `OncoRef` replaces static, conflicting CTA gene lists with an auditable framework across humans, dogs, and mice.
 
-Six practical limitations should guide anyone using these results in the lab: *(i)* **Bulk tumor purity and single-sample hits:** in humans (`135` cohorts, `74` single-sample `CTAs`), we do not yet systematically cross-check bulk tumor peaks against pure cancer cell lines (`DepMap`/`CCLE`) or tumor single-cell data, so spatial staining (`IHC`/`RNAscope` [34]) or single-cell confirmation is needed to rule out normal stromal or immune cells (as happened with osteoclast `OCSTAMP`); *(ii)* **Quiet RNA does not guarantee `pMHC` presentation or rule out distant peptide mimicry**, so immunopeptidomics (`MS/MS`), processing tests (`WT1`), and receptor-level cross-reactivity screens (`MAGEA3 → TTN`) remain mandatory; *(iii)* **Strict 20-amino-acid canonical grouping** currently holds out `563` zero-sequence human `PEGs` (selenoproteins and non-AUG starts), motivating a move to full 21-amino-acid, all-isoform modeling; *(iv)* **Raw counts across species depend on cohort size and atlas depth**, so baseline totals (`322` vs. `118` vs. `8`) must be read alongside cohort-matched expansion (`8 → 50` mouse CTAs) and replication counts; *(v)* **Pregnancy safety fails closed (`pregnant=True`)** because early-embryo datasets do not cover mid-to-late fetal organs; and *(vi)* **Predicted surface topology reflects the canonical protein**, requiring live-cell flow cytometry, shedding tests, and paralog checks (`CRIPTO3` vs. `TDGF1`).
+Six practical limitations should guide anyone using these results in the lab: *(i)* **Bulk tumor purity and single-sample hits:** in humans (`135` cohorts, `74` single-sample `CTAs`), we do not yet systematically cross-check bulk tumor peaks against pure cancer cell lines (`DepMap`/`CCLE`) or tumor single-cell data, so spatial staining (`IHC`/`RNAscope` [34]) or single-cell confirmation is needed to rule out normal stromal or immune cells (as happened with osteoclast `OCSTAMP`); *(ii)* **Quiet RNA does not guarantee `pMHC` presentation or rule out distant peptide mimicry**, so immunopeptidomics (`MS/MS`), processing tests (`WT1`), and receptor-level cross-reactivity screens (`MAGEA3 → TTN`) remain mandatory; *(iii)* **Strict 20-amino-acid canonical grouping** currently holds out `563` zero-sequence human `PEGs` (selenoproteins and non-AUG starts), motivating a move to full 21-amino-acid, all-isoform modeling; *(iv)* **Raw counts across species depend on cohort size and atlas depth**, so baseline totals (`322` human vs. `86` dog vs. `179` mouse) must be read alongside cohort-matched expansion (`8 → 179` mouse CTAs) and replication counts; *(v)* **Pregnancy safety fails closed (`pregnant=True`)** because early-embryo datasets do not cover mid-to-late fetal organs; and *(vi)* **Predicted surface topology reflects the canonical protein**, requiring live-cell flow cytometry, shedding tests, and paralog checks (`CRIPTO3` vs. `TDGF1`).
 
 **Data and Code Availability:** All catalogs, SHA-256 provenance files, `PeptideIndex` self-subtraction tools, `oncoref.species_synonyms` cross-assembly crosswalks, and build scripts (`scripts/build_ca_only_functional_review.py`, `scripts/promote_integrated_human_catalog.py`, `scripts/build_antigen_preprint.py`, `scripts/build_antigen_whitepaper_pdf.py`) are open-source under Apache 2.0 at `https://github.com/pirl-unc/oncoref` (PyPI: `pip install oncoref==1.63.0`).
 

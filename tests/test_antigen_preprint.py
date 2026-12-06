@@ -41,9 +41,21 @@ def test_preprint_artifacts_exist_and_match_policy():
         "fig10-clinical-tcr-concordance",
         "fig11-cancer-antigen-localization",
         "fig12-surface-ectodomain-map",
+        "fig13-cta-addressable-us-mortality",
+        "fig14-cta-addressable-us-incidence",
+        "fig15-cta-stacked-coverage-top20",
+        "fig16-tmb-vs-ici-recapitulation",
+        "fig17-cta-coverage-vs-tmb",
+        "fig18-ici-causal-factor-contributions",
     ):
         assert (PREPRINT_DIR / "figures" / f"{stem}.png").is_file()
         assert (PREPRINT_DIR / "figures" / f"{stem}.pdf").is_file()
+
+    ls_path = PREPRINT_DIR / "data/cta-landscape-summary.json"
+    assert ls_path.is_file()
+    ls_doc = json.loads(ls_path.read_text(encoding="utf-8"))
+    assert ls_doc["schema"] == "oncoref.preprint.cta-landscape-summary.v1"
+    assert ls_doc["n_landscape_figures"] >= 100
 
 
 def test_surface_topology_audit_covers_all_human_candidates_and_benchmarks():
