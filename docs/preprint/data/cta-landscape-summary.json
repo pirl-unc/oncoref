@@ -1,0 +1,160 @@
+{
+  "antigen_or_suppression": {
+    "coverage_pct": 83.9,
+    "n_cohorts": 62
+  },
+  "apd1_response": {
+    "n_ici_bars": 72,
+    "n_ici_scatter": 61,
+    "n_strict_bars": 66,
+    "n_strict_scatter": 58
+  },
+  "causal_model": {
+    "n_cohorts": 44,
+    "r2": 0.565,
+    "spearman": 0.683
+  },
+  "factor_contributions": {
+    "CTA 9mer load p90": {
+      "group": "driver",
+      "rho_apd1": 0.066,
+      "rho_ici": 0.053
+    },
+    "CTA 9mer load p95": {
+      "group": "driver",
+      "rho_apd1": 0.047,
+      "rho_ici": -0.01
+    },
+    "CTA coverage p90": {
+      "group": "driver",
+      "rho_apd1": 0.131,
+      "rho_ici": 0.14
+    },
+    "CTA coverage p95": {
+      "group": "driver",
+      "rho_apd1": 0.098,
+      "rho_ici": 0.061
+    },
+    "CTA load p90": {
+      "group": "driver",
+      "rho_apd1": 0.142,
+      "rho_ici": 0.115
+    },
+    "CTA load p95": {
+      "group": "driver",
+      "rho_apd1": 0.132,
+      "rho_ici": 0.086
+    },
+    "IL10": {
+      "group": "suppressor",
+      "rho_apd1": 0.231,
+      "rho_ici": 0.257
+    },
+    "TGF-beta signature": {
+      "group": "suppressor",
+      "rho_apd1": -0.176,
+      "rho_ici": -0.158
+    },
+    "TGFB1": {
+      "group": "suppressor",
+      "rho_apd1": 0.035,
+      "rho_ici": 0.042
+    },
+    "WNT11": {
+      "group": "suppressor",
+      "rho_apd1": -0.096,
+      "rho_ici": -0.143
+    },
+    "WNT5A": {
+      "group": "suppressor",
+      "rho_apd1": 0.306,
+      "rho_ici": 0.275
+    },
+    "Wnt signature": {
+      "group": "suppressor",
+      "rho_apd1": -0.087,
+      "rho_ici": -0.141
+    },
+    "median TMB": {
+      "group": "driver",
+      "rho_apd1": 0.675,
+      "rho_ici": 0.669
+    },
+    "viral status": {
+      "group": "driver",
+      "rho_apd1": 0.321,
+      "rho_ici": 0.298
+    }
+  },
+  "n_cohorts": 93,
+  "n_cta_features": 325,
+  "n_landscape_figures": 153,
+  "n_patient_samples": 10796,
+  "policy_id": "oncoref.target-selection.2026-11-27.1",
+  "schema": "oncoref.preprint.cta-landscape-summary.v1",
+  "source_matrix_version": "5.22.16",
+  "us_incidence_p90": {
+    "all_ctas_pct": 41.21,
+    "ceiling_pct": 90.13,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "PRAME",
+    "top_cta_pct": 15.7
+  },
+  "us_incidence_p95": {
+    "all_ctas_pct": 31.11,
+    "ceiling_pct": 90.13,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "PRAME",
+    "top_cta_pct": 10.46
+  },
+  "us_incidence_p95_nomage": {
+    "all_ctas_pct": 28.52,
+    "ceiling_pct": 90.13,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "PRAME",
+    "top_cta_pct": 10.46
+  },
+  "us_mortality_p90": {
+    "all_ctas_pct": 37.04,
+    "ceiling_pct": 83.76,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "PRAME",
+    "top_cta_pct": 12.92
+  },
+  "us_mortality_p95": {
+    "all_ctas_pct": 27.62,
+    "ceiling_pct": 83.76,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "XAGE1A/B",
+    "top_cta_pct": 10.19
+  },
+  "us_mortality_p95_nomage": {
+    "all_ctas_pct": 24.62,
+    "ceiling_pct": 83.76,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "XAGE1A/B",
+    "top_cta_pct": 10.19
+  },
+  "world_incidence_p95": {
+    "all_ctas_pct": 25.73,
+    "ceiling_pct": 85.7,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "XAGE1A/B",
+    "top_cta_pct": 7.7
+  },
+  "world_mortality_p95": {
+    "all_ctas_pct": 27.35,
+    "ceiling_pct": 87.59,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "XAGE1A/B",
+    "top_cta_pct": 10.21
+  }
+}
