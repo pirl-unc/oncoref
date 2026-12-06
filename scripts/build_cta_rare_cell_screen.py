@@ -88,7 +88,6 @@ GENERIC = frozenset(
         "central nervous system neuron",
         "endothelial cell",
         "muscle cell",
-        "cardiac muscle cell",
         "vascular associated smooth muscle cell",
     }
 )

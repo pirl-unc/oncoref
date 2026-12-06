@@ -850,7 +850,7 @@ def build_all(raw_dir: Path, nose_skin_dir: Path, durante_xlsx: Path) -> dict:
             "genes_mapped_ensembl115": int(gw["bone_bulk_measured"].sum()),
             "tier_ceiling_tpm": BULK_TIER_CEILINGS_TPM["vital"],
             "within_assay_rule": "Vital bulk donor P95 <= 4 TPM across 6 healthy adult bone controls (Control-1..6) and 10x tumor-over-home fold",
-            "limitations": "Mandibular cortical/trabecular bone biopsies; paired with primary femur ALPL+/CD45- osteoblast scRNA-seq (GSE147390).",
+            "limitations": "Mandibular cortical/trabecular bone biopsies (source FPKM converted to linear TPM); paired with primary femur ALPL+/CD45- osteoblast scRNA-seq (GSE147390).",
         },
         {
             "panel_id": "gse147390_primary_osteoblast_scrnaseq_umi",
@@ -859,7 +859,7 @@ def build_all(raw_dir: Path, nose_skin_dir: Path, durante_xlsx: Path) -> dict:
             "modality": "scrnaseq_umi",
             "accession": "GSE147390",
             "citation": "Gong et al. 2021 (Aging)",
-            "pmid": "37105556",
+            "pmid": "34428745",
             "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE147nnn/GSE147390/suppl/GSE147390_RAW.tar",
             "sha256": sha256_file(raw_dir / "GSE147390_RAW.tar"),
             "n_donors": 1,

@@ -73,7 +73,7 @@ DATA_VERSION = "5.23.31"
 # tracks the derived bundle that's rebuilt from them. Canonicalization happens downstream
 # (read/build time), so a canonical-space bundle bump must NOT repoint — or orphan the
 # local caches of — these raw matrices. Bump only when a cohort's raw matrix changes.
-SOURCE_MATRIX_VERSION = "5.22.15"
+SOURCE_MATRIX_VERSION = "5.22.16"
 
 version_string = f"v{__version__}"
 

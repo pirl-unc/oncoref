@@ -2399,12 +2399,48 @@ def normalize_source_matrix_to_tpm(
     return out
 
 
+def _merge_interval_length_bp(intervals: list[tuple[int, int]]) -> float:
+    intervals.sort()
+    merged_bp = 0
+    cur_start, cur_end = intervals[0]
+    for start, end in intervals[1:]:
+        if start <= cur_end + 1:
+            if end > cur_end:
+                cur_end = end
+        else:
+            merged_bp += cur_end - cur_start + 1
+            cur_start, cur_end = start, end
+    merged_bp += cur_end - cur_start + 1
+    return float(merged_bp)
+
+
+def _exonic_union_length_bp(gene: object) -> float:
+    """Return the non-overlapping exonic-union length (bp) of a pyensembl Gene.
+
+    Falls back to genomic span ``gene.length`` only when no exons are annotated.
+    """
+    exons = getattr(gene, "exons", None) or ()
+    intervals = [
+        (int(e.start), int(e.end))
+        for e in exons
+        if getattr(e, "start", None) is not None and getattr(e, "end", None) is not None
+    ]
+    if not intervals:
+        return float(getattr(gene, "length", 0.0))
+    return _merge_interval_length_bp(intervals)
+
+
 def ensembl_gene_lengths_kb(
     gene_ids: Iterable[str],
     *,
     release: int = 112,
 ) -> pd.Series:
-    """Resolve canonical Ensembl gene IDs to genomic lengths in kilobases.
+    """Resolve canonical Ensembl gene IDs to exonic-union lengths in kilobases.
+
+    Computes the merged union of all annotated exons per gene (excluding introns),
+    avoiding the ~6x intron-span bias against multi-exon genes when normalizing
+    raw RNA-seq gene counts to linear TPM. Falls back to genomic span only when a
+    gene has no annotated exons.
 
     This build-time helper loads pyensembl lazily. Runtime accessors do not
     require the optional genome dependency.
@@ -2417,17 +2453,35 @@ def ensembl_gene_lengths_kb(
         ) from error
 
     genome = EnsemblRelease(release)
+    requested = [unversioned(str(raw_id).strip()) for raw_id in gene_ids]
+    requested = [gid for gid in dict.fromkeys(requested) if gid]
+    req_set = set(requested)
+
+    # Fast batch path via pyensembl's SQLite exon table (avoids ~60k per-gene queries).
+    exon_intervals: dict[str, list[tuple[int, int]]] = {}
+    db = getattr(genome, "db", None)
+    conn = getattr(db, "connection", None) if db is not None else None
+    if conn is not None and req_set:
+        try:
+            for gid, start, end in conn.execute("SELECT gene_id, start, end FROM exon"):
+                if gid in req_set and start is not None and end is not None:
+                    exon_intervals.setdefault(str(gid), []).append((int(start), int(end)))
+        except Exception:
+            exon_intervals = {}
+
     lengths: dict[str, float] = {}
     last_error: Exception | None = None
-    for raw_id in gene_ids:
-        gene_id = unversioned(str(raw_id).strip())
-        if not gene_id:
-            continue
-        try:
-            length_kb = float(genome.gene_by_id(gene_id).length) / 1000.0
-        except Exception as error:
-            last_error = error
-            continue
+    for gene_id in requested:
+        ivs = exon_intervals.get(gene_id)
+        if ivs:
+            length_kb = _merge_interval_length_bp(ivs) / 1000.0
+        else:
+            try:
+                gene = genome.gene_by_id(gene_id)
+                length_kb = _exonic_union_length_bp(gene) / 1000.0
+            except Exception as error:
+                last_error = error
+                continue
         if np.isfinite(length_kb) and length_kb > 0:
             lengths[gene_id] = length_kb
     if not lengths:

@@ -197,7 +197,7 @@ sources:
     citation: GSE271664 (Bodor 2025)
     special_handling: >
       FFPE lymph-biopsy HTSeq counts; length-normalized to TPM with
-      Ensembl 112 gene spans.
+      Ensembl 112 exonic-union lengths.
 
   - id: gse283710-mpn
     category: expression

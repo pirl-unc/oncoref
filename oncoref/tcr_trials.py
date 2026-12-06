@@ -36,6 +36,7 @@ TOXICITY_MECHANISMS = {
     "none_attributed",
     "on_target_off_tumor",
     "paralog_or_off_target_cross_reactivity",
+    "unresolved_specificity",
     "unproven_potency",
 }
 
@@ -339,12 +340,14 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
                 raise ValueError(
                     f"Potency-proven row {r.benchmark_id!r} needs patients_treated > 0"
                 )
-            # Potency requires either objective clinical tumor responses (ORR > 0) or
-            # rapid lethal in vivo cytolysis that precluded radiologic staging (magea3_a3a).
+            # Potency requires either objective clinical tumor responses (ORR > 0),
+            # documented prophylactic relapse-free survival / anti-leukemic clearance (e.g. post-HCT WT1),
+            # or rapid lethal in vivo cytolysis that precluded radiologic staging (magea3_a3a).
             has_orr = pd.notna(r.orr_pct) and float(str(r.orr_pct)) > 0.0
-            if not has_orr and not bool(r.severe_specificity_toxicity):
+            has_rfs = "relapse-free survival" in str(getattr(r, "response_summary", "")).lower()
+            if not has_orr and not has_rfs and not bool(r.severe_specificity_toxicity):
                 raise ValueError(
-                    f"Row {r.benchmark_id!r} marked potency_proven without ORR > 0 or lethal in vivo lysis"
+                    f"Row {r.benchmark_id!r} marked potency_proven without ORR > 0, prophylactic RFS, or lethal in vivo lysis"
                 )
         else:
             if r.clinical_stratum != "excluded_not_potency_proven":
@@ -356,12 +359,17 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
 def gold_standard(*, potency_proven_only: bool = False) -> pd.DataFrame:
     """Return curated endogenous-protein TCR-T / ImmTAC trials with response & toxicity outcomes.
 
-    Human clinical TCR trials with confirmed anti-tumor cytolytic potency (``ORR > 0%``
-    or rapid *in vivo* target-cell lysis) serve as the empirical toxicity gold standard
-    against which OncoRef's healthy-tissue RNA, single-cell, IHC, rare-cell UMI, and
-    1-mismatch sequence screens act as proxies. Trials with ``0% ORR`` (e.g. ``IMA202``)
-    or pending clinical readouts (e.g. ``CT83``) remain visible with
-    ``potency_proven == False`` and are excluded when ``potency_proven_only=True``.
+    Human clinical TCR trials with confirmed anti-tumor cytolytic potency (``ORR > 0%``,
+    documented post-HCT prophylactic relapse-free survival, or rapid *in vivo* target-cell
+    lysis) serve as the empirical toxicity gold standard against which OncoRef's healthy-tissue
+    RNA, single-cell, IHC, rare-cell UMI, and 1-mismatch sequence screens act as proxies.
+    ``severe_specificity_toxicity`` strictly denotes CTCAE Grade 4–5 life-threatening or fatal
+    specificity injury (``grade_4_5_intolerable``), whereas CTCAE Grade 3 on-target or
+    unresolved toxicities (e.g. ``CEACAM5`` colitis, ``MLANA``/``PMEL`` auditory/ocular events,
+    ``TBI-1301`` lung injury) are tracked separately via ``max_reported_specificity_grade == 3``
+    (``grade_3_warning``). Trials with ``0% ORR`` (e.g. ``IMA202``) or pending clinical
+    readouts (e.g. ``CT83``) remain visible with ``potency_proven == False`` and are excluded
+    when ``potency_proven_only=True``.
     """
     from io import StringIO
 
