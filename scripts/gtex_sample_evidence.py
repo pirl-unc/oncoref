@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from antigen_sample_evidence import LACTATION_MARKERS, mammary_states_from_panel
 
-from oncoref import curation, library_qc, normal_library_qc, reference_data, target_selection
+from oncoref import curation, gtex, library_qc, normal_library_qc, reference_data, target_selection
 from oncoref.gene_matching import gene_identity_catalog
 
 PANEL = curation.manifest()["reference_panels"]["gtex_individual_samples"]
@@ -120,6 +120,20 @@ def individual_samples(facts, mapped, tissue_columns, carryover_reference, *, no
             if len(panel) != len(LACTATION_MARKERS):
                 raise ValueError("Incomplete canonical mammary marker panel")
             states = mammary_states_from_panel(panel)
+            xy_donors = set(
+                gtex.donor_sex()
+                .loc[lambda d: d["chromosomal_sex"].eq("XY"), "donor_id"]
+                .astype(str)
+            )
+            donor_by_sample = dict(zip(samples, donors.astype(str)))
+            for s in samples:
+                if (
+                    states[s]["state"] == "secretory_signature"
+                    and donor_by_sample.get(s) in xy_donors
+                ):
+                    # Elderly/ICU XY male galactorrhea (e.g. GTEX-11PRG, GTEX-XMD1) is neither
+                    # physiological female lactating_breast nor resting_breast.
+                    states[s] = {**states[s], "state": "xy_male_galactorrhea"}
             audit["mammary_state_inference"] = [
                 json.dumps(states[s], allow_nan=False) for s in samples
             ]
@@ -128,6 +142,7 @@ def individual_samples(facts, mapped, tissue_columns, carryover_reference, *, no
                     s: {
                         "secretory_signature": "lactating_breast",
                         "no_high_secretory_signature": "resting_breast",
+                        "xy_male_galactorrhea": "breast",
                         "unknown": "breast",
                     }[states[s]["state"]]
                     for s in samples

@@ -5827,3 +5827,50 @@ def test_rebuild_expression_artifacts_keeps_all_samples_when_requested(tmp_path,
     assert build_meta.loc[0, "sample_qc"] == "all"
     assert build_meta.loc[0, "n_source_samples"] == 3
     assert build_meta.loc[0, "n_cohort_samples"] == 3
+
+
+def test_ensembl_gene_lengths_kb_uses_merged_exonic_union_length(monkeypatch):
+    import sys
+    import types
+
+    from oncoref import expression_builders
+
+    class _Exon:
+        def __init__(self, start, end):
+            self.start = start
+            self.end = end
+
+    class _Gene:
+        def __init__(self, length, exons):
+            self.length = length
+            self.exons = exons
+
+    fake_genes = {
+        # Multi-exon gene spanning 100 kb with overlapping isoforms totaling 2,000 bp exonic
+        "ENSG00000000001": _Gene(
+            length=100_000,
+            exons=[_Exon(1, 500), _Exon(250, 1000), _Exon(50_001, 51_000)],
+        ),
+        # Single-exon gene (exonic == span)
+        "ENSG00000000002": _Gene(length=950, exons=[_Exon(100, 1049)]),
+        # Fallback when exons are unannotated
+        "ENSG00000000003": _Gene(length=1_500, exons=[]),
+    }
+
+    class _FakeRelease:
+        def __init__(self, release):
+            self.release = release
+
+        def gene_by_id(self, gid):
+            return fake_genes[gid]
+
+    monkeypatch.setitem(
+        sys.modules, "pyensembl", types.SimpleNamespace(EnsemblRelease=_FakeRelease)
+    )
+    lengths = expression_builders.ensembl_gene_lengths_kb(
+        ["ENSG00000000001.5", "ENSG00000000002", "ENSG00000000003"],
+        release=112,
+    )
+    assert np.isclose(lengths.loc["ENSG00000000001"], 2.0)
+    assert np.isclose(lengths.loc["ENSG00000000002"], 0.95)
+    assert np.isclose(lengths.loc["ENSG00000000003"], 1.5)

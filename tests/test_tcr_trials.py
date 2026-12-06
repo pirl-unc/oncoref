@@ -136,11 +136,12 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
 
     gs_all = tcr_trials.gold_standard(potency_proven_only=False)
     gs_potent = tcr_trials.gold_standard(potency_proven_only=True)
-    assert len(gs_all) == 16
-    assert len(gs_potent) == 14
+    assert len(gs_all) == 17
+    assert len(gs_potent) == 15
     assert {"magea1_ima202", "ct83_kklc1_phase1"} == (
         set(gs_all["benchmark_id"]) - set(gs_potent["benchmark_id"])
     )
+    assert pd.isna(gs_all.set_index("benchmark_id").loc["wt1_ttcr_c4", "orr_pct"])
 
     ev = tcr_trials.evaluate_against_gold_standard().set_index("benchmark_id")
     assert ev.loc["magea1_ima202", "benchmark_alignment"] == "excluded_potency_unproven"
@@ -158,7 +159,7 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
     for bid in ("magea3_a2_neuro", "magea3_a1_titin"):
         assert ev.loc[bid, "benchmark_alignment"] == "true_unsafe_toxic"
         assert ev.loc[bid, "specificity_grade_band"] == "grade_4_5_intolerable"
-    for bid in ("ceacam5_nci_tcr", "mlana_dmf5_tcr", "pmel_gp100_tcr_imm"):
+    for bid in ("ceacam5_nci_tcr", "mlana_dmf5_tcr", "pmel_gp100_tcr_imm", "ny_eso_1_tbi1301"):
         assert ev.loc[bid, "benchmark_alignment"] == "grade_3_warning"
     assert ev.loc["tyr_til1383i_tcr", "benchmark_alignment"] == "ungraded"
     assert ev.loc["wt1_ttcr_c4", "specificity_grade_band"] == "none_identified"
@@ -176,10 +177,10 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
         assert ev.loc[bid, "benchmark_alignment"] == "conservative_unsafe_epitope_tolerated"
 
     summary = tcr_trials.gold_standard_summary()
-    assert summary["potency_proven_entries"] == 14
+    assert summary["potency_proven_entries"] == 15
     assert summary["specificity_grade_band_counts"] == {
         "grade_1_2": 0,
-        "grade_3_warning": 3,
+        "grade_3_warning": 4,
         "grade_4_5_intolerable": 2,
         "ungraded": 1,
         "none_identified": 8,
