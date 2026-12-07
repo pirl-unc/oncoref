@@ -446,13 +446,13 @@ def draw_funnel_and_landscape(
         "DPPA3": (-48, -4),
         "KHDC3L": (-56, 14),
         "ZAR1L": (-56, -8),
-        "CSN2": (-48, -3),
+        "CSN2": (-46, -15),
         "ZP4": (-30, -13),
-        "CPSF4L": (-48, 8),
+        "CPSF4L": (-58, 16),
         "IZUMO1R": (-54, -8),
-        "VRTN": (-38, -9),
+        "VRTN": (12, -10),
         "PRR23E": (-54, -2),
-        "BTN1A1": (-48, -4),
+        "BTN1A1": (-52, 12),
         "ERVV-1": (10, 8),
         "DUX4": (14, -8),
         "MOS": (8, 8),
@@ -965,9 +965,19 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
         # (benchmark_id, color, marker, size, label, dx, dy, y_override)
         ("magea4_afami_cel", C_CTAE, "o", 68, "MAGEA4 (afami-cel, 37%)", 7, 7, None),
         ("ny_eso_1_1g4_c259", C_CTAE, "o", 72, "NY-ESO-1 (1G4/c259, 58%)", -38, 10, None),
+        (
+            "ny_eso_1_tbi1301",
+            "#B38116",
+            "o",
+            66,
+            "NY-ESO-1 (TBI-1301, 33%; G3 lung)",
+            -26,
+            -38,
+            None,
+        ),
         ("magea10_adp_a2m10", C_CTAE, "o", 62, "MAGEA10 (ADP-A2M10, 9.1%)", -82, 9, None),
         ("prame_ima203", C_CTAE, "o", 72, "PRAME (IMA203, 52.5%)", -98, -3, None),
-        ("ctag2_lete_cel_c259", C_CTAE, "o", 68, "CTAG2 LAGE-1a (c259, 30%)", -118, -4, None),
+        ("ctag2_lete_cel_c259", C_CTAE, "o", 68, "CTAG2 LAGE-1a (c259, 30%)", -118, 4, None),
         ("ceacam5_nci_tcr", "#B38116", "o", 70, "CEACAM5 (33%; 3/3 colitis)", 7, 10, None),
         ("mlana_dmf5_tcr", "#B38116", "o", 70, "MLANA (30%; uveitis/ear)", 8, -4, None),
         ("pmel_gp100_tcr_imm", "#B38116", "o", 70, "PMEL (19% TCR / 9% ImmTAC)", 7, -3, None),
@@ -997,10 +1007,10 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
             "#d69e2e",
             "D",
             64,
-            "WT1 (TTCR-C4, 100% RFS)",
+            "WT1 (TTCR-C4, 100% proph. RFS†)",
             8,
             -15,
-            None,
+            100.0,
         ),
         (
             "magea3_dp4_6f9",
@@ -1157,13 +1167,14 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
         fontsize=7.6,
     )
 
-    # --- Panel B: Multi-assay proxy attribution matrix across all 16 clinical regimens ---
+    # --- Panel B: Multi-assay proxy attribution matrix across all 17 clinical regimens ---
     row_order = [
         ("ny_eso_1_1g4_c259", "NY-ESO-1 (1G4 / c259)", "CTA · No injury linked"),
         ("magea4_afami_cel", "MAGEA4 (afami-cel)", "CTA · No injury linked"),
         ("magea10_adp_a2m10", "MAGEA10 (ADP-A2M10)", "CTA · No injury linked"),
         ("prame_ima203", "PRAME (IMA203)", "CTA · No injury linked"),
         ("ctag2_lete_cel_c259", "CTAG2 LAGE-1a (c259)", "CTA · No injury linked"),
+        ("ny_eso_1_tbi1301", "NY-ESO-1 (TBI-1301)", "CTA · G3 lung (steroid)"),
         ("ceacam5_nci_tcr", "CEACAM5 (NCI TCR)", "G3 diarrhea"),
         ("mlana_dmf5_tcr", "MLANA (DMF5 TCR)", "G3 hearing loss"),
         ("pmel_gp100_tcr_imm", "PMEL (gp100 / ImmTAC)", "G3 hearing loss"),
@@ -1192,6 +1203,7 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
         "magea10_adp_a2m10": [0, 0, 0, 0, 0, 0, 0],
         "prame_ima203": [2, 2, 0, 2, 0, 0, 0],
         "ctag2_lete_cel_c259": [0, 2, 0, 2, 2, 0, 2],
+        "ny_eso_1_tbi1301": [0, 0, 0, 0, 0, 0, 0],
         "ceacam5_nci_tcr": [1, 1, 1, 1, 0, 0, 0],
         "mlana_dmf5_tcr": [1, 1, 1, 1, 0, 0, 0],
         "pmel_gp100_tcr_imm": [1, 1, 1, 0, 0, 0, 0],
@@ -1251,8 +1263,8 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
             color=out_col,
         )
 
-    # Horizontal group dividers
-    for sep_after in (4, 8, 10, 13):
+    # Horizontal group dividers (after 6 CTA rows, 4 on-target toxicity, 2 fatal cross-reactive, 3 conservative Unsafe)
+    for sep_after in (5, 9, 11, 14):
         y_sep = n_rows - 1 - sep_after - 0.5
         ax_b.plot(
             [-0.5, n_cols + 1.6], [y_sep, y_sep], color="#94a3b8", linestyle=":", linewidth=0.9
@@ -1326,7 +1338,13 @@ def main() -> None:
     p1 = draw_funnel_and_landscape(cat, sex_df, he)
     p2 = draw_lalba_csn2_interrogation(cat)
     p3 = draw_clinical_tcr_gold_standard()
-    print(f"Wrote {p1.relative_to(ROOT)}, {p2.relative_to(ROOT)}, and {p3.relative_to(ROOT)}")
+    s1 = draw_funnel_and_landscape(cat, sex_df, he, standalone=True)
+    s2 = draw_lalba_csn2_interrogation(cat, standalone=True)
+    s3 = draw_clinical_tcr_gold_standard(standalone=True)
+    print(
+        f"Wrote {p1.relative_to(ROOT)}, {p2.relative_to(ROOT)}, and {p3.relative_to(ROOT)} "
+        f"+ {len(s1) + len(s2) + len(s3)} standalone panels"
+    )
 
 
 if __name__ == "__main__":

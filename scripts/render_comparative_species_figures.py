@@ -527,10 +527,10 @@ def draw_ectopic_vs_lineage_and_cell_lines(
         label="Excluded host LAK/NK granzymes (Unsafe)",
     )
     til_offsets = {
-        "Gzmf (TIL NK)": (-56, 10),
-        "Gzme (TIL NK)": (-26, 20),
-        "Gzmd (TIL NK)": (-56, 6),
-        "Gzmg (TIL NK)": (-84, -2),
+        "Gzmf (TIL NK)": (-66, 14),
+        "Gzme (TIL NK)": (-68, 22),
+        "Gzmd (TIL NK)": (-68, 8),
+        "Gzmg (TIL NK)": (-84, -8),
     }
     for lbl_g, gx, gy in host_til_pts:
         dx_off, dy_off = til_offsets.get(lbl_g, (-48, 10))
@@ -542,26 +542,32 @@ def draw_ectopic_vs_lineage_and_cell_lines(
             fontsize=7.3,
             fontweight="bold",
             color=C_UNSAFE,
+            bbox={"boxstyle": "round,pad=0.12", "fc": "white", "ec": "none", "alpha": 0.85},
             arrowprops={"arrowstyle": "-", "color": "#cbd5e1", "lw": 0.6},
+            zorder=7,
         )
 
-    # Annotate all ectopic murine CTAs dynamically
+    # Annotate top ectopic murine CTAs dynamically with well-spaced offsets
     top_annot = m_ctas[ect_mask].sort_values("cell_y", ascending=False).head(6)
     used_lbls: set[str] = set()
     ect_offsets_by_lbl = {
-        "Tex19.1": (-44, 8),
-        "Magea13": (8, -10),
+        "Esx1": (-38, 12),
+        "Tex19.1": (-56, 16),
+        "Pnma5": (10, 14),
+        "Tcf19": (-52, -4),
+        "Tex9": (-52, -10),
+        "Nxf3": (12, 6),
+        "Magea13": (12, -16),
         "Wfdc13": (-48, -11),
-        "Pramel13": (8, 8),
+        "Pramel13": (10, 10),
         "Plac1": (-42, 10),
-        "Serpinb9e": (8, -4),
+        "Serpinb9e": (10, -4),
     }
+    fallback_offsets = [(-44, 14), (12, 16), (-58, 2), (14, 2), (-54, -14), (12, -18)]
     for idx_a, r_m in enumerate(top_annot.itertuples(index=False)):
         lbl_m = str(r_m.protein_group_label)
         used_lbls.add(lbl_m)
-        offs = ect_offsets_by_lbl.get(
-            lbl_m, [(-44, 8), (8, -10), (-48, -11), (8, 8), (-42, 10), (8, -4)][idx_a % 6]
-        )
+        offs = ect_offsets_by_lbl.get(lbl_m, fallback_offsets[idx_a % len(fallback_offsets)])
         ax_b.annotate(
             lbl_m,
             fontstyle="italic",
@@ -571,20 +577,29 @@ def draw_ectopic_vs_lineage_and_cell_lines(
             fontsize=7.4,
             fontweight="bold",
             color=C_INK,
+            bbox={"boxstyle": "round,pad=0.12", "fc": "white", "ec": "none", "alpha": 0.85},
             arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.6},
+            zorder=7,
         )
-    lin_offsets_by_lbl = {"Pbsn": (-42, 16), "Sbp": (10, 8)}
+    lin_offsets_by_lbl = {
+        "Pbsn": (-42, 16),
+        "Sbp": (10, 8),
+        "Spink11": (-16, 16),
+        "Lyz3": (-30, 14),
+    }
     for lin_i, lin_r in enumerate(m_ctas[~ect_mask].head(2).itertuples(index=False)):
         lbl_lin = str(lin_r.protein_group_label)
         if lbl_lin not in used_lbls:
             ax_b.annotate(
                 lbl_lin,
                 xy=(float(lin_r.invivo_x), float(lin_r.cell_y)),
-                xytext=lin_offsets_by_lbl.get(lbl_lin, (10, 8 if lin_i else -10)),
+                xytext=lin_offsets_by_lbl.get(lbl_lin, (10, 12 if lin_i else 16)),
                 textcoords="offset points",
                 fontsize=7.3,
                 color=C_INK,
+                bbox={"boxstyle": "round,pad=0.12", "fc": "white", "ec": "none", "alpha": 0.85},
                 arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.6},
+                zorder=7,
             )
 
     ax_b.text(
@@ -619,7 +634,10 @@ def draw_ectopic_vs_lineage_and_cell_lines(
     ax_b.set_yticklabels(lbls_b)
     ax_b.grid(True, which="major", color=C_GRID, linewidth=0.6)
     ax_b.set_xlabel("Peak in-vivo syngeneic / GEMM / carcinogen TPM", fontsize=8.6, color=C_INK)
-    ax_b.set_ylabel("Peak pure in-vitro cancer cell-line TPM (9 lines)", fontsize=8.6, color=C_INK)
+    n_m_lines = len(mouse.cell_lines())
+    ax_b.set_ylabel(
+        f"Peak pure in-vitro cancer cell-line TPM ({n_m_lines} lines)", fontsize=8.6, color=C_INK
+    )
     ax_b.set_title(
         "B. In-vivo vs. pure cell-line expression separates TILs",
         loc="left",
@@ -1023,7 +1041,12 @@ def main() -> None:
     p1 = draw_conceptual_pipeline_architecture(h_cat, d_cat, m_cat)
     p2 = draw_ectopic_vs_lineage_and_cell_lines(h_cat, d_cat, m_cat)
     p3 = draw_comparative_species_funnel_and_cohorts(h_cat, d_cat, m_cat)
-    print(f"Wrote:\n  {p1}\n  {p2}\n  {p3}")
+    s1 = draw_conceptual_pipeline_architecture(h_cat, d_cat, m_cat, standalone=True)
+    s2 = draw_ectopic_vs_lineage_and_cell_lines(h_cat, d_cat, m_cat, standalone=True)
+    s3 = draw_comparative_species_funnel_and_cohorts(h_cat, d_cat, m_cat, standalone=True)
+    print(
+        f"Wrote composites:\n  {p1}\n  {p2}\n  {p3}\nand {len(s1) + len(s2) + len(s3)} standalone panels."
+    )
 
 
 if __name__ == "__main__":
