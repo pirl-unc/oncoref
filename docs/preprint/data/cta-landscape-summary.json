@@ -101,6 +101,14 @@
     "top_cta": "PRAME",
     "top_cta_pct": 15.7
   },
+  "us_incidence_p90_nomage": {
+    "all_ctas_pct": 38.03,
+    "ceiling_pct": 90.13,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "PRAME",
+    "top_cta_pct": 15.7
+  },
   "us_incidence_p95": {
     "all_ctas_pct": 31.11,
     "ceiling_pct": 90.13,
@@ -119,6 +127,14 @@
   },
   "us_mortality_p90": {
     "all_ctas_pct": 37.04,
+    "ceiling_pct": 83.76,
+    "n_categories": 26,
+    "n_cohorts": 89,
+    "top_cta": "PRAME",
+    "top_cta_pct": 12.92
+  },
+  "us_mortality_p90_nomage": {
+    "all_ctas_pct": 33.52,
     "ceiling_pct": 83.76,
     "n_categories": 26,
     "n_cohorts": 89,

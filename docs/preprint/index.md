@@ -14,6 +14,14 @@ Screening healthy tissues, tumors, and reproductive organs to find safe immunoth
 
 ---
 
+## Graphical Abstract
+
+![How OncoRef classifies antigens across modalities and species](figures/graphical-abstract.png)
+
+*Graphical Abstract.* Real-data overview of OncoRef's multi-modal healthy-tissue safety screen (bulk tissue RNA, single-cell RNA, and IHC), proteome-wide attrition (`19,893 → 18,256 Unsafe / 1,637 remain`), 2D `Tumor × Testis` symmetric `10 × H₀` quadrant partitioning across real human anchor proteins, and final candidate yields across human, dog, and mouse.
+
+---
+
 ## 1. Introduction
 
 Cancer immunotherapy must destroy tumor cells without damaging healthy organs. Engineered T-cell receptor therapies (`TCR-T`) and soluble TCR drugs (`ImmTACs`) can see fragments of proteins from *inside* the cell once they are chopped up and displayed on `MHC` molecules (`pMHC`). Because a T cell can trigger on just a handful of `pMHC` copies per cell, these drugs have shrunk hard-to-treat solid tumors by targeting `MAGEA4` (`afamitresgene autoleucel`), `NY-ESO-1`/`CTAG2` (`letetresgene autoleucel`), and `PRAME` (`IMA203`, `brenetafusp`) [1–5].
@@ -69,13 +77,7 @@ In `Stage 3`, we set one shared healthy adult baseline, $H_0 = \max(N, D, 1.0\te
 
 $$\text{CA} = \{g \in \mathcal{E} : T_{\max,\text{in vivo}}(g) \ge 10 \cdot H_0(g) \land \neg\text{unmeasured\_home}(g)\}, \qquad \text{RA} = \{g \in \mathcal{E} : R_{\text{supp}}(g) \ge 10 \cdot H_0(g)\}, \qquad \text{CTA} = \text{CA} \cap \text{RA}$$
 
-Lab-grown cancer cell lines can never by themselves grant `CA` or `CTA`; they are tracked separately so real *in vivo* patient or animal tumors always drive discovery. For every `CA`, OncoRef records whether it turns on outside its home reproductive organ (`ectopic`) or only in tumors of that same organ (`lineage_retained`), and counts how many independent tumors reach the `10×` bar. Because taking the peak across `135` cohorts can catch one-off outliers, replication matters: among the **322** human `CTAs`, **248 (`77.0%`)** appear in `≥2` independent tumors (**169** in `≥5`, **136** in `≥10`), while **74 (`23.0%`)** come from a single tumor (`n = 1`). Among the **53** `CA only` proteins, **33 (`62.3%`)** appear in `≥2` tumors and **20** in a single tumor. For the `191` human `CAs` stained in HPA tumor pathology, **`159` (`83.2%`)** show positive tumor protein staining (`133` medium or high). Testing `5×`, `10×`, and `20×` cutoffs across the `806` expression-compared human groups shows smooth, predictable shifts with no sudden cliff:
-
-| Symmetric Enrichment Cutoff | CTA | CA only | RA only | Other:Expression |
-| --- | --- | --- | --- | --- |
-| 5x H0 | 408 | 114 | 91 | 193 |
-| 10x H0 (released) | 322 | 53 | 146 | 285 |
-| 20x H0 | 214 | 52 | 180 | 360 |
+Lab-grown cancer cell lines can never by themselves grant `CA` or `CTA`; they are tracked separately so real *in vivo* patient or animal tumors always drive discovery. For every `CA`, OncoRef records whether it turns on outside its home reproductive organ (`ectopic`) or only in tumors of that same organ (`lineage_retained`), and counts how many independent tumors reach the `10×` bar. Because taking the peak across `135` cohorts can catch one-off outliers, replication matters: among the **322** human `CTAs`, **248 (`77.0%`)** appear in `≥2` independent tumors (**169** in `≥5`, **136** in `≥10`), while **74 (`23.0%`)** come from a single tumor (`n = 1`). Among the **53** `CA only` proteins, **33 (`62.3%`)** appear in `≥2` tumors and **20** in a single tumor. For the `191` human `CAs` stained in HPA tumor pathology, **`159` (`83.2%`)** show positive tumor protein staining (`133` medium or high). Sweeping the symmetric enrichment multiplier smoothly from `2×` to `50× H₀` across the `806` expression-compared human groups (`408` CTAs at `5×`, `322` at `10×`, `214` at `20×`) shows smooth, predictable shifts with no sudden cliff (**Appendix A, Fig. S1 and Table S1**).
 
 ![Classification of all 19,893 human protein groups](figures/fig2-human-proteome-partition.png)
 
@@ -282,23 +284,23 @@ Of the **24** healthy-tissue-silent cell-surface candidates (`22 CTAs + 2 CA onl
 
 ## 7. Pan-Cancer CTA Population Addressability, Coverage, and Checkpoint Complementarity
 
-To connect OncoRef's safety-screened **322** human `CTAs` (`354` gene loci collapsed to `325` cDNA-identical RNA features) to patient-level epidemiology and checkpoint immunotherapy, we built a reproducible **153-figure** pan-cancer landscape suite (`scripts/build_cta_landscape_figures.py`; [full topic-organized figure outline](../cta-landscape-figures/index.md)) spanning `10,796` tumors across `93` per-sample RNA-seq cohorts (`source-v5.22.16`), curated `TMB` and `ICI`/`anti-PD-1` trial outcomes, and `ACS`/`GLOBOCAN` incidence and mortality weights. Six representative figures are highlighted below:
+To connect OncoRef's safety-screened **322** human `CTAs` (`354` gene loci collapsed to `325` cDNA-identical RNA features) to patient-level epidemiology and checkpoint immunotherapy, we built a reproducible **153-figure** pan-cancer landscape suite (`scripts/build_cta_landscape_figures.py`; [full topic-organized figure outline](../cta-landscape-figures/index.md)) spanning `10,796` tumors across `93` per-sample RNA-seq cohorts (`source-v5.22.16`), curated `TMB` and `ICI`/`anti-PD-1` trial outcomes, and `ACS`/`GLOBOCAN` incidence and mortality weights. Because within-sample percentiles are computed across all `~34,000` annotated genes, the **90th within-sample percentile (`≥p90`, median `~31–37 TPM`)** captures clinically targetable `TCR-T`/`ImmTAC` expression (well above clinical trial cutoffs of `~5–15 TPM`) without slicing through median `PRAME` (`43.3 TPM` in `OV`) or `CT83` (`10.6 TPM` in `TNBC`) expression; stricter **`≥p95` (`~65–76 TPM`)** counterparts are quoted alongside and shown in full in **Appendix C (`Figs. S8–S11`)**. Six representative figures are highlighted below:
 
 ### 7.1 Population-Weighted Addressable Incidence and Mortality
 
 ![Annual US cancer deaths addressable by CTA](figures/fig13-cta-addressable-us-mortality.png)
 
-*Figure 13.* Annual US cancer deaths addressable by individual CTAs (top 40, colored by number of expressed cancer categories) and the whole CTA panel (**All CTAs: 27.6%** at `≥95th` within-sample percentile; **24.6%** excluding `MAGE-A/B/C`; **37.0%** at `≥90th` percentile across `83.8%` of US cancer deaths).
+*Figure 13.* Annual US cancer deaths addressable by individual CTAs (top 40, colored by number of expressed cancer categories) and the whole CTA panel at `≥90th` within-sample percentile (`~31–37 TPM`; **All CTAs: 37.0%** across `83.8%` of US cancer deaths; **33.5%** excluding `MAGE-A/B/C`; stricter `≥p95` companion: **27.6%**, Appendix C Fig. S8).
 
 ![Annual US cancer incidence addressable by CTA](figures/fig14-cta-addressable-us-incidence.png)
 
-*Figure 14.* Companion annual US cancer incidence addressable by CTA (**All CTAs: 31.1%** at `≥95th` percentile; **28.5%** excluding `MAGE-A/B/C`; **41.2%** at `≥90th` percentile across `90.1%` of US incidence). Note the incidence-versus-mortality inversion: **`PRAME`** leads incidence (**10.5%**) via melanoma, endometrial, and breast tumors, whereas **`XAGE1A/B`** leads US deaths (**10.2%**) via lung adenocarcinoma.
+*Figure 14.* Companion annual US cancer incidence addressable by CTA at `≥90th` within-sample percentile (**All CTAs: 41.2%** across `90.1%` of US incidence; **38.0%** excluding `MAGE-A/B/C`; stricter `≥p95` companion: **31.1%**, Appendix C Fig. S9). **`PRAME`** leads both US incidence (**15.7%**) and `≥p90` deaths (**12.9%**), while **`XAGE1A/B`** leads `≥p95` US deaths (**10.2%**) via lung adenocarcinoma.
 
 ### 7.2 Per-Cancer Greedy CTA Coverage Composition
 
 ![Per-cancer greedy CTA coverage top 20](figures/fig15-cta-stacked-coverage-top20.png)
 
-*Figure 15.* Co-occurrence-aware greedy CTA coverage across the top 20 cancer types (`≥95th` within-sample percentile). Each horizontal bar adds previously uncovered patients in order of marginal gain, showing that compact antigen combinations cover `60%–100%` of patients in copy-number-low endometrial cancer (`UCEC_CNL`, `PRAME`), chordoma (`SARC_CHOR`, `TBXT`), melanoma (`SKCM`, `PRAME`), synovial sarcoma (`SARC_SYN`, `PRAME`/`CTAG`/`SSX`), `DSRCT` (`HMGB1P1`), testicular germ-cell tumors (`TGCT`, `DPPA5`/`DPPA3`/`CER1`), uterine carcinosarcoma (`UCS`), and lung adenocarcinoma (`LUAD`, `XAGE1A/B`, plus `MAGE-A4` in `NSCLC`).
+*Figure 15.* Co-occurrence-aware greedy CTA coverage across the top 20 cancer types (`≥90th` within-sample percentile; stricter `≥p95` companion in Appendix C Fig. S10). Each horizontal bar adds previously uncovered patients in order of marginal gain, showing that compact antigen combinations cover `75%–100%` of patients in endometrial subtypes (`UCEC_CNL`/`CNH`/`UCEC`), `DSRCT` (`HMGB1P1`), chordoma (`SARC_CHOR`, `TBXT`), synovial sarcoma (`SARC_SYN`), melanoma (`SKCM`, `PRAME`), uterine carcinosarcoma (`UCS`), testicular germ-cell tumors (`TGCT`, `DPPA5`/`DPPA3`/`CER1`), ovarian cancer (`OV`, `77.0%`, led by `PRAME` + `PAGE2` + `NY-ESO-1`), and lung cancer (`LUAD` `76.7%`, `NSCLC` `75.8%`, led by `XAGE1A/B` + `PRAME` + `MAGE-A4`/`A6`).
 
 ### 7.3 Recapitulating TMB–Checkpoint Response and Mapping the Mutation-Poor CTA Quadrant
 
@@ -308,7 +310,7 @@ To connect OncoRef's safety-screened **322** human `CTAs` (`354` gene loci colla
 
 ![Per-cancer CTA patient coverage vs curated TMB](figures/fig17-cta-coverage-vs-tmb.png)
 
-*Figure 17.* Per-cancer CTA patient coverage (`≥95th` within-sample percentile) versus curated median `TMB` (`n = 66` cohorts). Shaded upper-left quadrant (**`antigen-rich / mutation-poor`**, `TMB ≤ 3 mut/Mb` and `≥50%` patient coverage) highlights malignancies—including chordoma (`SARC_CHOR`), synovial sarcoma (`SARC_SYN`), `DSRCT`, embryonal rhabdomyosarcoma (`SARC_RMS_ERMS`), germ-cell tumors (`TGCT`), and `UCEC_CNL`/`UCEC_CNH`—where shared CTAs provide high patient coverage despite low mutational neoantigen burden.
+*Figure 17.* Per-cancer CTA patient coverage (`≥90th` within-sample percentile; stricter `≥p95` companion in Appendix C Fig. S11) versus curated median `TMB` (`n = 67` cohorts). Shaded upper-left quadrant (**`antigen-rich / mutation-poor`**, `TMB ≤ 3 mut/Mb` and `≥50%` patient coverage) highlights malignancies—including chordoma (`SARC_CHOR`), synovial sarcoma (`SARC_SYN`), `DSRCT`, embryonal/alveolar rhabdomyosarcoma (`SARC_RMS_ERMS`/`ARMS`), Ewing sarcoma (`SARC_EWS`), osteosarcoma (`SARC_OS`), germ-cell tumors (`TGCT`), `UCEC_CNL`/`CNH`, ovarian (`OV`, `77.0%`), triple-negative/basal breast (`BRCA_TNBC` `64.3%`, `BRCA_Basal` `69.2%`), uveal melanoma (`UVM`), and prostate (`PRAD`)—where shared CTAs provide high patient coverage despite low mutational neoantigen burden.
 
 ![Causal-factor associations with anti-PD-1 and broad ICI response](figures/fig18-ici-causal-factor-contributions.png)
 
@@ -322,7 +324,97 @@ By keeping **healthy-tissue safety (`Stage 1`)**, **coverage checks (`Stage 2`)*
 
 Six practical limitations should guide anyone using these results in the lab: *(i)* **Bulk tumor purity and single-sample hits:** in humans (`135` cohorts, `74` single-sample `CTAs`), we do not yet systematically cross-check bulk tumor peaks against pure cancer cell lines (`DepMap`/`CCLE`) or tumor single-cell data, so spatial staining (`IHC`/`RNAscope` [34]) or single-cell confirmation is needed to rule out normal stromal or immune cells (as happened with osteoclast `OCSTAMP`); *(ii)* **Quiet RNA does not guarantee `pMHC` presentation or rule out distant peptide mimicry**, so immunopeptidomics (`MS/MS`), processing tests (`WT1`), and receptor-level cross-reactivity screens (`MAGEA3 → TTN`) remain mandatory; *(iii)* **Strict 20-amino-acid canonical grouping** currently holds out `563` zero-sequence human `PEGs` (selenoproteins and non-AUG starts), motivating a move to full 21-amino-acid, all-isoform modeling; *(iv)* **Raw counts across species depend on cohort size and atlas depth**, so baseline totals (`322` human vs. `86` dog vs. `179` mouse) must be read alongside cohort-matched expansion (`8 → 179` mouse CTAs) and replication counts; *(v)* **Pregnancy safety fails closed (`pregnant=True`)** because early-embryo datasets do not cover mid-to-late fetal organs; and *(vi)* **Predicted surface topology reflects the canonical protein**, requiring live-cell flow cytometry, shedding tests, and paralog checks (`CRIPTO3` vs. `TDGF1`).
 
-**Data and Code Availability:** All catalogs, SHA-256 provenance files, `PeptideIndex` self-subtraction tools, `oncoref.species_synonyms` cross-assembly crosswalks, and build scripts (`scripts/build_ca_only_functional_review.py`, `scripts/promote_integrated_human_catalog.py`, `scripts/build_antigen_preprint.py`, `scripts/build_antigen_whitepaper_pdf.py`) are open-source under Apache 2.0 at `https://github.com/pirl-unc/oncoref` (PyPI: `pip install oncoref==1.64.1`).
+**Data and Code Availability:** All catalogs, SHA-256 provenance files, `PeptideIndex` self-subtraction tools, `oncoref.species_synonyms` cross-assembly crosswalks, and build scripts (`scripts/build_ca_only_functional_review.py`, `scripts/promote_integrated_human_catalog.py`, `scripts/build_antigen_preprint.py`, `scripts/plot_almost_cta_appendix.py`, `scripts/build_antigen_whitepaper_pdf.py`) are open-source under Apache 2.0 at `https://github.com/pirl-unc/oncoref` (PyPI: `pip install oncoref==1.64.1`).
+
+---
+
+## Appendix A. Symmetric Enrichment Threshold Sensitivity
+
+To confirm that OncoRef's `10 × H₀` tumor and reproductive enrichment cutoff sits on a smooth curve rather than an unstable cliff, we swept the symmetric multiplier from `2×` to `50× H₀` across all `806` expression-compared human protein groups (**Fig. S1**, **Table S1**).
+
+![Symmetric enrichment threshold sensitivity curve](figures/figS1-threshold-sensitivity.png)
+
+*Figure S1.* Smooth shift in `CTA`, `CA only`, `RA only`, and `Other:Expression` counts across symmetric enrichment cutoffs from `2×` to `50× H₀` (`n = 806` expression-compared human PEGs; released operating point `10× H₀` shaded).
+
+*Table S1.* Exact counts at `5×`, `10×` (released), and `20× H₀` across the `806` expression-compared human protein groups.
+
+| Symmetric Enrichment Cutoff | CTA | CA only | RA only | Other:Expression |
+| --- | --- | --- | --- | --- |
+| 5x H0 | 408 | 114 | 91 | 193 |
+| 10x H0 (released) | 322 | 53 | 146 | 285 |
+| 20x H0 | 214 | 52 | 180 | 360 |
+
+---
+
+## Appendix B. Safety Evidence for "Almost-CTAs" With Subtle Normal-Tissue Liabilities
+
+When older unscreened CTA surveys are filtered through OncoRef's multi-modal healthy-tissue screen, ovarian (`OV`) and triple-negative breast (`BRCA_TNBC`) coverage drops relative to unscreened lists because several widely cited "OV/TNBC CTAs" carry genuine normal-tissue liabilities. Below we audit six high-interest excluded candidates (`PRSS21`, `BIRC5`, `LY6K`, `XAGE2`, `ROPN1`, `HORMAD1`) pillar-by-pillar (**Table S2**, **Figs. S2–S7**) and clarify when neighboring-gene readthrough is—and is not—disjoint from translation.
+
+*Table S2.* Pillar-by-pillar adjudication of six prominent "almost-CTA" candidates excluded by OncoRef's TCR-grade safety screen.
+
+| Gene | Tumor Footprint | Load-Bearing Normal-Tissue Evidence | Key Technical Nuance | Call |
+| --- | --- | --- | --- | --- |
+| PRSS21 (ESP-1) | 30.3% OV (p95) / 57.3% (p90) | HPA IHC Medium in lung macrophages; eosinophils 33.0 / basophils 16.2 nTPM; Monaco HSPCs 10.0 TPM; salivary 15.9-20.1; bone marrow 7.4 | Originally cloned from eosinophils (ESP-1); fails 5 independent somatic pillars | Unsafe |
+| BIRC5 (Survivin) | 12.1% TNBC (p95) / 51.0% (p90) | 19 Enhanced IHC somatic tissues; colon crypts 199, tongue basal 221, marrow progenitors 122-155 nCPM, marrow bulk 35.8, cornea limbal 6.7% | Archetypal mitotic cell-cycle false positive across dividing adult stem niches | Unsafe |
+| LY6K | 8.3% TNBC (p95) / 27.4% (p90) | HPA esophageal apical 278 / tongue keratinocytes 51-106 / esophagus bulk 12.0 (GTEx 9.4) / CELLxGENE eye conjunctiva 14.8% >=2-UMI (9 donors) | Replicated squamous mucosal & ocular-surface liability; not TCR-safe | Unsafe |
+| XAGE2 | 3.8% TNBC (p95) / 8.3% (p90) | CELLxGENE pulmonary AT1 12.3% >=2-UMI (8 studies, 39 donors); HPA lung AT2 49.9 nTPM; HPA bulk lung 5.3 (GTEx 2.2) | Zero paralog bleed (XAGE1A/1B/3/5 silent in lung) & no readthrough partner | Unsafe |
+| ROPN1 | 7.0% TNBC (p95) / 21.7% (p90) | HPA heart cardiomyocytes 13.0 nTPM & salivary serous 32.9 nTPM; 96% identical paralog ROPN1B Unsafe in heart (36.8), brain L2/3, salivary, cornea | Modest ROPN1 bulk RNA, but 96% identity (~9/212 aa divergent) blocks gene-level CTA | Unsafe |
+| HORMAD1 | 2.5% TNBC (p95) / 11.5% (p90) | CELLxGENE eye basal cells 33.9% >=2-UMI (3 studies, 7 donors); HPA tongue basal 14.8 nTPM (>CTSS 12.4); skin 6.4; cornea basal 76-84% CTSS=0 | DICE monocytes likely CTSS readthrough, but eye/cornea/tongue basal signal is CTSS-independent | Unsafe |
+
+### B.1 Individual Candidate Forensic Evidence
+
+![PRSS21 normal-tissue safety evidence](figures/figS2-almost-cta-prss21.png)
+
+*Figure S2.* **`PRSS21` (*Testisin / ESP-1*) — `Unsafe`.** Originally cloned from human eosinophils (`ESP-1`), `PRSS21` reaches `30.3%` of `OV` at `≥p95` (`57.3%` at `≥p90`) but fails five independent normal-tissue pillars: HPA `Enhanced` antibody IHC (`Medium` in lung macrophages), sorted immune RNA (HPA eosinophils `33.0 nTPM`, basophils `16.2 nTPM`; Monaco basophils `14.9 TPM`, hematopoietic progenitors `10.0 TPM`; DICE activated/naive CD8 T cells `5.8–5.9 TPM`), bulk salivary gland (`GTEx 15.9 TPM`, `HPA 20.1 nTPM`), bulk bone marrow (`7.4 nTPM`, megakaryocyte–erythroid progenitors `9.7 nCPM`), and lung/pancreas macrophages (`32.2–32.9 nTPM`).
+
+![BIRC5 normal-tissue safety evidence](figures/figS3-almost-cta-birc5.png)
+
+*Figure S3.* **`BIRC5` (*Survivin*) — `Unsafe`.** Archetypal mitotic proliferation gene (`51.0%` of `TNBC` at `≥p90`) active across dividing adult stem/progenitor niches: HPA `Enhanced` IHC stains `19` non-reproductive tissues (`Medium` in bone marrow hematopoietic cells, esophagus squamous epithelium, lymph-node germinal centers; `Low` in colon, duodenum, bronchus), corroborated by bulk bone marrow (`35.8 nTPM`), esophagus (`12.6 nTPM`), colon undifferentiated crypts (`199.0 nTPM`), tongue/esophageal basal cells (`169–221`), marrow progenitors (`122–155 nCPM`), and corneal limbal progenitors (`6.7% ≥2-UMI`).
+
+![LY6K normal-tissue safety evidence](figures/figS4-almost-cta-ly6k.png)
+
+*Figure S4.* **`LY6K` — `Unsafe` (for TCR-T).** Expressed in `27.4%` of `TNBC` at `≥p90`, but shows replicated squamous mucosal and ocular-surface expression across bulk esophagus (`HPA 12.0 nTPM`, `GTEx 9.4 TPM`), skin (`6.4`/`5.9`), skeletal muscle (`5.0`), HPA esophageal apical/suprabasal cells (`278.0`/`71.0 nCPM`), tongue keratinocytes (`51.0–106.2 nTPM`), `CELLxGENE` eye conjunctival epithelial cells (`14.8% ≥2-UMI` across `2` studies / `9` donors; max `35.9%`), and Collin adult cornea (`2.1%–5.9% ≥2-UMI`).
+
+![XAGE2 vs XAGE1A/1B/3/5 in healthy adult human lung](figures/figS5-almost-cta-xage2-vs-xage1.png)
+
+*Figure S5.* **`XAGE2` vs. `XAGE1A/1B/3/5` in healthy adult human lung — `Unsafe`.** Unlike `XAGE1A/1B`, `XAGE3`, and `XAGE5` (all `0.0–1.6 nTPM` in healthy lung), `XAGE2` shows authentic, non-paralog, non-readthrough expression in healthy lung parenchyma: `HPA` alveolar type 2 cells (`49.9` and `40.7 nTPM`), bulk lung (`HPA 5.3 nTPM`, `GTEx 2.2 TPM`), and `CELLxGENE` whole-cell + nucleus pulmonary alveolar type 1 cells (`12.3% ≥2-UMI` / `15.2%` detected across `8` studies and `39` healthy donors).
+
+![ROPN1 vs ROPN1B 96%-identical paralog safety profile](figures/figS6-almost-cta-ropn1-vs-ropn1b.png)
+
+*Figure S6.* **`ROPN1` & `ROPN1B` (96%-identical paralogs) — `Unsafe` / paralog-blocked.** While `ROPN1`'s own bulk somatic RNA is modest (`GTEx` salivary `2.2 TPM`, heart `0.3 TPM`; `0% ≥2-UMI` in Collin cornea), HPA tissue clusters detect `ROPN1` in heart cardiomyocytes (`13.0 / 10.5 / 8.5 nTPM`) and salivary serous cells (`32.9 nTPM`), and its `96%`-identical paralog `ROPN1B` (differing at only `~9 / 212 aa`) is unambiguously `Unsafe` in heart cardiomyocytes (`36.8 / 33.3 nTPM`), cortical L2/3 projection neurons, salivary gland (`13.7 nTPM`), and corneal melanocytes (`17.7% ≥2-UMI`). At `96%` sequence identity, almost every `ROPN1` 9-mer matches `Unsafe` `ROPN1B` within 0–1 mismatches.
+
+![HORMAD1 vs upstream CTSS in adult human cornea](figures/figS7-almost-cta-hormad1-vs-ctss.png)
+
+*Figure S7.* **`HORMAD1` vs. upstream `CTSS` — `Unsafe` (split evidence).** `CTSS` (*Cathepsin S*) sits `9.18 kb` upstream on the `-` strand and expresses at `2,483–5,082 nTPM` in monocytes/macrophages, making `CTSS` readthrough a plausible contributor to `HORMAD1`'s `DICE` monocyte signal (`10.2 TPM`). However, across single adult corneal cells (`Collin et al.`), `HORMAD1` and `CTSS` are strongly **anti-correlated**: where `CTSS` peaks (`84%–85%` in conjunctival/limbal superficial cells), `HORMAD1` is only `1.4%–2.4%`, whereas in `HORMAD1`-enriched corneal basal (`9.5%`) and limbal neural crest progenitor (`9.2%`) clusters, **`76%–84%` of `HORMAD1+` cells have zero `CTSS` UMIs**. This `CTSS`-independent basal epithelial transcription is corroborated by `CELLxGENE` adult eye basal cells (`33.9% ≥2-UMI` across `3` studies / `7` donors), HPA tongue basal keratinocytes (`HORMAD1 14.8 nTPM > CTSS 12.4 nTPM` in `c-8`), and bulk skin (`6.4 > 5.6 nTPM`).
+
+### B.2 When Is Transcriptional Readthrough Disjoint From Translation?
+
+A critical practical question raised by loci like `CTSS → HORMAD1` is whether transcriptional readthrough can be dismissed as non-translated. **The answer is no, except in one narrow nuclear-retained regime:**
+
+1. **Nuclear-retained, unspliced Pol II run-on (`nuclear_only` DoGs):** When RNA Pol II runs past Gene A's poly(A) site into unspliced introns of Gene B and remains trapped in the nucleus (degraded by the nuclear exosome, with **zero** poly(A)+ bulk/cytoplasmic mRNA and negative protein staining), the transcript never reaches cytoplasmic ribosomes. Only this strictly `snRNA-seq`-only regime is effectively disjoint from translation—and only this regime is cleared as `nuclear_only` by OncoRef (`PABIR2 → PLAC1`, `EPO → ZAN`, `NOP10 ↔ NUTM1`).
+2. **Spliced, polyadenylated, or cytoplasmic readthrough (visible in bulk poly(A)+ RNA-seq or whole-cell scRNA):** **Not disjoint from translation or MHC-I presentation.** Cis-spliced readthrough chimeras (`cis-SAGe`) frequently splice out Gene A's stop codon to translate in-frame through Gene B, and even bicistronic transcripts with an intact upstream stop codon produce downstream peptides via translation reinitiation, leaky scanning, and pioneer-round translation coupled to nonsense-mediated decay (`NMD`)—whose short-lived nascent products (`DRiPs`) feed preferentially into the proteasome → TAP → **MHC-I immunopeptidome**. Because a high-affinity `TCR-T` fires on `~1–10` pMHC copies per cell, any spliced or cytoplasmic readthrough signal must be treated as potentially presented unless disproven directly by immunopeptidomics or primary-cell cytotoxicity assays.
+
+---
+
+## Appendix C. Strict Within-Sample `≥p95` (`~65–76 TPM`) Landscape Companions
+
+For direct comparability with strict top-5% expression thresholds (`~65–76 TPM`), **Figures S8–S11** provide the exact `≥p95` counterparts to main Section 7's `≥p90` (`~31–37 TPM`) figures (`Figs. 13–15, 17`).
+
+![Annual US cancer deaths addressable by CTA at >=p95](figures/figS8-cta-addressable-us-mortality-p95.png)
+
+*Figure S8.* Strict `≥95th` within-sample percentile (`~65–76 TPM`) US cancer deaths addressable by CTA (**All CTAs: 27.6%**; **24.6%** excluding `MAGE-A/B/C`; **`XAGE1A/B`** leads at **10.2%**).
+
+![Annual US cancer incidence addressable by CTA at >=p95](figures/figS9-cta-addressable-us-incidence-p95.png)
+
+*Figure S9.* Strict `≥95th` within-sample percentile US cancer incidence addressable by CTA (**All CTAs: 31.1%**; **28.5%** excluding `MAGE-A/B/C`; **`PRAME`** leads at **10.5%**).
+
+![Per-cancer greedy CTA coverage top 20 at >=p95](figures/figS10-cta-stacked-coverage-p95-top20.png)
+
+*Figure S10.* Strict `≥95th` within-sample percentile greedy CTA coverage composition across the top 20 cancer types.
+
+![Per-cancer CTA coverage vs curated TMB at >=p95](figures/figS11-cta-coverage-vs-tmb-p95.png)
+
+*Figure S11.* Strict `≥95th` within-sample percentile per-cancer CTA patient coverage versus curated median `TMB` (`n = 66` cohorts).
 
 ---
 
