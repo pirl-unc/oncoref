@@ -362,22 +362,284 @@ def _write_outline(run_dir: Path, manifest: dict[str, object]) -> None:
     (run_dir / "figure-outline.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def _compile_pdf_book(run_dir: Path) -> Path | None:
+def _render_stamp_pdf_page(
+    width_pt: float,
+    height_pt: float,
+    *,
+    header_left: str = "",
+    header_right: str = "",
+    footer_left: str = "",
+    footer_right: str = "",
+    body_fn=None,
+):
+    """Render a lightweight single-page vector PDF into memory using matplotlib."""
+    import io
+
+    import matplotlib.pyplot as plt
+    from pypdf import PdfReader
+
+    fig = plt.figure(figsize=(width_pt / 72.0, height_pt / 72.0))
+    fig.patch.set_facecolor("white")
+    if header_left:
+        fig.text(
+            0.04,
+            0.968,
+            header_left,
+            ha="left",
+            va="top",
+            fontsize=8.5,
+            color="#334155",
+            fontweight="bold",
+        )
+    if header_right:
+        fig.text(0.96, 0.968, header_right, ha="right", va="top", fontsize=8.0, color="#64748b")
+    if footer_left:
+        fig.text(
+            0.04,
+            0.022,
+            footer_left,
+            ha="left",
+            va="bottom",
+            fontsize=7.5,
+            color="#64748b",
+            family="monospace",
+        )
+    if footer_right:
+        fig.text(0.96, 0.022, footer_right, ha="right", va="bottom", fontsize=8.0, color="#475569")
+    if body_fn is not None:
+        body_fn(fig)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="pdf", facecolor="none" if body_fn is None else "white")
+    plt.close(fig)
+    buf.seek(0)
+    return PdfReader(buf).pages[0]
+
+
+def _book_sections(
+    run_dir: Path, *, include_all: bool
+) -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """Build ordered (section_title, section_desc, [(rel_png, caption), ...]) for PDF books."""
+    sections: list[tuple[str, str, list[tuple[str, str]]]] = []
+    seen: set[str] = set()
+    for sec_title, sec_desc, entries in OUTLINE_SECTIONS:
+        items: list[tuple[str, str]] = []
+        for rel, desc, _pick in entries:
+            if (run_dir / rel).with_suffix(".pdf").is_file():
+                items.append((rel, desc))
+                seen.add(rel)
+        if items:
+            sections.append((sec_title, sec_desc, items))
+    if include_all:
+        extras_by_dir: dict[str, list[tuple[str, str]]] = {}
+        for pdf_path in sorted(run_dir.rglob("*.pdf")):
+            if pdf_path.parent == run_dir:
+                continue
+            rel_png = pdf_path.relative_to(run_dir).with_suffix(".png").as_posix()
+            if rel_png in seen:
+                continue
+            group = pdf_path.relative_to(run_dir).parts[0]
+            extras_by_dir.setdefault(group, []).append(
+                (rel_png, f"Extended scale / threshold variant ({group})")
+            )
+        for group, items in sorted(extras_by_dir.items()):
+            sections.append(
+                (
+                    f"Appendix · {group.replace('_', ' ')}",
+                    f"Additional threshold, log/linear, and cohort-subset variants under {group}/.",
+                    items,
+                )
+            )
+    return sections
+
+
+def _compile_pdf_book(
+    run_dir: Path,
+    manifest: dict[str, object] | None = None,
+    *,
+    include_all: bool = False,
+    filename: str = "cta-landscape-figures.pdf",
+) -> Path | None:
     try:
-        from pypdf import PdfWriter
+        from pypdf import PageObject, PdfReader, PdfWriter, Transformation
     except ImportError:
         return None
-    writer = PdfWriter()
-    added = 0
-    for _sec_title, _sec_desc, entries in OUTLINE_SECTIONS:
-        for rel, _desc, _pick in entries:
-            pdf_path = (run_dir / rel).with_suffix(".pdf")
-            if pdf_path.is_file():
-                writer.append(str(pdf_path))
-                added += 1
-    if not added:
+
+    sections = _book_sections(run_dir, include_all=include_all)
+    if not sections:
         return None
-    book_path = run_dir / "cta-landscape-figures.pdf"
+
+    # Uniform US Letter Landscape (11 x 8.5 in = 792 x 612 pt) for cover/dividers/wide figures,
+    # and US Letter Portrait (8.5 x 11 in = 612 x 792 pt) for tall portrait figures (h > w).
+    land_w, land_h = 792.0, 612.0
+    port_w, port_h = 612.0, 792.0
+
+    # Pre-compute page map for TOC (page 1 = cover/TOC, then each section divider + figures).
+    toc_rows: list[tuple[str, int, int]] = []
+    page_cursor = 2
+    for sec_title, _sec_desc, items in sections:
+        toc_rows.append((sec_title, len(items), page_cursor))
+        page_cursor += 1 + len(items)
+    total_pages = page_cursor - 1
+    total_figs = sum(len(items) for _, _, items in sections)
+
+    version_str = str((manifest or {}).get("oncoref_version", oncoref.__version__))
+    src_str = str(
+        (manifest or {}).get("source_matrix_version", source_matrices.SOURCE_MATRIX_VERSION)
+    )
+    policy_str = str((manifest or {}).get("policy_id", ""))
+    edition = "Complete Extended Figure Supplement" if include_all else "Headline Figure Supplement"
+
+    def _draw_cover(fig) -> None:
+        fig.text(
+            0.06,
+            0.89,
+            f"ONCOREF v{version_str} · {edition.upper()}",
+            fontsize=10,
+            color="#0f766e",
+            fontweight="bold",
+        )
+        fig.text(
+            0.06,
+            0.835,
+            "Pan-Cancer CTA Landscape, TMB & ICI Figure Book",
+            fontsize=21,
+            color="#0f172a",
+            fontweight="bold",
+        )
+        fig.text(
+            0.06,
+            0.785,
+            f"{total_figs} single-panel vector figures · source matrices {src_str} · policy {policy_str}",
+            fontsize=10.5,
+            color="#475569",
+        )
+        fig.text(0.06, 0.72, "Contents", fontsize=12.5, color="#0f172a", fontweight="bold")
+        y = 0.675
+        max_rows = 24
+        step = min(0.038, 0.58 / max(1, min(len(toc_rows), max_rows)))
+        for idx, (sec_title, n_fig, start_pg) in enumerate(toc_rows):
+            if idx >= max_rows:
+                fig.text(
+                    0.06,
+                    y,
+                    f"… plus {len(toc_rows) - max_rows} additional appendix variant groups",
+                    fontsize=9,
+                    color="#64748b",
+                    style="italic",
+                )
+                break
+            fig.text(0.06, y, sec_title, fontsize=9.2, color="#1e293b", fontweight="bold")
+            fig.text(
+                0.84,
+                y,
+                f"{n_fig:2d} figs",
+                fontsize=8.8,
+                color="#475569",
+                ha="right",
+            )
+            fig.text(
+                0.94,
+                y,
+                f"p. {start_pg}",
+                fontsize=9.0,
+                color="#0f766e",
+                ha="right",
+                fontweight="bold",
+            )
+            y -= step
+
+    writer = PdfWriter()
+    writer.add_page(
+        _render_stamp_pdf_page(
+            land_w,
+            land_h,
+            footer_left=f"oncoref v{version_str} · scripts/build_cta_landscape_figures.py",
+            footer_right=f"Page 1 / {total_pages}",
+            body_fn=_draw_cover,
+        )
+    )
+
+    current_page = 1
+    for sec_title, sec_desc, items in sections:
+        current_page += 1
+
+        def _draw_divider(fig, _t=sec_title, _d=sec_desc, _items=items) -> None:
+            fig.text(0.07, 0.78, "SECTION", fontsize=10, color="#0f766e", fontweight="bold")
+            fig.text(0.07, 0.71, _t, fontsize=20, color="#0f172a", fontweight="bold")
+            fig.text(0.07, 0.63, _d, fontsize=11, color="#334155", wrap=True)
+            fig.text(
+                0.07,
+                0.55,
+                f"{len(_items)} single-panel figure(s) in this section:",
+                fontsize=10,
+                color="#475569",
+                fontweight="bold",
+            )
+            yy = 0.50
+            for rel_png, desc in _items[:14]:
+                short_desc = desc if len(desc) <= 95 else desc[:92] + "..."
+                fig.text(
+                    0.08,
+                    yy,
+                    f"•  {rel_png}  —  {short_desc}",
+                    fontsize=8.3,
+                    color="#1e293b",
+                )
+                yy -= 0.030
+            if len(_items) > 14:
+                fig.text(
+                    0.08,
+                    yy,
+                    f"… and {len(_items) - 14} additional figures in this section.",
+                    fontsize=8.3,
+                    color="#64748b",
+                    style="italic",
+                )
+
+        writer.add_page(
+            _render_stamp_pdf_page(
+                land_w,
+                land_h,
+                header_left=f"OncoRef v{version_str} · {edition}",
+                footer_right=f"Page {current_page} / {total_pages}",
+                body_fn=_draw_divider,
+            )
+        )
+
+        for rel_png, _desc in items:
+            pdf_path = (run_dir / rel_png).with_suffix(".pdf")
+            src_page = PdfReader(str(pdf_path)).pages[0]
+            sw = float(src_page.mediabox.width)
+            sh = float(src_page.mediabox.height)
+            is_portrait = sh > sw * 1.05
+            pw, ph = (port_w, port_h) if is_portrait else (land_w, land_h)
+            margin_x = 30.0
+            margin_top = 40.0
+            margin_bot = 34.0
+            avail_w = pw - 2.0 * margin_x
+            avail_h = ph - margin_top - margin_bot
+            scale = min(avail_w / max(sw, 1.0), avail_h / max(sh, 1.0))
+            tx = (pw - sw * scale) / 2.0
+            ty = margin_bot + (avail_h - sh * scale) / 2.0
+
+            canvas = PageObject.create_blank_page(width=pw, height=ph)
+            canvas.merge_transformed_page(
+                src_page,
+                Transformation().scale(scale, scale).translate(tx, ty),
+            )
+            current_page += 1
+            stamp = _render_stamp_pdf_page(
+                pw,
+                ph,
+                header_left=sec_title,
+                header_right=f"OncoRef v{version_str}",
+                footer_left=rel_png,
+                footer_right=f"Page {current_page} / {total_pages}",
+            )
+            canvas.merge_page(stamp)
+            writer.add_page(canvas)
+
+    book_path = run_dir / filename
     with book_path.open("wb") as fh:
         writer.write(fh)
     return book_path
@@ -389,6 +651,7 @@ def run(
     cache_dir: Path = DEFAULT_CACHE,
     full_sweep: bool = False,
     compile_book: bool = True,
+    book_all: bool = True,
 ) -> dict[str, object]:
     output_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -418,9 +681,17 @@ def run(
     )
     _write_outline(output_dir, manifest)
     if compile_book:
-        book = _compile_pdf_book(output_dir)
+        book = _compile_pdf_book(
+            output_dir, manifest, include_all=False, filename="cta-landscape-figures.pdf"
+        )
         if book is not None:
-            print(f"  compiled PDF book -> {book}", flush=True)
+            print(f"  compiled headline PDF book -> {book}", flush=True)
+        if book_all:
+            full_book = _compile_pdf_book(
+                output_dir, manifest, include_all=True, filename="cta-landscape-all-figures.pdf"
+            )
+            if full_book is not None:
+                print(f"  compiled complete PDF book -> {full_book}", flush=True)
     print(f"=== Done: {len(all_pngs)} figures written to {output_dir} ===", flush=True)
     return manifest
 
@@ -431,12 +702,14 @@ def main() -> int:
     ap.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--no-book", action="store_true")
+    ap.add_argument("--headline-book-only", action="store_true")
     args = ap.parse_args()
     run(
         args.output_dir,
         cache_dir=args.cache_dir,
         full_sweep=args.full,
         compile_book=not args.no_book,
+        book_all=not args.headline_book_only,
     )
     return 0
 

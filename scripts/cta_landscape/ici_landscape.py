@@ -141,12 +141,14 @@ def _run_factor_contributions(
     ax.set_yticklabels(order, fontsize=fs(9))
     n_supp = sum(1 for f in order if res.loc[f, "group"] == "suppressor")
     if 0 < n_supp < len(order):
-        ax.axhline(n_supp - 0.5, color="black", lw=1.2, ls="--")
+        sep_y = n_supp - 0.5
+        ax.axhline(sep_y, color="black", lw=1.2, ls="--")
+        y_trans = ax.get_yaxis_transform()
         ax.text(
             0.99,
-            (n_supp - 0.5) / len(order),
+            sep_y + 0.18,
             "drivers (expect +)",
-            transform=ax.transAxes,
+            transform=y_trans,
             ha="right",
             va="bottom",
             fontsize=fs(8),
@@ -155,9 +157,9 @@ def _run_factor_contributions(
         )
         ax.text(
             0.99,
-            (n_supp - 0.5) / len(order),
+            sep_y - 0.18,
             "suppressors (expect −)",
-            transform=ax.transAxes,
+            transform=y_trans,
             ha="right",
             va="top",
             fontsize=fs(8),
@@ -165,11 +167,11 @@ def _run_factor_contributions(
             fontweight="bold",
         )
     cta_labels = [f.replace("CTA ", "") for f in cta_drivers if f in factors]
-    cta_text = f", CTA {'/'.join(cta_labels)}" if cta_labels else ""
+    cta_text = f", {len(cta_labels)} CTA metrics" if cta_labels else ""
     ax.set_xlabel("Spearman ρ vs objective response rate (across cancer types)")
     ax.set_title(
         "Causal-factor association with anti-PD-1 vs broad-ICI response\n"
-        f"drivers: TMB{cta_text}, viral; suppressors: TGFβ/Wnt/secreted genes\n"
+        f"drivers (TMB{cta_text}, viral) vs suppressors (TGFβ / Wnt / secreted); "
         f"n={len(strict)} aPD1 / {len(ici)} ICI cohorts",
         fontsize=fs(9.5),
     )

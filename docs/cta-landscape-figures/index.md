@@ -6,7 +6,7 @@ This page documents the reproducible, `pirlygenes`-parity CTA landscape plotting
 python scripts/build_cta_landscape_figures.py --output-dir tmp/cta-landscape/run_latest
 ```
 
-A full run generates **153 figures** (high-resolution `.png` + vector `.pdf` pairs), deduplicated patient-count and burden CSV tables, a JSON manifest (`figure-manifest.json`), and a compiled PDF book (`cta-landscape-figures.pdf`).
+A full run generates **153 single-panel figures** (high-resolution `.png` + vector `.pdf` pairs), deduplicated patient-count and burden CSV tables, a JSON manifest (`figure-manifest.json`), and uniform US Letter vector PDF books with cover, Table of Contents, and section dividers (`cta-landscape-figures.pdf` for the 53 headline figures and `cta-landscape-all-figures.pdf` for all 153 figures).
 
 ---
 

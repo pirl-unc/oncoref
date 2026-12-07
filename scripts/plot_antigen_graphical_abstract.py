@@ -1,13 +1,18 @@
 """Illustrate antigen classification with human expression data and released catalog counts."""
 
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Rectangle
 
-from oncoref import antigens, target_selection
-from oncoref.audit_archive import audit_dir
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from oncoref import antigens, target_selection  # noqa: E402
+from oncoref.audit_archive import audit_dir  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs/antigen-whitepaper/graphical-abstract.png"
 CLASSES = {
