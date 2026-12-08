@@ -516,6 +516,13 @@ def build_table() -> pd.DataFrame:
         "expression-compared PEGs across managed developmental sources..."
     )
     rows: list[dict] = []
+    peg_by_eid: dict[tuple[str, str], dict] = {}
+    for sp_name, sp_pegs in (("human", h_pegs), ("dog", d_pegs), ("mouse", m_pegs)):
+        for pr in sp_pegs.itertuples(index=False):
+            peg_by_eid[(sp_name, str(pr.entity_id))] = {
+                "member_gene_ids": str(pr.member_gene_ids),
+            }
+
     for name, fn in [
         ("yan_GSE36552", lambda: _eval_yan_2013(h_pegs)),
         ("xue_GSE44183", lambda: _eval_xue_2013(h_pegs)),
@@ -554,9 +561,19 @@ def build_table() -> pd.DataFrame:
             ),
         ),
     ]:
+        developmental.ensure_source(name, download=False)
+        smeta = developmental.source_metadata(name)
         part = fn()
         for rec in part:
-            rec.setdefault("species", "human")
+            sp = str(rec.setdefault("species", str(smeta["species"])))
+            rec["taxon_id"] = int(smeta["taxon_id"])
+            rec["anatomical_compartment"] = str(smeta["anatomical_compartment"])
+            rec["pmid"] = str(smeta.get("pmid", ""))
+            rec["n_replicates_total"] = int(smeta.get("n_donors_or_embryos", 0))
+            rec["member_gene_ids"] = peg_by_eid.get((sp, str(rec["entity_id"])), {}).get(
+                "member_gene_ids", "[]"
+            )
+            rec.setdefault("source_feature_ids", str(rec["protein_group_label"]))
         n_q = sum(1 for x in part if x["qualifies_10x_replicated"])
         n_ca = sum(
             1
@@ -570,10 +587,15 @@ def build_table() -> pd.DataFrame:
 
     col_order = [
         "species",
+        "taxon_id",
         "entity_id",
         "protein_group_label",
+        "member_gene_ids",
+        "source_feature_ids",
         "baseline_category",
         "source_id",
+        "pmid",
+        "anatomical_compartment",
         "developmental_window",
         "unit",
         "h0_tpm",
@@ -582,6 +604,7 @@ def build_table() -> pd.DataFrame:
         "top_context",
         "detection_pct",
         "n_embryos_at_10x",
+        "n_replicates_total",
         "qualifies_10x_replicated",
     ]
     df = (
@@ -626,7 +649,7 @@ def main() -> None:
         & df["qualifies_10x_replicated"].astype(bool)
     ]
     receipt = {
-        "schema": "oncoref.developmental-evidence.v2",
+        "schema": "oncoref.developmental-evidence.v3",
         "policy_id": developmental.DEVELOPMENTAL_EVIDENCE_POLICY_ID,
         "catalog_policy_id": target_selection.POLICY_ID,
         "evaluated_pegs_by_species": {

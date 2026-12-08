@@ -1,4 +1,57 @@
-# Fetal and embryonic targets: source requirements
+# Developmental, Embryonic & Oocyte Reference Atlases
+
+## Managed multi-species developmental sources (`oncoref.developmental`)
+
+`oncoref.developmental` provides SHA-256-pinned, `datacache`-managed developmental and
+oocyte reference atlases across **human (`9606`)**, **dog (`9615`)**, and **mouse (`10090`)**,
+alongside non-disjoint biological-origin annotations (`oncoref.antigen_annotations`) and
+pediatric-window safety cautions (`oncoref/data/pediatric-cautions.json`).
+
+All external files are registered in `oncoref/data/developmental-sources.json` (and
+auto-registered into `oncoref.reference_data.REFERENCE_SOURCES`), downloaded and cached
+through `datacache` (via `oncoref._downloads.fetch_file` / `reference_data.pinned_path`),
+and verified by SHA-256 before use. Native assay units (`TPM` vs. droplet/count `CPM`)
+are strictly preserved and never mixed.
+
+| Species | `source_id` | Accession | Developmental window | Compartment | Native unit | Status |
+|---|---|---|---|---|---|---|
+| Human | `petropoulos_E-MTAB-3929` | `E-MTAB-3929` | Preimplantation E3–E7 | `embryo` | `TPM` | Baseline in policy |
+| Human | `tyser_E-MTAB-9388` | `E-MTAB-9388` | Gastrulation CS7 (`n=1`) | `embryo` | `TPM` | Baseline in policy |
+| Human | `yan_GSE36552` | `GSE36552` | Oocyte → blastocyst (4–8 cell ZGA) | `embryo` | `TPM` | Managed extended pillar |
+| Human | `xue_GSE44183` | `GSE44183` | Oocyte → morula (4–8 cell ZGA) | `embryo` | `TPM` | Managed extended pillar |
+| Human | `xu_GSE157329` | `GSE157329` | CS12–CS16 early organogenesis | `embryo` | `CPM` | Managed extended pillar |
+| Human | `alghadeer_GSE184749` | `GSE184749` | Fetal tooth epithelium (9–22 wk) | `fetal_tooth` | `CPM` | Managed extended pillar |
+| Human | `cao_GSE156793` | `GSE156793` | Mid-gestation fetal (72–129d, 15 organs) | `fetal_multi_organ` | `CPM` | Managed extended pillar |
+| Dog | `gse200470_dog_oocyte` | `GSE200470` | Isolated mature oocytes (`n=4`) | `ovary` | `TPM` | Managed extended pillar |
+| Dog | `gse256514_dog_oocyte` | `GSE256514` | Isolated mature oocytes (`n=3`) | `ovary` | `TPM` | Managed extended pillar |
+| Dog | `gse347336_dog_prenatal_brain` | `GSE347336` | Prenatal brain E40–E60 (`21` samples) | `fetal_brain` | `CPM` | Managed extended pillar |
+| Mouse | `gse200470_mouse_oocyte` | `GSE200470` | Isolated mature oocytes (`n=5`) | `ovary` | `TPM` | Managed extended pillar |
+
+### Reusable general-purpose API (gene mapping & full-gene loading)
+
+```python
+from oncoref import antigens, developmental
+
+# 1. Inspect full provenance metadata (PMID, DOI, license, unit, caveats)
+sources = developmental.developmental_sources(species="all")
+meta = developmental.source_metadata("xue_GSE44183")
+
+# 2. Map arbitrary gene IDs, symbols, synonyms, or entity_ids in/out
+mapped = developmental.resolve_gene_queries(["PRAME", "ENSG00000164458", "PRR20A"], species="human")
+
+# 3. Load full-gene normalized expression directly from datacache
+expr = developmental.load_source_expression(
+    "xue_GSE44183", genes=["PRAME", "TBXT", "PRR20A"], map_to="ensembl", download=True
+)
+
+# 4. Query non-disjoint composite biological-origin sub-categories (G, Dev, Pl, O)
+placental_ctas = antigens.table("CTA", species="human", origin="placenta")
+core_non_organ_ctas = antigens.table("CTA", species="human", exclude_origin="CTA-O")
+```
+
+---
+
+## Historical source assessment (2026-10-26)
 
 Update (2026-10-26): the [uniform quantitative proposal](audits/cta-quantitative-20261026/index.md)
 now imports all genes from E-MTAB-9388 as developmental TPM evidence. Brachyury

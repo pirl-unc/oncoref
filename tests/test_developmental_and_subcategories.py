@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -228,3 +230,106 @@ def test_human_module_exports():
     assert callable(human.developmental_promotions)
     assert callable(human.origin_summary)
     assert callable(human.pediatric_cautions)
+
+
+def test_developmental_provenance_datacache_contract_and_gene_mapping(monkeypatch, tmp_path):
+    # All sources expose complete structured provenance from developmental-sources.json
+    src_df = developmental.developmental_sources(species="all")
+    for col in (
+        "species",
+        "taxon_id",
+        "source_id",
+        "accession",
+        "pmid",
+        "doi",
+        "study",
+        "anatomical_compartment",
+        "developmental_window",
+        "age_convention",
+        "assay_type",
+        "unit",
+        "normalization_note",
+        "gene_id_namespace",
+        "n_samples_or_cells",
+        "n_donors_or_embryos",
+        "status",
+        "license",
+        "publication_url",
+        "caveats",
+    ):
+        assert col in src_df.columns, f"Missing provenance column {col}"
+
+    meta = developmental.source_metadata("xue_GSE44183")
+    assert meta["accession"] == "GSE44183"
+    assert meta["pmid"] == "23892778"
+    assert meta["unit"] == "TPM"
+    assert meta["artifacts"] == ["xue_2013_preimplantation"]
+
+    # Ensure developmental.py routes downloads through oncoref._downloads / datacache (never urlretrieve)
+    dev_src = Path(developmental.__file__).read_text(encoding="utf-8")
+    assert "urlretrieve" not in dev_src
+    assert "_downloads.fetch_file" in dev_src
+
+    # Enriched v3 developmental-evidence schema is also loadable via get_data()
+    from oncoref.load_dataset import get_data
+
+    ev_gd = get_data("developmental-evidence")
+    for col in (
+        "taxon_id",
+        "member_gene_ids",
+        "source_feature_ids",
+        "pmid",
+        "anatomical_compartment",
+        "n_replicates_total",
+    ):
+        assert col in ev_gd.columns
+
+    # Bidirectional gene mapping across human, dog, and mouse (Ensembl ID, symbol, synonym, PEG)
+    h_idx = developmental.gene_index(species="human")
+    assert len(h_idx) >= 19_000
+    prame_row = h_idx[h_idx["symbol"].eq("PRAME")].iloc[0]
+    q_h = developmental.resolve_gene_queries(
+        [
+            str(prame_row["ensembl_gene_id"]),
+            f"{prame_row['ensembl_gene_id']}.99",
+            "PRAME",
+            str(prame_row["entity_id"]),
+            "PRR20A",
+            "NONEXISTENT_GENE_XYZ",
+        ],
+        species="human",
+    )
+    assert q_h["matched"].tolist() == [True, True, True, True, True, False]
+    assert set(q_h.iloc[:4]["entity_id"]) == {str(prame_row["entity_id"])}
+    assert q_h.iloc[4]["protein_group_label"] == "PRR20A/B/C/D/E"
+
+    q_d = developmental.resolve_gene_queries(["KHDC3L", "LIN28A"], species="dog")
+    assert q_d["matched"].all()
+    q_m = developmental.resolve_gene_queries(["C130073F10Rik", "Sycp1"], species="mouse")
+    assert q_m["matched"].all()
+
+    # General-purpose full-gene expression loader works offline on verified cached files
+    sample_tsv = tmp_path / "xue.tsv.gz"
+    pd.DataFrame(
+        {
+            "Oocyte1": [100.0, 900.0, 0.0],
+            "8_cell_1": [500.0, 500.0, 200.0],
+        },
+        index=["PRAME", "GAPDH", "UNMAPPED_SYNTH"],
+    ).to_csv(sample_tsv, sep="\t", compression="gzip")
+
+    monkeypatch.setattr(
+        developmental,
+        "ensure_source",
+        lambda sid, download=False, verbose=False: {"xue_2013_preimplantation": sample_tsv},
+    )
+    ens_df = developmental.load_source_expression(
+        "xue_GSE44183", genes=["PRAME"], map_to="ensembl", download=False
+    )
+    assert len(ens_df) == 1
+    assert ens_df.iloc[0]["symbol"] == "PRAME"
+    assert ens_df.iloc[0]["unit"] == "TPM"
+    assert ens_df.iloc[0]["Oocyte1"] == pytest.approx(100_000.0)
+
+    nat_df = developmental.load_source_expression("xue_GSE44183", map_to="native", download=False)
+    assert set(nat_df["source_feature_id"]) == {"PRAME", "GAPDH", "UNMAPPED_SYNTH"}

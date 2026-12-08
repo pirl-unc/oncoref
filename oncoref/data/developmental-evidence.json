@@ -1,6 +1,6 @@
 {
-  "schema": "oncoref.developmental-evidence.v2",
-  "policy_id": "oncoref.developmental-evidence.2026-12-08.2",
+  "schema": "oncoref.developmental-evidence.v3",
+  "policy_id": "oncoref.developmental-evidence.2026-12-08.3",
   "catalog_policy_id": "oncoref.target-selection.2026-11-27.1",
   "evaluated_pegs_by_species": {
     "human": 806,
@@ -8,8 +8,8 @@
     "mouse": 2566
   },
   "row_count": 1088,
-  "bytes": 31336,
-  "sha256": "a39719d317e8e8c9c8ca6f68fffda43c5d5477d76588b48c6e2d0715108782de",
+  "bytes": 41608,
+  "sha256": "b61569ff36fc4f8fc56d53ce1553a05adea36334955af08c22246cb1143b31f3",
   "per_source_qualifying": {
     "alghadeer_GSE184749": 2,
     "cao_GSE156793": 6,

@@ -185,6 +185,12 @@ def write_receipt(root):
         "oncoref/data/gtex-donor-age.csv",
         "oncoref/data/human-adult-oocyte-follicle-rna.csv.gz",
         "oncoref/data/human-adult-oocyte-follicle-rna.json",
+        "oncoref/antigen_annotations.py",
+        "oncoref/developmental.py",
+        "oncoref/data/developmental-sources.json",
+        "oncoref/data/developmental-evidence.csv.gz",
+        "oncoref/data/developmental-evidence.json",
+        "oncoref/data/pediatric-cautions.json",
         "scripts/replay_cta_selection.py",
     }
     implementation.update(step["argv"][0] for step in spec["steps"].values())
