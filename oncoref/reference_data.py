@@ -124,6 +124,7 @@ for _name, _artifact in _developmental_manifest["artifacts"].items():
     _version = _artifact["version"]
     REFERENCE_SOURCES[_name] = {
         **_artifact,
+        "kind": "reference",
         "default_version": _version,
         "urls": {_version: _artifact["url"]},
         "pins": {_version: _artifact},

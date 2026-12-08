@@ -263,7 +263,7 @@
   "artifacts": {
     "xue_2013_preimplantation": {
       "version": "2013-08",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE44183_human_expression_mat.txt.gz",
       "description": "Xue et al. 2013 Nature (GSE44183): human preimplantation oocyte to morula single-cell RPKM->TPM (29 cells)",
       "archive_format": "file",
@@ -278,7 +278,7 @@
     },
     "yan_2013_preimplantation_series_matrix": {
       "version": "2013-08",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE36552_series_matrix.txt.gz",
       "description": "Yan et al. 2013 Nat Struct Mol Biol (GSE36552): GEO series matrix metadata for human preimplantation embryo cells",
       "archive_format": "file",
@@ -293,7 +293,7 @@
     },
     "xu_2023_organogenesis_cells": {
       "version": "2023-01",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE157329_cell_annotate.txt.gz",
       "description": "Xu et al. 2023 Nat Cell Biol (GSE157329): CS12-CS16 human early organogenesis cell annotations (185,140 cells, 7 embryos)",
       "archive_format": "file",
@@ -308,7 +308,7 @@
     },
     "xu_2023_organogenesis_genes": {
       "version": "2023-01",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE157329_gene_annotate.txt.gz",
       "description": "Xu et al. 2023 Nat Cell Biol (GSE157329): CS12-CS16 human early organogenesis gene annotations",
       "archive_format": "file",
@@ -323,7 +323,7 @@
     },
     "xu_2023_organogenesis_counts": {
       "version": "2023-01",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE157329_raw_counts.mtx.gz",
       "description": "Xu et al. 2023 Nat Cell Biol (GSE157329): CS12-CS16 human early organogenesis 10x UMI count matrix",
       "archive_format": "file",
@@ -338,7 +338,7 @@
     },
     "alghadeer_2023_tooth_cells": {
       "version": "2023-08",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE184749_dental_epithelium_cell_annotations.csv.gz",
       "description": "Alghadeer et al. 2023 Dev Cell (GSE184749): human fetal tooth dental epithelium cell annotations (8,232 cells, 9-22 wk)",
       "archive_format": "file",
@@ -353,7 +353,7 @@
     },
     "alghadeer_2023_tooth_genes": {
       "version": "2023-08",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE184749_dental_epithelium_gene_annotations.csv.gz",
       "description": "Alghadeer et al. 2023 Dev Cell (GSE184749): human fetal tooth dental epithelium gene annotations",
       "archive_format": "file",
@@ -368,7 +368,7 @@
     },
     "alghadeer_2023_tooth_counts": {
       "version": "2023-08",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE184749_dental_epithelium_counts.mtx.gz",
       "description": "Alghadeer et al. 2023 Dev Cell (GSE184749): human fetal tooth dental epithelium sci-RNA UMI count matrix",
       "archive_format": "file",
@@ -383,7 +383,7 @@
     },
     "cao_2020_fetal_genes": {
       "version": "2020-11",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE156793_S2_Metadata_genes.txt.gz",
       "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal atlas gene metadata (15 organs, 72-129d)",
       "archive_format": "file",
@@ -398,7 +398,7 @@
     },
     "cao_2020_fetal_tissue_expr": {
       "version": "2020-11",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE156793_S4_gene_expression_tissue.txt.gz",
       "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal organ TPM/CPM expression (15 organs)",
       "archive_format": "file",
@@ -413,7 +413,7 @@
     },
     "cao_2020_fetal_celltype_expr": {
       "version": "2020-11",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE156793_S6_gene_expression_celltype.txt.gz",
       "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal cell-type TPM/CPM expression (172 cell types)",
       "archive_format": "file",
@@ -428,7 +428,7 @@
     },
     "cao_2020_fetal_celltype_frac": {
       "version": "2020-11",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE156793_S7_gene_fraction_celltype.txt.gz",
       "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal cell-type detection fraction (172 cell types)",
       "archive_format": "file",
@@ -443,7 +443,7 @@
     },
     "gse200470_mammalian_oocytes_tpm": {
       "version": "2022-04",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE200470_gene_expression.TPM.txt.tar.gz",
       "description": "GSE200470 mammalian oocyte mRNA-seq native TPM archive (4 canine, 5 human, 5 mouse oocytes)",
       "archive_format": "file",
@@ -458,7 +458,7 @@
     },
     "gse256514_mammalian_oocytes_tpm": {
       "version": "2024-02",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE256514_gene_expression.tar.gz",
       "description": "GSE256514 mammalian oocyte mRNA-seq II native TPM archive (3 canine oocytes)",
       "archive_format": "file",
@@ -473,7 +473,7 @@
     },
     "gse347336_canine_prenatal_brain": {
       "version": "2026-01",
-      "kind": "developmental",
+      "kind": "reference",
       "filename": "GSE347336_canine_expression_21_samples.tsv.gz",
       "description": "GSE347336 prenatal canine brain RNA-seq counts (21 fetal samples E40-E60 across 7 embryos / 3 litters)",
       "archive_format": "file",
