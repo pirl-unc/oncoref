@@ -170,7 +170,7 @@ def _run_factor_contributions(
     cta_text = f", {len(cta_labels)} CTA metrics" if cta_labels else ""
     ax.set_xlabel("Spearman ρ vs objective response rate (across cancer types)")
     ax.set_title(
-        "Causal-factor association with anti-PD-1 vs broad-ICI response\n"
+        "Antigen & immune-exclusion associations with anti-PD-1 vs broad-ICI response\n"
         f"drivers (TMB{cta_text}, viral) vs suppressors (TGFβ / Wnt / secreted); "
         f"n={len(strict)} aPD1 / {len(ici)} ICI cohorts",
         fontsize=fs(9.5),

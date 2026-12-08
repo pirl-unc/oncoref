@@ -1007,10 +1007,13 @@ class _Runner:
         plan = _select_codes(cohorts, xaxis.values, exclude, collapse_subtypes)
         pts = []
         for code, val in plan:
-            _, cum, n = self.greedy_coverage(mat, cohorts[code], thr, pctile_cutoffs)
-            if not cum:
+            cols = [s for s in cohorts[code] if s in mat.columns]
+            if not cols or not np.isfinite(mat[cols].to_numpy(dtype=float)).any():
                 continue
-            pts.append((code, n, cum[-1] * 100, val))
+            _, cum, n = self.greedy_coverage(mat, cohorts[code], thr, pctile_cutoffs)
+            if not n:
+                continue
+            pts.append((code, n, cum[-1] * 100 if cum else 0.0, val))
         pts = [p for p in pts if np.isfinite(p[2]) and np.isfinite(p[3])]
         pts = self._filter_response_points(pts, xaxis)
         if not pts:
@@ -1026,7 +1029,7 @@ class _Runner:
             fig, ax = plt.subplots(figsize=(13, 8))
             x_note = scale_axis(ax, "x", scale.x, xs, lin_limits=_xlim(xs, xaxis, log=False))
             x_lo, x_hi = ax.get_xlim()
-            y_note = scale_axis(ax, "y", scale.y, ys, lin_limits=(0, 105))
+            y_note = scale_axis(ax, "y", scale.y, ys, lin_limits=(-2.5, 105))
             _, y_top = ax.get_ylim()
 
             sweet_cov = 50.0

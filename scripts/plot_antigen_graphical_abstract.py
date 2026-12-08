@@ -136,7 +136,10 @@ def assay_examples(fig, ax, label, human):
     ax.imshow(crop, extent=(8.22, 10.64, 11.90, 13.91), aspect="auto", zorder=2)
 
 
-def main():
+def render_graphical_abstract(
+    output_png: Path = OUTPUT,
+    output_pdf: Path | None = None,
+) -> None:
     catalogs = {s: antigens.table("all", species=s) for s in ("human", "dog", "mouse")}
     counts = {}
     for species, catalog in catalogs.items():
@@ -219,15 +222,23 @@ def main():
             width = 0.95 * value / peak_count if peak_count else 0
             ax.add_patch(Rectangle((x, y - 0.09), width, 0.18, color=CLASSES[category][1], lw=0))
             label(x + width + 0.08, y, f"{value:,}", 15)
+    output_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(
-        OUTPUT,
+        output_png,
         dpi=180,
         facecolor=fig.get_facecolor(),
         metadata={
             "Description": "HER2 IHC, cropped. M. Urezkova, CC BY 4.0. https://commons.wikimedia.org/wiki/File:HER2_IHC_happy_stain.png"
         },
     )
+    if output_pdf is not None:
+        output_pdf.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(output_pdf, facecolor=fig.get_facecolor())
     plt.close(fig)
+
+
+def main():
+    render_graphical_abstract(OUTPUT)
 
 
 if __name__ == "__main__":

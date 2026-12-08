@@ -29,6 +29,7 @@ def test_preprint_artifacts_exist_and_match_policy():
     assert pdf_path.stat().st_size > 100_000
 
     for stem in (
+        "graphical-abstract",
         "fig1-pipeline-architecture",
         "fig2-human-proteome-partition",
         "fig3-multispecies-candidate-counts",
@@ -47,6 +48,17 @@ def test_preprint_artifacts_exist_and_match_policy():
         "fig16-tmb-vs-ici-recapitulation",
         "fig17-cta-coverage-vs-tmb",
         "fig18-ici-causal-factor-contributions",
+        "figS1-threshold-sensitivity",
+        "figS2-almost-cta-prss21",
+        "figS3-almost-cta-birc5",
+        "figS4-almost-cta-ly6k",
+        "figS5-almost-cta-xage2-vs-xage1",
+        "figS6-almost-cta-ropn1-vs-ropn1b",
+        "figS7-almost-cta-hormad1-vs-ctss",
+        "figS8-cta-addressable-us-mortality-p95",
+        "figS9-cta-addressable-us-incidence-p95",
+        "figS10-cta-stacked-coverage-p95-top20",
+        "figS11-cta-coverage-vs-tmb-p95",
     ):
         assert (PREPRINT_DIR / "figures" / f"{stem}.png").is_file()
         assert (PREPRINT_DIR / "figures" / f"{stem}.pdf").is_file()
@@ -125,3 +137,11 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     assert "562.9×" in md_text and "13,473.4×" in md_text
     assert "EVDPIGHLY → TTN ESDPIVAQY" in md_text
     assert "Massivelyonenumber" not in md_text
+
+    # Graphical Abstract, Table 1 = 3-species overview, p90 default, and Appendices A/B/C
+    assert "## Graphical Abstract" in md_text
+    assert "## Appendix A. Symmetric Enrichment Threshold Sensitivity" in md_text
+    assert '## Appendix B. Safety Evidence for "Almost-CTAs"' in md_text
+    assert "## Appendix C. Strict Within-Sample `≥p95`" in md_text
+    assert tex_text.index(r"\label{tab:species}") < tex_text.index(r"\label{tab:sens}")
+    assert r"\includegraphics[width=0.78\textwidth]{figures/graphical-abstract.pdf}" in tex_text
