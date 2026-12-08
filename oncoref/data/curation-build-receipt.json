@@ -100,7 +100,7 @@
     "scripts/cta_report_common.py": "5c8e25b79e39404ef099ff5960a3f775e4e22ce03bddc760ccd190df54fa7c13",
     "scripts/gtex_sample_evidence.py": "3154fc5375e16677339cd9a6b3505a9f2cf004a479f3cd22a554a293d24c7a99",
     "scripts/plot_antigen_decision_features.py": "eabceac1c92240188396f4dd6a10f606cdcdd1df79753324abf57f942a95d5a5",
-    "scripts/plot_antigen_graphical_abstract.py": "dc90210a67476c2a11aa8ba10cfd5605c9cda9ea7015f31e06d191a3d63cb34f",
+    "scripts/plot_antigen_graphical_abstract.py": "4d8c65890ff3c8f5b238751b139136e1e799d1e9b56f54a8ad86b4d73d0b5f68",
     "scripts/plot_antigen_literature_venn.py": "cc3e27df6eea6a2ba7714b50819130ec22234e0addac1b16f2ea6caff4650430",
     "scripts/rebuild_revised_tissue_gates.py": "0df53187d5c8589f7274541da3090f3d56b6814645730b8b0e3c0c28de5b181a",
     "scripts/rebuild_target_catalog.py": "d177c17f8f429754b6d723a33fbe5983a0a5255ca888aa15d6acfbef23c012a5",
