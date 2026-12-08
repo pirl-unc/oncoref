@@ -890,8 +890,8 @@ def render_figures(
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig4-mouse-invivo-vs-cell-lines")
 
-    # --- Figure 5: Mammalian CTA Orthology Fate ---
-    fig, ax3 = plt.subplots(figsize=(8.0, 4.0))
+    # --- Figure 5: Cross-Species Symbol-Matched CTA Concordance ---
+    fig, ax3 = plt.subplots(figsize=(8.4, 4.2))
     orth = pd.read_csv(ROOT / "docs/antigen-whitepaper/cross-species-orthologs.csv")
     h_cta_f = orth["human_classification"].eq("CTA")
     d_cta_f = orth["dog_classification"].eq("CTA")
@@ -905,7 +905,7 @@ def render_figures(
         + orth["mouse_classification"].isin(["CTA", "Reproductive Antigen only"]).astype(int)
     ) >= 2
     n_2plus_ra = int(any_cand.sum()) - n_2plus_cta
-    n_lineage_no_orth = int(
+    n_unmatched = int(
         (
             (orth["human_classification"].eq("absent").astype(int))
             + (orth["dog_classification"].eq("absent").astype(int))
@@ -913,25 +913,25 @@ def render_figures(
             >= 2
         ).sum()
     )
-    n_divergent = len(orth) - n_2plus_cta - n_2plus_ra - n_lineage_no_orth
+    n_divergent = len(orth) - n_2plus_cta - n_2plus_ra - n_unmatched
 
     orth_cats = [
         (
-            "Lineage-specific gene family\n(no 1-to-1 ortholog in other 2 species)",
-            n_lineage_no_orth,
+            "Single-species CTA\n(no cross-species symbol match)",
+            n_unmatched,
             "#7c3aed",
         ),
         (
-            "Ortholog present, but Unsafe or\n<10x tumor RNA in other species",
+            "Symbol matched, but Unsafe or\n<10x tumor RNA in other species",
             n_divergent,
             "#64748b",
         ),
         (
-            "Conserved reproductive antigen\n(CTA + RA across >=2 mammals)",
+            "Symbol-matched CTA + RA\nacross >=2 species",
             n_2plus_ra,
             PALETTE["ra_only"],
         ),
-        ("Conserved CTA in\n>=2 mammals", n_2plus_cta, PALETTE["cta"]),
+        ("Symbol-matched CTA in\n>=2 species", n_2plus_cta, PALETTE["cta"]),
     ]
     yo = np.arange(len(orth_cats))[::-1]
     ax3.barh(
@@ -945,9 +945,11 @@ def render_figures(
     ax3.set_yticks(yo)
     ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=9.0)
     ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.24)
-    ax3.set_xlabel(f"Mammalian CTA gene families (n = {len(orth)})")
+    ax3.set_xlabel(f"Symbol-matched mammalian CTA groups (n = {len(orth)})")
     ax3.set_title(
-        f"Evolutionary Fate of {len(orth):,} Mammalian CTA Gene Families", loc="left", pad=8
+        f"Cross-Species Concordance of {len(orth):,} Symbol-Matched Mammalian CTA Groups",
+        loc="left",
+        pad=8,
     )
     for yp, (_, cnt, _) in zip(yo, orth_cats):
         ax3.text(
@@ -1613,23 +1615,28 @@ def build_preprint_texts(
     )
     surf_all = pd.concat([surf_50, surf_short], ignore_index=True)
 
-    # Compute exact threshold & replication sensitivity directly from h_ts
+    # Compute exact threshold & replication sensitivity strictly from raw evidence (no label carry-forward)
     elig_expr = h_ts[
         h_ts["category"].isin(["CTA", "Cancer Antigen only", "Reproductive Antigen only"])
         | h_ts["classification"].eq("Other:Expression")
     ].copy()
-    ihc_ra = elig_expr["is_reproductive_antigen"].astype(bool) & (
-        elig_expr["reproductive_fold"].fillna(0) < 10.0
-    )
-    unmeas_ra = (
-        elig_expr["is_reproductive_antigen"].astype(bool)
-        & (~elig_expr["is_cancer_antigen"].astype(bool))
-        & (elig_expr["tumor_fold"].fillna(0) >= 10.0)
+    unmeas_home = elig_expr["home_tissue"].fillna("").eq("olfactory epithelium")
+    protamine_tf = (
+        elig_expr["assay_boundary_768_disposition"]
+        .fillna("")
+        .eq("germline_tf_protamine_diluted_qualified")
     )
     t_sens_rows = []
-    for mult, label in [(5.0, "5x H0"), (10.0, "10x H0 (released)"), (20.0, "20x H0")]:
-        ca_m = (elig_expr["tumor_fold"].fillna(0) >= mult) & (~unmeas_ra)
-        ra_m = (elig_expr["reproductive_fold"].fillna(0) >= mult) | ihc_ra
+    for mult, label, add_protamine in [
+        (5.0, "5x H0 (direct)", False),
+        (10.0, "10x H0 (direct)", False),
+        (10.0, "10x H0 + protamine-diluted germline route (released)", True),
+        (20.0, "20x H0 (direct)", False),
+    ]:
+        ca_m = (elig_expr["tumor_fold"].fillna(0) >= mult) & (~unmeas_home)
+        ra_m = elig_expr["reproductive_fold"].fillna(0) >= mult
+        if add_protamine:
+            ra_m = ra_m | protamine_tf
         cta_m = ca_m & ra_m
         t_sens_rows.append(
             [
@@ -1640,14 +1647,33 @@ def build_preprint_texts(
                 int((~ca_m & ~ra_m).sum()),
             ]
         )
+    cta_5x_direct = int(t_sens_rows[0][1])
+    cta_10x_direct = int(t_sens_rows[1][1])
+    cta_10x_released = int(t_sens_rows[2][1])
+    cta_20x_direct = int(t_sens_rows[3][1])
+    n_protamine_cta = cta_10x_released - cta_10x_direct
+
     h_cta_df = h_ts[h_ts["category"].eq("CTA")]
     h_ca_only_df = h_ts[h_ts["category"].eq("Cancer Antigen only")]
     h_cta_wit2 = int(h_cta_df["patient_or_sample_witnesses_at_tenfold"].fillna(0).ge(2).sum())
+    h_cta_pts2 = int(h_cta_df["independent_patients_at_tenfold"].fillna(0).ge(2).sum())
+    h_cta_anon_rep = h_cta_wit2 - h_cta_pts2
     h_cta_wit5 = int(h_cta_df["patient_or_sample_witnesses_at_tenfold"].fillna(0).ge(5).sum())
+    h_cta_pts5 = int(h_cta_df["independent_patients_at_tenfold"].fillna(0).ge(5).sum())
     h_cta_wit10 = int(h_cta_df["patient_or_sample_witnesses_at_tenfold"].fillna(0).ge(10).sum())
+    h_cta_pts10 = int(h_cta_df["independent_patients_at_tenfold"].fillna(0).ge(10).sum())
     h_cta_n1 = int(h_cta_df["samples_at_tenfold"].fillna(0).eq(1).sum())
     h_ca_wit2 = int(h_ca_only_df["patient_or_sample_witnesses_at_tenfold"].fillna(0).ge(2).sum())
+    h_ca_pts2 = int(h_ca_only_df["independent_patients_at_tenfold"].fillna(0).ge(2).sum())
     h_ca_n1 = int(h_ca_only_df["samples_at_tenfold"].fillna(0).eq(1).sum())
+    orth_unmatched = int(
+        (
+            orth["human_classification"].eq("absent").astype(int)
+            + orth["dog_classification"].eq("absent").astype(int)
+            + orth["mouse_classification"].eq("absent").astype(int)
+            >= 2
+        ).sum()
+    )
     n_zero_seq = int((~h_ts["identity_translation_pass"].fillna(False).astype(bool)).sum())
     pkg_ver = oncoref_version.__version__
 
@@ -1871,14 +1897,14 @@ def build_preprint_texts(
         [
             "LY6K",
             "8.3% TNBC (p95) / 27.4% (p90)",
-            "HPA esophageal apical 278 / tongue keratinocytes 51-106 / esophagus bulk 12.0 (GTEx 9.4) / CELLxGENE eye conjunctiva 14.8% >=2-UMI (9 donors)",
+            "HPA esophageal apical 278 nCPM; tongue keratinocytes 51-106 nTPM; esophagus bulk 12.0 nTPM (GTEx 9.4 TPM). CELLxGENE peak population: 184/1,246 conjunctival epithelial cells (14.8% >=2-UMI) in the top donor. Multi-molecule eye replication spans 9 donors across 2 studies and 4 eye cell types",
             "Replicated squamous mucosal & ocular-surface liability; not TCR-safe",
             "Unsafe",
         ],
         [
             "XAGE2",
             "3.8% TNBC (p95) / 8.3% (p90)",
-            "CELLxGENE pulmonary AT1 12.3% >=2-UMI (8 studies, 39 donors); HPA lung AT2 49.9 nTPM; HPA bulk lung 5.3 (GTEx 2.2)",
+            "HPA lung AT2 49.9 nTPM; HPA bulk lung 5.3 nTPM (GTEx 2.2 TPM). CELLxGENE peak population: 1,254/10,205 pulmonary AT1 cells (12.3% >=2-UMI) in the top donor. Multi-molecule lung replication spans 39 donors across 8 studies and 4 lung cell types",
             "Zero paralog bleed (XAGE1A/1B/3/5 silent in lung) & no readthrough partner",
             "Unsafe",
         ],
@@ -1892,7 +1918,7 @@ def build_preprint_texts(
         [
             "HORMAD1",
             "2.5% TNBC (p95) / 11.5% (p90)",
-            "CELLxGENE eye basal cells 33.9% >=2-UMI (3 studies, 7 donors); HPA tongue basal 14.8 nTPM; skin 6.4; cornea basal/limbal 9.2-9.5% HORMAD1+",
+            "HPA tongue basal 14.8 nTPM; skin 6.4 nTPM; Collin cornea basal/limbal 9.2-9.5% HORMAD1+. CELLxGENE peak population: 966/2,848 eye basal cells (33.9% >=2-UMI) in the top donor. Multi-molecule eye replication spans 7 donors across 3 studies and 6 eye cell types",
             "Distinct peak clusters vs. upstream CTSS, but within-cluster CTSS co-detection exceeds baseline (24% vs 20%, 16% vs 8.7%); somatic origin unresolved",
             "Unsafe",
         ],
@@ -1912,7 +1938,7 @@ def build_preprint_texts(
         "",
         "**Methods:** We built **OncoRef** (policy `oncoref.target-selection.2026-11-27.1`), a four-stage screen applied identically to any mammal using native species data. It (i) collapses identical-sequence paralogs into protein-equivalence groups (`PEGs`) while checking all splice isoforms for `≥95%` 9-mer overlap with `Unsafe` proteins; (ii) tests bulk RNA, donor-resolved single-cell UMI, sorted immune subsets, and IHC/mass spectrometry in their own native units across four organ-safety tiers (`Vital`, `Protected`, `Manageable`, `Disposable`); (iii) requires `≥10 × H₀` enrichment over $H_0 = \\max(N, D, 1\\text{ TPM})$ in real *in vivo* tumors (`CA`) and reproductive/embryo compartments (`RA`), defining `CTA = CA ∩ RA` while keeping lab cell lines separate; and (iv) routes targets by patient anatomy (`HostContext`), 0/1-mismatch self-peptide subtraction, and surface ectodomain topology.",
         "",
-        f"**Results:** Screening **19,893** human, **20,082** dog, and **21,433** mouse `PEGs` across all 8 native pillars yields **322 human** (`{h_cta_wit2}` in `≥2` tumors), **{d_cta_n} dog** (`{d_cta_rep}` replicated), and **{m_cta_n} mouse** (`{m_cta_rep}` replicated) `CTAs` (**96.6%**, **{d_cta_ectopic_pct:.1f}%**, and **{m_cta_ectopic_pct:.1f}%** ectopic). The mouse series illustrates both what automated screening catches and what sparse atlases miss: fixing scrambled organ headers in `GSE219045` (mislabeled testis under esophagus had excluded `598` germline genes), tightening `gDNA` QC, and expanding to `{m_n_cohorts}` *in vivo* cohorts (`{m_samples}` tumors) lifted mouse `CTAs` from **`8 → 251`**; expanding healthy adult single-cell screening to **5.09M** somatic cells across `26` organs then removed **72** hidden somatic-niche false positives (including cerebellar Purkinje-cell `Sycp1`, gut-crypt `Hmga2`, and sensory-neuron `Dll3`/`Drgx`), bringing the catalog to **`{m_cta_n}`** (`{orth_2plus}/{orth_total}` conserved `≥2`-species `CTA` families; `19` shared human–mouse). In humans, **78.8% (`1,760/2,233`)** of published nominations fail healthy-tissue safety while OncoRef discovers **77** new `CTAs`; male-only `CTA-M` (`222`) outnumbers female-only `CTA-F` (`12`) by **18.5:1** alongside **48** pregnancy-only `CTA-P` targets. Against **{n_tcr_trials}** clinical `TCR-T`/`ImmTAC` trial regimens, gene-level gates flag both fatal off-target `MAGEA3` trials and all four on-target toxicity targets while retaining `5/5` safe active `CTA` trials. Across **375** human `CAs`, **84.0%** (`315`) are intracellular and **24 (`6.4%`)** expose cell-surface ectodomains (`11` in `≥5` tumors), whereas **24/24** conventional `ADC`/`CAR-T` surface targets are `Unsafe` at TCR sensitivity. Across `10,796` human tumors, the estimated share of US cancer mortality represented by tumors with at least one RNA-positive `CTA` is **{ls_us_mort_p90:.1f}% at `≥p90`** and **{ls_us_mort_p95:.1f}% at `≥p95`** (`{ls_us_inc_p90:.1f}%` and `{ls_us_inc_p95:.1f}%` of incidence), complementing high-`TMB` checkpoint blockade.",
+        f"**Results:** Screening **19,893** human, **20,082** dog, and **21,433** mouse `PEGs` across all 8 native pillars yields **322 human** (`{h_cta_wit2}` in `≥2` tumor observations, `{h_cta_pts2}` across `≥2` identified patients), **{d_cta_n} dog** (`{d_cta_rep}` replicated), and **{m_cta_n} mouse** (`{m_cta_rep}` replicated) `CTAs` (**96.6%**, **{d_cta_ectopic_pct:.1f}%**, and **{m_cta_ectopic_pct:.1f}%** ectopic). The mouse series provides the clearest demonstration of what automated screening catches and what sparse atlases miss: fixing scrambled organ headers in `GSE219045` (mislabeled testis under esophagus had excluded `598` germline genes), tightening `gDNA` QC, and expanding to `{m_n_cohorts}` *in vivo* cohorts (`{m_samples}` tumors) lifted mouse `CTAs` from **`8 → 251`**; expanding healthy adult single-cell screening to **5.09M** somatic cells across `26` organs then removed **72** hidden somatic-niche false positives (including cerebellar Purkinje-cell `Sycp1`, gut-crypt `Hmga2`, and sensory-neuron `Dll3`/`Drgx`), bringing the catalog to **`{m_cta_n}`** (`{orth_2plus}/{orth_total}` symbol-matched `≥2`-species `CTA` groups; `{orth_hm}` human–mouse). In humans, **78.8% (`1,760/2,233`)** of published nominations fail healthy-tissue safety while OncoRef discovers **77** new `CTAs`; male-only `CTA-M` (`222`) outnumbers female-only `CTA-F` (`12`) by **18.5:1** alongside **48** pregnancy-only `CTA-P` targets. Against **{n_tcr_trials}** clinical `TCR-T`/`ImmTAC` trial regimens, gene-level gates flag both fatal off-target `MAGEA3` trials and all four on-target toxicity targets while retaining `5/5` safe active `CTA` trials. Across **375** human `CAs`, **84.0%** (`315`) are intracellular and **24 (`6.4%`)** expose cell-surface ectodomains (`11` in `≥5` tumors), whereas **24/24** conventional `ADC`/`CAR-T` surface targets are `Unsafe` at TCR sensitivity. Across `10,796` human tumors, the estimated share of US cancer mortality represented by tumors with at least one RNA-positive `CTA` is **{ls_us_mort_p90:.1f}% at `≥p90`** and **{ls_us_mort_p95:.1f}% at `≥p95`** (`{ls_us_inc_p90:.1f}%` and `{ls_us_inc_p95:.1f}%` of incidence), complementing high-`TMB` checkpoint blockade.",
         "",
         "---",
         "",
@@ -1979,9 +2005,11 @@ def build_preprint_texts(
         "",
         "In `Stage 3`, we set one shared healthy adult baseline, $H_0 = \\max(N, D, 1.0\\text{ TPM})$, using the highest normal (`N`) and disposable (`D`) tissue levels (floored at `1.0 TPM`):",
         "",
-        "$$\\text{CA} = \\{g \\in \\mathcal{E} : T_{\\max,\\text{in vivo}}(g) \\ge 10 \\cdot H_0(g) \\land \\neg\\text{unmeasured\\_home}(g)\\}, \\qquad \\text{RA} = \\{g \\in \\mathcal{E} : R_{\\text{supp}}(g) \\ge 10 \\cdot H_0(g)\\}, \\qquad \\text{CTA} = \\text{CA} \\cap \\text{RA}$$",
+        "$$\\text{CA} = \\{g \\in \\mathcal{E} : T_{\\max,\\text{in vivo}}(g) \\ge 10 \\cdot H_0(g) \\land \\neg\\text{unmeasured\\_home}(g)\\}, \\qquad \\text{RA} = \\{g \\in \\mathcal{E} : R_{\\text{supp}}(g) \\ge 10 \\cdot H_0(g) \\lor \\text{protamine\\_diluted\\_germline}(g)\\}, \\qquad \\text{CTA} = \\text{CA} \\cap \\text{RA}$$",
         "",
-        f"Lab-grown cancer cell lines can never by themselves grant `CA` or `CTA`; they are tracked separately so real *in vivo* patient or animal tumors always drive discovery. For every `CA`, OncoRef records whether it turns on outside its home reproductive organ (`ectopic`) or only in tumors of that same organ (`lineage_retained`), and counts how many independent tumors reach the `10×` bar. Because taking the peak across `135` cohorts can catch one-off outliers, replication matters: among the **322** human `CTAs`, **{h_cta_wit2} (`{100.0 * h_cta_wit2 / 322:.1f}%`)** appear in `≥2` independent tumors (**{h_cta_wit5}** in `≥5`, **{h_cta_wit10}** in `≥10`), while **{h_cta_n1} (`{100.0 * h_cta_n1 / 322:.1f}%`)** come from a single tumor (`n = 1`). Among the **53** `CA only` proteins, **{h_ca_wit2} (`{100.0 * h_ca_wit2 / 53:.1f}%`)** appear in `≥2` tumors and **{h_ca_n1}** in a single tumor. For the `191` human `CAs` stained in HPA tumor pathology, **`159` (`83.2%`)** show positive tumor protein staining (`133` medium or high). Sweeping the symmetric enrichment multiplier smoothly from `2×` to `50× H₀` across the `806` expression-compared human groups (`408` CTAs at `5×`, `322` at `10×`, `214` at `20×`) shows smooth, predictable shifts with no sudden cliff (**Appendix A, Fig. S1 and Table S1**).",
+        f"The direct `≥10 × H₀` rule reproduces **{cta_10x_direct}** of the **322** released human `CTAs` strictly from expression ratios (`tumor_fold ≥ 10`, `home_tissue != olfactory epithelium`, `reproductive_fold ≥ 10`). The remaining **{n_protamine_cta}** human `CTAs`—**`FOXR2`** (`5.78×` vs. the `1.0 TPM` floor, `227×` over raw somatic normal `0.025 TPM`, `135` GTEx testis donors `≥3 TPM`, `5.2 nTPM` germline single-cell), **`PPP4R3C`** (`8.80×` vs. floor, `1,442×` over `0.006 TPM`, `230` testis donors `≥3 TPM`, `22.7 nTPM` germline single-cell), and **`SPATA31A3`** (`8.86×` vs. floor, `446×` over `0.020 TPM`, `23` testis donors `≥3 TPM`, `1.2 nTPM` germline single-cell)—are early-germline factors diluted in whole-testis bulk RNA by abundant spermatid protamine transcripts (`PRM1`/`PRM2`). They qualify for `RA` via an explicit, audited **protamine-diluted germline route** (`oncoref/assay_boundary_adjudications.py`, `assay_boundary_768_disposition == germline_tf_protamine_diluted_qualified`: somatic normal `≤0.10 TPM`, germline bulk `≥5.0 TPM` and `≥50×` over raw somatic normal, `≥2` independent germline donors `≥3.0 TPM`, and germline single-cell `≥1.0 nTPM` with `0.0 nTPM` across all somatic single-cell clusters), recovering all **322** human `CTAs` directly from packaged evidence.",
+        "",
+        f"Lab-grown cancer cell lines can never by themselves grant `CA` or `CTA`; they are tracked separately so real *in vivo* patient or animal tumors always drive discovery. For every `CA`, OncoRef records whether it turns on outside its home reproductive organ (`ectopic`) or only in tumors of that same organ (`lineage_retained`), and counts both total tumor observations and deduplicated patient IDs reaching `10× H₀`. Because taking the peak across `135` cohorts can catch one-off outliers, replication matters: among the **322** human `CTAs`, **{h_cta_wit2} (`{100.0 * h_cta_wit2 / 322:.1f}%`)** have `≥2` patient-or-sample observations (**{h_cta_wit5}** `≥5`, **{h_cta_wit10}** `≥10`), of which **{h_cta_pts2} (`{100.0 * h_cta_pts2 / 322:.1f}%`)** survive strict patient-level deduplication across `≥2` identified patients (**{h_cta_pts5}** `≥5`, **{h_cta_pts10}** `≥10`) while **{h_cta_anon_rep}** rely on multiple samples from cohorts without patient-level identifiers, and **{h_cta_n1} (`{100.0 * h_cta_n1 / 322:.1f}%`)** come from a single tumor (`n = 1`). Among the **53** `CA only` proteins, **{h_ca_wit2} (`{100.0 * h_ca_wit2 / 53:.1f}%`)** have `≥2` patient-or-sample observations (**{h_ca_pts2}** across `≥2` identified patients) and **{h_ca_n1}** come from a single tumor. For the `191` human `CAs` stained in HPA tumor pathology, **`159` (`83.2%`)** show positive tumor protein staining (`133` medium or high). Sweeping the pure symmetric enrichment multiplier from `2×` to `50× H₀` strictly from raw expression evidence across all `806` expression-compared human groups (**{cta_5x_direct}** direct CTAs at `5×`, **{cta_10x_direct}** direct / **{cta_10x_released}** released at `10×`, **{cta_20x_direct}** at `20×`) shows smooth, predictable shifts with no sudden cliff (**Appendix A, Fig. S1 and Table S1**).",
         "",
         "![Classification of all 19,893 human protein groups](figures/fig2-human-proteome-partition.png)",
         "",
@@ -2031,11 +2059,11 @@ def build_preprint_texts(
         "",
         f"Mouse discovery illustrates the first two effects dramatically. Earlier OncoRef builds (`v1.53–v1.60`) found only `8` mouse `CTAs` across `57` baseline tumors. Auditing why canonical germline genes like `Akap4`, `Hormad1`, and `Mael` were flagged `Unsafe` uncovered two hidden errors in public mouse normal atlases: *(1)* the GEO spreadsheet `GSE219045_Mouse_FPKM_table_Mar22.xlsx` has scrambled organ column headers (`Mouse_Female_Esophagus` is actually testis, with `Prm2 = 10,113 TPM` and `Akap4 = 1,095 TPM`, falsely marking `598` pure testis/germline genes `Unsafe`, while `Mouse_Female_Vagina` is skeletal muscle and `Mouse_Male_Testis` is colon—no such swap appears in the companion dog table); and *(2)* `Bgee` study `SRP199494` contained `gDNA`-contaminated somatic libraries sitting at `3.5–4.9 TPM` right below the `5 TPM` `Olfr` cutoff (`10%–29%` of `Olfr` genes `≥ 2 TPM`). Quarantining the scrambled `GSE219045` mouse table, enforcing dual-point `Olfr` `gDNA` QC (`≤ 2.5%` at `≥ 5 TPM` and `≤ 5.0%` at `≥ 2 TPM`), adding clean preimplantation embryo (`GSE66582`) and adult vaginal (`GSE347412`) controls plus zero-restored oviduct (`GSE324827`), and promoting `21` additional *in vivo* GEMM/carcinogen cohorts (`{m_n_cohorts}` cohorts, `{m_samples}` mice) via `oncoref.species_synonyms` first lifted mouse `CTAs` from `8 → 251`. Expanding adult somatic mouse single-cell screening to **5.09 million** cells (`Tabula Muris` + `3.43M` `CELLxGENE Census` + `1.41M` `Allen Brain Cell Atlas WMB-10Xv3` + `253.6k` non-B cells across `14` healthy WT GEO organ atlases covering `26` organs, with `allen_mouse_brain_consortium` and `tabula_muris_consortium` donor deduplication) then removed **72** net somatic-niche false positives (`251 → {m_cta_n}`, still **{m_fold_vs_8:.1f}-fold** above the `v1.53–v1.60` baseline of `8`), catching cerebellar Purkinje-cell `Sycp1` (`68.6%–95.2%` across all `6` mice in Kozareva 2021, corroborated by `2.83 TPM` mouse bulk brain RNA—a species-specific mouse cerebellar liability absent in human `SYCP1`), gut-crypt stem-cell `Hmga2`, DRG sensory-neuron `Dll3`/`Drgx`/`Tlx3`/`Prdm12`/`Hoxd1`, brainstem/thalamic/serotonergic `Gbx2`/`Lmx1a`/`Fev`/`Sox14`/`Foxb1`/`Olig3`, and corneal/esophageal `Muc21`/`Tmprss11e`/`Sprr2h`/`Pbp2` while cleanly preserving canonical meiotic CTA `Ccna1`.",
         "",
-        f"Even with `{m_cta_n}` mouse `CTAs`, evolution still drives large gaps across mammals. Across **{orth_total}** mammalian gene families, **nearly half of human `CTAs` have no 1-to-1 counterpart in dogs or mice** (`NY-ESO-1`, `CTAG2`, `GAGE*`, `XAGE*`, `SPANX*`, `VCX/VCY`, `CT45A*`, `CT47A*`, `DUX4`, `PRAMEF*`), because primate X-chromosome and early-embryo gene arrays expanded after humans, dogs, and mice diverged (~95 million years ago), while rodents expanded their own `Pramel*`, `Rhox*`, and `Mageb*` families. Overall, **{orth_2plus} / {orth_total}** gene families independently qualify as released `CTAs` in `≥2` species—including **{orth_hm} shared human–mouse `CTAs`** (`PLAC1`, `TBXT`/`T`, `MAGEA8`, `MAGEA9`, `TEX19`/`Tex19.1`, `DMRT1`, `BTN1A1`, `CER1`, `ESX1`, `H2BC1`, `FSCN3`, `ODF4`) and 3-species `CSN2`—alongside shared human–dog `CTAs` (`PRAME`, `ADAM2`, `LUZP4`, `PASD1`, `DPPA5`). Even when a 1-to-1 ortholog exists, safety diverges in both directions (`HORMAD1`, `CLDN6`, `DDX43`, `IGF2BP1` fail human screens while `Sycp1` passes human yet fails adult mouse Purkinje cells)—proving that safety must always be checked natively in each species.",
+        f"Comparing released `CTA` labels across species reinforces why screening must use species-specific evidence. Matching human, dog, and mouse `PEGs` by normalized gene symbols and aliases (stripping mouse tandem-copy suffixes such as `.1`/`.2` and preferring a `CTA` when multiple paralogs share a normalized key) yields **{orth_total}** symbol-matched mammalian `CTA` groups (**Fig. 5**). Of these, **{orth_2plus} / {orth_total} (`{100.0 * orth_2plus / orth_total:.1f}%`)** independently qualify as released `CTAs` in `≥2` species—including **{orth_hm} human–mouse** symbol-matched pairs (`PLAC1`, `TBXT`/`T`, `MAGEA8`, `MAGEA9`, `TEX19`/`Tex19.1`, `DMRT1`, `BTN1A1`, `CER1`, `ESX1`, `H2BC1`, `FSCN3`, `ODF4`), 3-species `CSN2`, and human–dog pairs (`PRAME`, `ADAM2`, `LUZP4`, `PASD1`, `DPPA5`). Another **{orth_unmatched} / {orth_total}** groups appear in a single species with no cross-species symbol match (reflecting both genuine primate/rodent array expansions such as `NY-ESO-1`, `GAGE*`, `XAGE*`, `SPANX*`, `VCX/Y`, `DUX4`, `Pramel*`, `Rhox*` and nomenclature divergence); we label these explicitly as unmatched by symbol and reserve strict one-to-one orthology claims for phylogenetic gene-tree mapping (as illustrated by single-copy human `TEX19` versus duplicated mouse `Tex19.1`/`Tex19.2`). Crucially, even among cleanly symbol-matched pairs, healthy-tissue safety diverges in both directions (`HORMAD1`, `CLDN6`, `DDX43`, `IGF2BP1` fail human screens while `Sycp1` passes human yet fails adult mouse cerebellar Purkinje cells)—proving that safety must always be checked natively in each species.",
         "",
-        f"![Evolutionary fate of {orth_total} mammalian CTA gene families](figures/fig5-mammalian-cta-orthology.png)",
+        f"![Cross-species concordance of {orth_total} symbol-matched mammalian CTA groups](figures/fig5-mammalian-cta-orthology.png)",
         "",
-        f"*Figure 5.* Evolutionary fate of **{orth_total}** mammalian `CTA` gene families across human, dog, and mouse.",
+        f"*Figure 5.* Cross-species concordance of **{orth_total}** symbol-matched mammalian `CTA` groups across human, dog, and mouse (matching by normalized gene symbols and aliases; unmatched single-species groups labeled explicitly rather than inferred as lineage-specific without phylogenetic gene trees).",
         "",
         "---",
         "",
@@ -2233,13 +2261,13 @@ def build_preprint_texts(
         "",
         "## Appendix A. Symmetric Enrichment Threshold Sensitivity",
         "",
-        "To confirm that OncoRef's `10 × H₀` tumor and reproductive enrichment cutoff sits on a smooth curve rather than an unstable cliff, we swept the symmetric multiplier from `2×` to `50× H₀` across all `806` expression-compared human protein groups (**Fig. S1**, **Table S1**).",
+        f"To confirm that OncoRef's `10 × H₀` tumor and reproductive enrichment cutoff sits on a smooth curve rather than an unstable cliff, we swept the symmetric multiplier from `2×` to `50× H₀` strictly from raw expression ratios (`tumor_fold ≥ m` with `home_tissue != olfactory epithelium`, `reproductive_fold ≥ m`) across all `806` expression-compared human protein groups, without carrying forward released labels (**Fig. S1**, **Table S1**). At `10× H₀`, the direct symmetric rule reproduces **{cta_10x_direct}** `CTAs`, and adding the documented protamine-diluted germline route (`FOXR2`, `PPP4R3C`, `SPATA31A3`; Section 2.3) recovers all **{cta_10x_released}** released `CTAs` directly from evidence.",
         "",
         "![Symmetric enrichment threshold sensitivity curve](figures/figS1-threshold-sensitivity.png)",
         "",
-        "*Figure S1.* Smooth shift in `CTA`, `CA only`, `RA only`, and `Other:Expression` counts across symmetric enrichment cutoffs from `2×` to `50× H₀` (`n = 806` expression-compared human PEGs; released operating point `10× H₀` shaded).",
+        f"*Figure S1.* Evidence-derived shift in `CTA`, `CA only`, `RA only`, and `Other:Expression` counts across symmetric enrichment cutoffs from `2×` to `50× H₀` (`n = 806` expression-compared human PEGs; star marks the released `10× H₀` catalog of **{cta_10x_released}** = **{cta_10x_direct}** direct `≥10× H₀` + **{n_protamine_cta}** protamine-diluted germline TFs).",
         "",
-        "*Table S1.* Exact counts at `5×`, `10×` (released), and `20× H₀` across the `806` expression-compared human protein groups.",
+        "*Table S1.* Exact counts from raw expression evidence at `5×`, `10×` (direct and released with the 3 protamine-diluted germline TFs), and `20× H₀` across all `806` expression-compared human protein groups.",
         "",
         _md_table(
             ["Symmetric Enrichment Cutoff", "CTA", "CA only", "RA only", "Other:Expression"],
@@ -2279,11 +2307,11 @@ def build_preprint_texts(
         "",
         "![LY6K normal-tissue safety evidence](figures/figS4-almost-cta-ly6k.png)",
         "",
-        "*Figure S4.* **`LY6K` — `Unsafe` (for TCR-T).** Expressed in `27.4%` of `TNBC` at `≥p90`, with replicated squamous mucosal and ocular-surface expression separated by native assay scale: `GTEx` bulk (`TPM`: esophagus `9.4`, skin `5.9`, retina `3.2`), `HPA` bulk (`nTPM`: esophagus `12.0`, skin `6.4`, skeletal muscle `5.0`), and `HPA` tissue clusters (`nTPM`: tongue keratinocytes `51.0–106.2`, esophagus squamous `43.4`, skin `42.4`), corroborated by `CELLxGENE` eye conjunctival epithelium (`14.8% ≥2-UMI` across `2` studies / `9` donors; max `35.9%`), Collin adult cornea (`2.1%–5.9% ≥2-UMI`), and descriptive `HPA` esophageal apical cells (`278.0 nCPM`).",
+        "*Figure S4.* **`LY6K` — `Unsafe` (for TCR-T).** Expressed in `27.4%` of `TNBC` at `≥p90`, with replicated squamous mucosal and ocular-surface expression separated by native assay scale: `GTEx` bulk (`TPM`: esophagus `9.4`, skin `5.9`, retina `3.2`), `HPA` bulk (`nTPM`: esophagus `12.0`, skin `6.4`, skeletal muscle `5.0`), and `HPA` tissue clusters (`nTPM`: tongue keratinocytes `51.0–106.2`, esophagus squamous `43.4`, skin `42.4`). In `CELLxGENE`, peak ocular signal reaches `184/1,246` conjunctival epithelial cells (`14.8% ≥2-UMI`; `27.2%` detected) in the highest-signal donor population. Across the atlas, multi-molecule eye replication spans `9` donors across `2` studies and `4` eye cell types, alongside Collin adult cornea (`2.1%–5.9% ≥2-UMI`) and descriptive `HPA` esophageal apical cells (`278.0 nCPM`).",
         "",
         "![XAGE2 vs XAGE1A/1B/3/5 in healthy adult human lung](figures/figS5-almost-cta-xage2-vs-xage1.png)",
         "",
-        "*Figure S5.* **`XAGE2` vs. `XAGE1A/1B/3/5` in healthy adult human lung — `Unsafe`.** Separated across three native-unit panels (`HPA` lung AT2 clusters `nTPM`, `HPA` healthy bulk lung `nTPM`, and `GTEx` healthy bulk lung `TPM`), `XAGE1A/1B`, `XAGE3`, and `XAGE5` remain silent (`0.0–1.6 nTPM`) whereas `XAGE2` breaches `HPA` AT2 clusters (`49.9 nTPM`) and `HPA` bulk lung (`5.3 nTPM`; `GTEx 2.2 TPM`), corroborated by `CELLxGENE` whole-cell + nucleus pulmonary alveolar type 1 cells (`12.3% ≥2-UMI` / `15.2%` detected across `8` studies and `39` healthy donors) with no upstream readthrough partner.",
+        "*Figure S5.* **`XAGE2` vs. `XAGE1A/1B/3/5` in healthy adult human lung — `Unsafe`.** Separated across three native-unit panels (`HPA` lung AT2 clusters `nTPM`, `HPA` healthy bulk lung `nTPM`, and `GTEx` healthy bulk lung `TPM`), `XAGE1A/1B`, `XAGE3`, and `XAGE5` remain silent (`0.0–1.6 nTPM`) whereas `XAGE2` breaches `HPA` AT2 clusters (`49.9 nTPM`) and `HPA` bulk lung (`5.3 nTPM`; `GTEx 2.2 TPM`), with no upstream readthrough partner. In `CELLxGENE` (whole-cell + nucleus UMI), peak lung signal reaches `1,254/10,205` pulmonary alveolar type 1 (`AT1`) cells (`12.3% ≥2-UMI`; `15.2%` detected) in the highest-signal donor population. Across the atlas, multi-molecule lung replication spans `39` healthy donors across `8` studies and `4` lung cell types.",
         "",
         "![ROPN1 vs ROPN1B 96%-identical paralog safety profile](figures/figS6-almost-cta-ropn1-vs-ropn1b.png)",
         "",
@@ -2291,7 +2319,7 @@ def build_preprint_texts(
         "",
         "![HORMAD1 vs upstream CTSS in adult human cornea](figures/figS7-almost-cta-hormad1-vs-ctss.png)",
         "",
-        "*Figure S7.* **`HORMAD1` vs. upstream `CTSS` — `Unsafe` (somatic transcript origin unresolved).** `CTSS` (*Cathepsin S*) sits `9.18 kb` upstream on the `-` strand (`2,483–5,082 nTPM` in monocytes/macrophages), making readthrough a plausible contributor to `HORMAD1`'s `DICE` monocyte signal (`10.2 TPM`). Across cell types in adult human cornea (`Collin et al.`), `HORMAD1` peaks in corneal basal epithelium (`9.5%`) and limbal neural crest progenitors (`9.2%`) while `CTSS` peaks in superficial conjunctiva/limbus (`84%–85%`). Within both `HORMAD1`-enriched clusters, however, `CTSS` co-detection exceeds the cluster background rate (`24%` of `HORMAD1+` cells vs. `20.0%` of all cells in corneal basal epithelium; `16%` vs. `8.7%` in limbal progenitors), and `10x` dropout cannot exclude upstream readthrough. The somatic transcript's origin therefore remains **unresolved**, while multi-donor `CELLxGENE` eye basal replication (`33.9% ≥2-UMI` across `3` studies / `7` donors), `HPA` tongue basal keratinocytes (`14.8 nTPM`), and bulk skin (`6.4 nTPM`) justify keeping `HORMAD1` conservatively `Unsafe`.",
+        "*Figure S7.* **`HORMAD1` vs. upstream `CTSS` — `Unsafe` (somatic transcript origin unresolved).** `CTSS` (*Cathepsin S*) sits `9.18 kb` upstream on the `-` strand (`2,483–5,082 nTPM` in monocytes/macrophages), making readthrough a plausible contributor to `HORMAD1`'s `DICE` monocyte signal (`10.2 TPM`). Across cell types in adult human cornea (`Collin et al.`), `HORMAD1` peaks in corneal basal epithelium (`9.5%`) and limbal neural crest progenitors (`9.2%`) while `CTSS` peaks in superficial conjunctiva/limbus (`84%–85%`). Within both `HORMAD1`-enriched clusters, however, `CTSS` co-detection exceeds the cluster background rate (`24%` of `HORMAD1+` cells vs. `20.0%` of all cells in corneal basal epithelium; `16%` vs. `8.7%` in limbal progenitors), and `10x` dropout cannot exclude upstream readthrough. The somatic transcript's origin therefore remains **unresolved**. Independently in `CELLxGENE`, peak ocular signal reaches `966/2,848` eye basal cells (`33.9% ≥2-UMI`; `61.2%` detected) in the highest-signal donor population; multi-molecule eye replication spans `7` donors across `3` studies and `6` eye cell types, alongside `HPA` tongue basal keratinocytes (`14.8 nTPM`) and bulk skin (`6.4 nTPM`), justifying keeping `HORMAD1` conservatively `Unsafe`.",
         "",
         "### B.2 When Is Transcriptional Readthrough Disjoint From Translation?",
         "",
@@ -2320,7 +2348,7 @@ def build_preprint_texts(
         "",
         "![Per-cancer CTA coverage vs curated TMB at >=p95](figures/figS11-cta-coverage-vs-tmb-p95.png)",
         "",
-        "*Figure S11.* Strict `≥95th` within-sample percentile per-cancer CTA patient coverage versus curated median `TMB` (`n = 66` cohorts).",
+        "*Figure S11.* Strict `≥95th` within-sample percentile per-cancer CTA patient coverage versus curated median `TMB` (`n = 67` cohorts, matching Fig. 17; measured zero-coverage cohorts such as `HEPB` are plotted at `0%` rather than omitted).",
         "",
         "---",
         "",
@@ -2549,7 +2577,7 @@ def build_preprint_texts(
         r"\vspace{0.15em}{\footnotesize\sffamily\bfseries\color{accent}ABSTRACT}\\[0.25em]",
         r"\small\textbf{Background:} Cancer--testis antigens (\texttt{CTAs}) are proteins normally restricted to germ cells or placenta and reactivated in tumors, making them prime targets for \texttt{TCR-T}, \texttt{ImmTAC}, vaccine, and antibody therapies. Across \textbf{149} published studies nominating \textbf{2,233} human protein groups, prior lists rarely agree because they mixed incompatible RNA units, missed rare vital cells diluted in bulk biopsies, treated sex- and pregnancy-specific organs as static rules, and transferred human gene labels onto animal models without checking animal tissues.\\[0.25em]",
         r"\textbf{Methods:} We built \texttt{OncoRef} (policy \texttt{oncoref.target-selection.2026-11-27.1}), a four-stage screen applied identically to any mammal using native species data. It (i) collapses identical-sequence paralogs into protein-equivalence groups (\texttt{PEGs}) while checking all splice isoforms for $\ge 95\%$ 9-mer overlap with \texttt{Unsafe} proteins; (ii) tests bulk RNA, donor-resolved single-cell UMI, sorted immune subsets, and IHC/mass spectrometry in their own native units across four organ-safety tiers (\texttt{Vital}, \texttt{Protected}, \texttt{Manageable}, \texttt{Disposable}); (iii) requires $\ge 10 \times H_0$ enrichment over $H_0 = \max(N, D, 1\text{ TPM})$ in real \emph{in vivo} tumors (\texttt{CA}) and reproductive/embryo compartments (\texttt{RA}), defining $\text{CTA} = \text{CA} \cap \text{RA}$ while keeping lab cell lines separate; and (iv) routes targets by patient anatomy (\texttt{HostContext}), 0/1-mismatch self-peptide subtraction, and surface ectodomain topology.\\[0.25em]",
-        rf"\textbf{{Results:}} Screening \textbf{{19,893}} human, \textbf{{20,082}} dog, and \textbf{{21,433}} mouse \texttt{{PEGs}} across all 8 native pillars yields \textbf{{322 human}} ({h_cta_wit2} in $\ge 2$ tumors), \textbf{{{d_cta_n} dog}} ({d_cta_rep} replicated), and \textbf{{{m_cta_n} mouse}} ({m_cta_rep} replicated) \texttt{{CTAs}} (96.6\%, {d_cta_ectopic_pct:.1f}\%, and {m_cta_ectopic_pct:.1f}\% ectopic). The mouse series illustrates both what automated screening catches and what sparse atlases miss: fixing scrambled organ headers in \texttt{{GSE219045}} (mislabeled testis under esophagus had excluded 598 germline genes), tightening \texttt{{gDNA}} QC, and expanding to {m_n_cohorts} \emph{{in vivo}} cohorts ({m_samples} tumors) lifted mouse \texttt{{CTAs}} from \textbf{{8 $\rightarrow$ 251}}; expanding healthy adult single-cell screening to \textbf{{5.09M}} somatic cells across 26 organs then removed \textbf{{72}} hidden somatic-niche false positives (including cerebellar Purkinje-cell \texttt{{Sycp1}}, gut-crypt \texttt{{Hmga2}}, and sensory-neuron \texttt{{Dll3}}/\texttt{{Drgx}}), bringing the catalog to \textbf{{{m_cta_n}}} ({orth_2plus}/{orth_total} conserved $\ge 2$-species \texttt{{CTA}} families; {orth_hm} shared human--mouse). In humans, \textbf{{78.8\% (1,760/2,233)}} of published nominations fail healthy-tissue safety while OncoRef discovers \textbf{{77}} new \texttt{{CTAs}}; male-only \texttt{{CTA-M}} (222) outnumbers female-only \texttt{{CTA-F}} (12) by \textbf{{18.5:1}} alongside \textbf{{48}} pregnancy-only \texttt{{CTA-P}} targets. Against \textbf{{{n_tcr_trials}}} clinical \texttt{{TCR-T}}/\texttt{{ImmTAC}} trial regimens, gene-level gates flag both fatal off-target \texttt{{MAGEA3}} trials and all four on-target toxicity targets while retaining 5/5 safe active \texttt{{CTA}} trials. Across \textbf{{375}} human \texttt{{CAs}}, \textbf{{84.0\%}} (315) are intracellular and \textbf{{24 (6.4\%)}} expose cell-surface ectodomains (11 in $\ge 5$ tumors), whereas \textbf{{24/24}} conventional \texttt{{ADC}}/\texttt{{CAR-T}} surface targets are \texttt{{Unsafe}} at TCR sensitivity. Across 10,796 human tumors, the estimated share of US cancer mortality represented by tumors with at least one RNA-positive \texttt{{CTA}} is \textbf{{{ls_us_mort_p90:.1f}\% at $\ge\text{{p90}}$}} and \textbf{{{ls_us_mort_p95:.1f}\% at $\ge\text{{p95}}$}} ({ls_us_inc_p90:.1f}\% and {ls_us_inc_p95:.1f}\% of incidence), complementing high-\texttt{{TMB}} checkpoint blockade.\vspace{{0.2em}}",
+        rf"\textbf{{Results:}} Screening \textbf{{19,893}} human, \textbf{{20,082}} dog, and \textbf{{21,433}} mouse \texttt{{PEGs}} across all 8 native pillars yields \textbf{{322 human}} ({h_cta_wit2} in $\ge 2$ tumor observations; {h_cta_pts2} across $\ge 2$ identified patients), \textbf{{{d_cta_n} dog}} ({d_cta_rep} replicated), and \textbf{{{m_cta_n} mouse}} ({m_cta_rep} replicated) \texttt{{CTAs}} (96.6\%, {d_cta_ectopic_pct:.1f}\%, and {m_cta_ectopic_pct:.1f}\% ectopic). The mouse series provides the clearest demonstration of what automated screening catches and what sparse atlases miss: fixing scrambled organ headers in \texttt{{GSE219045}} (mislabeled testis under esophagus had excluded 598 germline genes), tightening \texttt{{gDNA}} QC, and expanding to {m_n_cohorts} \emph{{in vivo}} cohorts ({m_samples} tumors) lifted mouse \texttt{{CTAs}} from \textbf{{8 $\rightarrow$ 251}}; expanding healthy adult single-cell screening to \textbf{{5.09M}} somatic cells across 26 organs then removed \textbf{{72}} hidden somatic-niche false positives (including cerebellar Purkinje-cell \texttt{{Sycp1}}, gut-crypt \texttt{{Hmga2}}, and sensory-neuron \texttt{{Dll3}}/\texttt{{Drgx}}), bringing the catalog to \textbf{{{m_cta_n}}} ({orth_2plus}/{orth_total} symbol-matched $\ge 2$-species \texttt{{CTA}} groups; {orth_hm} human--mouse). In humans, \textbf{{78.8\% (1,760/2,233)}} of published nominations fail healthy-tissue safety while OncoRef discovers \textbf{{77}} new \texttt{{CTAs}}; male-only \texttt{{CTA-M}} (222) outnumbers female-only \texttt{{CTA-F}} (12) by \textbf{{18.5:1}} alongside \textbf{{48}} pregnancy-only \texttt{{CTA-P}} targets. Against \textbf{{{n_tcr_trials}}} clinical \texttt{{TCR-T}}/\texttt{{ImmTAC}} trial regimens, gene-level gates flag both fatal off-target \texttt{{MAGEA3}} trials and all four on-target toxicity targets while retaining 5/5 safe active \texttt{{CTA}} trials. Across \textbf{{375}} human \texttt{{CAs}}, \textbf{{84.0\%}} (315) are intracellular and \textbf{{24 (6.4\%)}} expose cell-surface ectodomains (11 in $\ge 5$ tumors), whereas \textbf{{24/24}} conventional \texttt{{ADC}}/\texttt{{CAR-T}} surface targets are \texttt{{Unsafe}} at TCR sensitivity. Across 10,796 human tumors, the estimated share of US cancer mortality represented by tumors with at least one RNA-positive \texttt{{CTA}} is \textbf{{{ls_us_mort_p90:.1f}\% at $\ge\text{{p90}}$}} and \textbf{{{ls_us_mort_p95:.1f}\% at $\ge\text{{p95}}$}} ({ls_us_inc_p90:.1f}\% and {ls_us_inc_p95:.1f}\% of incidence), complementing high-\texttt{{TMB}} checkpoint blockade.\vspace{{0.2em}}",
         r"\end{tabular}\vspace{0.6em}",
         "",
         r"\begin{figure}[htbp]",
@@ -2576,7 +2604,7 @@ def build_preprint_texts(
         "",
         r"\textbf{Stage 1 (Four organ-safety tiers without mixing measurement scales).} Every healthy adult non-reproductive organ and immune cell type sits in one of four clinical safety tiers: \textbf{\texttt{Vital}} ($\le 4.0$ bulk units: brain, spinal cord, pituitary, retina, inner-ear hair cells, sensory/peripheral nerves, heart, muscle, lung, liver, kidney, adrenal, pancreas, small intestine, bone, blood vessels, blood stem cells, platelets, and regenerating gut-crypt stem cells such as undifferentiated colon crypt cells), \textbf{\texttt{Protected}} ($\le 8.0$: differentiated colon/rectum lining, stomach, esophagus, bladder, skin, cornea, salivary glands, spleen, lymph node, mature T/NK/monocyte/macrophage/neutrophil subsets), \textbf{\texttt{Manageable}} (hold $>16.0$, \texttt{Unsafe} $>128.0$: mature B cells and thyroid, including calcitonin-making C-cells), and \textbf{\texttt{Disposable}} ($D \le 32.0$: hair follicle, non-eye skin pigment cells, gallbladder, tonsil, appendix, fat, and separately tracked involuted adult thymus). Bulk RNA donor P95, single-cell cluster \texttt{nCPM}, donor-resolved single-cell \texttt{UMI} ($\ge 10$ cells and $\ge 1\%$ $\ge 2$-UMI cells replicated across $\ge 2$ studies/$\ge 3$ donors, or $\ge 5\%$ in one study; $2\times$ in \texttt{Protected}), antibody staining/mass spectrometry, and curated adult human literature each run in their own units, and any confirmed \texttt{Vital}/\texttt{Protected} breach marks the protein \texttt{Unsafe}.",
         "",
-        rf"\textbf{{Stages 2--3 (Eligibility checks, 10-fold enrichment, and cutoff sensitivity).}} Passing proteins need sufficient normal-tissue coverage (\texttt{{Other:Review}} if incomplete), $<95\%$ \texttt{{Unsafe}} 9-mer overlap (\texttt{{Other:Sequence}}), and screening of their home organ---holding all unvalidated smell and taste GPCRs (\texttt{{OR*}}, \texttt{{TAAR*}}, \texttt{{TAS1R/2R*}}, \texttt{{VN1R*}}) out of \texttt{{CA}}/\texttt{{CTA}}. Against one healthy baseline $H_0 = \max(N, D, 1\text{{ TPM}})$, real \emph{{in vivo}} tumor RNA $\ge 10 H_0$ defines \texttt{{CA}}, reproductive or early-embryo RNA $\ge 10 H_0$ defines \texttt{{RA}}, and $\text{{CTA}} = \text{{CA}} \cap \text{{RA}}$ (cultured cell lines are tracked separately). Among the 322 human \texttt{{CTAs}}, \textbf{{{h_cta_wit2} (77.0\%)}} appear in $\ge 2$ independent tumors ({h_cta_wit5} $\ge 5$, {h_cta_wit10} $\ge 10$) while {h_cta_n1} come from a single tumor ($n=1$); among 191 human \texttt{{CAs}} stained in HPA tumor pathology, 159 (83.2\%) are protein-positive (133 medium/high). Sweeping the symmetric enrichment cutoff smoothly from $2\times$ to $50\times H_0$ across all 806 expression-compared human groups (408 \texttt{{CTAs}} at $5\times$, 322 at $10\times$, 214 at $20\times$) confirms there is no threshold cliff (Appendix~A, Fig.~\ref{{fig:sens-curve}} and Table~\ref{{tab:sens}}; Fig.~\ref{{fig:partition}}). Downstream \texttt{{HostContext}} separates targets into four sex/pregnancy classes (\texttt{{CTA-M}}, \texttt{{CTA-P}}, \texttt{{CTA-F}}, \texttt{{CTA-MF}}) before 0/1-mismatch \texttt{{PeptideIndex}} filtering.",
+        rf"\textbf{{Stages 2--3 (Eligibility checks, 10-fold enrichment, protamine-diluted germline route, and cutoff sensitivity).}} Passing proteins need sufficient normal-tissue coverage (\texttt{{Other:Review}} if incomplete), $<95\%$ \texttt{{Unsafe}} 9-mer overlap (\texttt{{Other:Sequence}}), and screening of their home organ---holding all unvalidated smell and taste GPCRs (\texttt{{OR*}}, \texttt{{TAAR*}}, \texttt{{TAS1R/2R*}}, \texttt{{VN1R*}}) out of \texttt{{CA}}/\texttt{{CTA}}. Against one healthy baseline $H_0 = \max(N, D, 1\text{{ TPM}})$, real \emph{{in vivo}} tumor RNA $\ge 10 H_0$ (with screened home organ) defines \texttt{{CA}}, reproductive or early-embryo RNA $\ge 10 H_0$ defines direct \texttt{{RA}}, and $\text{{CTA}} = \text{{CA}} \cap \text{{RA}}$ (cultured cell lines are tracked separately). This direct $10\times H_0$ rule recovers \textbf{{{cta_10x_direct}}} of the 322 human \texttt{{CTAs}}. Three additional early-germline factors diluted in bulk testis RNA by abundant spermatid protamine transcripts (\texttt{{FOXR2}} at $5.78\times$ vs.\ the $1\text{{ TPM}}$ floor [$227\times$ raw somatic ratio, 135 GTEx testis donors $\ge 3\text{{ TPM}}$, 5.2 germline sc-nTPM], \texttt{{PPP4R3C}} at $8.80\times$ [$1,442\times$ raw, 230 donors, 22.7 sc-nTPM], and \texttt{{SPATA31A3}} at $8.86\times$ [$446\times$ raw, 23 donors, 1.2 sc-nTPM]) qualify for \texttt{{RA}} under an explicit protamine-diluted germline route (\texttt{{oncoref/assay\_boundary\_adjudications.py}}: somatic normal $\le 0.10\text{{ TPM}}$, germline bulk $\ge 5.0\text{{ TPM}}$ and $\ge 50\times$ raw ratio, $\ge 2$ donors $\ge 3.0\text{{ TPM}}$, and germline sc-nTPM $\ge 1.0$ with $0.0$ somatic sc-nTPM), recovering all \textbf{{322}} human \texttt{{CTAs}} directly from packaged evidence. Among the 322 human \texttt{{CTAs}}, \textbf{{{h_cta_wit2} (77.0\%)}} have $\ge 2$ patient-or-sample tumor observations ({h_cta_wit5} $\ge 5$, {h_cta_wit10} $\ge 10$), of which \textbf{{{h_cta_pts2} ({100.0 * h_cta_pts2 / 322:.1f}\%)}} survive strict patient-level deduplication across $\ge 2$ identified patients ({h_cta_pts5} $\ge 5$, {h_cta_pts10} $\ge 10$) while {h_cta_anon_rep} rely on cohorts lacking patient identifiers, and {h_cta_n1} come from a single tumor ($n=1$); among 53 \texttt{{CA only}} proteins, {h_ca_wit2} have $\ge 2$ observations ({h_ca_pts2} identified patients) and {h_ca_n1} are $n=1$. Among 191 human \texttt{{CAs}} stained in HPA tumor pathology, 159 (83.2\%) are protein-positive (133 medium/high). Sweeping the pure symmetric enrichment cutoff strictly from raw expression ratios from $2\times$ to $50\times H_0$ across all 806 expression-compared human groups ({cta_5x_direct} direct \texttt{{CTAs}} at $5\times$, {cta_10x_direct} direct / {cta_10x_released} released at $10\times$, {cta_20x_direct} at $20\times$) confirms there is no threshold cliff (Appendix~A, Fig.~\ref{{fig:sens-curve}} and Table~\ref{{tab:sens}}; Fig.~\ref{{fig:partition}}). Downstream \texttt{{HostContext}} separates targets into four sex/pregnancy classes (\texttt{{CTA-M}}, \texttt{{CTA-P}}, \texttt{{CTA-F}}, \texttt{{CTA-MF}}) before 0/1-mismatch \texttt{{PeptideIndex}} filtering.",
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.90\textwidth]{figures/fig2-human-proteome-partition.pdf}",
@@ -2601,11 +2629,11 @@ def build_preprint_texts(
         r"\label{fig:mouse-lines}",
         r"\end{figure}",
         "",
-        rf"\textbf{{Normal-atlas forensics, single-cell depth, and evolutionary divergence.}} Earlier mouse builds (\texttt{{v1.53--v1.60}}) found only 8 \texttt{{CTAs}} across 57 tumors. Auditing why canonical germline genes (\texttt{{Akap4}}, \texttt{{Hormad1}}, \texttt{{Mael}}) failed exposed two public-data bugs: scrambled organ headers in \texttt{{GSE219045\_Mouse\_FPKM\_table\_Mar22.xlsx}} (\texttt{{Mouse\_Female\_Esophagus}} was mislabeled testis, falsely excluding 598 pure testis genes, while \texttt{{Mouse\_Female\_Vagina}} was skeletal muscle; the dog spreadsheet shows no such swap) and sub-threshold \texttt{{gDNA}} in \texttt{{Bgee}} \texttt{{SRP199494}} (10\%--29\% of \texttt{{Olfr}} genes $\ge 2\text{{ TPM}}$). Fixing both alongside dual-point \texttt{{Olfr}} QC, complete 16-compartment reproductive coverage, and {m_n_cohorts} \emph{{in vivo}} cohorts ({m_samples} tumors via \texttt{{oncoref.species\_synonyms}}) first lifted mouse \texttt{{CTAs}} $8 \rightarrow 251$; expanding adult somatic mouse single-cell screening to 5.09M cells across 26 organs then removed 72 net somatic-niche false positives ($251 \rightarrow {m_cta_n}$, \textbf{{{m_fold_vs_8:.1f}-fold}} above baseline), catching cerebellar Purkinje-cell \texttt{{Sycp1}} (68.6\%--95.2\% of Purkinje cells across all 6 mice, corroborated by 2.83 TPM bulk brain RNA---a mouse-specific liability absent in human \texttt{{SYCP1}}), gut-stem-cell \texttt{{Hmga2}}, \texttt{{Dll3}}/\texttt{{Vtcn1}}, and DRG sensory-neuron regulators (\texttt{{Drgx}}, \texttt{{Tlx3}}, \texttt{{Prdm12}}, \texttt{{Hoxd1}}), while 8 canine scRNA-seq atlases catch marrow-HSPC \texttt{{GCSAML}} and lung \texttt{{LEKR1}}. Evolution still drives major differences: across \textbf{{{orth_total}}} mammalian gene families (Fig.~\ref{{fig:orthology}}), nearly half of human \texttt{{CTAs}} have no 1-to-1 ortholog in dogs or mice due to primate X-chromosome and early-embryo gene expansion (\texttt{{NY-ESO-1}}, \texttt{{GAGE}}, \texttt{{SPANX}}, \texttt{{XAGE}}, \texttt{{VCX/Y}}, \texttt{{DUX4}}), \textbf{{{orth_2plus}/{orth_total}}} families qualify as released \texttt{{CTAs}} in $\ge 2$ species ({orth_hm} shared human--mouse including \texttt{{PLAC1}}, \texttt{{TBXT}}/\texttt{{T}}, \texttt{{MAGEA8}}, \texttt{{MAGEA9}}, \texttt{{TEX19}}, \texttt{{DMRT1}}, \texttt{{BTN1A1}}, plus 3-species \texttt{{CSN2}}), and shared orthologs diverge in safety in both directions (\texttt{{HORMAD1}}, \texttt{{CLDN6}}, \texttt{{DDX43}}, \texttt{{IGF2BP1}} fail human screens while \texttt{{Sycp1}} fails mouse Purkinje cells).",
+        rf"\textbf{{Normal-atlas forensics, single-cell depth, and cross-species concordance.}} Earlier mouse builds (\texttt{{v1.53--v1.60}}) found only 8 \texttt{{CTAs}} across 57 tumors. Auditing why canonical germline genes (\texttt{{Akap4}}, \texttt{{Hormad1}}, \texttt{{Mael}}) failed exposed two public-data bugs: scrambled organ headers in \texttt{{GSE219045\_Mouse\_FPKM\_table\_Mar22.xlsx}} (\texttt{{Mouse\_Female\_Esophagus}} was mislabeled testis, falsely excluding 598 pure testis genes, while \texttt{{Mouse\_Female\_Vagina}} was skeletal muscle; the dog spreadsheet shows no such swap) and sub-threshold \texttt{{gDNA}} in \texttt{{Bgee}} \texttt{{SRP199494}} (10\%--29\% of \texttt{{Olfr}} genes $\ge 2\text{{ TPM}}$). Fixing both alongside dual-point \texttt{{Olfr}} QC, complete 16-compartment reproductive coverage, and {m_n_cohorts} \emph{{in vivo}} cohorts ({m_samples} tumors via \texttt{{oncoref.species\_synonyms}}) first lifted mouse \texttt{{CTAs}} $8 \rightarrow 251$; expanding adult somatic mouse single-cell screening to 5.09M cells across 26 organs then removed 72 net somatic-niche false positives ($251 \rightarrow {m_cta_n}$, \textbf{{{m_fold_vs_8:.1f}-fold}} above baseline), catching cerebellar Purkinje-cell \texttt{{Sycp1}} (68.6\%--95.2\% of Purkinje cells across all 6 mice, corroborated by 2.83 TPM bulk brain RNA---a mouse-specific liability absent in human \texttt{{SYCP1}}), gut-stem-cell \texttt{{Hmga2}}, \texttt{{Dll3}}/\texttt{{Vtcn1}}, and DRG sensory-neuron regulators (\texttt{{Drgx}}, \texttt{{Tlx3}}, \texttt{{Prdm12}}, \texttt{{Hoxd1}}), while 8 canine scRNA-seq atlases catch marrow-HSPC \texttt{{GCSAML}} and lung \texttt{{LEKR1}}. Matching released \texttt{{CTAs}} across species by normalized gene symbols and aliases (stripping mouse tandem-copy suffixes such as \texttt{{.1}}/\texttt{{.2}} and preferring a \texttt{{CTA}} when multiple paralogs share a normalized key) yields \textbf{{{orth_total}}} symbol-matched mammalian \texttt{{CTA}} groups (Fig.~\ref{{fig:orthology}}): \textbf{{{orth_2plus}/{orth_total}}} independently qualify as \texttt{{CTAs}} in $\ge 2$ species ({orth_hm} human--mouse pairs including \texttt{{PLAC1}}, \texttt{{TBXT}}/\texttt{{T}}, \texttt{{MAGEA8}}, \texttt{{MAGEA9}}, \texttt{{TEX19}}/\texttt{{Tex19.1}}, \texttt{{DMRT1}}, \texttt{{BTN1A1}}, plus 3-species \texttt{{CSN2}}), while {orth_unmatched}/{orth_total} appear in a single species with no cross-species symbol match (labeled explicitly as unmatched by symbol, reserving strict one-to-one orthology claims for phylogenetic gene-tree mapping as illustrated by single-copy human \texttt{{TEX19}} vs.\ duplicated mouse \texttt{{Tex19.1}}/\texttt{{Tex19.2}}). Even among cleanly symbol-matched pairs, safety diverges in both directions (\texttt{{HORMAD1}}, \texttt{{CLDN6}}, \texttt{{DDX43}}, \texttt{{IGF2BP1}} fail human screens while \texttt{{Sycp1}} fails mouse Purkinje cells).",
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.88\textwidth]{figures/fig5-mammalian-cta-orthology.pdf}",
-        rf"\caption{{\textbf{{Evolutionary fate of {orth_total} mammalian \texttt{{CTA}} gene families.}} Breakdown across human, dog, and mouse showing lineage-specific expansions versus conserved multi-species \texttt{{CTAs}}.}}",
+        rf"\caption{{\textbf{{Cross-species concordance of {orth_total} symbol-matched mammalian \texttt{{CTA}} groups.}} Breakdown across human, dog, and mouse using normalized gene symbols and aliases; single-species groups lacking a cross-species symbol match are labeled explicitly rather than inferred as lineage-specific without gene-tree orthology.}}",
         r"\label{fig:orthology}",
         r"\end{figure}",
         "",
@@ -2759,11 +2787,11 @@ def build_preprint_texts(
         r"\normalsize",
         "",
         r"\section{Symmetric Enrichment Threshold Sensitivity}",
-        r"Sweeping the symmetric tumor and reproductive enrichment multiplier smoothly from $2\times$ to $50\times H_0$ across all 806 expression-compared human protein groups confirms that OncoRef's released $10\times H_0$ operating point sits on a smooth trade-off curve with no threshold cliff (Fig.~\ref{fig:sens-curve}, Table~\ref{tab:sens}).",
+        rf"Sweeping the symmetric tumor and reproductive enrichment multiplier smoothly from $2\times$ to $50\times H_0$ strictly from raw expression ratios (\texttt{{tumor\_fold $\ge m$}} with screened home organ, \texttt{{reproductive\_fold $\ge m$}}) across all 806 expression-compared human protein groups---without carrying forward released labels---confirms that OncoRef's $10\times H_0$ operating point sits on a smooth trade-off curve with no threshold cliff (Fig.~\ref{{fig:sens-curve}}, Table~\ref{{tab:sens}}). At $10\times H_0$, the direct rule reproduces {cta_10x_direct} \texttt{{CTAs}}, and adding the three protamine-diluted germline factors (\texttt{{FOXR2}}, \texttt{{PPP4R3C}}, \texttt{{SPATA31A3}}; Section~2) recovers all {cta_10x_released} released \texttt{{CTAs}} directly from evidence.",
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.90\textwidth]{figures/figS1-threshold-sensitivity.pdf}",
-        r"\caption{\textbf{Symmetric enrichment threshold sensitivity curve ($2\times$--$50\times H_0$).} Counts of \texttt{CTA}, \texttt{CA only}, \texttt{RA only}, and \texttt{Other:Expression} across all 806 expression-compared human protein groups; shaded band marks the released $10\times H_0$ policy.}",
+        rf"\caption{{\textbf{{Evidence-derived symmetric enrichment threshold sensitivity ($2\times$--$50\times H_0$).}} Counts of \texttt{{CTA}}, \texttt{{CA only}}, \texttt{{RA only}}, and \texttt{{Other:Expression}} computed strictly from raw expression ratios across all 806 expression-compared human protein groups; star marks the released $10\times H_0$ catalog ({cta_10x_released} = {cta_10x_direct} direct + {n_protamine_cta} protamine-diluted germline factors).}}",
         r"\label{fig:sens-curve}",
         r"\end{figure}",
         tex_t_sens,
@@ -2787,13 +2815,13 @@ def build_preprint_texts(
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.90\textwidth]{figures/figS4-almost-cta-ly6k.pdf}",
-        r"\caption{\textbf{\texttt{LY6K} --- \texttt{Unsafe} (at TCR-T sensitivity).} Expressed in 27.4\% of \texttt{TNBC} at $\ge\text{p90}$, with replicated squamous mucosal and ocular-surface expression separated by native assay scale: \texttt{GTEx} bulk (\texttt{TPM}: esophagus 9.4, skin 5.9, retina 3.2), \texttt{HPA} bulk (\texttt{nTPM}: esophagus 12.0, skin 6.4, skeletal muscle 5.0), and \texttt{HPA} tissue clusters (\texttt{nTPM}: tongue keratinocytes 51.0--106.2, esophagus squamous 43.4, skin 42.4), corroborated by \texttt{CELLxGENE} eye conjunctival epithelium (14.8\% $\ge 2$-UMI across 2 studies / 9 donors), Collin adult cornea (2.1\%--5.9\% $\ge 2$-UMI), and descriptive \texttt{HPA} esophageal apical cells (278.0 nCPM).}",
+        r"\caption{\textbf{\texttt{LY6K} --- \texttt{Unsafe} (at TCR-T sensitivity).} Expressed in 27.4\% of \texttt{TNBC} at $\ge\text{p90}$, with replicated squamous mucosal and ocular-surface expression separated by native assay scale: \texttt{GTEx} bulk (\texttt{TPM}: esophagus 9.4, skin 5.9, retina 3.2), \texttt{HPA} bulk (\texttt{nTPM}: esophagus 12.0, skin 6.4, skeletal muscle 5.0), and \texttt{HPA} tissue clusters (\texttt{nTPM}: tongue keratinocytes 51.0--106.2, esophagus squamous 43.4, skin 42.4). In \texttt{CELLxGENE}, peak ocular signal reaches 184/1,246 conjunctival epithelial cells (14.8\% $\ge 2$-UMI; 27.2\% detected) in the highest-signal donor population. Across the atlas, multi-molecule eye replication spans 9 donors across 2 studies and 4 eye cell types, alongside Collin adult cornea (2.1\%--5.9\% $\ge 2$-UMI) and descriptive \texttt{HPA} esophageal apical cells (278.0 nCPM).}",
         r"\label{fig:s4-ly6k}",
         r"\end{figure}",
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.92\textwidth]{figures/figS5-almost-cta-xage2-vs-xage1.pdf}",
-        r"\caption{\textbf{\texttt{XAGE2} vs.\ \texttt{XAGE1A/1B/3/5} in healthy adult human lung --- \texttt{Unsafe}.} Separated across three native-unit panels (\texttt{HPA} lung AT2 clusters \texttt{nTPM}, \texttt{HPA} bulk lung \texttt{nTPM}, and \texttt{GTEx} bulk lung \texttt{TPM}), \texttt{XAGE1A/1B/3/5} remain silent (0.0--1.6 nTPM) whereas \texttt{XAGE2} breaches \texttt{HPA} AT2 clusters (49.9 nTPM) and \texttt{HPA} bulk lung (5.3 nTPM; \texttt{GTEx} 2.2 TPM), corroborated by \texttt{CELLxGENE} pulmonary AT1 cells (12.3\% $\ge 2$-UMI across 8 studies and 39 donors) with no upstream readthrough partner.}",
+        r"\caption{\textbf{\texttt{XAGE2} vs.\ \texttt{XAGE1A/1B/3/5} in healthy adult human lung --- \texttt{Unsafe}.} Separated across three native-unit panels (\texttt{HPA} lung AT2 clusters \texttt{nTPM}, \texttt{HPA} bulk lung \texttt{nTPM}, and \texttt{GTEx} bulk lung \texttt{TPM}), \texttt{XAGE1A/1B/3/5} remain silent (0.0--1.6 nTPM) whereas \texttt{XAGE2} breaches \texttt{HPA} AT2 clusters (49.9 nTPM) and \texttt{HPA} bulk lung (5.3 nTPM; \texttt{GTEx} 2.2 TPM), with no upstream readthrough partner. In \texttt{CELLxGENE} (whole-cell + nucleus UMI), peak lung signal reaches 1,254/10,205 pulmonary alveolar type 1 (\texttt{AT1}) cells (12.3\% $\ge 2$-UMI; 15.2\% detected) in the highest-signal donor population. Across the atlas, multi-molecule lung replication spans 39 healthy donors across 8 studies and 4 lung cell types.}",
         r"\label{fig:s5-xage2}",
         r"\end{figure}",
         r"\begin{figure}[htbp]",
@@ -2805,7 +2833,7 @@ def build_preprint_texts(
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.94\textwidth]{figures/figS7-almost-cta-hormad1-vs-ctss.pdf}",
-        r"\caption{\textbf{\texttt{HORMAD1} vs.\ upstream \texttt{CTSS} in adult human cornea --- \texttt{Unsafe} (somatic transcript origin unresolved).} \texttt{CTSS} sits 9.18 kb upstream on the same strand (2,483--5,082 nTPM in monocytes), making readthrough a plausible contributor to \texttt{HORMAD1}'s \texttt{DICE} monocyte signal (10.2 TPM). Across corneal cell types, \texttt{HORMAD1} peaks in corneal basal epithelium (9.5\%) and limbal neural crest progenitors (9.2\%) while \texttt{CTSS} peaks in superficial conjunctiva/limbus (84\%--85\%). Within both \texttt{HORMAD1}-enriched clusters, however, \texttt{CTSS} co-detection exceeds background (24\% of \texttt{HORMAD1+} cells vs.\ 20.0\% of all cells in corneal basal epithelium; 16\% vs.\ 8.7\% in limbal progenitors), and 10x dropout cannot exclude readthrough. The transcript's origin therefore remains unresolved, while multi-donor \texttt{CELLxGENE} eye basal replication (33.9\% $\ge 2$-UMI, 3 studies / 7 donors), \texttt{HPA} tongue basal keratinocytes (14.8 nTPM), and bulk skin (6.4 nTPM) warrant keeping \texttt{HORMAD1} conservatively \texttt{Unsafe}.}",
+        r"\caption{\textbf{\texttt{HORMAD1} vs.\ upstream \texttt{CTSS} in adult human cornea --- \texttt{Unsafe} (somatic transcript origin unresolved).} \texttt{CTSS} sits 9.18 kb upstream on the same strand (2,483--5,082 nTPM in monocytes), making readthrough a plausible contributor to \texttt{HORMAD1}'s \texttt{DICE} monocyte signal (10.2 TPM). Across corneal cell types, \texttt{HORMAD1} peaks in corneal basal epithelium (9.5\%) and limbal neural crest progenitors (9.2\%) while \texttt{CTSS} peaks in superficial conjunctiva/limbus (84\%--85\%). Within both \texttt{HORMAD1}-enriched clusters, however, \texttt{CTSS} co-detection exceeds background (24\% of \texttt{HORMAD1+} cells vs.\ 20.0\% of all cells in corneal basal epithelium; 16\% vs.\ 8.7\% in limbal progenitors), and 10x dropout cannot exclude readthrough. The transcript's origin therefore remains unresolved. Independently in \texttt{CELLxGENE}, peak ocular signal reaches 966/2,848 eye basal cells (33.9\% $\ge 2$-UMI; 61.2\% detected) in the highest-signal donor population; multi-molecule eye replication spans 7 donors across 3 studies and 6 eye cell types, alongside \texttt{HPA} tongue basal keratinocytes (14.8 nTPM) and bulk skin (6.4 nTPM), warranting keeping \texttt{HORMAD1} conservatively \texttt{Unsafe}.}",
         r"\label{fig:s7-hormad1}",
         r"\end{figure}",
         r"\textbf{When is transcriptional readthrough disjoint from translation?} Only strictly nuclear-retained, unspliced Pol~II run-on transcripts (\texttt{nuclear\_only} DoGs seen in \texttt{snRNA-seq} with zero poly(A)+ bulk/cytoplasmic mRNA and negative protein staining, such as \texttt{PABIR2 $\rightarrow$ PLAC1} or \texttt{EPO $\rightarrow$ ZAN}) are effectively disjoint from cytoplasmic ribosomes. By contrast, \textbf{spliced, polyadenylated, or cytoplasmic readthrough} (visible in bulk RNA-seq or whole-cell scRNA) is \emph{not} disjoint from translation or \texttt{MHC-I} presentation: cis-spliced chimeras (\texttt{cis-SAGe}) frequently splice out the upstream stop codon to translate in-frame through the downstream gene, and even bicistronic transcripts with intact stop codons yield downstream peptides via reinitiation, leaky scanning, and pioneer-round/\texttt{NMD} translation (\texttt{DRiPs}) that feed directly into the \texttt{MHC-I} immunopeptidome. Because high-affinity \texttt{TCR-T} cells fire on $\sim 1\text{--}10$ \texttt{pMHC} copies per cell, spliced/cytoplasmic readthrough cannot be waived without direct immunopeptidomics or primary-cell cytotoxicity clearance.",
@@ -2834,7 +2862,7 @@ def build_preprint_texts(
         r"\begin{figure}[htbp]",
         r"\centering",
         r"\includegraphics[width=0.95\textwidth]{figures/figS11-cta-coverage-vs-tmb-p95.pdf}",
-        r"\caption{\textbf{Per-cancer CTA patient coverage ($\ge 95$th percentile) vs.\ curated TMB ($n = 66$ cohorts).}}",
+        r"\caption{\textbf{Per-cancer CTA patient coverage ($\ge 95$th percentile) vs.\ curated TMB ($n = 67$ cohorts, matching Fig.~\ref{fig:cov-tmb}; measured zero-coverage cohorts such as \texttt{HEPB} are plotted at 0\% rather than omitted).}}",
         r"\label{fig:s11-tmb-p95}",
         r"\end{figure}",
         r"\end{document}",

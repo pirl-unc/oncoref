@@ -65,30 +65,34 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
         h_ts["category"].isin(["CTA", "Cancer Antigen only", "Reproductive Antigen only"])
         | h_ts["classification"].eq("Other:Expression")
     ].copy()
-    ihc_ra = elig["is_reproductive_antigen"].astype(bool) & (
-        elig["reproductive_fold"].fillna(0) < 10.0
-    )
-    unmeas_ra = (
-        elig["is_reproductive_antigen"].astype(bool)
-        & (~elig["is_cancer_antigen"].astype(bool))
-        & (elig["tumor_fold"].fillna(0) >= 10.0)
+    # Derive membership strictly from raw evidence (never carrying forward released labels)
+    unmeas_home = elig["home_tissue"].fillna("").eq("olfactory epithelium")
+    protamine_tf = (
+        elig["assay_boundary_768_disposition"]
+        .fillna("")
+        .eq("germline_tf_protamine_diluted_qualified")
     )
 
     mults = [2.0, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 20.0, 30.0, 50.0]
     cta_n, ca_n, ra_n, oth_n = [], [], [], []
     for m in mults:
-        ca_m = (elig["tumor_fold"].fillna(0) >= m) & (~unmeas_ra)
-        ra_m = (elig["reproductive_fold"].fillna(0) >= m) | ihc_ra
+        ca_m = (elig["tumor_fold"].fillna(0) >= m) & (~unmeas_home)
+        ra_m = elig["reproductive_fold"].fillna(0) >= m
         cta_m = ca_m & ra_m
         cta_n.append(int(cta_m.sum()))
         ca_n.append(int((ca_m & ~ra_m).sum()))
         ra_n.append(int((~ca_m & ra_m).sum()))
         oth_n.append(int((~ca_m & ~ra_m).sum()))
 
-    fig, ax = plt.subplots(figsize=(8.6, 4.7))
+    ca_10 = (elig["tumor_fold"].fillna(0) >= 10.0) & (~unmeas_home)
+    ra_10_rel = (elig["reproductive_fold"].fillna(0) >= 10.0) | protamine_tf
+    released_cta_10 = int((ca_10 & ra_10_rel).sum())
+    n_protamine = int((ca_10 & protamine_tf).sum())
+
+    fig, ax = plt.subplots(figsize=(8.8, 4.9))
     ax.set_xscale("log")
     series = [
-        ("CTA (CA ∩ RA)", cta_n, CTA_COLOR, "o", 2.5),
+        ("CTA (direct CA ∩ RA ≥ m·H₀)", cta_n, CTA_COLOR, "o", 2.5),
         ("Other:Expression (< cutoff)", oth_n, SLATE_COLOR, "s", 2.0),
         ("RA only", ra_n, RA_COLOR, "^", 2.0),
         ("CA only", ca_n, PROTECTED_COLOR, "D", 2.0),
@@ -97,21 +101,48 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
         ax.plot(mults, ys, color=col, marker=mk, lw=lw, ms=5.5, label=label, zorder=4)
 
     idx10 = mults.index(10.0)
+    ax.scatter(
+        [10.0],
+        [released_cta_10],
+        color="#042f2e",
+        marker="*",
+        s=115,
+        zorder=6,
+        label=f"Released 10× policy ({released_cta_10} = {cta_n[idx10]} + {n_protamine} germline-TF)",
+    )
+
     ax.axvspan(8.5, 11.8, color="#ccfbf1", alpha=0.45, zorder=1)
     ax.axvline(10.0, color=CTA_COLOR, ls="--", lw=1.35, zorder=2)
     ax.text(
-        9.4,
-        max(max(cta_n), max(oth_n)) * 1.05,
+        10.0,
+        max(max(cta_n), max(oth_n)) * 1.07,
         "Released policy: 10× H₀",
         color=CTA_COLOR,
-        fontsize=9.1,
+        fontsize=9.0,
         fontweight="bold",
-        ha="right",
+        ha="center",
         va="bottom",
+        bbox={
+            "boxstyle": "round,pad=0.2",
+            "facecolor": "white",
+            "edgecolor": "none",
+            "alpha": 0.85,
+        },
     )
 
+    ax.annotate(
+        f"{cta_n[idx10]} direct\n(+{n_protamine} = {released_cta_10} released)",
+        (10.0, released_cta_10),
+        xytext=(16, 44),
+        textcoords="offset points",
+        fontsize=8.3,
+        fontweight="bold",
+        color=CTA_COLOR,
+        va="center",
+        ha="left",
+        arrowprops={"arrowstyle": "-", "lw": 0.7, "color": CTA_COLOR, "alpha": 0.75},
+    )
     offsets_10 = {
-        "CTA": (14, 10, CTA_COLOR, cta_n[idx10]),
         "Other": (14, -14, SLATE_COLOR, oth_n[idx10]),
         "RA": (14, 8, RA_COLOR, ra_n[idx10]),
         "CA": (14, -12, PROTECTED_COLOR, ca_n[idx10]),
@@ -144,16 +175,24 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
     ax.set_xticks(mults, [f"{int(m)}×" for m in mults])
     ax.minorticks_off()
     ax.set_xlim(1.75, 58)
-    ax.set_ylim(0, max(max(cta_n), max(oth_n)) * 1.20)
+    ax.set_ylim(0, max(max(cta_n), max(oth_n)) * 1.18)
     ax.set_xlabel("Symmetric enrichment cutoff relative to healthy baseline H₀ = max(N, D, 1 TPM)")
     ax.set_ylabel(f"Human protein groups (n = {len(elig):,} expression-compared)")
     ax.set_title(
-        "Symmetric Enrichment Threshold Sensitivity Across 806 Expression-Compared Human PEGs",
+        "Pure Evidence-Based Symmetric Threshold Sweep Across 806 Human PEGs",
         loc="left",
-        pad=14,
+        pad=34,
     )
     ax.grid(axis="y", color="#e2e8f0", lw=0.7, zorder=0)
-    ax.legend(frameon=False, loc="upper right", fontsize=8.6, ncol=2)
+    ax.legend(
+        frameon=False,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.01),
+        fontsize=8.0,
+        ncol=3,
+        columnspacing=1.2,
+        handletextpad=0.5,
+    )
     fig.tight_layout()
     _save(fig, fig_dir, "figS1-threshold-sensitivity")
 
@@ -178,6 +217,7 @@ def _load_normal_tables() -> dict[str, pd.DataFrame]:
             reference_data.local_path("hpa_immune_schmiedel"), sep="\t", low_memory=False
         ),
         "ihc": hpa.hpa_normal_tissue(),
+        "rare_cell": pd.read_csv(ROOT / "oncoref/data/rare-cell-evidence.csv.gz"),
     }
 
 
@@ -607,8 +647,8 @@ def plot_ly6k(fig_dir: Path, tbl: dict[str, pd.DataFrame]) -> None:
         "Expressed in 27.4% of TNBC at ≥p90, but breaches esophageal, oral, dermal, and conjunctival/corneal safety gates",
         panels,
         callout=(
-            "Single-cell ocular & descriptive scRNA corroboration: CELLxGENE Census detects LY6K in 14.8% ≥2-UMI of healthy eye conjunctival\n"
-            "epithelium (2 studies, 9 donors; max 35.9% ≥2-UMI); Collin cornea: 2.1%–5.9% ≥2-UMI; HPA cell-type atlas: esophageal apical 278.0 nCPM."
+            "Single-cell ocular & descriptive scRNA corroboration: CELLxGENE peak population reaches 184/1,246 conjunctival epithelial cells (14.8% ≥2-UMI;\n"
+            "27.2% detected) in the highest-signal donor. Multi-molecule eye replication spans 9 donors across 2 studies and 4 eye cell types (Collin cornea 2.1%–5.9%; HPA esophageal apical 278.0 nCPM)."
         ),
     )
 
@@ -617,8 +657,6 @@ def plot_xage2_vs_family(fig_dir: Path, tbl: dict[str, pd.DataFrame], h_ts: pd.D
     """Fig. S5: XAGE-family healthy lung comparison split strictly by native assay unit."""
     _apply_style()
     genes = ["XAGE1A", "XAGE1B", "XAGE2", "XAGE3", "XAGE5"]
-    h_idx = h_ts.set_index("protein_group_label")
-    x2_row = h_idx.loc["XAGE2"]
 
     at2_vals = [
         _lookup_cluster(tbl["hpa_sc_tis"], g, "lung", "alveolar cells type 2") for g in genes
@@ -695,17 +733,22 @@ def plot_xage2_vs_family(fig_dir: Path, tbl: dict[str, pd.DataFrame], h_ts: pd.D
         fontweight="bold",
         color=NAVY,
     )
-    n_st = int(x2_row["finding_studies_multi_molecule"])
-    n_dn = int(x2_row["finding_donors_multi_molecule"])
-    pct_mm = float(x2_row["finding_top_multi_molecule_pct"])
-    pct_det = float(x2_row["finding_top_detection_pct"])
+    rc_idx = tbl["rare_cell"].set_index("protein_group_label")
+    x2_rc = rc_idx.loc["XAGE2"]
+    n_st = int(x2_rc["finding_studies_multi_molecule"])
+    n_dn = int(x2_rc["finding_donors_multi_molecule"])
+    n_ct = int(x2_rc["finding_cell_types_multi_molecule"])
+    n_mul = int(x2_rc["finding_top_n_multi"])
+    n_cel = int(x2_rc["finding_top_n_cells"])
+    pct_mm = float(x2_rc["finding_top_multi_molecule_pct"])
+    pct_det = float(x2_rc["finding_top_detection_pct"])
     fig.subplots_adjust(left=0.07, right=0.98, top=0.84, bottom=0.26)
     fig.text(
         0.02,
         0.02,
-        f"CELLxGENE Census replication (whole-cell + nucleus UMI): XAGE2 is detected in {pct_det:.1f}% ({pct_mm:.1f}% ≥2-UMI) of healthy pulmonary\n"
-        f"alveolar type 1 cells across {n_st} studies and {n_dn} donors (zero upstream readthrough partner; XAGE1A/1B/3/5 remain silent across all lung assays).",
-        fontsize=8.2,
+        f"CELLxGENE peak population (whole-cell + nucleus UMI): {n_mul:,}/{n_cel:,} pulmonary AT1 cells ({pct_mm:.1f}% ≥2-UMI; {pct_det:.1f}% detected) in the highest-signal donor.\n"
+        f"Replication breadth: multi-molecule lung expression spans {n_dn} donors across {n_st} studies and {n_ct} lung cell types (zero readthrough partner; XAGE1A/1B/3/5 silent).",
+        fontsize=8.0,
         color=NAVY,
         va="bottom",
         bbox={
@@ -976,20 +1019,23 @@ def plot_hormad1_vs_ctss(fig_dir: Path, tbl: dict[str, pd.DataFrame], h_ts: pd.D
         ncol=2,
     )
 
-    h_idx = h_ts.set_index("protein_group_label")
-    h1_row = h_idx.loc["HORMAD1"]
-    eye_mm = float(h1_row["finding_top_multi_molecule_pct"])
-    eye_st = int(h1_row["finding_studies_multi_molecule"])
-    eye_dn = int(h1_row["finding_donors_multi_molecule"])
+    rc_idx = tbl["rare_cell"].set_index("protein_group_label")
+    h1_rc = rc_idx.loc["HORMAD1"]
+    eye_mm = float(h1_rc["finding_top_multi_molecule_pct"])
+    eye_mul = int(h1_rc["finding_top_n_multi"])
+    eye_cel = int(h1_rc["finding_top_n_cells"])
+    eye_st = int(h1_rc["finding_studies_multi_molecule"])
+    eye_dn = int(h1_rc["finding_donors_multi_molecule"])
+    eye_ct = int(h1_rc["finding_cell_types_multi_molecule"])
     t_h1 = _lookup_cluster(tbl["hpa_sc_tis"], "HORMAD1", "tongue", "basal keratinocytes")
-    fig.tight_layout(rect=(0.0, 0.18, 1.0, 1.0))
+    fig.tight_layout(rect=(0.0, 0.20, 1.0, 1.0))
     fig.text(
         0.02,
         0.015,
-        f"Across cell types, HORMAD1 peaks in corneal basal/limbal progenitors (9.2%–9.5%) while CTSS peaks in superficial conjunctiva/limbus (84%–85%).\n"
-        f"Within both HORMAD1-enriched compartments, however, CTSS co-detection (24% vs. 20.0% all cells; 16% vs. 8.7%) exceeds background and 10x dropout\n"
-        f"cannot exclude upstream readthrough. Multi-donor eye basal ({eye_mm:.1f}% ≥2-UMI, {eye_st} studies/{eye_dn} donors) & tongue basal ({t_h1:.1f} nTPM) keep HORMAD1 conservatively Unsafe.",
-        fontsize=8.0,
+        f"Across corneal cell types, HORMAD1 peaks in corneal basal/limbal progenitors (9.2%–9.5%) while CTSS peaks in superficial conjunctiva/limbus (84%–85%),\n"
+        f"yet within-cluster CTSS co-detection exceeds background (24% vs. 20.0%; 16% vs. 8.7%) and transcript origin remains unresolved. In CELLxGENE, peak ocular\n"
+        f"signal reaches {eye_mul:,}/{eye_cel:,} eye basal cells ({eye_mm:.1f}% ≥2-UMI) in the top donor; multi-molecule eye replication spans {eye_dn} donors across {eye_st} studies and {eye_ct} cell types (+ tongue basal {t_h1:.1f} nTPM).",
+        fontsize=7.7,
         color=NAVY,
         va="bottom",
         bbox={
