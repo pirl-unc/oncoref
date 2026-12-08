@@ -40,11 +40,17 @@ downloaded and cached through `datacache` (via `oncoref._downloads.fetch_file` /
 | Human | `cao_GSE156793` | `GSE156793` | Mid-gestation fetal (72–129d, 15 organs) | `fetal_multi_organ` | `CPM` (`UMI-CPM`) | Active in policy |
 | Human | `gse247382_human_placenta` | `GSE247382` | 1st-tri CVS (`n=124`) + 3rd-tri placenta (`n=43`) | `placenta` | `TPM` | Active in policy |
 | Human | `gse89497_human_trophoblast` | `GSE89497` | W8/W24 `CTB`/`STB`/`EVT` Smart-seq2 (`1,374` QC-clean cells) | `placenta` | `TPM` | Active in policy |
+| Human | `gse106487_human_spermatogenesis` | `GSE106487` | Adult spermatogenic stages (`3,059` fertile cells, 9 donors; NOA excluded) | `testis` | `TPM` | Active in policy |
+| Human | `gse86146_human_fetal_pgc` | `GSE86146` | Fetal primordial germ cells W4–W26 (`2,621` cells, 29 embryos) | `embryo` | `TPM` | Active in policy |
+| Human | `gse142585_human_testis_scrna` | `GSE142585` | Adult testis Drop-seq (`13,837` cells, 4 donors) | `testis` | `UMI-CPM` | Active in policy |
 | Dog | `gse200470_dog_oocyte` | `GSE200470` | Isolated mature oocytes (`n=4`) | `ovary` | `TPM` | Active in policy |
 | Dog | `gse256514_dog_oocyte` | `GSE256514` | Isolated mature oocytes (`n=3`) | `ovary` | `TPM` | Active in policy |
 | Dog | `gse347336_dog_prenatal_brain` | `GSE347336` | Prenatal brain E40–E60 (`21` samples, 7 embryos) | `fetal_brain` | `TPM` (exonic-union) | Active in policy |
 | Mouse | `gse200470_mouse_oocyte` | `GSE200470` | Isolated mature oocytes (`n=5`) | `ovary` | `TPM` | Active in policy |
 | Mouse | `gse152248_mouse_placenta_snrna` | `GSE152248` | E9.5–E14.5 trophoblast nuclei (`16,836` nuclei, 13 lineages) | `placenta` | `UMI-CPM` | Active in policy |
+| Mouse | `gse109033_mouse_testis_scrna` | `GSE109033` | Adult mouse spermatogenesis 10x (`4,651` cells, 3 replicates) | `testis` | `UMI-CPM` | Active in policy |
+
+![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
 
 ### Reusable general-purpose API (gene mapping, exonic-union TPM, & full-gene loading)
 
@@ -54,7 +60,8 @@ from oncoref import antigens, developmental
 # 1. Inspect full provenance metadata (PMID, DOI, license, unit, caveats)
 sources = developmental.developmental_sources(species="all")
 pl_sources = developmental.placental_sources(species="all")
-meta = developmental.source_metadata("gse247382_human_placenta")
+germ_sources = developmental.germline_sources(species="all")
+meta = developmental.source_metadata("gse106487_human_spermatogenesis")
 
 # 2. Map arbitrary gene IDs, symbols, synonyms, or entity_ids in/out
 mapped = developmental.resolve_gene_queries(["PRAME", "ENSG00000164458", "PRR20A"], species="human")

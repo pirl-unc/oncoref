@@ -51,8 +51,8 @@ from .species_target_selection import (
 )
 
 HUMAN_BASELINE_COMPARISON_ID = "oncoref.native-gene-tpm-normal-reference.2026-11-20.1"
-HUMAN_INTEGRATED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-12-08.1"
-HUMAN_INTEGRATED_POLICY_PREVIEW_ID = "oncoref.target-selection.2026-12-08.1"
+HUMAN_INTEGRATED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-12-08.2"
+HUMAN_INTEGRATED_POLICY_PREVIEW_ID = "oncoref.target-selection.2026-12-08.2"
 
 REQUIRED_PERIPHERAL_CONTEXT = "peripheral_normal_reference"
 
@@ -1046,6 +1046,8 @@ def build_human_screening_inputs(
         for comp, item in sorted(rec_exp.items()):
             if not isinstance(item, dict) or item.get("coverage") != "measured":
                 continue
+            if not eff_dev_pl and item.get("dev_only"):
+                continue
             val = (
                 item.get(
                     "unstratified_max_tpm",
@@ -1054,6 +1056,15 @@ def build_human_screening_inputs(
                 if not eff_repro_f
                 else item.get("max_tpm")
             )
+            if not eff_dev_pl and "pre_dev_max_tpm" in item:
+                pre_dev = item.get("pre_dev_max_tpm")
+                if not eff_repro_f:
+                    val = item.get(
+                        "unstratified_max_tpm",
+                        item.get("adult_bulk_max_tpm", pre_dev),
+                    )
+                else:
+                    val = pre_dev
             if val is None or not np.isfinite(val):
                 continue
             added_comps.add(comp)
@@ -1314,21 +1325,22 @@ def build_human_screening_inputs(
             deid = str(dr["entity_id"])
             dunit = str(dr["unit"])
             dsrc = str(dr["source_id"])
-            dcomp = "placenta" if str(dr["anatomical_compartment"]) == "placenta" else "embryo"
+            raw_comp = str(dr["anatomical_compartment"])
+            dcomp = raw_comp if raw_comp in {"placenta", "testis", "ovary"} else "embryo"
             dval = float(dr["max_value"])
             dwin = str(dr.get("developmental_window") or "")
             if dunit == "TPM":
-                if dcomp == "placenta":
+                if dcomp in {"placenta", "testis", "ovary"}:
                     repro_rows.append(
                         {
                             "entity_id": deid,
                             "source_id": dsrc,
-                            "sample_id": f"{dsrc}:placenta",
+                            "sample_id": f"{dsrc}:{dcomp}",
                             "participant_id": f"{dsrc}:replicated",
                             "scope": "reproductive",
-                            "compartment": "placenta",
-                            "source_context": "placenta",
-                            "developmental_stage": dwin or "placenta",
+                            "compartment": dcomp,
+                            "source_context": dcomp,
+                            "developmental_stage": dwin or dcomp,
                             "cells": 0,
                             "positive_cells": 0,
                             "value": dval,

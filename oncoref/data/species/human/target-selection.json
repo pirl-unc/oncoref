@@ -4,8 +4,8 @@
   "species": "human",
   "scientific_name": "Homo sapiens",
   "selection_status": "evaluated",
-  "policy_id": "oncoref.target-selection.2026-12-08.1",
-  "comparison_id": "oncoref.human-grch38-integrated-tpm.2026-12-08.1",
+  "policy_id": "oncoref.target-selection.2026-12-08.2",
+  "comparison_id": "oncoref.human-grch38-integrated-tpm.2026-12-08.2",
   "comparison_unit": "TPM",
   "reference": {
     "schema": "openvax.reference",
@@ -29,12 +29,12 @@
     "reference_id": "openvax:reference:v1:sha256:ba6f6186a301a3ef9217ea0199ec3b851f9da2eb43558b7ba7e0d6fcd9cd85e9"
   },
   "data_path": "target-selection.csv.gz",
-  "data_sha256": "705d6602b29de0c9e609a243a8f7ffcd3dac48a628f1c1b3b26c2e8634413e73",
-  "data_bytes": 3734961,
+  "data_sha256": "505eaf8f55a395bdb28737b1848dcf12d9da597a36e1d24521066b2222067935",
+  "data_bytes": 3736488,
   "host_exposure_path": "host-exposure.csv.gz",
   "host_exposure_receipt_path": "host-exposure.json",
-  "host_exposure_sha256": "820fd6d321e1f44f36cdc6d630771037783ce6f177b66c58b67be6756886c3ab",
-  "host_exposure_bytes": 275433,
+  "host_exposure_sha256": "d1f9693c4eb3332c47b30f179c959c38f44f2dbdc66beefccd372a2d64d84e0d",
+  "host_exposure_bytes": 284126,
   "sequence_provider": "sequence_bundle",
   "symbol_index": "canonical-gene-space",
   "summary": {
@@ -42,39 +42,39 @@
     "loci": 20099,
     "categories": {
       "Unsafe": 18256,
-      "Other": 1098,
-      "CTA": 331,
-      "Reproductive Antigen only": 164,
-      "Cancer Antigen only": 44
+      "Other": 1088,
+      "CTA": 335,
+      "Reproductive Antigen only": 174,
+      "Cancer Antigen only": 40
     },
     "classifications": {
       "Unsafe": 18256,
       "Other:Review": 737,
-      "CTA": 331,
-      "Other:Expression": 267,
-      "Reproductive Antigen only": 164,
+      "CTA": 335,
+      "Other:Expression": 257,
+      "Reproductive Antigen only": 174,
       "Other:Sequence": 48,
       "Other:Unscreened tissue": 46,
-      "Cancer Antigen only": 44
+      "Cancer Antigen only": 40
     },
     "sex_restriction_codes": {
       "CTA-F": 12,
-      "CTA-M": 224,
+      "CTA-M": 229,
       "CTA-MF": 40,
-      "CTA-P": 55,
+      "CTA-P": 54,
       "RA-F-only": 6,
-      "RA-M-only": 125,
+      "RA-M-only": 135,
       "RA-MF-only": 9,
       "RA-P-only": 24
     },
     "sex_restriction_classes": {
       "Female-restricted": 18,
-      "Male-restricted": 349,
-      "Pregnancy / peripartum-only": 79,
+      "Male-restricted": 364,
+      "Pregnancy / peripartum-only": 78,
       "Shared male & female": 49
     },
     "cta_activation_modes": {
-      "ectopic": 221,
+      "ectopic": 225,
       "ectopic_and_lineage_retained": 98,
       "lineage_retained": 12
     }

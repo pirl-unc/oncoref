@@ -830,6 +830,420 @@ def _eval_gse152248_mouse_placenta_snrna(pegs: pd.DataFrame) -> list[dict]:
     return rows
 
 
+def _eval_gse106487_human_spermatogenesis(pegs: pd.DataFrame) -> list[dict]:
+    """Wang et al. 2018 Cell Stem Cell (GSE106487): 3,059 fertile adult human testis cells (Smart-seq2 TPM)."""
+    raw_tar = reference_data.local_path("gse106487_human_spermatogenesis_raw")
+    gidx = developmental.gene_index(species="human")
+    eid_to_syms = gidx.groupby("entity_id")["symbol"].apply(list).to_dict()
+    marker_syms = {
+        s for syms in developmental.HUMAN_SPERMATOGENESIS_STAGE_MARKERS.values() for s in syms
+    }
+    target_syms = set(pegs["protein_group_label"].astype(str).tolist()) | marker_syms
+    for eid in pegs["entity_id"].astype(str):
+        target_syms.update(eid_to_syms.get(eid, []))
+
+    dfs: list[pd.DataFrame] = []
+    donor_cells: dict[str, str] = {}
+    with tarfile.open(raw_tar, "r") as tf:
+        for member in tf.getmembers():
+            if not member.name.endswith(".txt.gz") or "Testis_N4" in member.name:
+                continue
+            title = re.sub(r"^GSM\d+_", "", member.name).replace("_gene_expression_TPM.txt.gz", "")
+            donor_id = developmental._gse106487_donor_id(title)
+            extracted = tf.extractfile(member)
+            if extracted is None:
+                continue
+            with gzip.open(extracted, "rt", encoding="utf-8", errors="ignore") as fh:
+                df = pd.read_csv(fh, sep="\t", index_col=0)
+            dfs.append(df.loc[df.index.isin(target_syms)])
+            for col in df.columns:
+                donor_cells[str(col)] = donor_id
+
+    mat = pd.concat(dfs, axis=1).fillna(0.0)
+    marker_vals = {s: mat.loc[s].to_numpy(dtype=np.float64) for s in marker_syms if s in mat.index}
+    stages = developmental._assign_zscore_marker_stages(
+        marker_vals, developmental.HUMAN_SPERMATOGENESIS_STAGE_MARKERS, mat.shape[1]
+    )
+    donors_arr = np.array([donor_cells[str(c)] for c in mat.columns], dtype=object)
+    # Exclude ubiquitous immune/endothelial populations from germline RA evaluation
+    germ_stages = [
+        "SSC_UndiffSPG",
+        "DiffSPG",
+        "Leptotene_Zygotene",
+        "Pachytene_Diplotene",
+        "RoundSpermatid",
+        "ElongatingSpermatid",
+        "Sertoli",
+        "Leydig",
+    ]
+    rolled = developmental.rollup_to_protein_groups(mat, species="human", unit="TPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_cells = rolled.set_index("entity_id")[list(mat.columns)]
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        if eid not in peg_cells.index:
+            continue
+        vals = peg_cells.loc[eid].to_numpy(dtype=np.float64)
+        h0 = float(r.h0_tpm)
+        best: tuple[float, float, float, int, str, bool] | None = None
+        for st in germ_stages:
+            m = stages == st
+            if int(m.sum()) < 20:
+                continue
+            mean_v = float(vals[m].mean())
+            det = float((vals[m] >= 1.0).mean()) * 100.0
+            nd = sum(
+                1
+                for d in set(donors_arr[m])
+                if d != "D_45_pool"
+                and int((m & (donors_arr == d)).sum()) >= 5
+                and float(vals[m & (donors_arr == d)].mean()) >= 10.0 * h0
+                and float((vals[m & (donors_arr == d)] >= 1.0).mean()) >= 0.10
+            )
+            fold = mean_v / h0
+            qual = bool(fold >= 10.0 and det >= 10.0 and nd >= 2)
+            if best is None or (qual and not best[5]) or (qual == best[5] and fold > best[0]):
+                best = (fold, mean_v, det, nd, st, qual)
+        if best is None or best[0] < 2.0:
+            continue
+        fold, max_val, det, nd, top_st, qual = best
+        pm = peg_meta.loc[eid]
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
+                "baseline_category": r.category,
+                "source_id": "gse106487_human_spermatogenesis",
+                "developmental_window": "adult_spermatogenesis_stages",
+                "unit": "TPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_st} ({nd}/9 donors >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": nd,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
+def _eval_gse86146_human_fetal_pgc(pegs: pd.DataFrame) -> list[dict]:
+    """Li et al. 2017 Cell Stem Cell (GSE86146): 2,621 W4-W26 human fetal PGC/gonad cells (Smart-seq2 TPM)."""
+    raw_tar = reference_data.local_path("gse86146_human_fetal_pgc_raw")
+    gidx = developmental.gene_index(species="human")
+    eid_to_syms = gidx.groupby("entity_id")["symbol"].apply(list).to_dict()
+    marker_syms = {s for syms in developmental.HUMAN_FETAL_PGC_STAGE_MARKERS.values() for s in syms}
+    target_syms = set(pegs["protein_group_label"].astype(str).tolist()) | marker_syms
+    for eid in pegs["entity_id"].astype(str):
+        target_syms.update(eid_to_syms.get(eid, []))
+
+    dfs: list[pd.DataFrame] = []
+    with tarfile.open(raw_tar, "r") as tf:
+        for member in tf.getmembers():
+            if not member.name.endswith(".txt.gz"):
+                continue
+            extracted = tf.extractfile(member)
+            if extracted is None:
+                continue
+            with gzip.open(extracted, "rt", encoding="utf-8", errors="ignore") as fh:
+                df = pd.read_csv(fh, sep="\t", index_col=0)
+            keep_cols = df.columns[df.sum(axis=0) > 0]
+            dfs.append(df.loc[df.index.isin(target_syms), keep_cols])
+
+    mat = pd.concat(dfs, axis=1).fillna(0.0)
+    marker_vals = {s: mat.loc[s].to_numpy(dtype=np.float64) for s in marker_syms if s in mat.index}
+    stages = developmental._assign_zscore_marker_stages(
+        marker_vals, developmental.HUMAN_FETAL_PGC_STAGE_MARKERS, mat.shape[1]
+    )
+    embs = np.array(["_".join(str(c).split("_")[:3]) for c in mat.columns], dtype=object)
+    fgc_stages = ["FGC_Mitotic", "FGC_RA_Leptotene", "FGC_Meiotic", "FGC_Oogenic"]
+    rolled = developmental.rollup_to_protein_groups(mat, species="human", unit="TPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_cells = rolled.set_index("entity_id")[list(mat.columns)]
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        if eid not in peg_cells.index:
+            continue
+        vals = peg_cells.loc[eid].to_numpy(dtype=np.float64)
+        h0 = float(r.h0_tpm)
+        best: tuple[float, float, float, int, str, bool] | None = None
+        for st in fgc_stages:
+            m = stages == st
+            if int(m.sum()) < 20:
+                continue
+            mean_v = float(vals[m].mean())
+            det = float((vals[m] >= 1.0).mean()) * 100.0
+            ne = sum(
+                1
+                for emb in set(embs[m])
+                if int((m & (embs == emb)).sum()) >= 5
+                and float(vals[m & (embs == emb)].mean()) >= 10.0 * h0
+                and float((vals[m & (embs == emb)] >= 1.0).mean()) >= 0.10
+            )
+            fold = mean_v / h0
+            qual = bool(fold >= 10.0 and det >= 10.0 and ne >= 2)
+            if best is None or (qual and not best[5]) or (qual == best[5] and fold > best[0]):
+                best = (fold, mean_v, det, ne, st, qual)
+        if best is None or best[0] < 2.0:
+            continue
+        fold, max_val, det, ne, top_st, qual = best
+        pm = peg_meta.loc[eid]
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
+                "baseline_category": r.category,
+                "source_id": "gse86146_human_fetal_pgc",
+                "developmental_window": "fetal_pgc_W4_W26",
+                "unit": "TPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_st} ({ne} embryos >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": ne,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
+def _eval_gse142585_human_testis_scrna(pegs: pd.DataFrame) -> list[dict]:
+    """Shami et al. 2020 Dev Cell (GSE142585): 4-donor adult human testis Drop-seq (UMI-CPM)."""
+    meta_path = reference_data.local_path("gse142585_human_testis_meta")
+    dge_path = reference_data.local_path("gse142585_human_testis_dge")
+    meta_df = pd.read_csv(meta_path, sep="\t")
+    umi_totals = meta_df["nUMI"].to_numpy(dtype=np.float64)
+    ct_arr = meta_df["CellType"].astype(str).to_numpy()
+    don_arr = meta_df["indiv"].astype(str).to_numpy()
+    donors = sorted(set(don_arr))
+    # Strictly exclude ubiquitous vascular/immune cell types from germline RA evaluation
+    germ_cts = [
+        "Spermatogonia",
+        "Spermatocyte",
+        "RoundSpermatid",
+        "Elongating",
+        "ImmLeydig",
+        "Myoid",
+    ]
+    ct_masks = {ct: (ct_arr == ct) for ct in germ_cts}
+    ct_umi_sums = {ct: float(umi_totals[m].sum()) for ct, m in ct_masks.items()}
+
+    gidx = developmental.gene_index(species="human")
+    eid_to_syms = gidx.groupby("entity_id")["symbol"].apply(list).to_dict()
+    target_syms = {str(s).upper() for s in pegs["protein_group_label"].tolist()}
+    for eid in pegs["entity_id"].astype(str):
+        target_syms.update(s.upper() for s in eid_to_syms.get(eid, []))
+
+    matched_rows: dict[str, np.ndarray] = {}
+    with gzip.open(dge_path, "rt", encoding="utf-8", errors="ignore") as fh:
+        _hdr = fh.readline()
+        for line in fh:
+            tab = line.find("\t")
+            if tab <= 0:
+                continue
+            gname = line[:tab].strip('"')
+            if gname.upper() not in target_syms:
+                continue
+            matched_rows[gname] = np.fromstring(line[tab + 1 :], sep="\t", dtype=np.float64)
+
+    raw_df = pd.DataFrame(
+        {
+            g: [
+                float(arr[ct_masks[ct]].sum()) * (1e6 / ct_umi_sums[ct])
+                if ct_umi_sums[ct] > 0
+                else 0.0
+                for ct in germ_cts
+            ]
+            for g, arr in matched_rows.items()
+        },
+        index=germ_cts,
+    ).T
+    rolled = developmental.rollup_to_protein_groups(raw_df, species="human", unit="UMI-CPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_vals = rolled.set_index("entity_id")[germ_cts]
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        if eid not in peg_vals.index:
+            continue
+        pm = peg_meta.loc[eid]
+        feats = [f for f in str(pm["source_feature_ids"]).split(";") if f in matched_rows]
+        if not feats:
+            continue
+        counts = np.sum([matched_rows[f] for f in feats], axis=0)
+        h0 = float(r.h0_tpm)
+        best: tuple[float, float, float, int, str, bool] | None = None
+        for ct in germ_cts:
+            m = ct_masks[ct]
+            if int(m.sum()) < 20:
+                continue
+            pb_cpm = float(counts[m].sum()) * (1e6 / ct_umi_sums[ct])
+            det = float((counts[m] > 0).mean()) * 100.0
+            nd = sum(
+                1
+                for d in donors
+                if int((m & (don_arr == d)).sum()) >= 10
+                and float(umi_totals[m & (don_arr == d)].sum()) > 0
+                and float(counts[m & (don_arr == d)].sum())
+                * (1e6 / float(umi_totals[m & (don_arr == d)].sum()))
+                >= 10.0 * h0
+                and float((counts[m & (don_arr == d)] > 0).mean()) >= 0.10
+            )
+            fold = pb_cpm / h0
+            qual = bool(fold >= 10.0 and det >= 10.0 and nd >= 2)
+            if best is None or (qual and not best[5]) or (qual == best[5] and fold > best[0]):
+                best = (fold, pb_cpm, det, nd, ct, qual)
+        if best is None or best[0] < 2.0:
+            continue
+        fold, max_val, det, nd, top_ct, qual = best
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
+                "baseline_category": r.category,
+                "source_id": "gse142585_human_testis_scrna",
+                "developmental_window": "adult_spermatogenesis_4_donors",
+                "unit": "UMI-CPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_ct} ({nd}/4 donors >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": nd,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
+def _eval_gse109033_mouse_testis_scrna(pegs: pd.DataFrame) -> list[dict]:
+    """Hermann et al. 2018 Cell Rep (GSE109033): 3-replicate adult mouse testis 10x scRNA (UMI-CPM)."""
+    bc_path = reference_data.local_path("gse109033_mouse_testis_barcodes")
+    gene_path = reference_data.local_path("gse109033_mouse_testis_genes")
+    mtx_path = reference_data.local_path("gse109033_mouse_testis_matrix")
+    with gzip.open(bc_path, "rt", encoding="utf-8", errors="ignore") as fh:
+        bcs = [line.strip() for line in fh if line.strip()]
+    with gzip.open(gene_path, "rt", encoding="utf-8", errors="ignore") as fh:
+        g_pairs = [line.strip().split("\t") for line in fh if line.strip()]
+    g_ids = [p[0].split(".", 1)[0] for p in g_pairs]
+    g_syms = [p[1] if len(p) > 1 else p[0] for p in g_pairs]
+    mtx = mmread(mtx_path).tocsr()
+    cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+    reps = np.array([b.split("-")[-1] for b in bcs], dtype=object)
+
+    sym_to_idx: dict[str, list[int]] = {}
+    for i, s in enumerate(g_syms):
+        sym_to_idx.setdefault(s, []).append(i)
+    gid_to_idx: dict[str, int] = {g: i for i, g in enumerate(g_ids)}
+
+    marker_syms = {
+        s for syms in developmental.MOUSE_SPERMATOGENESIS_STAGE_MARKERS.values() for s in syms
+    }
+    marker_vals = {}
+    for s in marker_syms:
+        idxs = sym_to_idx.get(s, [])
+        if idxs:
+            c = np.asarray(mtx[idxs, :].sum(axis=0)).ravel().astype(np.float64)
+            marker_vals[s] = c / np.maximum(cell_umi, 1.0) * 1e4
+    stages = developmental._assign_zscore_marker_stages(
+        marker_vals, developmental.MOUSE_SPERMATOGENESIS_STAGE_MARKERS, len(bcs)
+    )
+    germ_stages = [
+        "Spermatogonia",
+        "Spermatocyte",
+        "RoundSpermatid",
+        "ElongatingSpermatid",
+        "Somatic_Sertoli_Leydig",
+    ]
+    st_masks = {st: (stages == st) for st in germ_stages}
+    st_umi_sums = {st: float(cell_umi[m].sum()) for st, m in st_masks.items()}
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        all_gids = json.loads(str(r.member_gene_ids))
+        mapped_gids = [g for g in all_gids if g in gid_to_idx]
+        if not mapped_gids:
+            continue
+        idxs = [gid_to_idx[g] for g in mapped_gids]
+        counts = np.asarray(mtx[idxs, :].sum(axis=0)).ravel().astype(np.float64)
+        h0 = float(r.h0_tpm)
+        best: tuple[float, float, float, int, str, bool] | None = None
+        for st in germ_stages:
+            m = st_masks[st]
+            if int(m.sum()) < 20 or st_umi_sums[st] <= 0:
+                continue
+            pb_cpm = float(counts[m].sum()) * (1e6 / st_umi_sums[st])
+            det = float((counts[m] > 0).mean()) * 100.0
+            nr = sum(
+                1
+                for rep in ("1", "2", "3")
+                if int((m & (reps == rep)).sum()) >= 10
+                and float(cell_umi[m & (reps == rep)].sum()) > 0
+                and float(counts[m & (reps == rep)].sum())
+                * (1e6 / float(cell_umi[m & (reps == rep)].sum()))
+                >= 10.0 * h0
+                and float((counts[m & (reps == rep)] > 0).mean()) >= 0.10
+            )
+            fold = pb_cpm / h0
+            qual = bool(fold >= 10.0 and det >= 10.0 and nr >= 2)
+            if best is None or (qual and not best[5]) or (qual == best[5] and fold > best[0]):
+                best = (fold, pb_cpm, det, nr, st, qual)
+        if best is None or best[0] < 2.0:
+            continue
+        fold, max_val, det, nr, top_st, qual = best
+        rows.append(
+            {
+                "species": "mouse",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": ";".join(mapped_gids),
+                "n_members_mapped": len(mapped_gids),
+                "n_members_expected": len(all_gids),
+                "peg_complete": bool(len(mapped_gids) == len(all_gids)),
+                "baseline_category": r.category,
+                "source_id": "gse109033_mouse_testis_scrna",
+                "developmental_window": "adult_spermatogenesis_3_replicates",
+                "unit": "UMI-CPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_st} ({nr}/3 replicates >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": nr,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
 def _reuse_xu_2023_from_existing(pegs: pd.DataFrame) -> list[dict]:
     """Reuse verified xu_GSE157329 rows while refreshing exact PEG member-coverage columns."""
     p_genes = reference_data.local_path("xu_2023_organogenesis_genes")
@@ -882,6 +1296,9 @@ def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
         ("cao_GSE156793", lambda: _eval_cao_2020(h_pegs)),
         ("gse247382_human_placenta", lambda: _eval_gse247382_human_placenta(h_pegs)),
         ("gse89497_human_trophoblast", lambda: _eval_gse89497_human_trophoblast(h_pegs)),
+        ("gse106487_human_spermatogenesis", lambda: _eval_gse106487_human_spermatogenesis(h_pegs)),
+        ("gse86146_human_fetal_pgc", lambda: _eval_gse86146_human_fetal_pgc(h_pegs)),
+        ("gse142585_human_testis_scrna", lambda: _eval_gse142585_human_testis_scrna(h_pegs)),
         (
             "gse200470_dog_oocyte",
             lambda: _eval_oocyte_tar_tpm(
@@ -914,6 +1331,7 @@ def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
             ),
         ),
         ("gse152248_mouse_placenta_snrna", lambda: _eval_gse152248_mouse_placenta_snrna(m_pegs)),
+        ("gse109033_mouse_testis_scrna", lambda: _eval_gse109033_mouse_testis_scrna(m_pegs)),
     ]:
         developmental.ensure_source(name, download=False)
         smeta = developmental.source_metadata(name)

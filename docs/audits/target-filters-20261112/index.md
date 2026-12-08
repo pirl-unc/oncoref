@@ -1,9 +1,9 @@
 # Target filters: categories, knobs and where proteins land
 
 **The catalog assigns five categories and they are not changed here. Filters only
-remove proteins from the 539 Target candidates, through six layers that
+remove proteins from the 549 Target candidates, through six layers that
 follow the catalog's own shape.** Filter policy `oncoref.target-filters.2026-11-17.5`, applied to
-catalog `oncoref.target-selection.2026-12-08.1`. Every number below is computed by
+catalog `oncoref.target-selection.2026-12-08.2`. Every number below is computed by
 `scripts/build_target_filter_audit.py`. [Rules reference](../../target-filters.md).
 
 These are outputs of screening rules. They are not validated tumor antigens.
@@ -12,13 +12,13 @@ These are outputs of screening rules. They are not validated tumor antigens.
 
 | Category | Proteins | Rule |
 |---|---|---|
-| CTA | 331 | Passes the shared screen; cancer evidence and reproductive evidence both qualify |
-| Cancer Antigen only | 44 | Passes the shared screen; only cancer evidence qualifies |
-| Reproductive Antigen only | 164 | Passes the shared screen; only reproductive evidence qualifies |
-| Other | 1,098 | Not excluded, but fails coverage, identity, expression bounds, sequence, the home-tissue rule or both evidence routes |
+| CTA | 335 | Passes the shared screen; cancer evidence and reproductive evidence both qualify |
+| Cancer Antigen only | 40 | Passes the shared screen; only cancer evidence qualifies |
+| Reproductive Antigen only | 174 | Passes the shared screen; only reproductive evidence qualifies |
+| Other | 1,088 | Not excluded, but fails coverage, identity, expression bounds, sequence, the home-tissue rule or both evidence routes |
 | Unsafe | 18,256 | An accepted normal-tissue or clinical exclusion |
 
-Target candidates are the first three rows: 539 proteins. A filter never moves
+Target candidates are the first three rows: 549 proteins. A filter never moves
 a protein into or out of Other or Unsafe.
 
 **One cancer rule.** A protein is a Cancer Antigen when one tumor sample, from any
@@ -40,11 +40,11 @@ value, and a missing measurement never passes.
 
 | Layer | Question | Knobs | Removed by `strict`, alone |
 |---|---|---|---|
-| 1 `off_target` | How low must expression be outside tumors and reproductive tissue? | `max_off_target_tpm` | 71 |
+| 1 `off_target` | How low must expression be outside tumors and reproductive tissue? | `max_off_target_tpm` | 72 |
 | 2 `curation` | Is the protein's recorded normal home in a tissue of this tier or above? | `normal_function` | 7 |
 | 3 `host` | Do protected compartments have sufficient coverage and bounded exposure? | `host` (HostContext), or explicit profile/tissue choices | 0 |
-| 4 `sets` | How much biological enrichment/replication, and which set? | `min_tumor_fold`, `min_reproductive_fold`, `min_tumor_patients`, `membership` | 208 |
-| 5 `papers` | How many papers nominate it or report it in tumors? | `min_papers` | 348 |
+| 4 `sets` | How much biological enrichment/replication, and which set? | `min_tumor_fold`, `min_reproductive_fold`, `min_tumor_patients`, `membership` | 214 |
+| 5 `papers` | How many papers nominate it or report it in tumors? | `min_papers` | 354 |
 | 6 `exclusions` | Which gene families do you rule out by name? | `exclude_prefixes`, `except_labels` | 18 |
 
 **Layer 3 tightens the two sets independently.** Both fold knobs raise the catalog's 10x;
@@ -59,33 +59,33 @@ layer 3 has tightened Cancer Antigens.
 
 | Knob | Value | Kept | CTA | Cancer Antigen only | Reproductive Antigen only |
 |---|---|---|---|---|---|
-| `max_off_target_tpm` | 5.0 | 491 | 311 | 36 | 144 |
-| `max_off_target_tpm` | 2.0 | 386 | 255 | 22 | 109 |
-| `max_off_target_tpm` | 1.0 | 268 | 169 | 12 | 87 |
-| `max_off_target_tpm` | 0.5 | 164 | 92 | 8 | 64 |
-| `max_off_target_tpm` | 0.1 | 42 | 25 | 0 | 17 |
-| `normal_function` | no_vital | 536 | 328 | 44 | 164 |
-| `normal_function` | no_protected | 532 | 326 | 44 | 162 |
-| `normal_function` | no_manageable | 518 | 325 | 44 | 149 |
-| `min_tumor_fold` | 20.0 | 515 | 246 | 20 | 249 |
-| `min_tumor_fold` | 30.0 | 505 | 203 | 10 | 292 |
-| `min_tumor_fold` | 50.0 | 502 | 151 | 7 | 344 |
-| `min_tumor_fold` | 100.0 | 498 | 110 | 3 | 385 |
-| `min_reproductive_fold` | 20.0 | 505 | 290 | 85 | 130 |
-| `min_reproductive_fold` | 30.0 | 492 | 267 | 108 | 117 |
-| `min_reproductive_fold` | 50.0 | 467 | 219 | 156 | 92 |
-| `min_reproductive_fold` | 100.0 | 441 | 174 | 201 | 66 |
-| `min_tumor_patients` | 1 | 526 | 290 | 31 | 205 |
-| `min_tumor_patients` | 2 | 513 | 224 | 18 | 271 |
-| `min_tumor_patients` | 3 | 511 | 190 | 16 | 305 |
-| `min_tumor_patients` | 5 | 508 | 149 | 13 | 346 |
-| `membership` | cancer_antigen | 375 | 331 | 44 | 0 |
-| `membership` | reproductive_antigen | 495 | 331 | 0 | 164 |
-| `membership` | cta | 331 | 331 | 0 | 0 |
-| `min_papers` | 1 | 394 | 272 | 16 | 106 |
-| `min_papers` | 2 | 277 | 210 | 8 | 59 |
-| `min_papers` | 3 | 191 | 145 | 3 | 43 |
-| `min_papers` | 4 | 71 | 67 | 1 | 3 |
+| `max_off_target_tpm` | 5.0 | 500 | 315 | 32 | 153 |
+| `max_off_target_tpm` | 2.0 | 392 | 256 | 21 | 115 |
+| `max_off_target_tpm` | 1.0 | 272 | 170 | 11 | 91 |
+| `max_off_target_tpm` | 0.5 | 167 | 93 | 7 | 67 |
+| `max_off_target_tpm` | 0.1 | 44 | 25 | 0 | 19 |
+| `normal_function` | no_vital | 546 | 332 | 40 | 174 |
+| `normal_function` | no_protected | 542 | 330 | 40 | 172 |
+| `normal_function` | no_manageable | 527 | 329 | 40 | 158 |
+| `min_tumor_fold` | 20.0 | 527 | 248 | 18 | 261 |
+| `min_tumor_fold` | 30.0 | 518 | 204 | 9 | 305 |
+| `min_tumor_fold` | 50.0 | 515 | 152 | 6 | 357 |
+| `min_tumor_fold` | 100.0 | 512 | 110 | 3 | 399 |
+| `min_reproductive_fold` | 20.0 | 520 | 306 | 69 | 145 |
+| `min_reproductive_fold` | 30.0 | 501 | 285 | 90 | 126 |
+| `min_reproductive_fold` | 50.0 | 475 | 235 | 140 | 100 |
+| `min_reproductive_fold` | 100.0 | 449 | 193 | 182 | 74 |
+| `min_tumor_patients` | 1 | 537 | 293 | 28 | 216 |
+| `min_tumor_patients` | 2 | 526 | 225 | 17 | 284 |
+| `min_tumor_patients` | 3 | 524 | 191 | 15 | 318 |
+| `min_tumor_patients` | 5 | 521 | 150 | 12 | 359 |
+| `membership` | cancer_antigen | 375 | 335 | 40 | 0 |
+| `membership` | reproductive_antigen | 509 | 335 | 0 | 174 |
+| `membership` | cta | 335 | 335 | 0 | 0 |
+| `min_papers` | 1 | 402 | 276 | 12 | 114 |
+| `min_papers` | 2 | 282 | 214 | 4 | 64 |
+| `min_papers` | 3 | 195 | 147 | 1 | 47 |
+| `min_papers` | 4 | 71 | 68 | 0 | 3 |
 
 ## 4. Filter modes and host toxicity profiles
 
@@ -94,17 +94,17 @@ The reference proteins PRAME, NY-ESO-1, MAGEA4 pass through the same thresholds 
 
 | Filter mode | Kept | CTA | Cancer Antigen only | Reproductive Antigen only |
 |---|---|---|---|---|
-| `all` | 539 | 331 | 44 | 164 |
-| `loose` | 394 | 272 | 16 | 106 |
-| `standard` | 253 | 198 | 8 | 47 |
-| `strict` | 112 | 112 | 0 | 0 |
+| `all` | 549 | 335 | 40 | 174 |
+| `loose` | 402 | 276 | 12 | 114 |
+| `standard` | 257 | 202 | 4 | 51 |
+| `strict` | 114 | 114 | 0 | 0 |
 
 ### `loose`
 
 - Sets: keep proteins that are then in either antigen set.
 - Papers: at least 1 distinct paper(s) nominating it or reporting it in tumors.
 
-Target candidates **539** → off_target **539** → curation **539** → host **539** → sets **539** → papers **394** → exclusions **394**
+Target candidates **549** → off_target **549** → curation **549** → host **549** → sets **549** → papers **402** → exclusions **402**
 
 ### `standard`
 
@@ -113,7 +113,7 @@ Target candidates **539** → off_target **539** → curation **539** → host *
 - Sets: keep proteins that are then in either antigen set.
 - Papers: at least 2 distinct paper(s) nominating it or reporting it in tumors.
 
-Target candidates **539** → off_target **491** → curation **489** → host **489** → sets **489** → papers **253** → exclusions **253**
+Target candidates **549** → off_target **500** → curation **498** → host **498** → sets **498** → papers **257** → exclusions **257**
 
 ### `strict`
 
@@ -123,7 +123,7 @@ Target candidates **539** → off_target **491** → curation **489** → host *
 - Papers: at least 3 distinct paper(s) nominating it or reporting it in tumors.
 - Exclusions: drop labels starting with MAGE, except MAGEA4.
 
-Target candidates **539** → off_target **468** → curation **463** → host **463** → sets **293** → papers **124** → exclusions **112**
+Target candidates **549** → off_target **477** → curation **472** → host **472** → sets **297** → papers **126** → exclusions **114**
 
 ### Host anatomy and tissue-tolerance profiles
 
@@ -136,14 +136,14 @@ are screened separately; protected TPM also enters every off-target limit and ca
 
 | Profile | Protected compartments | CTA | CA only | RA only | CA | RA |
 |---|---|---|---|---|---|
-| all | none | 331 | 44 | 164 | 539 |
-| female-patient | none | 331 | 44 | 164 | 539 |
-| female-patient (protect ovary) | ovary | 276 | 44 | 150 | 470 |
-| female-patient (lactating) | lactating_breast | 327 | 44 | 163 | 534 |
+| all | none | 335 | 40 | 174 | 549 |
+| female-patient | none | 335 | 40 | 174 | 549 |
+| female-patient (protect ovary) | ovary | 280 | 40 | 160 | 480 |
+| female-patient (lactating) | lactating_breast | 331 | 40 | 173 | 544 |
 | female-patient (pregnant) | embryo, placenta, lactating_breast | 0 | 0 | 0 | 0 |
-| male-patient | none | 331 | 44 | 164 | 539 |
-| male-patient (protect testis) | testis | 80 | 25 | 43 | 148 |
-| male-patient (protect adult tissues) | testis, epididymis, prostate, seminal vesicle, resting_breast | 63 | 20 | 30 | 113 |
+| male-patient | none | 335 | 40 | 174 | 549 |
+| male-patient (protect testis) | testis | 79 | 25 | 43 | 147 |
+| male-patient (protect adult tissues) | testis, epididymis, prostate, seminal vesicle, resting_breast | 62 | 20 | 30 | 112 |
 
 ## 5. Where the familiar CTAs land
 
@@ -239,11 +239,11 @@ would pass (MAGEA1, MAGEA10, MAGEA11, MAGEA2/B, MAGEA6, MAGEA8, MAGEA9/B, MAGEB1
 
 ## 7. Disposable tissue and the "below 1 everywhere" list
 
-- **Disposable.** 18 of 539 candidates reach 1 TPM or 1 nTPM in
+- **Disposable.** 19 of 549 candidates reach 1 TPM or 1 nTPM in
   appendix, gallbladder or tonsil. The highest is
   NLRP4 at 7.8 TPM.
   [List](disposable-at-least-1.csv).
-- **Below 1 everywhere off target.** 242 candidates are below 1 TPM at tissue
+- **Below 1 everywhere off target.** 246 candidates are below 1 TPM at tissue
   level and below 1 HPA nTPM, single-cell clusters included.
   [List](off-target-below-1.csv). It is a list, not a knob or a catalog category.
 
@@ -285,17 +285,17 @@ finding that falls short of the rubric, a family rule, or the nose and skin refe
 |---|---|---|---|
 | Vital | 3 | blood, pancreas, skeletal muscle | `no_vital` and stricter |
 | Protected | 4 | blood, lymph node, stomach | `no_protected` and stricter |
-| Manageable | 14 | breast, olfactory epithelium | `no_manageable` |
+| Manageable | 15 | breast, olfactory epithelium | `no_manageable` |
 | Disposable | 7 | hair follicle, skin | never |
 
 Insufficient coverage of a recorded family home blocks CA membership. Members with qualifying reproductive evidence can enter RA. The table counts members that remain candidates.
 
 | Family | Candidates | Tissue | Tier | Used by filters | Sources |
 |---|---|---|---|---|---|
-| Olfactory receptors | 12 | olfactory epithelium | Manageable | yes | PMID 24800820 |
+| Olfactory receptors | 13 | olfactory epithelium | Manageable | yes | PMID 24800820 |
 | Bitter taste receptors | 0 | taste bud | Protected | yes | PMID 18003842 |
 | Hair keratins and keratin-associated proteins | 6 | hair follicle | Disposable | yes | PMID 15028290; PMID 14962103; PMID 15144888; PMID 17235325; PMID 15086535; PMID 17301834 |
-| Trace-amine receptors | 0 | olfactory epithelium | Manageable | no | UniProt Q9P1P5; UniProt Q96RI9 |
+| Trace-amine receptors | 1 | olfactory epithelium | Manageable | no | UniProt Q9P1P5; UniProt Q96RI9 |
 | Sweet and umami taste receptors | 0 | taste bud | Protected | no |  |
 | Late cornified envelope proteins | 0 | skin | Protected | no | PMID 19169253; PMID 15854049; PMID 26556599 |
 
@@ -324,9 +324,9 @@ Limits: candidate-sweep findings other than the exclusions carry the second read
   `anonymous_samples_at_tenfold` and `cancer_types_at_tenfold` record qualifying support.
   `min_tumor_patients` optionally requires known-patient replication at the selected
   `min_tumor_fold` (10× by default).
-- **The paper layer does most of the cutting.** 365 of 539 candidates
-  are nominated by any CTA-list paper. `min_papers=3` keeps 191, and
-  153 of those are named by all of the three largest lists
+- **The paper layer does most of the cutting.** 373 of 549 candidates
+  are nominated by any CTA-list paper. `min_papers=3` keeps 195, and
+  156 of those are named by all of the three largest lists
   (Chang et al. (2019), Wang et al. (2016), da Silva et al. (2017)).
 - **Paper counts are not independent replication.** The nominating sources are
   published catalogs and screens, and their lists overlap. Several lists naming a gene

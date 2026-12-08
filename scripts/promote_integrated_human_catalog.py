@@ -53,8 +53,8 @@ from oncoref import (  # noqa: E402
     unmeasured_home_panels,
 )
 
-PROMOTED_POLICY_ID = "oncoref.target-selection.2026-12-08.1"
-PROMOTED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-12-08.1"
+PROMOTED_POLICY_ID = "oncoref.target-selection.2026-12-08.2"
+PROMOTED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-12-08.2"
 FROZEN_150_DIR = ROOT / "tests/fixtures/release-1.50-inputs"
 
 
@@ -722,38 +722,44 @@ def _clean_and_sex_stratify_host_exposures(
             ):
                 item["protein_status"] = "rna_zero_reconciled"
 
-    # 5. Fold Phase 1 developmental & Phase 2 first-trimester/trophoblast placental atlases
+    # 5. Fold Phase 1 developmental, Phase 2 placental, and Phase 3 spermatogenic/PGC atlases
     # into host_exposure (native TPM into max_tpm; 3'-UMI CPM kept strictly in max_umi_cpm).
     dev_ev = developmental.developmental_evidence(species="human", qualifying_only=True)
-    for dr in dev_ev.itertuples(index=False):
-        deid = str(dr.entity_id)
+    for dr in dev_ev.to_dict("records"):
+        deid = str(dr["entity_id"])
         if deid not in out:
             continue
-        dcomp = "placenta" if str(dr.anatomical_compartment) == "placenta" else "embryo"
-        dunit = str(dr.unit)
-        dval = float(dr.max_value)
+        raw_comp = str(dr["anatomical_compartment"])
+        dcomp = raw_comp if raw_comp in {"placenta", "testis", "ovary"} else "embryo"
+        dunit = str(dr["unit"])
+        dval = float(dr["max_value"])
+        dsrc = str(dr["source_id"])
         item = out[deid].get(dcomp)
         if dunit == "TPM":
             if item is None or item.get("coverage") != "measured":
                 out[deid][dcomp] = {
                     "coverage": "measured",
                     "max_tpm": round(dval, 6),
+                    "pre_dev_max_tpm": None,
+                    "dev_only": True,
                     "max_ntpm": None,
                     "protein_status": "not_assessed",
-                    "scope_complete": dcomp == "placenta",
-                    "sources": [str(dr.source_id)],
+                    "scope_complete": dcomp in {"placenta", "testis", "ovary"},
+                    "sources": [dsrc],
                 }
             else:
                 prev_tpm = item.get("max_tpm")
+                if "pre_dev_max_tpm" not in item and not item.get("dev_only"):
+                    item["pre_dev_max_tpm"] = prev_tpm
                 if prev_tpm is None or dval > float(prev_tpm):
                     item["max_tpm"] = round(dval, 6)
-                if dcomp == "placenta":
+                if dcomp in {"placenta", "testis", "ovary"}:
                     item["scope_complete"] = True
                 srcs = list(item.get("sources") or [])
-                if str(dr.source_id) not in srcs:
-                    srcs.append(str(dr.source_id))
+                if dsrc not in srcs:
+                    srcs.append(dsrc)
                     item["sources"] = srcs
-        elif dunit in {"CPM", "UMI-CPM"} and float(dr.detection_pct) >= 10.0:
+        elif dunit in {"CPM", "UMI-CPM"} and float(dr["detection_pct"]) >= 10.0:
             if item is None:
                 out[deid][dcomp] = {
                     "coverage": "measured",
@@ -763,7 +769,7 @@ def _clean_and_sex_stratify_host_exposures(
                     "max_ntpm": None,
                     "protein_status": "not_assessed",
                     "scope_complete": False,
-                    "sources": [str(dr.source_id)],
+                    "sources": [dsrc],
                 }
             else:
                 prev_umi = item.get("max_umi_cpm")

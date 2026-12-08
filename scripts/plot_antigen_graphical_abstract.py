@@ -27,7 +27,7 @@ MUTED = "#486168"
 # Offsets are in points, so the gene labels do not obscure the measured coordinates.
 EXAMPLES = {
     "Other": {"SEBOX": (-8, -2), "TBX22": (6, 3), "USP26": (-8, 8)},
-    "Cancer Antigen only": {"LIPJ": (36, -7), "PRDM9": (8, -19), "DBX1": (-6, 4)},
+    "Cancer Antigen only": {"CLDN34": (36, -4), "H2BW1": (8, -16), "DBX1": (-6, 4)},
     "Reproductive Antigen only": {"PRM2": (7, 0), "PGK2": (7, 1), "NANOS2": (-6, 2)},
     "CTA": {"CTAG2": (6, -1), "MAGEA1": (-10, 12), "PRAME": (11, 4)},
 }
@@ -75,11 +75,11 @@ def enrichment_panel(fig, human):
                 raise ValueError(f"Recheck the plotted classification and folds for {name}")
             ax.plot(x, y, "o", color=CLASSES[category][1], ms=6, mec="white", mew=0.8)
             ax.annotate(
-                f"{name} · {y:.2f}×" if name == "LIPJ" else name,
+                f"{name} · {y:.2f}×" if name == "CLDN34" else name,
                 (x, y),
                 xytext=(dx, dy),
                 arrowprops={"arrowstyle": "-", "lw": 0.65, "color": MUTED}
-                if name in {"LIPJ", "PRAME", "MAGEA1"}
+                if name in {"CLDN34", "PRAME", "MAGEA1"}
                 else None,
                 textcoords="offset points",
                 va="center",

@@ -1945,7 +1945,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-08",
+      "default_version": "2026-12-08-p3",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-target-selection.csv.gz",
@@ -2009,6 +2009,13 @@
           "archive_sha256": "677db97e633188a919a737afa5c4e5a61500ee2f11bf221839f4610c6467e5d0",
           "bytes": 3135765,
           "taxon_id": 10090
+        },
+        "2026-12-08-p3": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261208-p3/mouse-target-selection.csv.gz",
+          "sha256": "33ed041c4f5a6e3d96b092e989eaefce0830fdf13621b8a6e219b80159a46880",
+          "archive_sha256": "33ed041c4f5a6e3d96b092e989eaefce0830fdf13621b8a6e219b80159a46880",
+          "bytes": 3140195,
+          "taxon_id": 10090
         }
       }
     },
@@ -2018,7 +2025,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-08",
+      "default_version": "2026-12-08-p3",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-host-exposure.csv.gz",
@@ -2081,6 +2088,13 @@
           "sha256": "b10add8df08cc3758c3f0e260ea1c71b13c3aabb604b904210bf8975c0edde51",
           "archive_sha256": "b10add8df08cc3758c3f0e260ea1c71b13c3aabb604b904210bf8975c0edde51",
           "bytes": 2458170,
+          "taxon_id": 10090
+        },
+        "2026-12-08-p3": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261208-p3/mouse-host-exposure.csv.gz",
+          "sha256": "3f06b46a2ffb7f5cc3f3e2a9f6482b750998cf18ac545b386f7ba6c8e6307399",
+          "archive_sha256": "3f06b46a2ffb7f5cc3f3e2a9f6482b750998cf18ac545b386f7ba6c8e6307399",
+          "bytes": 2466434,
           "taxon_id": 10090
         }
       }

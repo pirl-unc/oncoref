@@ -4,7 +4,7 @@
 Cancer Antigens. These are research screening memberships, not demonstrated antigen
 presentation or clinical safety.
 
-Catalog `oncoref.target-selection.2026-11-27.1`: **322 CTA** · **53 Cancer Antigen only** · **146 Reproductive Antigen only** · **1,116 Other** · **18,256 Unsafe**.
+Catalog `oncoref.target-selection.2026-12-08.2`: **335 CTA** · **40 Cancer Antigen only** · **174 Reproductive Antigen only** · **1,088 Other** · **18,256 Unsafe**.
 
 [Interactive antigen explorer](antigen-explorer.html) ·
 [Antigen whitepaper](antigen-whitepaper.md) ·
@@ -20,6 +20,10 @@ Catalog `oncoref.target-selection.2026-11-27.1`: **322 CTA** · **53 Cancer Anti
 3. **Patient-specific filtering:** Which reproductive or physiological compartments must be
    protected for a given patient scenario, and is coverage sufficient to assess them?
 
+![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
+
+*Species-agnostic architecture ([SVG](images/oncoref-data-decision-tree.svg) · [PDF](images/oncoref-data-decision-tree.pdf)): how OncoRef's seven SHA-256-pinned data pillars feed each gate of the screening decision tree and downstream clinical layers.*
+
 ![Catalog and host selection](audits/target-selection-20261110/rebuild/summary/source-to-tiers-architecture.png)
 
 ## One threshold, two compartments
@@ -30,9 +34,9 @@ Both CA and RA independently require **≥10 × H₀**, where
 | Set | Positive RNA evidence | Proteins |
 |---|---|---:|
 | CA | At least one QC-passing tumor sample ≥10 × H₀ | 375 |
-| RA | Reproductive sample or supported embryo-lineage mean ≥10 × H₀ | 468 |
-| CTA | Both routes | 322 |
-| CA∪RA | Either route | 521 |
+| RA | Reproductive sample or supported embryo-lineage mean ≥10 × H₀ | 509 |
+| CTA | Both routes | 335 |
+| CA∪RA | Either route | 549 |
 
 The adult whole thymus is Disposable under the catalog’s loss allowance. Defined immune cell populations retain their own injury tiers. A matched observational study associated adult thymectomy with increased mortality and cancer incidence. [Adult thymectomy study](https://pubmed.ncbi.nlm.nih.gov/37530823/) Medullary thymic epithelial cells express tissue-restricted antigens during central tolerance. Bulk thymus is retained in the healthy ledger under the `thymic` scope and excluded from both enrichment denominators. The independent normal-expression and protein screens still apply. [Human thymic epithelial-cell study](https://pmc.ncbi.nlm.nih.gov/articles/PMC2211762/)
 

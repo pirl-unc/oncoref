@@ -1,6 +1,6 @@
 # Patient profiles and candidate filters
 
-Catalog `oncoref.target-selection.2026-12-08.1`; filter policy `oncoref.target-filters.2026-11-17.5`.
+Catalog `oncoref.target-selection.2026-12-08.2`; filter policy `oncoref.target-filters.2026-11-17.5`.
 Filters narrow the biological candidate sets (`CA`, `RA`, `CTA`) across six explicit layers, while patient-anatomy constraints evaluate reproductive and mammary exposure independently without relabeling biological categories. [Antigen whitepaper](antigen-whitepaper.md) · [Interactive antigen explorer](antigen-explorer.html) · [Filter sweep tables](audits/target-filters-20261112/index.md).
 
 ```python
@@ -54,14 +54,14 @@ assumptions and specify protected or absent organs explicitly. `all` applies no 
 
 | Scenario | Protected compartments | Retained CTA | CA only | RA only | Union |
 |---|---|---:|---:|---:|---:|
-| `all` | none | **331** | 44 | 164 | 539 |
-| `female-patient` | none | **331** | 44 | 164 | 539 |
-| `female-patient (protect ovary)` | ovary | **276** | 44 | 150 | 470 |
-| `female-patient (lactating)` | lactating_breast | **327** | 44 | 163 | 534 |
+| `all` | none | **335** | 40 | 174 | 549 |
+| `female-patient` | none | **335** | 40 | 174 | 549 |
+| `female-patient (protect ovary)` | ovary | **280** | 40 | 160 | 480 |
+| `female-patient (lactating)` | lactating_breast | **331** | 40 | 173 | 544 |
 | `female-patient (pregnant)` | embryo, placenta, lactating_breast | **0** | 0 | 0 | 0 |
-| `male-patient` | none | **331** | 44 | 164 | 539 |
-| `male-patient (protect testis)` | testis | **80** | 25 | 43 | 148 |
-| `male-patient (protect adult tissues)` | testis, epididymis, prostate, seminal vesicle, resting_breast | **63** | 20 | 30 | 113 |
+| `male-patient` | none | **335** | 40 | 174 | 549 |
+| `male-patient (protect testis)` | testis | **79** | 25 | 43 | 147 |
+| `male-patient (protect adult tissues)` | testis, epididymis, prostate, seminal vesicle, resting_breast | **62** | 20 | 30 | 112 |
 
 Counts are research-screen outputs. Pregnancy remains unresolved because early
 embryo measurements do not cover all fetal/developmental stages. Milk-program
@@ -71,10 +71,10 @@ state labels are inferred and do not prove expression absence in other hosts.
 
 | Mode | Retained proteins without a host context | Changes |
 |---|---:|---|
-| `all` | 539 | `{}` |
-| `loose` | 394 | `{'min_papers': 1}` |
-| `standard` | 253 | `{'max_off_target_tpm': 5.0, 'normal_function': 'no_vital', 'min_papers': 2}` |
-| `strict` | 112 | `{'max_off_target_tpm': 4.0, 'normal_function': 'no_protected', 'membership': 'cta', 'min_papers': 3, 'exclude_prefixes': ('MAGE',), 'except_labels': ('MAGEA4',)}` |
+| `all` | 549 | `{}` |
+| `loose` | 402 | `{'min_papers': 1}` |
+| `standard` | 257 | `{'max_off_target_tpm': 5.0, 'normal_function': 'no_vital', 'min_papers': 2}` |
+| `strict` | 114 | `{'max_off_target_tpm': 4.0, 'normal_function': 'no_protected', 'membership': 'cta', 'min_papers': 3, 'exclude_prefixes': ('MAGE',), 'except_labels': ('MAGEA4',)}` |
 
 Modes nest from all to strict. Baseline positive controls are regression checks;
 any of them may fail a host requirement. Paper counts measure scoped published

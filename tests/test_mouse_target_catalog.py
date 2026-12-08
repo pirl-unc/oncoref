@@ -147,8 +147,10 @@ def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
     cta_f = antigen_sets.proteins("CTA-F", species="mouse")
     cta_mf = antigen_sets.proteins("CTA-MF", species="mouse")
     total_cta = antigen_sets.proteins("CTA", species="mouse")
-    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 180
-    assert {"Sbp", "Plac1", "Magea13", "Dmrt1"} <= set(cta_m.protein_group_label)
+    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 192
+    assert {"Sbp", "Plac1", "Magea13", "Dmrt1", "Sohlh1", "Luzp4", "Dcaf8l"} <= set(
+        cta_m.protein_group_label
+    )
     # Tex19.1 is expressed in both testis and isolated murine oocytes (GSE200470) -> CTA-MF
     assert "Tex19.1" in set(cta_mf.protein_group_label)
     assert {"Serpinb9e", "Magea8"} <= set(cta_e.protein_group_label)

@@ -23,7 +23,7 @@ def test_human_evaluate_species_catalog_achieves_exact_19893_baseline_parity():
     assert cat_default["is_reproductive_antigen"].equals(
         promoted["is_reproductive_antigen"].astype(bool)
     )
-    assert int(promoted["is_cta"].sum()) == 331
+    assert int(promoted["is_cta"].sum()) == 335
 
     # Exact sex-restriction subset parity across all 495 human RA/CTA proteins
     expected_sex = human.sex_restricted_antigens().set_index("entity_id")["sex_restriction_code"]
@@ -34,14 +34,14 @@ def test_human_evaluate_species_catalog_achieves_exact_19893_baseline_parity():
     res_no_dev = human.evaluate_integrated_catalog(include_developmental_and_placental=False)
     assert int(res_no_dev.catalog["is_cta"].sum()) == 322
 
-    # Orthogonal single-rule ablation turning off chemosensory GPCR guard restores +3 GPCR CTAs (334)
+    # Orthogonal single-rule ablation turning off chemosensory GPCR guard restores +3 GPCR CTAs (338)
     res_no_gpcr = human.evaluate_integrated_catalog(include_chemosensory_gpcr_guard=False)
-    assert int(res_no_gpcr.catalog["is_cta"].sum()) == 334
+    assert int(res_no_gpcr.catalog["is_cta"].sum()) == 338
 
-    # Orthogonal single-rule ablation turning off CA-only niche review restores 57 CA-only (vs 44 active)
+    # Orthogonal single-rule ablation turning off CA-only niche review restores 53 CA-only (vs 40 active)
     res_no_ca_niche = human.evaluate_integrated_catalog(include_ca_only_niche_adjudications=False)
-    assert int(res_no_ca_niche.catalog["classification"].eq("Cancer Antigen only").sum()) == 57
-    assert int(res_default.catalog["classification"].eq("Cancer Antigen only").sum()) == 44
+    assert int(res_no_ca_niche.catalog["classification"].eq("Cancer Antigen only").sum()) == 53
+    assert int(res_default.catalog["classification"].eq("Cancer Antigen only").sum()) == 40
 
     # Disabling all integrated layers reproduces the frozen 2026-11-20.2 baseline (327 CTA)
     baseline_20261120 = target_selection._baseline_2026_11_20_frame()
@@ -60,7 +60,7 @@ def test_human_evaluate_species_catalog_achieves_exact_19893_baseline_parity():
 
     # Pinned default human catalog matches promoted policy_id (331 CTA)
     assert human.target_selection().attrs["policy_id"] == target_selection.POLICY_ID
-    assert int(human.target_selection()["is_cta"].sum()) == 331
+    assert int(human.target_selection()["is_cta"].sum()) == 335
     assert set(promoted.loc[promoted["is_cta"], "tumor_activation_mode"]) == {
         "ectopic",
         "ectopic_and_lineage_retained",

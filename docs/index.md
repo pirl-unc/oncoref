@@ -17,11 +17,17 @@ cancer-type ontology, RNA-seq cohorts, clean-TPM normalization, tumor mutational
 [Tissue injury tiers](tissue-tiers.md) ·
 [API guide](api.md)
 
+## Data Modalities & Screening Architecture
+
+![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
+
+*Zoomed-out species-agnostic overview across human, domestic dog, and laboratory mouse ([SVG](images/oncoref-data-decision-tree.svg) · [PDF](images/oncoref-data-decision-tree.pdf)): seven SHA-256-pinned `datacache` data pillars feed normal-tissue safety (`Unsafe`), shared integrity (`Other`), symmetric `≥10× H₀` cancer (`CA`) and reproductive/developmental (`RA`) routes in strict native `TPM` vs `UMI-CPM` tracks, and downstream clinical layers (`Origin Sub-Categories`, `HostContext`, `Pediatric Cautions`, `TargetFilter`, and `PeptideIndex`).*
+
 ## Antigen Classification
 
 Across **19,893** human protein groups (**20,099** Ensembl 115 coding loci), OncoRef
-classifies **322 CTA, 53 Cancer Antigen only, 146 Reproductive Antigen only, 1,116 Other and
-18,256 Unsafe**—using the same mathematical screening architecture across **human**, **domestic dog** (**118** CTAs), and **laboratory mouse** (**8** *in vivo* CTAs):
+classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and
+18,256 Unsafe**—using the same mathematical screening architecture across **human**, **domestic dog** (**91** CTAs), and **laboratory mouse** (**192** *in vivo* CTAs):
 
 1. **Normal-tissue safety screen:** Bulk RNA (GTEx v11, HPA v23), sorted and activated immune subsets,
    single-cell clusters, donor-resolved rare-cell UMI atlases (CELLxGENE + Siletti), adult cornea scRNA,
@@ -32,14 +38,14 @@ classifies **322 CTA, 53 Cancer Antigen only, 146 Reproductive Antigen only, 1,1
    **H₀ = max(Normal N, Disposable D, 1 TPM)**,
    <span class="cat cat-ca">Cancer Antigens (CA)</span> require **≥ 10 × H₀** in a QC-passing *in vivo* tumor sample and
    <span class="cat cat-ra">Reproductive Antigens (RA)</span> require **≥ 10 × H₀** in a reproductive or embryonic sample.
-   Proteins passing both routes form the <span class="cat cat-cta">CTA</span> set (**311/322 = 96.6%** with ectopic activation outside homologous source organs).
+   Proteins passing both routes form the <span class="cat cat-cta">CTA</span> set (**323/335 = 96.4%** with ectopic activation outside homologous source organs).
 3. **Patient-specific & cross-sex filtering:** Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</span>,
    and <span class="cat cat-ra">RA</span> labels record where a protein is expressed, not what a particular patient can
    safely lose. Downstream patient protection (`antigens.table("CTA", sex="female" | "male")` or `--sex female|male`) marks reproductive compartments as
    <span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, or
-   <span class="cat cat-absent">Absent</span>—partitioning all **322** human CTAs into four mutually exclusive host-physiology classes:
-   **222** `CTA-M` (`270` passing the non-pregnant, non-lactating female host-organ screen, `CTA-M + CTA-P`), **12** `CTA-F` (`60` passing the male host-organ screen, `CTA-F + CTA-P`),
-   **48** adult-absent pregnancy/peripartum `CTA-P`, and **40** shared `CTA-MF`
+   <span class="cat cat-absent">Absent</span>—partitioning all **335** human CTAs into four mutually exclusive host-physiology classes:
+   **229** `CTA-M` (`283` passing the non-pregnant, non-lactating female host-organ screen, `CTA-M + CTA-P`), **12** `CTA-F` (`66` passing the male host-organ screen, `CTA-F + CTA-P`),
+   **54** adult-absent pregnancy/peripartum `CTA-P`, and **40** shared `CTA-MF`
    ([cross-sex CTAs](antigen-whitepaper.md#sex-restricted-reproductive-antigens-and-cross-sex-ctas),
    [multi-species whitepaper](species-antigen-whitepaper.md),
    [rules and limits](host-selection.md)).
