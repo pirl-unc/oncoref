@@ -9,35 +9,35 @@
     "Hair-follicle normal-protein replay (#687)"
   ],
   "summary": {
-    "policy_id": "oncoref.target-selection.2026-11-27.1",
+    "policy_id": "oncoref.target-selection.2026-12-08.1",
     "proteins": 19893,
     "categories": {
       "Unsafe": 18256,
-      "Other": 1116,
-      "CTA": 322,
-      "Reproductive Antigen only": 146,
-      "Cancer Antigen only": 53
+      "Other": 1098,
+      "CTA": 331,
+      "Reproductive Antigen only": 164,
+      "Cancer Antigen only": 44
     },
     "classifications": {
       "Unsafe": 18256,
       "Other:Review": 737,
-      "CTA": 322,
-      "Other:Expression": 285,
-      "Reproductive Antigen only": 146,
-      "Cancer Antigen only": 53,
+      "CTA": 331,
+      "Other:Expression": 267,
+      "Reproductive Antigen only": 164,
       "Other:Sequence": 48,
-      "Other:Unscreened tissue": 46
+      "Other:Unscreened tissue": 46,
+      "Cancer Antigen only": 44
     },
     "memberships": {
       "is_cancer_antigen": 375,
-      "is_reproductive_antigen": 468,
-      "is_cta": 322,
-      "is_target_candidate": 521
+      "is_reproductive_antigen": 495,
+      "is_cta": 331,
+      "is_target_candidate": 539
     },
     "cta_tiers": {
-      "core": 266,
-      "core_with_extended_exposure": 33,
-      "extended_only": 23
+      "core": 274,
+      "core_with_extended_exposure": 39,
+      "extended_only": 18
     },
     "changes": [
       {
@@ -111,7 +111,7 @@
         "proteins": 18170
       }
     ],
-    "shared_eligible": 833,
+    "shared_eligible": 835,
     "assessed_for_cancer_evidence": 908,
     "unsafe_changes": {
       "released_unsafe_now_other": 89,
@@ -189,10 +189,10 @@
     },
     "published_nomination_by_category": {
       "Unsafe": 1760,
-      "CTA": 245,
-      "Other": 113,
-      "Reproductive Antigen only": 95,
-      "Cancer Antigen only": 20
+      "CTA": 249,
+      "Other": 108,
+      "Reproductive Antigen only": 100,
+      "Cancer Antigen only": 16
     }
   },
   "comparison": {
@@ -947,8 +947,8 @@
     ],
     "tumor_matrix_cache_sha256": "8f0bb3074e1b3c3ccfe53a3037242f9cffc28dfb07828c562d28393e8b7eec4b"
   },
-  "data_sha256": "02329cf4fa491542fef6e93291c55e8d7d3b8997cedd9dd3db7a383c7592e2f2",
+  "data_sha256": "705d6602b29de0c9e609a243a8f7ffcd3dac48a628f1c1b3b26c2e8634413e73",
   "report_url": "https://pirl-unc.github.io/oncoref/audits/target-selection-20261110/rebuild/report.html",
-  "policy_id": "oncoref.target-selection.2026-11-27.1",
-  "data_bytes": 3732412
+  "policy_id": "oncoref.target-selection.2026-12-08.1",
+  "data_bytes": 3734961
 }

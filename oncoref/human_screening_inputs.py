@@ -27,6 +27,7 @@ from . import (
     assay_boundary_adjudications,
     ca_only_review,
     clinical_organ_clearance,
+    developmental,
     library_qc,
     normal_adjudications,
     normal_library_qc,
@@ -50,8 +51,8 @@ from .species_target_selection import (
 )
 
 HUMAN_BASELINE_COMPARISON_ID = "oncoref.native-gene-tpm-normal-reference.2026-11-20.1"
-HUMAN_INTEGRATED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-11-27.1"
-HUMAN_INTEGRATED_POLICY_PREVIEW_ID = "oncoref.target-selection.2026-11-27.1"
+HUMAN_INTEGRATED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-12-08.1"
+HUMAN_INTEGRATED_POLICY_PREVIEW_ID = "oncoref.target-selection.2026-12-08.1"
 
 REQUIRED_PERIPHERAL_CONTEXT = "peripheral_normal_reference"
 
@@ -100,6 +101,7 @@ def human_screening_spec(
     include_reproductive_age_female: bool | None = None,
     include_chemosensory_gpcr_guard: bool | None = None,
     include_ca_only_niche_adjudications: bool | None = None,
+    include_developmental_and_placental: bool | None = None,
 ) -> SpeciesScreeningSpec:
     """Construct the declarative ``SpeciesScreeningSpec`` for human Ensembl 115 GRCh38."""
     pol = species_policy("human")
@@ -246,6 +248,7 @@ def build_human_screening_inputs(
     include_reproductive_age_female: bool | None = None,
     include_chemosensory_gpcr_guard: bool | None = None,
     include_ca_only_niche_adjudications: bool | None = None,
+    include_developmental_and_placental: bool | None = None,
     extra_tumor_observations: pd.DataFrame | None = None,
     policy_id: str | None = None,
 ) -> dict:
@@ -276,6 +279,11 @@ def build_human_screening_inputs(
         if include_ca_only_niche_adjudications is None
         else bool(include_ca_only_niche_adjudications)
     )
+    eff_dev_pl = (
+        base_any
+        if include_developmental_and_placental is None
+        else bool(include_developmental_and_placental)
+    )
     spec = human_screening_spec(
         policy_id=policy_id,
         include_home_panels=include_home_panels,
@@ -289,6 +297,7 @@ def build_human_screening_inputs(
         include_reproductive_age_female=eff_repro_f,
         include_chemosensory_gpcr_guard=eff_chemo,
         include_ca_only_niche_adjudications=eff_ca_niche,
+        include_developmental_and_placental=eff_dev_pl,
     )
     ts = target_selection._baseline_2026_11_20_frame()
     exposures = (
@@ -1298,7 +1307,83 @@ def build_human_screening_inputs(
         extra["unit"] = unit
         tumor_rows.extend(extra.to_dict("records"))
 
-    return {
+    dev_umi_rows: list[dict] = []
+    if eff_dev_pl:
+        dev_ev = developmental.developmental_evidence(species="human", qualifying_only=True)
+        for dr in dev_ev.itertuples(index=False):
+            deid = str(dr.entity_id)
+            dunit = str(dr.unit)
+            dsrc = str(dr.source_id)
+            dcomp = "placenta" if str(dr.anatomical_compartment) == "placenta" else "embryo"
+            dval = float(dr.max_value)
+            if dunit == "TPM":
+                if dcomp == "placenta":
+                    repro_rows.append(
+                        {
+                            "entity_id": deid,
+                            "source_id": dsrc,
+                            "sample_id": f"{dsrc}:placenta",
+                            "participant_id": f"{dsrc}:replicated",
+                            "scope": "reproductive",
+                            "compartment": "placenta",
+                            "source_context": "placenta",
+                            "developmental_stage": str(dr.developmental_window or "placenta"),
+                            "cells": 0,
+                            "positive_cells": 0,
+                            "value": dval,
+                            "host_max_tpm": dval,
+                            "compartment_qualifying_value": dval,
+                            "max_ntpm": None,
+                            "protein_status": "not_assessed",
+                            "scope_complete": True,
+                            "comparison_id": comp_id,
+                            "unit": unit,
+                            "qc_pass": True,
+                            "identity_resolved": True,
+                        }
+                    )
+                else:
+                    repro_rows.append(
+                        {
+                            "entity_id": deid,
+                            "source_id": dsrc,
+                            "sample_id": f"{dsrc}:embryo",
+                            "participant_id": f"{dsrc}:replicated",
+                            "scope": "developmental",
+                            "compartment": "embryo",
+                            "source_context": "embryo_lineage",
+                            "developmental_stage": str(
+                                dr.developmental_window or "preimplantation"
+                            ),
+                            "cells": 25,
+                            "positive_cells": 10,
+                            "value": dval,
+                            "host_max_tpm": dval,
+                            "compartment_qualifying_value": dval,
+                            "max_ntpm": None,
+                            "protein_status": "not_assessed",
+                            "scope_complete": False,
+                            "comparison_id": comp_id,
+                            "unit": unit,
+                            "qc_pass": True,
+                            "identity_resolved": True,
+                        }
+                    )
+            elif dunit in {"CPM", "UMI-CPM"} and float(dr.detection_pct) >= 10.0:
+                dev_umi_rows.append(
+                    {
+                        "entity_id": deid,
+                        "source_id": dsrc,
+                        "compartment": dcomp,
+                        "unit": "UMI-CPM",
+                        "value": dval,
+                        "detection_pct": float(dr.detection_pct),
+                        "n_replicates_at_10x": int(dr.n_embryos_at_10x),
+                        "qualifies_cell_supported": True,
+                    }
+                )
+
+    out_inputs: dict = {
         "spec": spec,
         "proteins": proteins,
         "normal_gates": pd.DataFrame(gate_rows),
@@ -1306,6 +1391,9 @@ def build_human_screening_inputs(
         "comparison_tumors": pd.DataFrame(tumor_rows),
         "comparison_reproductive": pd.DataFrame(repro_rows),
     }
+    if dev_umi_rows:
+        out_inputs["comparison_developmental_umi_cpm"] = pd.DataFrame(dev_umi_rows)
+    return out_inputs
 
 
 def evaluate_human_catalog(
@@ -1322,6 +1410,7 @@ def evaluate_human_catalog(
     include_reproductive_age_female: bool | None = None,
     include_chemosensory_gpcr_guard: bool | None = None,
     include_ca_only_niche_adjudications: bool | None = None,
+    include_developmental_and_placental: bool | None = None,
     extra_tumor_observations: pd.DataFrame | None = None,
     policy_id: str | None = None,
 ) -> SpeciesScreeningResult:
@@ -1339,6 +1428,7 @@ def evaluate_human_catalog(
         include_reproductive_age_female=include_reproductive_age_female,
         include_chemosensory_gpcr_guard=include_chemosensory_gpcr_guard,
         include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
+        include_developmental_and_placental=include_developmental_and_placental,
         extra_tumor_observations=extra_tumor_observations,
         policy_id=policy_id,
     )

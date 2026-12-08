@@ -253,26 +253,31 @@ def _reproductive_compartment_values(
         except Exception:
             pass
 
-    # 2. Fall back to packaged_species_host_exposure (works across human, dog, and mouse)
-    if not all_vals and host_exposure_entry:
+    # 2. Always fold packaged_species_host_exposure (captures updated placental/developmental
+    # compartments across human, dog, and mouse without being shadowed by legacy JSON columns)
+    if host_exposure_entry:
         for comp, rec in host_exposure_entry.items():
             v = rec.get("max_tpm")
             if v is None:
                 v = rec.get("max_ntpm")
+            if v is None:
+                v = rec.get("max_umi_cpm")
             if v is not None and pd.notna(v):
-                all_vals[str(comp)] = float(v)
+                ck = str(comp)
+                all_vals[ck] = max(all_vals.get(ck, 0.0), float(v))
 
-    if not qual_vals:
-        raw_q_str = getattr(row, "reproductive_qualifying_compartments", None)
-        if raw_q_str is not None and pd.notna(raw_q_str) and str(raw_q_str).strip():
-            q_names = [s.strip() for s in str(raw_q_str).split("|") if s.strip()]
-            for qn in q_names:
-                if qn in all_vals:
-                    qual_vals[qn] = all_vals[qn]
-                else:
-                    # Fallback value when compartment passed via panel/IHC without max_tpm
-                    sup = getattr(row, "reproductive_supported_tpm", None)
-                    qual_vals[qn] = float(sup) if (sup is not None and pd.notna(sup)) else 1.0
+    # Ensure every active compartment in reproductive_qualifying_compartments is reflected in qual_vals
+    raw_q_str = getattr(row, "reproductive_qualifying_compartments", None)
+    if raw_q_str is not None and pd.notna(raw_q_str) and str(raw_q_str).strip():
+        q_names = [s.strip() for s in str(raw_q_str).split("|") if s.strip()]
+        for qn in q_names:
+            if qn in all_vals:
+                qual_vals[qn] = max(qual_vals.get(qn, 0.0), all_vals[qn])
+            elif qn not in qual_vals:
+                sup = getattr(row, "reproductive_supported_tpm", None)
+                if sup is None or pd.isna(sup):
+                    sup = getattr(row, "reproductive_umi_cpm", None)
+                qual_vals[qn] = float(sup) if (sup is not None and pd.notna(sup)) else 1.0
 
     # 3. Fallback to reproductive_supported_observations (e.g. CSN2 / DUX4 panel rows)
     if not qual_vals and not all_vals:

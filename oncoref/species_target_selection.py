@@ -1427,6 +1427,7 @@ def evaluate_species_catalog(
     comparison_tumors: pd.DataFrame | None = None,
     comparison_reproductive: pd.DataFrame | None = None,
     comparison_cell_lines: pd.DataFrame | None = None,
+    comparison_developmental_umi_cpm: pd.DataFrame | None = None,
 ) -> SpeciesScreeningResult:
     """Run the 3-stage OncoRef target-selection process for any species."""
     required_cols = {
@@ -1619,6 +1620,12 @@ def evaluate_species_catalog(
         if comparison_cell_lines is not None and not comparison_cell_lines.empty
         else {}
     )
+    dev_umi_by_entity = (
+        dict(iter(comparison_developmental_umi_cpm.groupby("entity_id")))
+        if comparison_developmental_umi_cpm is not None
+        and not comparison_developmental_umi_cpm.empty
+        else {}
+    )
 
     empty_tumor = pd.DataFrame(
         columns=[
@@ -1650,6 +1657,7 @@ def evaluate_species_catalog(
     tum_qual_codes_by_eid: dict[str, set[str]] = {}
     cl_max_tpm, cl_top_model, cl_qual_models = [], [], []
     rep_max, rep_supp, rep_fold, rep_qual_comps = [], [], [], []
+    rep_unit, rep_umi_cpm = [], []
     bounds_pass = []
     host_exposure: dict[str, dict[str, dict]] = {}
 
@@ -1695,6 +1703,8 @@ def evaluate_species_catalog(
             rep_supp.append(np.nan)
             rep_fold.append(np.nan)
             rep_qual_comps.append("")
+            rep_unit.append("")
+            rep_umi_cpm.append(np.nan)
             bounds_pass.append(True)
             continue
 
@@ -1723,6 +1733,8 @@ def evaluate_species_catalog(
             rep_supp.append(np.nan)
             rep_fold.append(np.nan)
             rep_qual_comps.append("")
+            rep_unit.append("")
+            rep_umi_cpm.append(np.nan)
             bounds_pass.append(True)
             continue
 
@@ -1933,12 +1945,58 @@ def evaluate_species_catalog(
             r_supp = germ_peak
             r_ratio = float(r_supp) / denom
 
+        # Separate cell-supported 3'-UMI developmental/placental track (never mixed into TPM columns)
+        dev_umi_df = dev_umi_by_entity.get(eid)
+        dev_umi_cpm_ok = False
+        dev_umi_peak = np.nan
+        if dev_umi_df is not None and not dev_umi_df.empty:
+            u_thr = spec.enrichment_fold * denom
+            u_vals = pd.to_numeric(dev_umi_df["value"], errors="coerce")
+            u_det = (
+                pd.to_numeric(dev_umi_df["detection_pct"], errors="coerce").fillna(0.0)
+                if "detection_pct" in dev_umi_df.columns
+                else pd.Series(100.0, index=dev_umi_df.index)
+            )
+            u_supp = (
+                dev_umi_df["qualifies_cell_supported"].fillna(False).astype(bool)
+                if "qualifies_cell_supported" in dev_umi_df.columns
+                else pd.Series(True, index=dev_umi_df.index)
+            )
+            u_pass = dev_umi_df[u_supp & u_vals.ge(u_thr) & u_det.ge(10.0)]
+            if not u_pass.empty:
+                dev_umi_cpm_ok = True
+                dev_umi_peak = float(pd.to_numeric(u_pass["value"], errors="coerce").max())
+                for ur in u_pass.itertuples(index=False):
+                    ucomp = str(getattr(ur, "compartment", "embryo") or "embryo").strip()
+                    if ucomp and ucomp not in qual_comps:
+                        qual_comps.append(ucomp)
+                    uval = float(getattr(ur, "value", 0.0))
+                    if ucomp and ucomp not in host_exposure[eid]:
+                        host_exposure[eid][ucomp] = {
+                            "coverage": "measured",
+                            "max_tpm": None,
+                            "max_umi_cpm": round(uval, 3),
+                            "unit": "UMI-CPM",
+                            "max_ntpm": None,
+                            "protein_status": "not_assessed",
+                            "scope_complete": False,
+                        }
+                    elif ucomp and ucomp in host_exposure[eid]:
+                        prev_umi = host_exposure[eid][ucomp].get("max_umi_cpm")
+                        if prev_umi is None or uval > float(prev_umi):
+                            host_exposure[eid][ucomp]["max_umi_cpm"] = round(uval, 3)
+
         dev_mean = getattr(row, "developmental_mean_tpm", np.nan)
-        peaks = [v for v in (t_peak, r_supp, dev_mean) if v is not None and pd.notna(v)]
+        peaks = [
+            v
+            for v in (t_peak, r_supp, dev_mean, dev_umi_peak if dev_umi_cpm_ok else np.nan)
+            if v is not None and pd.notna(v)
+        ]
         target_peak = max(peaks) if peaks else 0.0
         d_ntpm = getattr(row, "disposable_max_ntpm", np.nan)
         ntpm_ok = pd.isna(d_ntpm) or float(d_ntpm) <= spec.disposable_cap
-        ra_qual = ra_rec["status"] == "qualifies" or germline_diluted_ok
+        ra_tpm_qual = ra_rec["status"] == "qualifies" or germline_diluted_ok
+        ra_qual = ra_tpm_qual or dev_umi_cpm_ok
         b_ok = (
             d_max <= spec.disposable_cap
             and ntpm_ok
@@ -2008,6 +2066,10 @@ def evaluate_species_catalog(
             " | ".join(c for c in anatomy.reproductive_compartments if c in qual_comps)
             or " | ".join(sorted(set(qual_comps)))
         )
+        rep_unit.append(
+            spec.comparison_unit if ra_tpm_qual else ("UMI-CPM" if dev_umi_cpm_ok else "")
+        )
+        rep_umi_cpm.append(dev_umi_peak)
         bounds_pass.append(bool(b_ok))
 
     d["required_coverage_complete"] = req_cov
@@ -2030,6 +2092,8 @@ def evaluate_species_catalog(
     d["reproductive_supported_tpm"] = rep_supp
     d["reproductive_fold"] = rep_fold
     d["reproductive_qualifying_compartments"] = rep_qual_comps
+    d["reproductive_unit"] = rep_unit
+    d["reproductive_umi_cpm"] = rep_umi_cpm
 
     classified = target_selection.classify(d)
     classified["policy"] = spec.policy_id

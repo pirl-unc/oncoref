@@ -1,7 +1,7 @@
 {
   "schema": "oncoref.human-integrated-policy-preview.v1",
   "baseline_policy_id": "oncoref.target-selection.2026-11-20.2",
-  "preview_policy_id": "oncoref.target-selection.2026-11-27.1",
+  "preview_policy_id": "oncoref.target-selection.2026-12-08.1",
   "total_proteins": 19893,
   "baseline_categories": {
     "Unsafe": 18249,
@@ -12,10 +12,10 @@
   },
   "integrated_categories": {
     "Unsafe": 18256,
-    "Other": 1116,
-    "CTA": 322,
-    "Reproductive Antigen only": 146,
-    "Cancer Antigen only": 53
+    "Other": 1098,
+    "CTA": 331,
+    "Reproductive Antigen only": 164,
+    "Cancer Antigen only": 44
   },
   "baseline_classifications": {
     "Unsafe": 18249,
@@ -30,42 +30,43 @@
   "integrated_classifications": {
     "Unsafe": 18256,
     "Other:Review": 737,
-    "CTA": 322,
-    "Other:Expression": 285,
-    "Reproductive Antigen only": 146,
-    "Cancer Antigen only": 53,
+    "CTA": 331,
+    "Other:Expression": 267,
+    "Reproductive Antigen only": 164,
     "Other:Sequence": 48,
-    "Other:Unscreened tissue": 46
+    "Other:Unscreened tissue": 46,
+    "Cancer Antigen only": 44
   },
   "integrated_sex_restriction_codes": {
-    "CTA-M": 222,
-    "RA-M-only": 120,
-    "CTA-P": 48,
+    "CTA-M": 224,
+    "RA-M-only": 125,
+    "CTA-P": 55,
     "CTA-MF": 40,
+    "RA-P-only": 24,
     "CTA-F": 12,
-    "RA-P-only": 12,
-    "RA-MF-only": 8,
+    "RA-MF-only": 9,
     "RA-F-only": 6
   },
-  "changed_proteins": 103,
+  "changed_proteins": 125,
   "transition_counts": {
-    "Other:Unscreened tissue -> Other:Expression": 33,
+    "Other:Unscreened tissue -> Other:Expression": 31,
     "CTA -> Reproductive Antigen only": 21,
+    "Other:Expression -> Reproductive Antigen only": 15,
+    "Cancer Antigen only -> CTA": 13,
     "Cancer Antigen only -> Unsafe": 7,
     "Cancer Antigen only -> Other:Review": 6,
-    "Cancer Antigen only -> CTA": 5,
     "Other:Unscreened tissue -> Unsafe": 5,
     "Unsafe -> CTA": 5,
     "Cancer Antigen only -> Other:Expression": 4,
     "Other:Unscreened tissue -> Cancer Antigen only": 4,
     "Reproductive Antigen only -> CTA": 4,
-    "Other:Expression -> Cancer Antigen only": 2,
+    "Other:Unscreened tissue -> Reproductive Antigen only": 3,
     "Other:Review -> CTA": 2,
+    "Other:Expression -> CTA": 1,
+    "Other:Expression -> Cancer Antigen only": 1,
     "Other:Review -> Reproductive Antigen only": 1,
     "Other:Review -> Unsafe": 1,
-    "Other:Unscreened tissue -> Reproductive Antigen only": 1,
-    "Reproductive Antigen only -> Other:Expression": 1,
     "Unsafe -> Other:Review": 1
   },
-  "sha256": "b0883156c2442158c27f92501fa9b258308092cf43a49323c81152682e2e73fb"
+  "sha256": "816b799695601a7d50889844d1f6c0cc1c051419f97a5902b010a39f56f3d021"
 }
