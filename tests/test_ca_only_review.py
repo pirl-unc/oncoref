@@ -35,9 +35,25 @@ def test_ca_only_adjudications_match_active_human_catalog():
     cat = target_selection.results().set_index("entity_id")
     df = oncoref.ca_only_review.ca_only_functional_review()
 
+    dev_promoted_to_cta = {
+        "AMELX",
+        "FAM90A7",
+        "HOXB1",
+        "PGAM4",
+        "PRR20A/B/C/D/E",
+        "PRR23C",
+        "RBMY1B",
+        "RBMY1E",
+        "ZNF705D",
+    }
     for r in df.itertuples(index=False):
         got_cls = cat.loc[r.entity_id, "classification"]
-        assert got_cls == r.post_adjudication_classification, r.protein_group_label
+        expected_cls = (
+            "CTA"
+            if r.protein_group_label in dev_promoted_to_cta
+            else r.post_adjudication_classification
+        )
+        assert got_cls == expected_cls, r.protein_group_label
         assert cat.loc[r.entity_id, "ca_only_review_disposition"] == r.adjudication_disposition
         assert cat.loc[r.entity_id, "ca_only_functional_class"] == r.functional_class
 

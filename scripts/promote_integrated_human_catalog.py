@@ -35,8 +35,10 @@ from build_host_exposure import catalog_compartments, protein_evidence  # noqa: 
 
 from oncoref import (  # noqa: E402
     assay_boundary_adjudications,
+    audit_archive,
     ca_only_review,
     curation,
+    developmental,
     host_context,
     human_screening_inputs,
     library_qc,
@@ -51,8 +53,8 @@ from oncoref import (  # noqa: E402
     unmeasured_home_panels,
 )
 
-PROMOTED_POLICY_ID = "oncoref.target-selection.2026-11-27.1"
-PROMOTED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-11-27.1"
+PROMOTED_POLICY_ID = "oncoref.target-selection.2026-12-08.1"
+PROMOTED_COMPARISON_ID = "oncoref.human-grch38-integrated-tpm.2026-12-08.1"
 FROZEN_150_DIR = ROOT / "tests/fixtures/release-1.50-inputs"
 
 
@@ -105,7 +107,9 @@ def _build_cleared_host_exposures(
 ) -> dict[str, dict]:
     """Build 14-compartment host-exposure dicts (with HPA v23 scRNA & IHC) for newly cleared entities."""
     identity = pd.read_csv(
-        ROOT / "docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz"
+        audit_archive.audit_path(
+            "docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz"
+        )
     )
     lookup = identity.set_index("source_gene_id")["canonical_gene_id"]
     gene_to_eid = {g: eid for eid, gids in member_genes_by_eid.items() for g in gids}
@@ -272,7 +276,9 @@ def _clean_and_sex_stratify_host_exposures(
 
     # 1. Refresh HPA breast & compartment scRNA nTPM using ambient-soup-cleaned single_cell_tissues
     identity = pd.read_csv(
-        ROOT / "docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz"
+        audit_archive.audit_path(
+            "docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz"
+        )
     )
     lookup = identity.set_index("source_gene_id")["canonical_gene_id"]
     gene_to_eid = {g: eid for eid in wanted_eids for g in members_by_eid.get(eid, [])}
@@ -405,7 +411,9 @@ def _clean_and_sex_stratify_host_exposures(
         return res, res_max
 
     rc = pd.read_csv(
-        ROOT / "docs/audits/target-selection-20261110/rebuild/reproductive-comparison.csv.gz",
+        audit_archive.audit_path(
+            "docs/audits/target-selection-20261110/rebuild/reproductive-comparison.csv.gz"
+        ),
         low_memory=False,
     )
     lactating_sids = set(rc.loc[rc["compartment"].eq("lactating_breast"), "sample_id"].astype(str))
@@ -714,6 +722,54 @@ def _clean_and_sex_stratify_host_exposures(
             ):
                 item["protein_status"] = "rna_zero_reconciled"
 
+    # 5. Fold Phase 1 developmental & Phase 2 first-trimester/trophoblast placental atlases
+    # into host_exposure (native TPM into max_tpm; 3'-UMI CPM kept strictly in max_umi_cpm).
+    dev_ev = developmental.developmental_evidence(species="human", qualifying_only=True)
+    for dr in dev_ev.itertuples(index=False):
+        deid = str(dr.entity_id)
+        if deid not in out:
+            continue
+        dcomp = "placenta" if str(dr.anatomical_compartment) == "placenta" else "embryo"
+        dunit = str(dr.unit)
+        dval = float(dr.max_value)
+        item = out[deid].get(dcomp)
+        if dunit == "TPM":
+            if item is None or item.get("coverage") != "measured":
+                out[deid][dcomp] = {
+                    "coverage": "measured",
+                    "max_tpm": round(dval, 6),
+                    "max_ntpm": None,
+                    "protein_status": "not_assessed",
+                    "scope_complete": dcomp == "placenta",
+                    "sources": [str(dr.source_id)],
+                }
+            else:
+                prev_tpm = item.get("max_tpm")
+                if prev_tpm is None or dval > float(prev_tpm):
+                    item["max_tpm"] = round(dval, 6)
+                if dcomp == "placenta":
+                    item["scope_complete"] = True
+                srcs = list(item.get("sources") or [])
+                if str(dr.source_id) not in srcs:
+                    srcs.append(str(dr.source_id))
+                    item["sources"] = srcs
+        elif dunit in {"CPM", "UMI-CPM"} and float(dr.detection_pct) >= 10.0:
+            if item is None:
+                out[deid][dcomp] = {
+                    "coverage": "measured",
+                    "max_tpm": None,
+                    "max_umi_cpm": round(dval, 3),
+                    "unit": "UMI-CPM",
+                    "max_ntpm": None,
+                    "protein_status": "not_assessed",
+                    "scope_complete": False,
+                    "sources": [str(dr.source_id)],
+                }
+            else:
+                prev_umi = item.get("max_umi_cpm")
+                if prev_umi is None or dval > float(prev_umi):
+                    item["max_umi_cpm"] = round(dval, 3)
+
     return out
 
 
@@ -799,7 +855,9 @@ def main() -> None:
         obs_737_by_eid.setdefault(str(r["entity_id"]), []).append(r)
 
     tsamp_df = pd.read_csv(
-        ROOT / "docs/audits/target-selection-20261110/rebuild/tumor-samples.csv.gz",
+        audit_archive.audit_path(
+            "docs/audits/target-selection-20261110/rebuild/tumor-samples.csv.gz"
+        ),
         keep_default_na=False,
     )
     codes_by_key: dict[str, set[str]] = {}
@@ -823,7 +881,9 @@ def main() -> None:
                 prev_ccs.add(cc)
             sample_by_bare_id[sid] = (prev_ns, prev_pid or pid, prev_ccs)
     tw_df = pd.read_csv(
-        ROOT / "docs/audits/target-selection-20261110/rebuild/tumor-witnesses.csv.gz",
+        audit_archive.audit_path(
+            "docs/audits/target-selection-20261110/rebuild/tumor-witnesses.csv.gz"
+        ),
         usecols=[
             "entity_id",
             "source_id",
@@ -951,6 +1011,7 @@ def main() -> None:
         "closed_homolog_family_id",
         "co_silenced_coding_sibling_ids",
         "closed_self_paralog_ids",
+        "reproductive_unit",
     ]
     for col in extra_cols:
         if col in ic_aligned.columns:
@@ -960,6 +1021,7 @@ def main() -> None:
         "safe_2mm_9mers",
         "unsafe_near_self_1mm_pct",
         "unsafe_shared_tryptic_peptides",
+        "reproductive_umi_cpm",
     ):
         if num_col in ic_aligned.columns:
             promoted[num_col] = pd.to_numeric(ic_aligned[num_col], errors="coerce").to_numpy()
@@ -1317,13 +1379,14 @@ def main() -> None:
                 kept_q = []
                 for qc in qcomps_cur:
                     he_mx = float(e_he.get(qc, {}).get("max_tpm") or 0.0)
+                    he_umi = float(e_he.get(qc, {}).get("max_umi_cpm") or 0.0)
                     # For mammary compartments separated & protein-coding-filtered in host_exposure,
                     # require the cleaned coding peak to meet the 10x threshold; for other GTEx bulk
-                    # compartments, retain single-sample qualifiers unless cleaned peak fell <4 TPM.
+                    # or cell-supported UMI-CPM developmental compartments, preserve qualifying evidence.
                     if qc in {"resting_breast", "lactating_breast"}:
                         if he_mx >= thr_ra - 1e-6:
                             kept_q.append(qc)
-                    elif he_mx >= 4.0 or qc not in e_he:
+                    elif he_mx >= 4.0 or he_umi >= thr_ra - 1e-6 or qc not in e_he:
                         kept_q.append(qc)
                 kept_set = set(kept_q)
                 kept_ordered = [c for c in anat_repro_order if c in kept_set] or sorted(kept_set)

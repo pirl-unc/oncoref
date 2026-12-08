@@ -60,10 +60,10 @@ import numpy as np
 import pandas as pd
 from filelock import FileLock
 
-from . import _downloads, reference_data
+from . import _downloads, reference_data, species_assets
 from .species import resolve_species
 
-DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.3"
+DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.4"
 
 DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "yan_GSE36552",
@@ -71,11 +71,23 @@ DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "xu_GSE157329",
     "alghadeer_GSE184749",
     "cao_GSE156793",
+    "gse247382_human_placenta",
+    "gse89497_human_trophoblast",
     "gse200470_dog_oocyte",
     "gse256514_dog_oocyte",
     "gse347336_dog_prenatal_brain",
     "gse200470_mouse_oocyte",
+    "gse152248_mouse_placenta_snrna",
 )
+
+_SPECIES_GTF_ASSET_ID: dict[str, str] = {
+    "human": "ensembl115-gtf",
+    "mouse": "ensembl115-gtf",
+    "dog": "ensembl98-gtf",
+}
+
+_GTF_GENE_ID_RE = re.compile(r'gene_id "([^"]+)"')
+_GTF_GENE_NAME_RE = re.compile(r'gene_name "([^"]+)"')
 
 
 def _sha256_bytes(payload: bytes) -> str:
@@ -414,7 +426,165 @@ def resolve_gene_queries(genes: Iterable[str], *, species: str = "human") -> pd.
     return pd.DataFrame(out_rows)
 
 
-def _load_raw_source_matrix(source_id: str, paths: dict[str, Path]) -> pd.DataFrame:
+def _merge_interval_length_bp(intervals: list[tuple[int, int]]) -> float:
+    intervals.sort()
+    merged_bp = 0
+    cur_start, cur_end = intervals[0]
+    for start, end in intervals[1:]:
+        if start <= cur_end + 1:
+            if end > cur_end:
+                cur_end = end
+        else:
+            merged_bp += cur_end - cur_start + 1
+            cur_start, cur_end = start, end
+    merged_bp += cur_end - cur_start + 1
+    return float(merged_bp)
+
+
+@cache
+def _cached_exonic_union_maps(
+    species_name: str, gtf_path_str: str, gtf_sha256: str
+) -> tuple[dict[str, float], dict[str, float]]:
+    gtf_path = Path(gtf_path_str)
+    sidecar = gtf_path.parent / f"exonic-union-lengths.{gtf_sha256[:12]}.json"
+    if sidecar.is_file():
+        try:
+            payload = json.loads(sidecar.read_text(encoding="utf-8"))
+            if payload.get("gtf_sha256") == gtf_sha256:
+                return (
+                    {str(k): float(v) for k, v in payload["gene_id_bp"].items()},
+                    {str(k): float(v) for k, v in payload["symbol_bp"].items()},
+                )
+        except Exception:
+            pass
+
+    exons: dict[str, list[tuple[int, int]]] = {}
+    name_to_gids: dict[str, set[str]] = {}
+    with gzip.open(gtf_path, "rt", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 9:
+                continue
+            feature = parts[2]
+            if feature == "exon":
+                m_gid = _GTF_GENE_ID_RE.search(parts[8])
+                if m_gid:
+                    gid = m_gid.group(1).split(".", 1)[0]
+                    exons.setdefault(gid, []).append((int(parts[3]), int(parts[4])))
+            elif feature == "gene":
+                m_gid = _GTF_GENE_ID_RE.search(parts[8])
+                m_name = _GTF_GENE_NAME_RE.search(parts[8])
+                if m_gid and m_name:
+                    gid = m_gid.group(1).split(".", 1)[0]
+                    name_to_gids.setdefault(m_name.group(1).upper(), set()).add(gid)
+
+    gene_id_bp = {gid: _merge_interval_length_bp(ivs) for gid, ivs in exons.items()}
+    symbol_bp = {
+        sym: gene_id_bp[next(iter(gids))]
+        for sym, gids in name_to_gids.items()
+        if len(gids) == 1 and next(iter(gids)) in gene_id_bp
+    }
+    try:
+        lock = FileLock(str(sidecar) + ".lock")
+        with lock:
+            if not sidecar.is_file():
+                tmp = sidecar.with_suffix(".json.tmp")
+                tmp.write_text(
+                    json.dumps(
+                        {
+                            "species": species_name,
+                            "gtf_sha256": gtf_sha256,
+                            "gene_id_bp": gene_id_bp,
+                            "symbol_bp": symbol_bp,
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                os.replace(tmp, sidecar)
+    except OSError:
+        pass
+    return gene_id_bp, symbol_bp
+
+
+def exonic_union_gene_lengths_bp(species: str = "human", *, download: bool = False) -> pd.Series:
+    """Return merged exonic-union gene lengths (bp) from the pinned species Ensembl GTF.
+
+    Uses the SHA-256-pinned GTF registered in :mod:`oncoref.species_assets` (Ensembl 115
+    for human/mouse; Ensembl 98 CanFam3.1 for dog) cached via ``datacache``.
+    """
+    resolved = resolve_species(species)
+    asset_id = _SPECIES_GTF_ASSET_ID.get(resolved.name)
+    if asset_id is None:
+        raise ValueError(f"No pinned Ensembl GTF registered for species {resolved.name!r}")
+    asset = species_assets.species_asset(asset_id, species=resolved.name)
+    gtf_path = species_assets.ensure_asset(asset, offline=not download)
+    gene_id_bp, _ = _cached_exonic_union_maps(resolved.name, str(gtf_path), asset.sha256)
+    return pd.Series(gene_id_bp, dtype=float, name="exonic_union_bp")
+
+
+def counts_to_exonic_union_tpm(
+    counts: pd.DataFrame,
+    *,
+    species: str = "human",
+    lengths_bp: pd.Series | None = None,
+    download: bool = False,
+) -> pd.DataFrame:
+    """Convert full-length bulk RNA-seq raw gene counts to linear exonic-union TPM.
+
+    Only for **full-length** bulk RNA-seq raw read counts (never 3'-end UMI droplet counts,
+    where each mRNA molecule produces one UMI independent of gene length).
+
+    Resolves source row identifiers (Ensembl gene IDs, official symbols, or unambiguous
+    synonyms) to merged exonic-union gene lengths (bp) from the species' pinned Ensembl GTF,
+    retaining non-coding GTF features in the ``RPK`` denominator so library-wide TPM scaling
+    matches OncoRef's species catalog builders.
+    """
+    resolved = resolve_species(species)
+    if lengths_bp is not None:
+        len_series = pd.to_numeric(lengths_bp, errors="coerce").reindex(counts.index)
+    else:
+        asset_id = _SPECIES_GTF_ASSET_ID.get(resolved.name)
+        if asset_id is None:
+            raise ValueError(f"No pinned Ensembl GTF registered for species {resolved.name!r}")
+        asset = species_assets.species_asset(asset_id, species=resolved.name)
+        gtf_path = species_assets.ensure_asset(asset, offline=not download)
+        gene_id_bp, symbol_bp = _cached_exonic_union_maps(
+            resolved.name, str(gtf_path), asset.sha256
+        )
+        rq = resolve_gene_queries(counts.index.tolist(), species=resolved.name)
+        len_map: dict[str, float] = {}
+        for raw_q, egid in zip(rq["query"].tolist(), rq["ensembl_gene_id"].tolist()):
+            if egid and egid in gene_id_bp:
+                len_map[raw_q] = gene_id_bp[egid]
+            else:
+                q_unver = str(raw_q).split(".", 1)[0]
+                if q_unver in gene_id_bp:
+                    len_map[raw_q] = gene_id_bp[q_unver]
+                elif str(raw_q).upper() in symbol_bp:
+                    len_map[raw_q] = symbol_bp[str(raw_q).upper()]
+        len_series = pd.Series(len_map, dtype=float).reindex(counts.index)
+
+    keep = len_series.notna() & len_series.gt(0)
+    sub = counts.loc[keep].astype(float).clip(lower=0.0)
+    kb = len_series.loc[keep].astype(float) / 1000.0
+    rpk = sub.div(kb, axis=0)
+    denom = rpk.sum(axis=0).replace(0.0, np.nan)
+    tpm = rpk.div(denom, axis=1) * 1e6
+    total_counts = float(counts.astype(float).clip(lower=0.0).to_numpy().sum())
+    covered_counts = float(sub.to_numpy().sum())
+    tpm.attrs["unit"] = "TPM"
+    tpm.attrs["length_coverage_fraction"] = float(keep.mean()) if len(counts) else 0.0
+    tpm.attrs["count_mass_covered_fraction"] = (
+        covered_counts / total_counts if total_counts > 0 else 0.0
+    )
+    return tpm
+
+
+def _load_raw_source_matrix(
+    source_id: str, paths: dict[str, Path], *, download: bool = False
+) -> pd.DataFrame:
     """Return a native-indexed numeric DataFrame (rows = source feature IDs, cols = contexts)."""
     meta = source_metadata(source_id)
     if source_id == "xue_GSE44183":
@@ -470,7 +640,46 @@ def _load_raw_source_matrix(source_id: str, paths: dict[str, Path]) -> pd.DataFr
         br = pd.read_csv(paths["gse347336_canine_prenatal_brain"], sep="\t").set_index("Gene")
         br.index = br.index.astype(str)
         br = br.groupby(level=0).sum()
-        return br.div(br.sum(axis=0), axis=1) * 1e6
+        return counts_to_exonic_union_tpm(br, species="dog", download=download)
+
+    if source_id == "gse247382_human_placenta":
+        pl = pd.read_csv(paths["gse247382_human_placenta_tpm"], index_col=0)
+        pl.index = [str(x).split("_", 1)[0].split(".", 1)[0] for x in pl.index]
+        return pl.groupby(level=0).sum()
+
+    if source_id == "gse89497_human_trophoblast":
+        tr = pd.read_csv(paths["gse89497_human_trophoblast_tpm"], sep="\t", index_col=0)
+        tr.index = tr.index.astype(str)
+        tr = tr.groupby(level=0).sum()
+        # Exclude empty zero-sum libraries and HiSeq 4000 sperm-protamine index-hopped plate
+        col_sums = tr.sum(axis=0)
+        keep_cols = col_sums >= 500_000.0
+        if "PRM1" in tr.index and "PRM2" in tr.index:
+            keep_cols = keep_cols & ~(tr.loc["PRM1"].ge(10.0) & tr.loc["PRM2"].ge(10.0))
+        return tr.loc[:, keep_cols]
+
+    if source_id == "gse152248_mouse_placenta_snrna":
+        clusters_df = pd.read_csv(paths["gse152248_mouse_placenta_snrna_clusters"], sep="\t")
+        with gzip.open(
+            paths["gse152248_mouse_placenta_snrna_matrix"], "rt", encoding="utf-8"
+        ) as fh:
+            barcodes = [c.strip('"') for c in fh.readline().rstrip("\n").split("\t")]
+            cl_arr = clusters_df["cluster"].reindex(barcodes).fillna("Unknown").to_numpy()
+            uniq_cl = sorted(set(cl_arr))
+            cl_indices = {cl: np.flatnonzero(cl_arr == cl) for cl in uniq_cl}
+            gnames: list[str] = []
+            col_accum: dict[str, list[float]] = {cl: [] for cl in uniq_cl}
+            for line in fh:
+                tab = line.find("\t")
+                if tab <= 0:
+                    continue
+                gnames.append(line[:tab].strip('"'))
+                vals = np.fromstring(line[tab + 1 :], sep="\t", dtype=np.float64)
+                cpm = np.expm1(vals) * 100.0
+                for cl, idxs in cl_indices.items():
+                    col_accum[cl].append(float(cpm[idxs].mean()))
+        out = pd.DataFrame(col_accum, index=gnames)
+        return out.groupby(level=0).sum()
 
     if source_id == "cao_GSE156793":
         genes = pd.read_csv(paths["cao_2020_fetal_genes"], sep="\t")
@@ -644,7 +853,7 @@ def load_source_expression(
     species = str(meta["species"])
     unit = str(meta["unit"])
     paths = ensure_source(source_id, download=download)
-    mat = _load_raw_source_matrix(source_id, paths)
+    mat = _load_raw_source_matrix(source_id, paths, download=download)
     value_cols = list(mat.columns)
 
     if map_to == "entity_id":
@@ -777,17 +986,41 @@ def developmental_promotions(
     ).reset_index(drop=True)
 
 
+def placental_sources(*, species: str | None = None) -> pd.DataFrame:
+    """Return structured provenance metadata for managed placental reference sources."""
+    df = developmental_sources(species=species)
+    return df[df["anatomical_compartment"].eq("placenta")].reset_index(drop=True)
+
+
+def placental_evidence(
+    protein: str | None = None,
+    *,
+    species: str | None = "human",
+    category: str | None = None,
+    qualifying_only: bool = False,
+) -> pd.DataFrame:
+    """Return SHA-256-verified placental expression evidence across managed placental atlases."""
+    df = developmental_evidence(
+        protein=protein, species=species, category=category, qualifying_only=qualifying_only
+    )
+    return df[df["anatomical_compartment"].eq("placenta")].reset_index(drop=True)
+
+
 __all__ = [
     "DEVELOPMENTAL_EVIDENCE_POLICY_ID",
     "DEVELOPMENTAL_SOURCE_ORDER",
+    "counts_to_exonic_union_tpm",
     "developmental_evidence",
     "developmental_evidence_metadata",
     "developmental_promotions",
     "developmental_sources",
     "ensure_source",
     "ensure_yan_2013_cells",
+    "exonic_union_gene_lengths_bp",
     "gene_index",
     "load_source_expression",
+    "placental_evidence",
+    "placental_sources",
     "resolve_gene_queries",
     "rollup_to_protein_groups",
     "source_metadata",

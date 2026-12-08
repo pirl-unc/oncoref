@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from oncoref import canine, target_selection  # noqa: E402
+from oncoref import canine, developmental, reference_data, target_selection  # noqa: E402
 from oncoref.reference_identity import ReferenceIdentity  # noqa: E402
 from oncoref.species_policies import POLICY_SCHEMA_ID  # noqa: E402
 from oncoref.species_target_selection import (  # noqa: E402
@@ -3098,6 +3098,58 @@ def build_all(
         f"    tumor_obs={len(comp_tumors):,}, cohorts={len(cohort_df)} ({int(cohort_df['n_samples'].sum())} patient samples), cell_lines={len(cell_line_df)}",
         flush=True,
     )
+
+    # Fold managed Phase 1 canine developmental & oocyte TPM evidence into comp_repro
+    dog_dev_ev = developmental.developmental_evidence(species="dog", qualifying_only=True)
+    dog_dev_rows: list[dict] = []
+    for dr in dog_dev_ev.itertuples(index=False):
+        if str(dr.unit) != "TPM":
+            continue
+        dsrc = str(dr.source_id)
+        dcomp = "ovary" if str(dr.anatomical_compartment) == "ovary" else "embryo"
+        dscope = "reproductive" if dcomp == "ovary" else "developmental"
+        rec_d: dict[str, object] = {
+            "entity_id": str(dr.entity_id),
+            "source_id": dsrc,
+            "sample_id": f"{dsrc}:{dcomp}",
+            "participant_id": f"{dsrc}:replicated",
+            "scope": dscope,
+            "compartment": dcomp,
+            "tissue": dcomp,
+            "value": float(dr.max_value),
+            "host_max_tpm": float(dr.max_value),
+            "comparison_id": COMPARISON_ID,
+            "unit": "TPM",
+            "qc_pass": True,
+            "identity_resolved": True,
+        }
+        if dscope == "developmental":
+            rec_d["cells"] = 100
+            rec_d["positive_cells"] = 100
+            rec_d["developmental_stage"] = str(dr.developmental_window or "embryonic")
+            rec_d["source_context"] = "embryo"
+        dog_dev_rows.append(rec_d)
+    if dog_dev_rows:
+        comp_repro = pd.concat([comp_repro, pd.DataFrame(dog_dev_rows)], ignore_index=True)
+    for dsrc_id in (
+        "gse200470_dog_oocyte",
+        "gse256514_dog_oocyte",
+        "gse347336_dog_prenatal_brain",
+    ):
+        smeta = developmental.source_metadata(dsrc_id)
+        art_key = str(smeta["artifacts"][0])
+        art_spec = reference_data.REFERENCE_SOURCES[art_key]
+        norm_sources.append(
+            {
+                "source_id": dsrc_id,
+                "pillar": "reproductive_and_developmental_rna",
+                "filename": str(art_spec["filename"]),
+                "unit": str(smeta["unit"]),
+                "strain": str(smeta["study"]),
+                "bytes": int(art_spec["bytes"]),
+                "sha256": str(art_spec["sha256"]),
+            }
+        )
 
     print("5/6 Running SpeciesScreeningSpec & canine HostContext sex-restriction...", flush=True)
     spec = SpeciesScreeningSpec(

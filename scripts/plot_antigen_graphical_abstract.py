@@ -26,8 +26,8 @@ INK = "#17343B"
 MUTED = "#486168"
 # Offsets are in points, so the gene labels do not obscure the measured coordinates.
 EXAMPLES = {
-    "Other": {"WNT8B": (-8, -2), "TBX22": (6, 3), "USP26": (-8, 8)},
-    "Cancer Antigen only": {"LIPJ": (36, -7), "PRDM9": (8, -19), "AMELX": (-6, 4)},
+    "Other": {"SEBOX": (-8, -2), "TBX22": (6, 3), "USP26": (-8, 8)},
+    "Cancer Antigen only": {"LIPJ": (36, -7), "PRDM9": (8, -19), "DBX1": (-6, 4)},
     "Reproductive Antigen only": {"PRM2": (7, 0), "PGK2": (7, 1), "NANOS2": (-6, 2)},
     "CTA": {"CTAG2": (6, -1), "MAGEA1": (-10, 12), "PRAME": (11, 4)},
 }
