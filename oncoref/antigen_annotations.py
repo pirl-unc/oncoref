@@ -15,13 +15,17 @@
 Keeps OncoRef's unified ``CA ∩ RA`` and ``HostContext`` classification rules unchanged
 while adding transparent, report-ready annotations across human, dog, and mouse:
 
-- **Coarse reproductive origin sub-categories (``cta_origin_code`` / ``reproductive_origin_class``):**
-  - ``CTA-G`` / ``RA-G`` (``germline``): testis, oocyte, ovary, epididymis.
-  - ``CTA-Dev`` / ``RA-Dev`` (``embryo_fetal``): preimplantation ZGA, gastrulation, fetal organogenesis (distinct from legacy ``CTA-E``).
-  - ``CTA-Pl`` / ``RA-Pl`` (``placenta``): placenta / trophoblast (distinct from ``CTA-P`` pregnancy-only ``sex_restriction_code``).
-  - ``CTA-O`` / ``RA-O`` (``sex_organ``): adult sex-accessory organ differentiation antigens
+- **Non-disjoint composite reproductive origin sub-categories (``cta_origin_code``, ``reproductive_origin_classes``, ``dominant_origin_class``):**
+  - ``G`` (``germline``): testis, oocyte, ovary, epididymis.
+  - ``Dev`` (``embryo_fetal``): preimplantation ZGA, gastrulation, fetal organogenesis (distinct from legacy ``CTA-E``).
+  - ``Pl`` (``placenta``): placenta / trophoblast (distinct from ``CTA-P`` pregnancy-only ``sex_restriction_code``).
+  - ``O`` (``sex_organ``): adult sex-accessory organ differentiation antigens
     (prostate/seminal vesicle/coagulating gland, resting/lactating breast or mammary,
     fallopian tube/uterus/uterine horn/endometrium/cervix/vagina).
+  - Antigens qualifying in multiple compartments carry composite codes in canonical order
+    ``G -> Dev -> Pl -> O`` (for example ``CTA-G+Dev``, ``CTA-Dev+Pl``, ``CTA-G+O``,
+    ``CTA-G+Dev+Pl``), while ``dominant_origin_class`` records the single highest-expression
+    compartment class.
 - **Top normal & reproductive/sex tissues within 20% of the overall max (``>= 0.80 * max``):**
   - ``top_normal_tissues_within_20pct``
   - ``top_sex_tissues_within_20pct``
@@ -97,6 +101,66 @@ _ORIGIN_SUFFIX: dict[str, str] = {
     "placenta": "Pl",
     "sex_organ": "O",
 }
+
+_SUFFIX_TO_ORIGIN_CLASS: dict[str, str] = {v: k for k, v in _ORIGIN_SUFFIX.items()}
+_ORIGIN_TOKEN_ALIASES: dict[str, str] = {
+    **{cls: cls for cls in REPRODUCTIVE_ORIGIN_CLASSES},
+    **{sfx.lower(): cls for cls, sfx in _ORIGIN_SUFFIX.items()},
+}
+
+
+def is_origin_code(code: str) -> bool:
+    """Return True if ``code`` is a valid single or composite origin code (e.g. ``CTA-Dev+Pl``).
+
+    Never matches legacy sex-restriction codes (``CTA-M``, ``CTA-F``, ``CTA-P``, ``CTA-MF``,
+    ``CTA-E`` / ``RA-E``).
+    """
+    text = str(code).strip()
+    if text.startswith("CTA-"):
+        body = text[4:]
+    elif text.startswith("RA-"):
+        body = text[3:]
+    else:
+        return False
+    parts = body.split("+")
+    return (
+        bool(parts)
+        and all(p in _SUFFIX_TO_ORIGIN_CLASS for p in parts)
+        and len(parts) == len(set(parts))
+    )
+
+
+def resolve_origin_component(token: str) -> str | None:
+    """Map a single component token (``'placenta'`` or ``'Pl'``) to its canonical origin class."""
+    return _ORIGIN_TOKEN_ALIASES.get(str(token).strip().lower())
+
+
+def match_origin_mask(df: pd.DataFrame, query: str) -> pd.Series:
+    """Return a boolean mask matching either an exact composite code or a non-disjoint component.
+
+    - Exact code (e.g. ``"CTA-O"``, ``"CTA-Dev+Pl"``, ``"RA-G"``): matches ``cta_origin_code == query``
+      (exact composite membership, so ``exclude_origin="CTA-O"`` removes adult sex-organ-only
+      antigens while retaining dual germline+organ targets like ``CTA-G+O``).
+    - Component / class token (e.g. ``"placenta"``, ``"Pl"``, ``"germline"``, ``"G"``,
+      ``"embryo_fetal"``, ``"Dev"``, ``"sex_organ"``, ``"O"``): non-disjoint membership check
+      against ``reproductive_origin_classes`` (so ``origin="placenta"`` returns every antigen
+      qualifying in placenta, including ``CTA-Pl``, ``CTA-Dev+Pl``, ``CTA-G+Pl``, ``CTA-G+Dev+Pl``).
+    """
+    q = str(query).strip()
+    if not q:
+        return pd.Series(False, index=df.index)
+    if is_origin_code(q):
+        return df["cta_origin_code"].eq(q)
+    comp = resolve_origin_component(q)
+    if comp is not None and "reproductive_origin_classes" in df.columns:
+        return (
+            df["reproductive_origin_classes"]
+            .fillna("")
+            .astype(str)
+            .map(lambda s: comp in str(s).split("+") if s else False)
+        )
+    return df["cta_origin_code"].eq(q) | df["reproductive_origin_class"].eq(q)
+
 
 _REPRO_TISSUE_NAMES_LOWER = frozenset(
     {
@@ -233,42 +297,41 @@ def _classify_reproductive_origin(
     *,
     is_cta: bool,
     is_ra: bool,
-) -> tuple[str, str, str]:
-    """Return ``(reproductive_origin_class, cta_origin_code, top_sex_tissues_within_20pct)``."""
+) -> tuple[str, str, str, str]:
+    """Return ``(dominant_origin_class, reproductive_origin_classes, cta_origin_code, top_sex_within_20pct)``.
+
+    ``cta_origin_code`` is a non-disjoint composite tag combining every qualifying coarse
+    compartment in fixed canonical order ``G -> Dev -> Pl -> O`` (for example ``CTA-G``,
+    ``CTA-Dev``, ``CTA-Pl``, ``CTA-O``, ``CTA-G+Dev``, ``CTA-Dev+Pl``, ``CTA-G+Dev+Pl``).
+    ``dominant_origin_class`` reports the single highest-expression compartment class.
+    """
     active = qual_vals if qual_vals else all_vals
     top_sex_str = _format_within_20pct(active, unit="TPM")
     if not (is_cta or is_ra) or not active:
-        return "", "", top_sex_str
+        return "", "", "", top_sex_str
 
-    mx = max(active.values())
-    within20 = {k: v for k, v in active.items() if v >= WITHIN_MAX_FRACTION * mx}
-    q_classes = {COMPARTMENT_TO_ORIGIN_CLASS.get(k, "") for k in active} - {""}
-    top_classes = {COMPARTMENT_TO_ORIGIN_CLASS.get(k, "") for k in within20} - {""}
+    ordered_classes = [
+        cls
+        for cls in REPRODUCTIVE_ORIGIN_CLASSES
+        if any(COMPARTMENT_TO_ORIGIN_CLASS.get(k) == cls for k in active)
+    ]
+    if not ordered_classes:
+        return "", "", "", top_sex_str
 
-    # Biological hierarchy avoids comparing diluted whole-testis bulk TPM directly against
-    # undiluted single-cell embryo TPM (so canonical germline CTAs like MAGEA4/GAGE2A stay CTA-G,
-    # placental/trophoblast CTAs like XAGE3/ERVV-1/ERVV-2/LGALS16/PLAC1 stay CTA-Pl since
-    # blastocyst trophectoderm IS early placenta, and sex-organ-dominant differentiation antigens
-    # like CSN2/LALBA/TGM4/RLN1/SEMG2/SCGB1D4 are cleanly surfaced as CTA-O):
-    if q_classes == {"sex_organ"} or (
-        "sex_organ" in top_classes and not (top_classes & {"germline", "embryo_fetal", "placenta"})
-    ):
-        origin = "sex_organ"
-    elif "germline" in q_classes:
-        origin = "germline"
-    elif "placenta" in q_classes:
-        origin = "placenta"
-    elif "embryo_fetal" in q_classes:
-        origin = "embryo_fetal"
-    elif "sex_organ" in q_classes:
-        origin = "sex_organ"
-    else:
-        origin = ""
+    # Highest-expression compartment class (breaking ties by canonical order)
+    by_class_max: dict[str, float] = {}
+    for k, v in active.items():
+        cls = COMPARTMENT_TO_ORIGIN_CLASS.get(k, "")
+        if cls:
+            by_class_max[cls] = max(by_class_max.get(cls, 0.0), float(v))
+    dominant = max(
+        ordered_classes,
+        key=lambda cls: (by_class_max.get(cls, 0.0), -REPRODUCTIVE_ORIGIN_CLASSES.index(cls)),
+    )
 
-    if not origin:
-        return "", "", top_sex_str
     prefix = "CTA" if is_cta else "RA"
-    return origin, f"{prefix}-{_ORIGIN_SUFFIX[origin]}", top_sex_str
+    composite_suffix = "+".join(_ORIGIN_SUFFIX[cls] for cls in ordered_classes)
+    return dominant, "+".join(ordered_classes), f"{prefix}-{composite_suffix}", top_sex_str
 
 
 def _format_all_qualifying(values: dict[str, float], *, unit: str = "TPM") -> str:
@@ -341,14 +404,17 @@ def annotate_antigens(
         When True (and local GTEx cache is present), enrich ``top_normal_tissues_within_20pct``
         with all non-reproductive GTEx tissues within 20% of the gene's normal maximum.
     include_extended_developmental
-        When True for human, attach ``extended_developmental_hits`` summarizing qualifying
-        hits from the 5 managed developmental sources in :mod:`oncoref.developmental`.
+        When True, attach ``extended_developmental_hits`` summarizing qualifying
+        hits from the managed developmental sources in :mod:`oncoref.developmental`
+        for ``species``.
     """
     resolved = resolve_species(species)
     out = df.copy()
     if out.empty:
         for col in (
+            "dominant_origin_class",
             "reproductive_origin_class",
+            "reproductive_origin_classes",
             "cta_origin_code",
             "qualifying_sex_tissues",
             "top_normal_tissues_within_20pct",
@@ -372,10 +438,10 @@ def annotate_antigens(
         )
 
     dev_lookup: dict[str, str] = {}
-    if include_extended_developmental and resolved.taxon_id == 9606:
+    if include_extended_developmental:
         from . import developmental
 
-        dev_df = developmental.developmental_evidence(qualifying_only=True)
+        dev_df = developmental.developmental_evidence(species=resolved.name, qualifying_only=True)
         for eid, grp in dev_df.groupby("entity_id"):
             parts = [
                 f"{r.source_id}: {r.max_value:.1f} {r.unit} ({r.fold_over_h0:.1f}x, {r.top_context})"
@@ -383,7 +449,8 @@ def annotate_antigens(
             ]
             dev_lookup[str(eid)] = "; ".join(parts)
 
-    origin_classes: list[str] = []
+    dominant_classes: list[str] = []
+    origin_class_sets: list[str] = []
     origin_codes: list[str] = []
     qual_sexes: list[str] = []
     top_normals: list[str] = []
@@ -400,10 +467,11 @@ def annotate_antigens(
         is_ra = bool(getattr(r, "is_reproductive_antigen", False))
 
         all_repro, qual_repro = _reproductive_compartment_values(r, host_exp.get(eid))
-        o_cls, o_code, top_sex = _classify_reproductive_origin(
+        dom_cls, all_cls, o_code, top_sex = _classify_reproductive_origin(
             all_repro, qual_repro, is_cta=is_cta, is_ra=is_ra
         )
-        origin_classes.append(o_cls)
+        dominant_classes.append(dom_cls)
+        origin_class_sets.append(all_cls)
         origin_codes.append(o_code)
         qual_sexes.append(
             _format_all_qualifying(qual_repro if qual_repro else all_repro, unit="TPM")
@@ -429,7 +497,9 @@ def annotate_antigens(
         if include_extended_developmental:
             dev_hits.append(dev_lookup.get(eid, ""))
 
-    out["reproductive_origin_class"] = origin_classes
+    out["dominant_origin_class"] = dominant_classes
+    out["reproductive_origin_class"] = dominant_classes
+    out["reproductive_origin_classes"] = origin_class_sets
     out["cta_origin_code"] = origin_codes
     out["qualifying_sex_tissues"] = qual_sexes
     out["top_normal_tissues_within_20pct"] = top_normals
@@ -443,7 +513,7 @@ def annotate_antigens(
 
 
 def origin_summary(*, species: str = "human") -> pd.DataFrame:
-    """Summarize released ``CTA`` and ``RA only`` counts by coarse origin sub-category."""
+    """Summarize released ``CTA`` and ``RA only`` counts by non-disjoint origin sub-category."""
     from .species_target_selection import packaged_species_results
 
     resolved = resolve_species(species)
@@ -454,11 +524,13 @@ def origin_summary(*, species: str = "human") -> pd.DataFrame:
     for code, grp in ann.groupby("cta_origin_code", dropna=False):
         if not code:
             continue
+        code_str = str(code)
         rows.append(
             {
                 "species": resolved.name,
-                "cta_origin_code": str(code),
-                "reproductive_origin_class": str(grp["reproductive_origin_class"].iloc[0]),
+                "cta_origin_code": code_str,
+                "reproductive_origin_classes": str(grp["reproductive_origin_classes"].iloc[0]),
+                "dominant_origin_class": str(grp["dominant_origin_class"].mode().iloc[0]),
                 "n_proteins": len(grp),
                 "examples": ", ".join(
                     grp.sort_values("tumor_max_tpm", ascending=False)["protein_group_label"]
@@ -469,7 +541,16 @@ def origin_summary(*, species: str = "human") -> pd.DataFrame:
             }
         )
     return (
-        pd.DataFrame(rows).sort_values(["cta_origin_code"], ascending=[True]).reset_index(drop=True)
+        pd.DataFrame(rows)
+        .sort_values(
+            ["cta_origin_code", "n_proteins"],
+            key=lambda s: (
+                s.map(lambda c: (0 if str(c).startswith("CTA-") else 1, str(c)))
+                if s.name == "cta_origin_code"
+                else s
+            ),
+        )
+        .reset_index(drop=True)
     )
 
 
@@ -479,6 +560,9 @@ __all__ = [
     "REPRODUCTIVE_ORIGIN_CLASSES",
     "WITHIN_MAX_FRACTION",
     "annotate_antigens",
+    "is_origin_code",
+    "match_origin_mask",
     "origin_summary",
     "pediatric_cautions",
+    "resolve_origin_component",
 ]

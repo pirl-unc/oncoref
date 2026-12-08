@@ -10,25 +10,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Managed human preimplantation ZGA and fetal organogenesis developmental evidence.
+"""Managed human, canine, and murine preimplantation/oocyte ZGA and fetal organogenesis evidence.
 
-Extends OncoRef's baseline Petropoulos (``E-MTAB-3929``) and Tyser (``E-MTAB-9388``)
-embryo pillars with five SHA-256-pinned public developmental atlases:
+Extends OncoRef's baseline developmental pillars with SHA-256-pinned public GEO atlases:
 
-- **Yan et al. 2013 (``GSE36552``)**: 90 human oocyte-to-blastocyst cells across 20
-  embryos (full-length ``RPKM -> TPM``; captures the 4-cell and 8-cell ZGA burst).
-- **Xue et al. 2013 (``GSE44183``)**: 29 human oocyte-to-morula cells (full-length
-  ``RPKM -> TPM``).
-- **Xu et al. 2023 (``GSE157329``)**: 185,140 human early-organogenesis cells across
-  7 CS12--CS16 embryos (10x UMI ``CPM``).
-- **Alghadeer et al. 2023 (``GSE184749``)**: 8,232 human fetal tooth dental epithelium
-  cells across 9--22 gestational weeks (sci-RNA ``CPM``).
-- **Cao et al. 2020 Descartes (``GSE156793``)**: 4M cells aggregated across 15 human
-  mid-gestation (72--129d) fetal organs and 172 cell types (sci-RNA ``CPM``).
+- **Human (`9606`):**
+  - **Yan et al. 2013 (`GSE36552`)**: 90 human oocyte-to-blastocyst cells across 20 embryos (`RPKM -> TPM`).
+  - **Xue et al. 2013 (`GSE44183`)**: 29 human oocyte-to-morula cells (`RPKM -> TPM`).
+  - **Xu et al. 2023 (`GSE157329`)**: 185,140 human CS12--CS16 early-organogenesis cells across 7 embryos (10x `CPM`).
+  - **Alghadeer et al. 2023 (`GSE184749`)**: 8,232 human fetal tooth dental epithelium cells, 9--22 wk (sci-RNA `CPM`).
+  - **Cao et al. 2020 Descartes (`GSE156793`)**: 4M mid-gestation fetal cells across 15 organs, 72--129d (`CPM`).
+- **Dog (`9615`):**
+  - **GSE200470 (`gse200470_dog_oocyte`)**: 4 isolated canine oocyte mRNA-seq replicates (native `TPM`).
+  - **GSE256514 (`gse256514_dog_oocyte`)**: 3 isolated canine oocyte mRNA-seq replicates (native `TPM`).
+  - **GSE347336 (`gse347336_dog_prenatal_brain`)**: 21 prenatal canine brain samples across E40--E60 / 7 embryos (`CPM`).
+- **Mouse (`10090`):**
+  - **GSE200470 (`gse200470_mouse_oocyte`)**: 5 isolated murine oocyte mRNA-seq replicates (native `TPM`).
 
-Native assay scales are never mixed: full-length ``TPM`` sources (Yan 2013, Xue 2013)
-and droplet/combinatorial ``CPM`` sources (Xu 2023, Alghadeer 2023, Cao 2020) are
-scored and reported strictly in their own units.
+Native assay scales are never mixed: full-length `TPM` sources and droplet/count `CPM`
+sources are scored and reported strictly in their own units.
 """
 
 from __future__ import annotations
@@ -43,8 +43,9 @@ from pathlib import Path
 import pandas as pd
 
 from . import reference_data
+from .species import resolve_species
 
-DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.1"
+DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.2"
 
 DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "yan_GSE36552",
@@ -52,6 +53,10 @@ DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "xu_GSE157329",
     "alghadeer_GSE184749",
     "cao_GSE156793",
+    "gse200470_dog_oocyte",
+    "gse256514_dog_oocyte",
+    "gse347336_dog_prenatal_brain",
+    "gse200470_mouse_oocyte",
 )
 
 
@@ -121,11 +126,12 @@ def ensure_yan_2013_cells(*, download: bool = True) -> Path:
     return dest_dir
 
 
-def developmental_sources() -> pd.DataFrame:
-    """Return metadata for all managed human developmental reference sources."""
+def developmental_sources(*, species: str | None = None) -> pd.DataFrame:
+    """Return metadata for managed developmental reference sources (optionally filtered by species)."""
     manifest = _load_source_manifest()
     rows = [
         {
+            "species": "human",
             "source_id": "petropoulos_E-MTAB-3929",
             "geo_or_ae": "E-MTAB-3929",
             "study": "Petropoulos et al. 2016 Cell",
@@ -135,6 +141,7 @@ def developmental_sources() -> pd.DataFrame:
             "publication_url": "https://www.ebi.ac.uk/gxa/sc/experiments/E-MTAB-3929/Results",
         },
         {
+            "species": "human",
             "source_id": "tyser_E-MTAB-9388",
             "geo_or_ae": "E-MTAB-9388",
             "study": "Tyser et al. 2021 Nature",
@@ -144,6 +151,7 @@ def developmental_sources() -> pd.DataFrame:
             "publication_url": "https://doi.org/10.1038/s41586-021-04158-y",
         },
         {
+            "species": "human",
             "source_id": "yan_GSE36552",
             "geo_or_ae": "GSE36552",
             "study": "Yan et al. 2013 Nat Struct Mol Biol",
@@ -153,6 +161,7 @@ def developmental_sources() -> pd.DataFrame:
             "publication_url": manifest["yan_2013_embryo_cells"]["publication_url"],
         },
         {
+            "species": "human",
             "source_id": "xue_GSE44183",
             "geo_or_ae": "GSE44183",
             "study": "Xue et al. 2013 Nature",
@@ -162,6 +171,7 @@ def developmental_sources() -> pd.DataFrame:
             "publication_url": manifest["artifacts"]["xue_2013_preimplantation"]["publication_url"],
         },
         {
+            "species": "human",
             "source_id": "xu_GSE157329",
             "geo_or_ae": "GSE157329",
             "study": "Xu et al. 2023 Nat Cell Biol",
@@ -173,6 +183,7 @@ def developmental_sources() -> pd.DataFrame:
             ],
         },
         {
+            "species": "human",
             "source_id": "alghadeer_GSE184749",
             "geo_or_ae": "GSE184749",
             "study": "Alghadeer et al. 2023 Dev Cell",
@@ -184,6 +195,7 @@ def developmental_sources() -> pd.DataFrame:
             ],
         },
         {
+            "species": "human",
             "source_id": "cao_GSE156793",
             "geo_or_ae": "GSE156793",
             "study": "Cao et al. 2020 Science (Descartes)",
@@ -194,8 +206,52 @@ def developmental_sources() -> pd.DataFrame:
                 "publication_url"
             ],
         },
+        {
+            "species": "dog",
+            "source_id": "gse200470_dog_oocyte",
+            "geo_or_ae": "GSE200470",
+            "study": "Mammalian oocyte RNA-seq (GSE200470, 4 canine oocytes)",
+            "window": "oocyte_maternal_germline",
+            "unit": "TPM",
+            "status": "managed_extended_pillar",
+            "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200470",
+        },
+        {
+            "species": "dog",
+            "source_id": "gse256514_dog_oocyte",
+            "geo_or_ae": "GSE256514",
+            "study": "Mammalian oocyte RNA-seq II (GSE256514, 3 canine oocytes)",
+            "window": "oocyte_maternal_germline",
+            "unit": "TPM",
+            "status": "managed_extended_pillar",
+            "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE256514",
+        },
+        {
+            "species": "dog",
+            "source_id": "gse347336_dog_prenatal_brain",
+            "geo_or_ae": "GSE347336",
+            "study": "Prenatal canine brain RNA-seq (GSE347336, 21 samples E40-E60)",
+            "window": "prenatal_brain_E40_E60",
+            "unit": "CPM",
+            "status": "managed_extended_pillar",
+            "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE347336",
+        },
+        {
+            "species": "mouse",
+            "source_id": "gse200470_mouse_oocyte",
+            "geo_or_ae": "GSE200470",
+            "study": "Mammalian oocyte RNA-seq (GSE200470, 5 murine oocytes)",
+            "window": "oocyte_maternal_germline",
+            "unit": "TPM",
+            "status": "managed_extended_pillar",
+            "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200470",
+        },
     ]
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    if species is not None and str(species).strip().lower() != "all":
+        resolved = resolve_species(species)
+        df = df[df["species"].eq(resolved.name)].reset_index(drop=True)
+    return df
 
 
 def developmental_evidence_metadata() -> dict:
@@ -206,18 +262,22 @@ def developmental_evidence_metadata() -> dict:
 def developmental_evidence(
     protein: str | None = None,
     *,
+    species: str | None = "human",
     source: str | None = None,
     category: str | None = None,
     qualifying_only: bool = False,
 ) -> pd.DataFrame:
-    """Return the SHA-256-verified developmental expression evidence table across the 5 new sources."""
+    """Return the SHA-256-verified developmental expression evidence table."""
     _verify_receipt()
     path = files("oncoref").joinpath("data/developmental-evidence.csv.gz")
     with path.open("rb") as fh:
         df = pd.read_csv(fh, compression="gzip", low_memory=False)
-    for col in ("top_context", "developmental_window", "unit"):
+    for col in ("species", "top_context", "developmental_window", "unit"):
         if col in df.columns:
             df[col] = ["" if pd.isna(v) else str(v) for v in df[col].tolist()]
+    if species is not None and species != "all":
+        resolved = resolve_species(species)
+        df = df[df["species"].eq(resolved.name)].reset_index(drop=True)
     if source is not None:
         if source not in DEVELOPMENTAL_SOURCE_ORDER:
             raise ValueError(
@@ -240,20 +300,17 @@ def developmental_evidence(
     return df
 
 
-def developmental_promotions(*, native_tpm_only: bool = False) -> pd.DataFrame:
-    """Return baseline ``CA only`` proteins qualifying at >=10x H0 in the new developmental sources.
-
-    Parameters
-    ----------
-    native_tpm_only
-        If True, restrict to full-length native ``TPM`` sources (``yan_GSE36552``,
-        ``xue_GSE44183``), excluding 10x/sci-RNA ``CPM`` fetal organogenesis sources.
-    """
-    df = developmental_evidence(category="Cancer Antigen only", qualifying_only=True)
+def developmental_promotions(
+    *, species: str | None = "human", native_tpm_only: bool = False
+) -> pd.DataFrame:
+    """Return baseline ``CA only`` proteins qualifying at >=10x H0 in the new developmental sources."""
+    df = developmental_evidence(
+        species=species, category="Cancer Antigen only", qualifying_only=True
+    )
     if native_tpm_only:
         df = df[df["unit"].eq("TPM")].reset_index(drop=True)
     return df.sort_values(
-        ["protein_group_label", "fold_over_h0"], ascending=[True, False]
+        ["species", "protein_group_label", "fold_over_h0"], ascending=[True, True, False]
     ).reset_index(drop=True)
 
 

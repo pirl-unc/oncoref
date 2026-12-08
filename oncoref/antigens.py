@@ -24,6 +24,8 @@ from . import antigen_annotations, antigen_sets, host_context, target_filters
 from .antigen_annotations import (
     CTA_ORIGIN_CODES,
     annotate_antigens,
+    is_origin_code,
+    match_origin_mask,
     origin_summary,
     pediatric_cautions,
 )
@@ -109,8 +111,9 @@ def table(
     group
         ``"CTA"``, ``"CA"``, ``"RA"``, ``"CA|RA"``, ``"CTA-M"``, ``"CTA-F"``,
         ``"CTA-P"``, ``"CTA-MF"``, ``"RA-M"``, ``"RA-F"``, ``"RA-P"``, ``"RA-MF"``,
-        coarse origin sub-categories (``"CTA-G"``, ``"CTA-Dev"``, ``"CTA-Pl"``,
-        ``"CTA-O"``, ``"RA-G"``, ``"RA-Dev"``, ``"RA-Pl"``, ``"RA-O"``),
+        single or composite origin sub-categories (``"CTA-G"``, ``"CTA-Dev"``, ``"CTA-Pl"``,
+        ``"CTA-O"``, ``"CTA-G+Dev"``, ``"CTA-Dev+Pl"``, ``"CTA-G+O"``, ``"CTA-G+Dev+Pl"``,
+        or ``"RA-*"``),
         ``"Unsafe"``, ``"Other"``, ``"Unsafe|Other"``, or ``"all"`` (complete proteome).
     species
         ``"human"`` (9606), ``"dog"`` / ``"canine"`` (9615), or ``"mouse"`` (10090).
@@ -130,15 +133,22 @@ def table(
     replicated_only
         Keep only cancer antigens supported by ``>= 2`` independent patients or tumor samples.
     origin
-        Optional coarse biological-origin filter (e.g. ``"CTA-O"`` or ``"sex_organ"``,
-        ``"CTA-G"`` or ``"germline"``, ``"CTA-Dev"`` or ``"embryo_fetal"``,
-        ``"CTA-Pl"`` or ``"placenta"``).
+        Optional coarse biological-origin filter. Exact composite codes (e.g. ``"CTA-O"``,
+        ``"CTA-Dev+Pl"``) match ``cta_origin_code`` exactly; component tokens
+        (``"germline"``/``"G"``, ``"embryo_fetal"``/``"Dev"``, ``"placenta"``/``"Pl"``,
+        ``"sex_organ"``/``"O"``) perform a non-disjoint membership check across
+        ``reproductive_origin_classes`` (e.g. ``origin="placenta"`` returns every antigen
+        qualifying in placenta, including ``CTA-Pl``, ``CTA-Dev+Pl``, ``CTA-G+Pl``, and
+        ``CTA-G+Dev+Pl``).
     exclude_origin
-        Optional coarse biological-origin exclusion (e.g. ``exclude_origin="CTA-O"``
-        to exclude adult sex-accessory organ differentiation antigens while keeping
-        germline, embryo/fetal, and placental targets).
+        Optional coarse biological-origin exclusion with the same exact-code vs
+        component-membership semantics (e.g. ``exclude_origin="CTA-O"`` excludes adult
+        sex-accessory-organ-only differentiation antigens while keeping dual germline+organ
+        targets such as ``CTA-G+O``; ``exclude_origin="sex_organ"`` excludes any target
+        qualifying in adult sex-accessory organs).
     include_annotations
-        When True (default), attach ``reproductive_origin_class``, ``cta_origin_code``,
+        When True (default), attach ``dominant_origin_class``, ``reproductive_origin_class``,
+        ``reproductive_origin_classes``, ``cta_origin_code``, ``qualifying_sex_tissues``,
         ``top_normal_tissues_within_20pct``, ``top_sex_tissues_within_20pct``, and
         ``pediatric_caution`` columns without altering core ``CA ∩ RA`` membership.
     """
@@ -185,9 +195,9 @@ def table(
 
     origin_group_filter: str | None = None
     base_group = group
-    if group in CTA_ORIGIN_CODES:
-        origin_group_filter = group
-        base_group = "CTA" if group.startswith("CTA-") else "RA"
+    if is_origin_code(group):
+        origin_group_filter = str(group).strip()
+        base_group = "CTA" if origin_group_filter.startswith("CTA-") else "RA"
 
     overrides: dict[str, Any] = {}
     if min_fold > 10.0:
@@ -209,15 +219,9 @@ def table(
     if origin_group_filter is not None:
         out = out[out["cta_origin_code"].eq(origin_group_filter)].reset_index(drop=True)
     if origin is not None:
-        o_q = str(origin).strip()
-        out = out[
-            out["cta_origin_code"].eq(o_q) | out["reproductive_origin_class"].eq(o_q)
-        ].reset_index(drop=True)
+        out = out[match_origin_mask(out, origin)].reset_index(drop=True)
     if exclude_origin is not None:
-        eo_q = str(exclude_origin).strip()
-        out = out[
-            ~(out["cta_origin_code"].eq(eo_q) | out["reproductive_origin_class"].eq(eo_q))
-        ].reset_index(drop=True)
+        out = out[~match_origin_mask(out, exclude_origin)].reset_index(drop=True)
     return out
 
 
@@ -293,7 +297,7 @@ def explain(
     ann_row = annotate_antigens(
         rows.iloc[[0]],
         species=resolved.name,
-        include_extended_developmental=(resolved.taxon_id == 9606),
+        include_extended_developmental=True,
     ).iloc[0]
     out: dict[str, object] = {
         "gene": str(r["protein_group_label"]),
@@ -307,7 +311,9 @@ def explain(
         **{field: str(r[field]) for field in REVIEW_FIELDS},
         "sex_subset": str(r.get("sex_restriction_code") or ""),
         "cta_origin_code": str(ann_row.get("cta_origin_code") or ""),
+        "dominant_origin_class": str(ann_row.get("dominant_origin_class") or ""),
         "reproductive_origin_class": str(ann_row.get("reproductive_origin_class") or ""),
+        "reproductive_origin_classes": str(ann_row.get("reproductive_origin_classes") or ""),
         "qualifying_sex_tissues": str(ann_row.get("qualifying_sex_tissues") or ""),
         "top_normal_tissues_within_20pct": str(
             ann_row.get("top_normal_tissues_within_20pct") or ""
@@ -316,11 +322,7 @@ def explain(
         "pediatric_caution": bool(ann_row.get("pediatric_caution", False)),
         "pediatric_caution_niche": str(ann_row.get("pediatric_caution_niche") or ""),
         "pediatric_caution_reason": str(ann_row.get("pediatric_caution_reason") or ""),
-        **(
-            {"extended_developmental_hits": str(ann_row.get("extended_developmental_hits") or "")}
-            if resolved.taxon_id == 9606
-            else {}
-        ),
+        "extended_developmental_hits": str(ann_row.get("extended_developmental_hits") or ""),
         "activation_mode": str(r.get("tumor_activation_mode") or ""),
         "tumor_support": str(r.get("tumor_support") or ""),
         "reason": reason_val,

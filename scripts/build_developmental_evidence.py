@@ -24,6 +24,7 @@ import json
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 
@@ -35,7 +36,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from oncoref import developmental, human, reference_data, target_selection  # noqa: E402
+from oncoref import (  # noqa: E402
+    canine,
+    developmental,
+    human,
+    mouse,
+    reference_data,
+    target_selection,
+)
 
 OUT_CSV_GZ = ROOT / "oncoref/data/developmental-evidence.csv.gz"
 OUT_JSON = ROOT / "oncoref/data/developmental-evidence.json"
@@ -45,8 +53,9 @@ def _sha256_bytes(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _target_pegs() -> pd.DataFrame:
-    ts = human.target_selection()
+def _target_pegs(species: str = "human") -> pd.DataFrame:
+    mod = {"human": human, "dog": canine, "mouse": mouse}[species]
+    ts = mod.target_selection()
     mask = ts["category"].isin(["CTA", "Cancer Antigen only", "Reproductive Antigen only"]) | ts[
         "classification"
     ].eq("Other:Expression")
@@ -396,20 +405,158 @@ def _eval_cao_2020(pegs: pd.DataFrame) -> list[dict]:
     return rows
 
 
+def _eval_oocyte_tar_tpm(
+    pegs: pd.DataFrame,
+    *,
+    species: str,
+    artifact_name: str,
+    tar_member: str,
+    source_id: str,
+) -> list[dict]:
+    p_tar = reference_data.local_path(artifact_name)
+    with tarfile.open(p_tar) as tf:
+        extracted = tf.extractfile(tar_member)
+        if extracted is None:
+            raise FileNotFoundError(f"Missing {tar_member} inside {p_tar}")
+        df = pd.read_csv(extracted, sep="\t")
+    gcol = df.columns[0]
+    vcols = [c for c in df.columns[1:] if pd.api.types.is_numeric_dtype(df[c])]
+    idx_df = df.groupby(gcol)[vcols].sum()
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        keys = [
+            k
+            for k in list(
+                dict.fromkeys([*json.loads(r.member_gene_ids), str(r.protein_group_label)])
+            )
+            if k in idx_df.index
+        ]
+        if not keys:
+            continue
+        vals = idx_df.loc[keys].max(axis=0)
+        top_s = str(vals.idxmax())
+        max_val = float(vals.loc[top_s])
+        h0 = float(r.h0_tpm)
+        fold = max_val / h0
+        if fold < 2.0:
+            continue
+        n10 = int((vals >= 10.0 * h0).sum())
+        det = 100.0 * float((vals >= 1.0).mean())
+        rows.append(
+            {
+                "species": species,
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "baseline_category": r.category,
+                "source_id": source_id,
+                "developmental_window": "oocyte_maternal_germline",
+                "unit": "TPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_s} ({n10}/{len(vcols)} oocytes >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": n10,
+                "qualifies_10x_replicated": bool(n10 >= 2),
+            }
+        )
+    return rows
+
+
+def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
+    p = reference_data.local_path("gse347336_canine_prenatal_brain")
+    br = pd.read_csv(p, sep="\t").set_index("Gene")
+    br_cpm = br.div(br.sum(axis=0), axis=1) * 1e6
+    emb_of = {c: str(c).split("_")[0] for c in br_cpm.columns}
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        lbl = str(r.protein_group_label)
+        if lbl not in br_cpm.index:
+            continue
+        vals = br_cpm.loc[lbl]
+        if isinstance(vals, pd.DataFrame):
+            vals = vals.sum(axis=0)
+        top_s = str(vals.idxmax())
+        max_val = float(vals.loc[top_s])
+        h0 = float(r.h0_tpm)
+        fold = max_val / h0
+        if fold < 2.0:
+            continue
+        qual_embs = {emb_of[c] for c in vals.index if float(vals.loc[c]) >= 10.0 * h0}
+        det = 100.0 * float((vals >= 1.0).mean())
+        rows.append(
+            {
+                "species": "dog",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "baseline_category": r.category,
+                "source_id": "gse347336_dog_prenatal_brain",
+                "developmental_window": "prenatal_brain_E40_E60",
+                "unit": "CPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_s} ({len(qual_embs)} fetal embryos >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": len(qual_embs),
+                "qualifies_10x_replicated": bool(len(qual_embs) >= 2),
+            }
+        )
+    return rows
+
+
 def build_table() -> pd.DataFrame:
-    pegs = _target_pegs()
+    h_pegs = _target_pegs("human")
+    d_pegs = _target_pegs("dog")
+    m_pegs = _target_pegs("mouse")
     print(
-        f"Evaluating {len(pegs)} expression-compared human PEGs across 5 developmental sources..."
+        f"Evaluating {len(h_pegs)} human, {len(d_pegs)} dog, and {len(m_pegs)} mouse "
+        "expression-compared PEGs across managed developmental sources..."
     )
-    rows = []
+    rows: list[dict] = []
     for name, fn in [
-        ("yan_GSE36552", _eval_yan_2013),
-        ("xue_GSE44183", _eval_xue_2013),
-        ("xu_GSE157329", _eval_xu_2023),
-        ("alghadeer_GSE184749", _eval_alghadeer_2023),
-        ("cao_GSE156793", _eval_cao_2020),
+        ("yan_GSE36552", lambda: _eval_yan_2013(h_pegs)),
+        ("xue_GSE44183", lambda: _eval_xue_2013(h_pegs)),
+        ("xu_GSE157329", lambda: _eval_xu_2023(h_pegs)),
+        ("alghadeer_GSE184749", lambda: _eval_alghadeer_2023(h_pegs)),
+        ("cao_GSE156793", lambda: _eval_cao_2020(h_pegs)),
+        (
+            "gse200470_dog_oocyte",
+            lambda: _eval_oocyte_tar_tpm(
+                d_pegs,
+                species="dog",
+                artifact_name="gse200470_mammalian_oocytes_tpm",
+                tar_member="Dog_TPM.txt",
+                source_id="gse200470_dog_oocyte",
+            ),
+        ),
+        (
+            "gse256514_dog_oocyte",
+            lambda: _eval_oocyte_tar_tpm(
+                d_pegs,
+                species="dog",
+                artifact_name="gse256514_mammalian_oocytes_tpm",
+                tar_member="gene_expression/Dog_TPM.txt",
+                source_id="gse256514_dog_oocyte",
+            ),
+        ),
+        ("gse347336_dog_prenatal_brain", lambda: _eval_dog_prenatal_brain(d_pegs)),
+        (
+            "gse200470_mouse_oocyte",
+            lambda: _eval_oocyte_tar_tpm(
+                m_pegs,
+                species="mouse",
+                artifact_name="gse200470_mammalian_oocytes_tpm",
+                tar_member="Mouse_TPM.txt",
+                source_id="gse200470_mouse_oocyte",
+            ),
+        ),
     ]:
-        part = fn(pegs)
+        part = fn()
+        for rec in part:
+            rec.setdefault("species", "human")
         n_q = sum(1 for x in part if x["qualifies_10x_replicated"])
         n_ca = sum(
             1
@@ -417,14 +564,31 @@ def build_table() -> pd.DataFrame:
             if x["qualifies_10x_replicated"] and x["baseline_category"] == "Cancer Antigen only"
         )
         print(
-            f"  {name:22s}: {len(part):4d} rows (>=2x H0), {n_q:3d} qualifying (>=10x), {n_ca:2d} CA-only hits"
+            f"  {name:30s}: {len(part):4d} rows (>=2x H0), {n_q:3d} qualifying (>=10x), {n_ca:2d} CA-only hits"
         )
         rows.extend(part)
+
+    col_order = [
+        "species",
+        "entity_id",
+        "protein_group_label",
+        "baseline_category",
+        "source_id",
+        "developmental_window",
+        "unit",
+        "h0_tpm",
+        "max_value",
+        "fold_over_h0",
+        "top_context",
+        "detection_pct",
+        "n_embryos_at_10x",
+        "qualifies_10x_replicated",
+    ]
     df = (
-        pd.DataFrame(rows)
+        pd.DataFrame(rows)[col_order]
         .sort_values(
-            ["source_id", "baseline_category", "fold_over_h0", "protein_group_label"],
-            ascending=[True, True, False, True],
+            ["species", "source_id", "baseline_category", "fold_over_h0", "protein_group_label"],
+            ascending=[True, True, True, False, True],
         )
         .reset_index(drop=True)
     )
@@ -448,7 +612,7 @@ def main() -> None:
 
     if args.check:
         receipt = developmental.developmental_evidence_metadata()
-        df = developmental.developmental_evidence()
+        df = developmental.developmental_evidence(species="all")
         if len(df) != receipt["row_count"]:
             raise SystemExit(f"Row count mismatch: {len(df)} vs {receipt['row_count']}")
         print(json.dumps({"status": "ok", "rows": len(df), "sha256": receipt["sha256"]}))
@@ -462,10 +626,14 @@ def main() -> None:
         & df["qualifies_10x_replicated"].astype(bool)
     ]
     receipt = {
-        "schema": "oncoref.developmental-evidence.v1",
+        "schema": "oncoref.developmental-evidence.v2",
         "policy_id": developmental.DEVELOPMENTAL_EVIDENCE_POLICY_ID,
         "catalog_policy_id": target_selection.POLICY_ID,
-        "evaluated_pegs": len(_target_pegs()),
+        "evaluated_pegs_by_species": {
+            "human": len(_target_pegs("human")),
+            "dog": len(_target_pegs("dog")),
+            "mouse": len(_target_pegs("mouse")),
+        },
         "row_count": len(df),
         "bytes": len(gz_bytes),
         "sha256": digest,
@@ -475,10 +643,22 @@ def main() -> None:
             .nunique()
             .to_dict()
         ),
-        "ca_only_promoted_labels_all": sorted(ca_promos["protein_group_label"].unique().tolist()),
-        "ca_only_promoted_labels_native_tpm": sorted(
-            ca_promos[ca_promos["unit"].eq("TPM")]["protein_group_label"].unique().tolist()
-        ),
+        "ca_only_promoted_by_species": {
+            sp: sorted(
+                ca_promos[ca_promos["species"].eq(sp)]["protein_group_label"].unique().tolist()
+            )
+            for sp in ("human", "dog", "mouse")
+        },
+        "ca_only_promoted_native_tpm_by_species": {
+            sp: sorted(
+                ca_promos[ca_promos["species"].eq(sp) & ca_promos["unit"].eq("TPM")][
+                    "protein_group_label"
+                ]
+                .unique()
+                .tolist()
+            )
+            for sp in ("human", "dog", "mouse")
+        },
     }
     OUT_CSV_GZ.write_bytes(gz_bytes)
     OUT_JSON.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Human preimplantation ZGA and post-gastrulation fetal organogenesis reference sources.",
+  "description": "Human and canine preimplantation/oocyte ZGA and fetal organogenesis reference sources.",
   "artifacts": {
     "xue_2013_preimplantation": {
       "version": "2013-08",
@@ -181,6 +181,51 @@
       "sha256": "7f2de4a6a7c636f02013bb1e8f23271b266ade1321efc39806eade795721f829",
       "bytes": 26784791,
       "archive_sha256": "7f2de4a6a7c636f02013bb1e8f23271b266ade1321efc39806eade795721f829"
+    },
+    "gse200470_mammalian_oocytes_tpm": {
+      "version": "2022-04",
+      "kind": "developmental",
+      "filename": "GSE200470_gene_expression.TPM.txt.tar.gz",
+      "description": "GSE200470 mammalian oocyte mRNA-seq native TPM archive (4 canine, 5 human, 5 mouse oocytes)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE200nnn/GSE200470/suppl/GSE200470_gene_expression.TPM.txt.tar.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200470",
+      "taxonomy_id": 9615,
+      "unit": "TPM",
+      "developmental_window": "oocyte_maternal_germline",
+      "sha256": "bc1f5feba350dd7185cb57b0343d6fb8c38b0f820b4b022729b58070c642031a",
+      "bytes": 3199823,
+      "archive_sha256": "bc1f5feba350dd7185cb57b0343d6fb8c38b0f820b4b022729b58070c642031a"
+    },
+    "gse256514_mammalian_oocytes_tpm": {
+      "version": "2024-02",
+      "kind": "developmental",
+      "filename": "GSE256514_gene_expression.tar.gz",
+      "description": "GSE256514 mammalian oocyte mRNA-seq II native TPM archive (3 canine oocytes)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE256nnn/GSE256514/suppl/GSE256514_gene_expression.tar.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE256514",
+      "taxonomy_id": 9615,
+      "unit": "TPM",
+      "developmental_window": "oocyte_maternal_germline",
+      "sha256": "93fe41ab0c21cce16c8b99188e332b575dd79ef12acc8873246cbd17a134f9df",
+      "bytes": 3138795,
+      "archive_sha256": "93fe41ab0c21cce16c8b99188e332b575dd79ef12acc8873246cbd17a134f9df"
+    },
+    "gse347336_canine_prenatal_brain": {
+      "version": "2026-01",
+      "kind": "developmental",
+      "filename": "GSE347336_canine_expression_21_samples.tsv.gz",
+      "description": "GSE347336 prenatal canine brain RNA-seq counts (21 fetal samples E40-E60 across 7 embryos / 3 litters)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE347nnn/GSE347336/suppl/GSE347336_canine_expression_21_samples.tsv.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE347336",
+      "taxonomy_id": 9615,
+      "unit": "CPM",
+      "developmental_window": "prenatal_brain_E40_E60",
+      "sha256": "a95b7fa4e2a1c54b4f5f11b92e60653f99d8e5e60010d9e0a5c898dbc6b0f531",
+      "bytes": 717619,
+      "archive_sha256": "a95b7fa4e2a1c54b4f5f11b92e60653f99d8e5e60010d9e0a5c898dbc6b0f531"
     }
   },
   "yan_2013_embryo_cells": {
