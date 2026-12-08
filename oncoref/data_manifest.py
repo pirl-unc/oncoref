@@ -555,6 +555,10 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
         "cta-evidence",
         "stage-replicated adult human reproductive-age oocyte and granulosa linear TPMs (GSE107746, PMID:30420494)",
     ),
+    "developmental-evidence": (
+        "cta-evidence",
+        "SHA-256-verified human, canine, and murine developmental and oocyte native-unit evidence across managed GEO sources",
+    ),
     "normal-tissue-source-grid": (
         "expression",
         "comprehensive canonical human tissue x normal-source coverage matrix across GTEx, HPA, Census, immune, developmental, and #735 panels (#778)",

@@ -20,7 +20,15 @@ import pandas as pd
 
 from oncoref.cta_nomination_ledger import REVIEW_FIELDS
 
-from . import antigen_sets, host_context, target_filters
+from . import antigen_annotations, antigen_sets, host_context, target_filters
+from .antigen_annotations import (
+    CTA_ORIGIN_CODES,
+    annotate_antigens,
+    is_origin_code,
+    match_origin_mask,
+    origin_summary,
+    pediatric_cautions,
+)
 from .host_context import SEX_RESTRICTION_CODES
 from .species import available_species, resolve_species
 from .species_target_selection import (
@@ -89,6 +97,9 @@ def table(
     allow_incomplete_scope: bool = False,
     ectopic_only: bool = False,
     replicated_only: bool = False,
+    origin: str | None = None,
+    exclude_origin: str | None = None,
+    include_annotations: bool = True,
     min_fold: float = 10.0,
     min_patients: int = 0,
     mode: str = "all",
@@ -100,6 +111,9 @@ def table(
     group
         ``"CTA"``, ``"CA"``, ``"RA"``, ``"CA|RA"``, ``"CTA-M"``, ``"CTA-F"``,
         ``"CTA-P"``, ``"CTA-MF"``, ``"RA-M"``, ``"RA-F"``, ``"RA-P"``, ``"RA-MF"``,
+        single or composite origin sub-categories (``"CTA-G"``, ``"CTA-Dev"``, ``"CTA-Pl"``,
+        ``"CTA-O"``, ``"CTA-G+Dev"``, ``"CTA-Dev+Pl"``, ``"CTA-G+O"``, ``"CTA-G+Dev+Pl"``,
+        or ``"RA-*"``),
         ``"Unsafe"``, ``"Other"``, ``"Unsafe|Other"``, or ``"all"`` (complete proteome).
     species
         ``"human"`` (9606), ``"dog"`` / ``"canine"`` (9615), or ``"mouse"`` (10090).
@@ -118,6 +132,25 @@ def table(
         source organs (``tumor_activation_mode != "lineage_retained"``).
     replicated_only
         Keep only cancer antigens supported by ``>= 2`` independent patients or tumor samples.
+    origin
+        Optional coarse biological-origin filter. Exact composite codes (e.g. ``"CTA-O"``,
+        ``"CTA-Dev+Pl"``) match ``cta_origin_code`` exactly; component tokens
+        (``"germline"``/``"G"``, ``"embryo_fetal"``/``"Dev"``, ``"placenta"``/``"Pl"``,
+        ``"sex_organ"``/``"O"``) perform a non-disjoint membership check across
+        ``reproductive_origin_classes`` (e.g. ``origin="placenta"`` returns every antigen
+        qualifying in placenta, including ``CTA-Pl``, ``CTA-Dev+Pl``, ``CTA-G+Pl``, and
+        ``CTA-G+Dev+Pl``).
+    exclude_origin
+        Optional coarse biological-origin exclusion with the same exact-code vs
+        component-membership semantics (e.g. ``exclude_origin="CTA-O"`` excludes adult
+        sex-accessory-organ-only differentiation antigens while keeping dual germline+organ
+        targets such as ``CTA-G+O``; ``exclude_origin="sex_organ"`` excludes any target
+        qualifying in adult sex-accessory organs).
+    include_annotations
+        When True (default), attach ``dominant_origin_class``, ``reproductive_origin_class``,
+        ``reproductive_origin_classes``, ``cta_origin_code``, ``qualifying_sex_tissues``,
+        ``top_normal_tissues_within_20pct``, ``top_sex_tissues_within_20pct``, and
+        ``pediatric_caution`` columns without altering core ``CA ∩ RA`` membership.
     """
     resolved = resolve_species(species)
     host = _build_host_context(
@@ -135,34 +168,61 @@ def table(
             host is not None
             or ectopic_only
             or replicated_only
+            or origin is not None
+            or exclude_origin is not None
             or min_fold > 10.0
             or min_patients > 0
             or mode != "all"
         ):
             raise ValueError("Candidate filters do not apply when group='all'")
-        return packaged_species_results(resolved)
+        df_all = packaged_species_results(resolved)
+        return annotate_antigens(df_all, species=resolved.name) if include_annotations else df_all
 
     if group in antigen_sets.EXCLUSION_CATEGORIES:
         if (
             host is not None
             or ectopic_only
             or replicated_only
+            or origin is not None
+            or exclude_origin is not None
             or min_fold > 10.0
             or min_patients > 0
             or mode != "all"
         ):
             raise ValueError("Candidate filters do not apply to Unsafe/Other backgrounds")
-        return antigen_sets.proteins(group, species=resolved.name)
+        df_ex = antigen_sets.proteins(group, species=resolved.name)
+        return annotate_antigens(df_ex, species=resolved.name) if include_annotations else df_ex
+
+    origin_group_filter: str | None = None
+    base_group = group
+    if is_origin_code(group):
+        origin_group_filter = str(group).strip()
+        base_group = "CTA" if origin_group_filter.startswith("CTA-") else "RA"
 
     overrides: dict[str, Any] = {}
     if min_fold > 10.0:
         overrides["min_tumor_fold"] = float(min_fold)
     if min_patients > 0:
         overrides["min_tumor_patients"] = int(min_patients)
-    sel = antigen_sets.select(group, mode=mode, host=host, species=resolved.name, **overrides)
-    return _filter_candidate_flags(
+    sel = antigen_sets.select(base_group, mode=mode, host=host, species=resolved.name, **overrides)
+    out = _filter_candidate_flags(
         sel.proteins(), ectopic_only=ectopic_only, replicated_only=replicated_only
     )
+    need_ann = (
+        include_annotations
+        or origin_group_filter is not None
+        or origin is not None
+        or exclude_origin is not None
+    )
+    if need_ann:
+        out = annotate_antigens(out, species=resolved.name)
+    if origin_group_filter is not None:
+        out = out[out["cta_origin_code"].eq(origin_group_filter)].reset_index(drop=True)
+    if origin is not None:
+        out = out[match_origin_mask(out, origin)].reset_index(drop=True)
+    if exclude_origin is not None:
+        out = out[~match_origin_mask(out, exclude_origin)].reset_index(drop=True)
+    return out
 
 
 def gene_ids(group: str = "CTA", **kwargs) -> frozenset[str]:
@@ -234,6 +294,11 @@ def explain(
             else str(r.get("classification", ""))
         )
     )
+    ann_row = annotate_antigens(
+        rows.iloc[[0]],
+        species=resolved.name,
+        include_extended_developmental=True,
+    ).iloc[0]
     out: dict[str, object] = {
         "gene": str(r["protein_group_label"]),
         "protein_group_id": str(r.get("protein_group_id") or r["protein_group_label"]),
@@ -245,6 +310,19 @@ def explain(
         "classification": str(r["classification"]),
         **{field: str(r[field]) for field in REVIEW_FIELDS},
         "sex_subset": str(r.get("sex_restriction_code") or ""),
+        "cta_origin_code": str(ann_row.get("cta_origin_code") or ""),
+        "dominant_origin_class": str(ann_row.get("dominant_origin_class") or ""),
+        "reproductive_origin_class": str(ann_row.get("reproductive_origin_class") or ""),
+        "reproductive_origin_classes": str(ann_row.get("reproductive_origin_classes") or ""),
+        "qualifying_sex_tissues": str(ann_row.get("qualifying_sex_tissues") or ""),
+        "top_normal_tissues_within_20pct": str(
+            ann_row.get("top_normal_tissues_within_20pct") or ""
+        ),
+        "top_sex_tissues_within_20pct": str(ann_row.get("top_sex_tissues_within_20pct") or ""),
+        "pediatric_caution": bool(ann_row.get("pediatric_caution", False)),
+        "pediatric_caution_niche": str(ann_row.get("pediatric_caution_niche") or ""),
+        "pediatric_caution_reason": str(ann_row.get("pediatric_caution_reason") or ""),
+        "extended_developmental_hits": str(ann_row.get("extended_developmental_hits") or ""),
         "activation_mode": str(r.get("tumor_activation_mode") or ""),
         "tumor_support": str(r.get("tumor_support") or ""),
         "reason": reason_val,
@@ -593,10 +671,15 @@ def subtract(
 
 
 __all__ = [
+    "CTA_ORIGIN_CODES",
     "SEX_RESTRICTION_CODES",
+    "annotate_antigens",
+    "antigen_annotations",
     "explain",
     "funnel",
     "gene_ids",
+    "origin_summary",
+    "pediatric_cautions",
     "sequences",
     "subtract",
     "summary",

@@ -1,0 +1,861 @@
+{
+  "schema_version": 2,
+  "description": "SHA-256-pinned human, canine, and murine preimplantation/oocyte ZGA, fetal organogenesis, and prenatal reference sources with unified provenance metadata.",
+  "sources": [
+    {
+      "source_id": "petropoulos_E-MTAB-3929",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "E-MTAB-3929",
+      "pmid": "27062923",
+      "doi": "10.1016/j.cell.2016.03.023",
+      "study": "Petropoulos et al. 2016 Cell",
+      "publication_url": "https://www.ebi.ac.uk/gxa/sc/experiments/E-MTAB-3929/Results",
+      "license": "CC0 / ArrayExpress open-access",
+      "anatomical_compartment": "embryo",
+      "developmental_window": "preimplantation_E3_E7",
+      "age_convention": "embryonic_days_post_fertilization",
+      "assay_type": "smart_seq2_scrna",
+      "unit": "TPM",
+      "normalization_note": "Full-length Smart-seq2 TPM per cell grouped by embryonic day and lineage (E3-E7 epiblast, primitive endoderm, trophectoderm).",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 1529,
+      "n_donors_or_embryos": 88,
+      "status": "baseline_in_policy",
+      "artifacts": ["petropoulos_embryonic_tpm", "petropoulos_embryonic_design"],
+      "caveats": "Covers E3-E7 preimplantation only; does not cover 1-4 cell oocyte/ZGA or post-implantation fetal stages."
+    },
+    {
+      "source_id": "tyser_E-MTAB-9388",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "E-MTAB-9388",
+      "pmid": "34789876",
+      "doi": "10.1038/s41586-021-04158-y",
+      "study": "Tyser et al. 2021 Nature",
+      "publication_url": "https://doi.org/10.1038/s41586-021-04158-y",
+      "license": "CC-BY-4.0 / ArrayExpress open-access",
+      "anatomical_compartment": "embryo",
+      "developmental_window": "gastrulation_CS7",
+      "age_convention": "carnegie_stage",
+      "assay_type": "smart_seq2_scrna",
+      "unit": "TPM",
+      "normalization_note": "Full-length Smart-seq2 TPM per cell grouped by annotated CS7 gastrulation lineage.",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 1195,
+      "n_donors_or_embryos": 1,
+      "status": "baseline_in_policy",
+      "artifacts": ["tyser_embryonic_tpm", "tyser_embryonic_design"],
+      "caveats": "Single-embryo (n=1) CS7 gastrula; captures axial mesoderm/notochord (e.g. TBXT) but cannot establish multi-embryo biological replication on its own."
+    },
+    {
+      "source_id": "yan_GSE36552",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE36552",
+      "pmid": "23934149",
+      "doi": "10.1038/nsmb.2660",
+      "study": "Yan et al. 2013 Nat Struct Mol Biol",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36552",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "embryo",
+      "developmental_window": "oocyte_to_blastocyst_4_8_cell_ZGA",
+      "age_convention": "preimplantation_cleavage_stage",
+      "assay_type": "full_length_scrna",
+      "unit": "TPM",
+      "normalization_note": "Per-cell RefSeq RPKM rescaled linearly to TPM (sum to 1e6 per cell) and averaged per independent embryo.",
+      "gene_id_namespace": "hgnc_symbol",
+      "n_samples_or_cells": 90,
+      "n_donors_or_embryos": 20,
+      "status": "managed_extended_pillar",
+      "artifacts": ["yan_2013_preimplantation_series_matrix"],
+      "tar_or_dir_bundle": "yan_2013_embryo_cells",
+      "caveats": "Captures oocyte, zygote, 2-cell, 4-cell, 8-cell ZGA, morula, and blastocyst; gene labels are historical HGNC/RefSeq symbols resolved via canonical alias mapping."
+    },
+    {
+      "source_id": "xue_GSE44183",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE44183",
+      "pmid": "23892778",
+      "doi": "10.1038/nature12364",
+      "study": "Xue et al. 2013 Nature",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE44183",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "embryo",
+      "developmental_window": "oocyte_to_morula_4_8_cell_ZGA",
+      "age_convention": "preimplantation_cleavage_stage",
+      "assay_type": "full_length_scrna",
+      "unit": "TPM",
+      "normalization_note": "Per-cell RPKM rescaled linearly to TPM (sum to 1e6 per cell) and grouped by independent embryo/blastomere series.",
+      "gene_id_namespace": "hgnc_symbol",
+      "n_samples_or_cells": 29,
+      "n_donors_or_embryos": 14,
+      "status": "managed_extended_pillar",
+      "artifacts": ["xue_2013_preimplantation"],
+      "caveats": "Independent 4-8 cell ZGA replication cohort alongside Yan 2013; historical HGNC symbols resolved via canonical mapping."
+    },
+    {
+      "source_id": "xu_GSE157329",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE157329",
+      "pmid": "36823318",
+      "doi": "10.1038/s41556-023-01108-w",
+      "study": "Xu et al. 2023 Nat Cell Biol",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157329",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "embryo",
+      "developmental_window": "CS12_CS16_early_organogenesis",
+      "age_convention": "carnegie_stage",
+      "assay_type": "10x_3prime_scrna",
+      "unit": "CPM",
+      "normalization_note": "Pseudobulk UMI counts per embryo x major cell cluster normalized to CPM (counts per million UMIs); strictly separate from full-length TPM.",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 185140,
+      "n_donors_or_embryos": 7,
+      "status": "managed_extended_pillar",
+      "artifacts": ["xu_2023_organogenesis_cells", "xu_2023_organogenesis_genes", "xu_2023_organogenesis_counts"],
+      "caveats": "3'-end droplet UMI CPM (not full-length TPM); captures CS12-CS16 organogenesis morphogens across 7 embryos."
+    },
+    {
+      "source_id": "alghadeer_GSE184749",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE184749",
+      "pmid": "37531960",
+      "doi": "10.1016/j.devcel.2023.07.013",
+      "study": "Alghadeer et al. 2023 Dev Cell",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184749",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "fetal_tooth",
+      "developmental_window": "fetal_tooth_9_22wk",
+      "age_convention": "gestational_weeks",
+      "assay_type": "sci_rna_seq3",
+      "unit": "CPM",
+      "normalization_note": "Pseudobulk UMI counts per dental epithelial sub-cluster normalized to CPM; strictly separate from full-length TPM.",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 8232,
+      "n_donors_or_embryos": 5,
+      "status": "managed_extended_pillar",
+      "artifacts": ["alghadeer_2023_tooth_cells", "alghadeer_2023_tooth_genes", "alghadeer_2023_tooth_counts"],
+      "caveats": "Fetal developing dental epithelium (9-22 wk); informs pediatric tooth-enamel cautions (e.g. AMELX) where ameloblasts apoptose in adults."
+    },
+    {
+      "source_id": "cao_GSE156793",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE156793",
+      "pmid": "33184181",
+      "doi": "10.1126/science.aba7721",
+      "study": "Cao et al. 2020 Science (Descartes)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "fetal_multi_organ",
+      "developmental_window": "mid_gestation_fetal_72_129d",
+      "age_convention": "estimated_post_conceptual_days",
+      "assay_type": "sci_rna_seq3",
+      "unit": "CPM",
+      "normalization_note": "Published Descartes pseudobulk cell-type CPM (S6) paired with cell-type detection fraction (S7) across 15 fetal organs and 172 cell types.",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 4062980,
+      "n_donors_or_embryos": 121,
+      "status": "managed_extended_pillar",
+      "artifacts": ["cao_2020_fetal_genes", "cao_2020_fetal_tissue_expr", "cao_2020_fetal_celltype_expr", "cao_2020_fetal_celltype_frac"],
+      "caveats": "Aggregated sci-RNA-seq3 CPM across 15 organs (does not publish per-donor breakdown in S6/S7 summary tables)."
+    },
+    {
+      "source_id": "gse200470_dog_oocyte",
+      "species": "dog",
+      "taxon_id": 9615,
+      "accession": "GSE200470",
+      "pmid": "36266497",
+      "doi": "10.1038/s41556-022-01008-5",
+      "study": "Mammalian oocyte RNA-seq (GSE200470, 4 canine oocytes)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200470",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "ovary",
+      "developmental_window": "oocyte_maternal_germline",
+      "age_convention": "adult_mature_oocyte",
+      "assay_type": "full_length_oocyte_rnaseq",
+      "unit": "TPM",
+      "normalization_note": "Published native TPM across 4 isolated canine mature oocyte replicates (Dog_TPM.txt inside GSE200470 archive).",
+      "gene_id_namespace": "canine_symbol",
+      "n_samples_or_cells": 4,
+      "n_donors_or_embryos": 4,
+      "status": "managed_extended_pillar",
+      "artifacts": ["gse200470_mammalian_oocytes_tpm"],
+      "tar_member": "Dog_TPM.txt",
+      "caveats": "Isolated mature oocytes (n=4 replicates); resolves maternal-germline genes diluted in bulk canine ovary."
+    },
+    {
+      "source_id": "gse256514_dog_oocyte",
+      "species": "dog",
+      "taxon_id": 9615,
+      "accession": "GSE256514",
+      "pmid": "",
+      "doi": "",
+      "study": "Mammalian oocyte RNA-seq II (GSE256514, 3 canine oocytes)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE256514",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "ovary",
+      "developmental_window": "oocyte_maternal_germline",
+      "age_convention": "adult_mature_oocyte",
+      "assay_type": "full_length_oocyte_rnaseq",
+      "unit": "TPM",
+      "normalization_note": "Published native TPM across 3 isolated canine mature oocyte replicates (gene_expression/Dog_TPM.txt inside GSE256514 archive).",
+      "gene_id_namespace": "canine_symbol",
+      "n_samples_or_cells": 3,
+      "n_donors_or_embryos": 3,
+      "status": "managed_extended_pillar",
+      "artifacts": ["gse256514_mammalian_oocytes_tpm"],
+      "tar_member": "gene_expression/Dog_TPM.txt",
+      "caveats": "Independent canine oocyte replication cohort (n=3 replicates)."
+    },
+    {
+      "source_id": "gse347336_dog_prenatal_brain",
+      "species": "dog",
+      "taxon_id": 9615,
+      "accession": "GSE347336",
+      "pmid": "",
+      "doi": "",
+      "study": "Prenatal canine brain RNA-seq (GSE347336, 21 samples E40-E60)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE347336",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "fetal_brain",
+      "developmental_window": "prenatal_brain_E40_E60",
+      "age_convention": "embryonic_days_post_fertilization",
+      "assay_type": "bulk_rnaseq_counts",
+      "unit": "CPM",
+      "normalization_note": "Raw gene counts normalized per library to CPM across 21 canine fetal brain samples (E40-E60, 7 embryos across 3 litters).",
+      "gene_id_namespace": "canine_symbol",
+      "n_samples_or_cells": 21,
+      "n_donors_or_embryos": 7,
+      "status": "managed_extended_pillar",
+      "artifacts": ["gse347336_canine_prenatal_brain"],
+      "caveats": "Count-derived CPM (gene length not published in matrix); prenatal brain only, does not cover preimplantation or non-neural fetal organs."
+    },
+    {
+      "source_id": "gse200470_mouse_oocyte",
+      "species": "mouse",
+      "taxon_id": 10090,
+      "accession": "GSE200470",
+      "pmid": "36266497",
+      "doi": "10.1038/s41556-022-01008-5",
+      "study": "Mammalian oocyte RNA-seq (GSE200470, 5 murine oocytes)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200470",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "ovary",
+      "developmental_window": "oocyte_maternal_germline",
+      "age_convention": "adult_mature_oocyte",
+      "assay_type": "full_length_oocyte_rnaseq",
+      "unit": "TPM",
+      "normalization_note": "Published native TPM across 5 isolated murine mature oocyte replicates (Mouse_TPM.txt inside GSE200470 archive).",
+      "gene_id_namespace": "mouse_symbol",
+      "n_samples_or_cells": 5,
+      "n_donors_or_embryos": 5,
+      "status": "managed_extended_pillar",
+      "artifacts": ["gse200470_mammalian_oocytes_tpm"],
+      "tar_member": "Mouse_TPM.txt",
+      "caveats": "Isolated murine mature oocytes (n=5 replicates); complements GSE66582 preimplantation series."
+    }
+  ],
+  "artifacts": {
+    "xue_2013_preimplantation": {
+      "version": "2013-08",
+      "kind": "reference",
+      "filename": "GSE44183_human_expression_mat.txt.gz",
+      "description": "Xue et al. 2013 Nature (GSE44183): human preimplantation oocyte to morula single-cell RPKM->TPM (29 cells)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE44nnn/GSE44183/suppl/GSE44183_human_expression_mat.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE44183",
+      "taxonomy_id": 9606,
+      "unit": "RPKM->TPM",
+      "developmental_window": "oocyte_to_morula_4_8_cell_ZGA",
+      "sha256": "9c7f5cb045a6b925c239bf2ec1e0129bf300d73318fc17c243fa4de921ffc10d",
+      "bytes": 801813,
+      "archive_sha256": "9c7f5cb045a6b925c239bf2ec1e0129bf300d73318fc17c243fa4de921ffc10d"
+    },
+    "yan_2013_preimplantation_series_matrix": {
+      "version": "2013-08",
+      "kind": "reference",
+      "filename": "GSE36552_series_matrix.txt.gz",
+      "description": "Yan et al. 2013 Nat Struct Mol Biol (GSE36552): GEO series matrix metadata for human preimplantation embryo cells",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36552/matrix/GSE36552_series_matrix.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36552",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "oocyte_to_blastocyst_4_8_cell_ZGA",
+      "sha256": "1475e1357c05e923ce481129c764c901bb0856e66030cc58008d0ca50ba5543e",
+      "bytes": 9269,
+      "archive_sha256": "1475e1357c05e923ce481129c764c901bb0856e66030cc58008d0ca50ba5543e"
+    },
+    "xu_2023_organogenesis_cells": {
+      "version": "2023-01",
+      "kind": "reference",
+      "filename": "GSE157329_cell_annotate.txt.gz",
+      "description": "Xu et al. 2023 Nat Cell Biol (GSE157329): CS12-CS16 human early organogenesis cell annotations (185,140 cells, 7 embryos)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157329/suppl/GSE157329_cell_annotate.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157329",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "CS12_CS16_early_organogenesis",
+      "sha256": "798ab9d7c84ab85b4095e1f088df74ef79bd23dadaca81914e7331bd13869654",
+      "bytes": 2709016,
+      "archive_sha256": "798ab9d7c84ab85b4095e1f088df74ef79bd23dadaca81914e7331bd13869654"
+    },
+    "xu_2023_organogenesis_genes": {
+      "version": "2023-01",
+      "kind": "reference",
+      "filename": "GSE157329_gene_annotate.txt.gz",
+      "description": "Xu et al. 2023 Nat Cell Biol (GSE157329): CS12-CS16 human early organogenesis gene annotations",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157329/suppl/GSE157329_gene_annotate.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157329",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "CS12_CS16_early_organogenesis",
+      "sha256": "f1179a2d5551bed99646477a3e0c5531a12758f46c0d7f53c5edd7c2cfab4e89",
+      "bytes": 245556,
+      "archive_sha256": "f1179a2d5551bed99646477a3e0c5531a12758f46c0d7f53c5edd7c2cfab4e89"
+    },
+    "xu_2023_organogenesis_counts": {
+      "version": "2023-01",
+      "kind": "reference",
+      "filename": "GSE157329_raw_counts.mtx.gz",
+      "description": "Xu et al. 2023 Nat Cell Biol (GSE157329): CS12-CS16 human early organogenesis 10x UMI count matrix",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157329/suppl/GSE157329_raw_counts.mtx.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157329",
+      "taxonomy_id": 9606,
+      "unit": "CPM",
+      "developmental_window": "CS12_CS16_early_organogenesis",
+      "sha256": "2651ad3e2070015bbd1984bf17463e5f030e4385d871effdc7aa59396386d9a6",
+      "bytes": 1356309882,
+      "archive_sha256": "2651ad3e2070015bbd1984bf17463e5f030e4385d871effdc7aa59396386d9a6"
+    },
+    "alghadeer_2023_tooth_cells": {
+      "version": "2023-08",
+      "kind": "reference",
+      "filename": "GSE184749_dental_epithelium_cell_annotations.csv.gz",
+      "description": "Alghadeer et al. 2023 Dev Cell (GSE184749): human fetal tooth dental epithelium cell annotations (8,232 cells, 9-22 wk)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184749/suppl/GSE184749_dental_epithelium_cell_annotations.csv.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184749",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "fetal_tooth_9_22wk",
+      "sha256": "84a667f90a0402dd9d64adb81c3ec284bbab888e89bc0cc8e80a62a51faba16e",
+      "bytes": 99342,
+      "archive_sha256": "84a667f90a0402dd9d64adb81c3ec284bbab888e89bc0cc8e80a62a51faba16e"
+    },
+    "alghadeer_2023_tooth_genes": {
+      "version": "2023-08",
+      "kind": "reference",
+      "filename": "GSE184749_dental_epithelium_gene_annotations.csv.gz",
+      "description": "Alghadeer et al. 2023 Dev Cell (GSE184749): human fetal tooth dental epithelium gene annotations",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184749/suppl/GSE184749_dental_epithelium_gene_annotations.csv.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184749",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "fetal_tooth_9_22wk",
+      "sha256": "b9106ddb1b4e54d5bf0f82d8121a0bcdbb4a6f95be8ec6ef96388521e039fa90",
+      "bytes": 668452,
+      "archive_sha256": "b9106ddb1b4e54d5bf0f82d8121a0bcdbb4a6f95be8ec6ef96388521e039fa90"
+    },
+    "alghadeer_2023_tooth_counts": {
+      "version": "2023-08",
+      "kind": "reference",
+      "filename": "GSE184749_dental_epithelium_counts.mtx.gz",
+      "description": "Alghadeer et al. 2023 Dev Cell (GSE184749): human fetal tooth dental epithelium sci-RNA UMI count matrix",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184749/suppl/GSE184749_dental_epithelium_counts.mtx.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184749",
+      "taxonomy_id": 9606,
+      "unit": "CPM",
+      "developmental_window": "fetal_tooth_9_22wk",
+      "sha256": "4ffb82d7d47345fd25e6b9deba43be2295367d5186ad03b8fc49efb78b3bdc24",
+      "bytes": 9374232,
+      "archive_sha256": "4ffb82d7d47345fd25e6b9deba43be2295367d5186ad03b8fc49efb78b3bdc24"
+    },
+    "cao_2020_fetal_genes": {
+      "version": "2020-11",
+      "kind": "reference",
+      "filename": "GSE156793_S2_Metadata_genes.txt.gz",
+      "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal atlas gene metadata (15 organs, 72-129d)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S2_Metadata_genes.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "mid_gestation_fetal_72_129d",
+      "sha256": "c31123be75d5887faeae7891d1efd3b7e605094e5a162592696eb87560e1ebf4",
+      "bytes": 578232,
+      "archive_sha256": "c31123be75d5887faeae7891d1efd3b7e605094e5a162592696eb87560e1ebf4"
+    },
+    "cao_2020_fetal_tissue_expr": {
+      "version": "2020-11",
+      "kind": "reference",
+      "filename": "GSE156793_S4_gene_expression_tissue.txt.gz",
+      "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal organ TPM/CPM expression (15 organs)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S4_gene_expression_tissue.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793",
+      "taxonomy_id": 9606,
+      "unit": "CPM",
+      "developmental_window": "mid_gestation_fetal_72_129d",
+      "sha256": "1f136080510c8d451ef06bd29a8272f901be7128ab269e2a5a17b5d81fff081c",
+      "bytes": 5725676,
+      "archive_sha256": "1f136080510c8d451ef06bd29a8272f901be7128ab269e2a5a17b5d81fff081c"
+    },
+    "cao_2020_fetal_celltype_expr": {
+      "version": "2020-11",
+      "kind": "reference",
+      "filename": "GSE156793_S6_gene_expression_celltype.txt.gz",
+      "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal cell-type TPM/CPM expression (172 cell types)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S6_gene_expression_celltype.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793",
+      "taxonomy_id": 9606,
+      "unit": "CPM",
+      "developmental_window": "mid_gestation_fetal_72_129d",
+      "sha256": "2965adadc60729d69a16fc111759b398fcf79db80fc6bbf17d9803fc2f60ba5e",
+      "bytes": 34658175,
+      "archive_sha256": "2965adadc60729d69a16fc111759b398fcf79db80fc6bbf17d9803fc2f60ba5e"
+    },
+    "cao_2020_fetal_celltype_frac": {
+      "version": "2020-11",
+      "kind": "reference",
+      "filename": "GSE156793_S7_gene_fraction_celltype.txt.gz",
+      "description": "Cao et al. 2020 Science Descartes (GSE156793): human fetal cell-type detection fraction (172 cell types)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE156nnn/GSE156793/suppl/GSE156793_S7_gene_fraction_celltype.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793",
+      "taxonomy_id": 9606,
+      "unit": "fraction",
+      "developmental_window": "mid_gestation_fetal_72_129d",
+      "sha256": "7f2de4a6a7c636f02013bb1e8f23271b266ade1321efc39806eade795721f829",
+      "bytes": 26784791,
+      "archive_sha256": "7f2de4a6a7c636f02013bb1e8f23271b266ade1321efc39806eade795721f829"
+    },
+    "gse200470_mammalian_oocytes_tpm": {
+      "version": "2022-04",
+      "kind": "reference",
+      "filename": "GSE200470_gene_expression.TPM.txt.tar.gz",
+      "description": "GSE200470 mammalian oocyte mRNA-seq native TPM archive (4 canine, 5 human, 5 mouse oocytes)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE200nnn/GSE200470/suppl/GSE200470_gene_expression.TPM.txt.tar.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200470",
+      "taxonomy_id": 9615,
+      "unit": "TPM",
+      "developmental_window": "oocyte_maternal_germline",
+      "sha256": "bc1f5feba350dd7185cb57b0343d6fb8c38b0f820b4b022729b58070c642031a",
+      "bytes": 3199823,
+      "archive_sha256": "bc1f5feba350dd7185cb57b0343d6fb8c38b0f820b4b022729b58070c642031a"
+    },
+    "gse256514_mammalian_oocytes_tpm": {
+      "version": "2024-02",
+      "kind": "reference",
+      "filename": "GSE256514_gene_expression.tar.gz",
+      "description": "GSE256514 mammalian oocyte mRNA-seq II native TPM archive (3 canine oocytes)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE256nnn/GSE256514/suppl/GSE256514_gene_expression.tar.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE256514",
+      "taxonomy_id": 9615,
+      "unit": "TPM",
+      "developmental_window": "oocyte_maternal_germline",
+      "sha256": "93fe41ab0c21cce16c8b99188e332b575dd79ef12acc8873246cbd17a134f9df",
+      "bytes": 3138795,
+      "archive_sha256": "93fe41ab0c21cce16c8b99188e332b575dd79ef12acc8873246cbd17a134f9df"
+    },
+    "gse347336_canine_prenatal_brain": {
+      "version": "2026-01",
+      "kind": "reference",
+      "filename": "GSE347336_canine_expression_21_samples.tsv.gz",
+      "description": "GSE347336 prenatal canine brain RNA-seq counts (21 fetal samples E40-E60 across 7 embryos / 3 litters)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE347nnn/GSE347336/suppl/GSE347336_canine_expression_21_samples.tsv.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE347336",
+      "taxonomy_id": 9615,
+      "unit": "CPM",
+      "developmental_window": "prenatal_brain_E40_E60",
+      "sha256": "a95b7fa4e2a1c54b4f5f11b92e60653f99d8e5e60010d9e0a5c898dbc6b0f531",
+      "bytes": 717619,
+      "archive_sha256": "a95b7fa4e2a1c54b4f5f11b92e60653f99d8e5e60010d9e0a5c898dbc6b0f531"
+    }
+  },
+  "yan_2013_embryo_cells": {
+    "version": "2013-08",
+    "geo_accession": "GSE36552",
+    "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36552",
+    "description": "Yan et al. 2013 Nat Struct Mol Biol (GSE36552): 90 human oocyte-to-blastocyst single-cell RPKM->TPM expression tables (excludes 34 hESC cells and 26 GB BED files)",
+    "unit": "RPKM->TPM",
+    "developmental_window": "oocyte_to_blastocyst_4_8_cell_ZGA",
+    "cell_count": 90,
+    "files": {
+      "GSM896803_Sample_M21.expression.txt.gz": {
+        "sha256": "717bbad3f3ab7ae4061f6fe4ab53941127db5785ce81576dbb7df62407be567a",
+        "bytes": 260282
+      },
+      "GSM896804_Sample_M22.expression.txt.gz": {
+        "sha256": "57b9bb3c5c1ba007ebb7f43ee970ed105daadbdc4b2decaf0cc6994519fd8304",
+        "bytes": 260903
+      },
+      "GSM896805_Sample_M23.expression.txt.gz": {
+        "sha256": "5935c96f3a2e2f333ad9c66ebe8b88efe79a2f81f999dc8256b7d5e0df2ee4a3",
+        "bytes": 263784
+      },
+      "GSM896806_Sample_C1.expression.txt.gz": {
+        "sha256": "ce5d3aa80b5f84c277f8bc407ed70000cf78e05168f55436e6dc7cdffcb721d7",
+        "bytes": 268282
+      },
+      "GSM896807_Sample_C2.expression.txt.gz": {
+        "sha256": "3a977f0b8d821db9b2449cfee9781bab2a8b59ea71f02eea79702c0794b63251",
+        "bytes": 260935
+      },
+      "GSM896808_Sample_C3.expression.txt.gz": {
+        "sha256": "eea0aa670234c2b9a1c51c8a206d1d9c72a8e8c8d4de557c3cfba2ded1ff7b31",
+        "bytes": 263267
+      },
+      "GSM896809_Sample_B1.expression.txt.gz": {
+        "sha256": "7aa7072e5da6b015a239740fb479deec6493bb2931806478621a7491d9d0c92b",
+        "bytes": 271003
+      },
+      "GSM896810_Sample_B2.expression.txt.gz": {
+        "sha256": "e929f5cfc5c1d9c4497fa00626a04ac69def3506f6e83160a49c526c4baeec61",
+        "bytes": 269402
+      },
+      "GSM896811_Sample_B3.expression.txt.gz": {
+        "sha256": "ea42f8d58511a5bbc278a7bc9953dbd6dcfc77badd19bf0bf0c2bfbda2a05fbe",
+        "bytes": 266048
+      },
+      "GSM896812_Sample_B4.expression.txt.gz": {
+        "sha256": "15c750ab19561e92cd885439b0b796551abdbed17aabaaeffe8a1fc121c55987",
+        "bytes": 265343
+      },
+      "GSM896813_Sample_B5.expression.txt.gz": {
+        "sha256": "d75a1d25c3b7239edc914d7e3180b4c6137a4f71cdb566d44e685bf4ca2b75d2",
+        "bytes": 264527
+      },
+      "GSM896814_Sample_B6.expression.txt.gz": {
+        "sha256": "69dbb98d811d4019fd0cca1cc1eb986206e7f984ffc6de1742bbcb5df5f4230e",
+        "bytes": 265495
+      },
+      "GSM922146_Sample_C4.expression.txt.gz": {
+        "sha256": "00a8b818f639485800e0509b83d4d3356c1890f1b39e06a3aca81ead08f921a3",
+        "bytes": 225746
+      },
+      "GSM922147_Sample_C5.expression.txt.gz": {
+        "sha256": "712c8ac8233356366f9f8111753faccbf9714a37738c732b634d21b2e957ca45",
+        "bytes": 216589
+      },
+      "GSM922148_Sample_C6.expression.txt.gz": {
+        "sha256": "9c8fcf0a08897bfb5a69fc4b4c9456f39e0bdbffafd0d900370b6438b254448c",
+        "bytes": 231507
+      },
+      "GSM922149_Sample_C7.expression.txt.gz": {
+        "sha256": "524a862ff0dcf08d30a4087d20f7272b0bed6451f69cf7d9edd66032a64267f6",
+        "bytes": 212649
+      },
+      "GSM922150_Sample_L1.expression.txt.gz": {
+        "sha256": "ca3f50117f4342ac005467588299b9b3fb34ec1293142f3b6b84aa2f8d9d8475",
+        "bytes": 252446
+      },
+      "GSM922151_Sample_L2.expression.txt.gz": {
+        "sha256": "f5882b8459802f57fcdea421cbdd988617b8ba9cccef02eb7324b372392c06ac",
+        "bytes": 239308
+      },
+      "GSM922152_Sample_L3.expression.txt.gz": {
+        "sha256": "75297c059859cb63ef2e52c5911656d4871af7cc4783728616805a27af89ecb8",
+        "bytes": 266077
+      },
+      "GSM922153_Sample_L4.expression.txt.gz": {
+        "sha256": "982a4294c855ce7cfb91eef7c6ecacbd6fc960e2cd67dc826c0dbc7b7bff7a57",
+        "bytes": 242660
+      },
+      "GSM922154_Sample_L5.expression.txt.gz": {
+        "sha256": "377f2791a3b2d20411c83b890d38c2126724c74e01a2871cdce2734887395563",
+        "bytes": 258675
+      },
+      "GSM922155_Sample_L6.expression.txt.gz": {
+        "sha256": "107de523e40d7913ecc0df8b93aad0365599eb494774c96bc4eabf4df71a9d51",
+        "bytes": 245098
+      },
+      "GSM922156_Sample_L7.expression.txt.gz": {
+        "sha256": "010a48be478ab96138eb09f9b434a05ddf9577d28b84646f64db28c7bea5a5ef",
+        "bytes": 251522
+      },
+      "GSM922157_Sample_L8.expression.txt.gz": {
+        "sha256": "6446610b59727e6dd7752cd5fa2557adb6ce030ed50ee988b48a3db00fbb139d",
+        "bytes": 249848
+      },
+      "GSM922158_Sample_A1.expression.txt.gz": {
+        "sha256": "e5a0e56ec30dfb7e5095040caf8c8a3fc71316edacfcc7e999ac85aeae331eb8",
+        "bytes": 228574
+      },
+      "GSM922159_Sample_A2.expression.txt.gz": {
+        "sha256": "0c122e58c26fbb1ab24ec30ec00c795e8929920cb8a02e399b5f34740ce520d7",
+        "bytes": 240883
+      },
+      "GSM922160_Sample_A3.expression.txt.gz": {
+        "sha256": "cb414f239094013cbbbf176347970925a8931aaaa1f2d46fea719a8c4a84caed",
+        "bytes": 242233
+      },
+      "GSM922161_Sample_A4.expression.txt.gz": {
+        "sha256": "7bfaf2323367078c2caf25897184296aded71715202f8b03a1d0403456d87cd3",
+        "bytes": 223126
+      },
+      "GSM922162_Sample_A5.expression.txt.gz": {
+        "sha256": "76ada46fa3d512a76cfe6e574a0121cbd5d0d689b62c63884ea8d67eb5747234",
+        "bytes": 222497
+      },
+      "GSM922163_Sample_A6.expression.txt.gz": {
+        "sha256": "16e68a85fa6b2f36c1947b7fe20dba150451b0f4306a451e125e86138eb6e04e",
+        "bytes": 218206
+      },
+      "GSM922164_Sample_A7.expression.txt.gz": {
+        "sha256": "d93c71320611ad1ba06ea2db63663967ef3ec2e4f220fcfe378d867f26214fd9",
+        "bytes": 220856
+      },
+      "GSM922165_Sample_A8.expression.txt.gz": {
+        "sha256": "c04153aa460a1300e21baeddab44c717292903651a592e3f75adf35b56a91181",
+        "bytes": 233339
+      },
+      "GSM922166_Sample_E1.expression.txt.gz": {
+        "sha256": "8550960aba6d50a8d61b1036315636f0a84d9917cf79ba8586f5a68c50a441ad",
+        "bytes": 240724
+      },
+      "GSM922167_Sample_E2.expression.txt.gz": {
+        "sha256": "1c260f93671b3ad3f2342c1cebb23abf589c45f4d40db672858b74a9f6024acf",
+        "bytes": 246050
+      },
+      "GSM922168_Sample_E3.expression.txt.gz": {
+        "sha256": "a2ab5d406e4f47e9afdaa21c89e8937bd2ed8fad47d64b54c3b8119944164c84",
+        "bytes": 249852
+      },
+      "GSM922169_Sample_E4.expression.txt.gz": {
+        "sha256": "183fa8a53a6397fe38c3a335049584741c3ddd8f0d6ff1c76f7855244f0dadde",
+        "bytes": 242759
+      },
+      "GSM922170_Sample_K1.expression.txt.gz": {
+        "sha256": "458ab9f5da4f109606a0dc677c208fa11556b2e4a72a531d697751d90d7e1d4e",
+        "bytes": 240880
+      },
+      "GSM922171_Sample_K2.expression.txt.gz": {
+        "sha256": "cc975da7aefc74d9a5d443266e95f0c37e49df85308078c869f743afc4d2aed2",
+        "bytes": 234286
+      },
+      "GSM922172_Sample_K3.expression.txt.gz": {
+        "sha256": "ab7bffb95df8c9cbd7cb77709ffdf99601596fe3eda8b72631d8227edeb07476",
+        "bytes": 219952
+      },
+      "GSM922173_Sample_K4.expression.txt.gz": {
+        "sha256": "2fd5f10570be1884fb9aaa87516fa657b6dc345ce1a4ac11a0624f0f6a1fd0ff",
+        "bytes": 241545
+      },
+      "GSM922174_Sample_K5.expression.txt.gz": {
+        "sha256": "0d16dc80fd90891050655609b53bf1cd15f2cd7c6812b514d5e84d8376b5967c",
+        "bytes": 236123
+      },
+      "GSM922175_Sample_K6.expression.txt.gz": {
+        "sha256": "7796d0eca07bd58a62019b14ecac5909066fe4b73a17b7125dbbbadd4cd1cb67",
+        "bytes": 236465
+      },
+      "GSM922176_Sample_K7.expression.txt.gz": {
+        "sha256": "2692791b47fc71e3cfd79e09f21131c0492a30efc9449be0067bd45b0910cdb0",
+        "bytes": 224316
+      },
+      "GSM922177_Sample_K8.expression.txt.gz": {
+        "sha256": "2a9fe20f99a09e4781c9ff0a15a48e3873650060dd336f4350b530ae820abaa0",
+        "bytes": 216639
+      },
+      "GSM922178_Sample_D1.expression.txt.gz": {
+        "sha256": "5d6dc7597d30475e1de6afc30eaf30dea74ceec4839938855ee97c40cdbd5b4e",
+        "bytes": 240966
+      },
+      "GSM922179_Sample_D2.expression.txt.gz": {
+        "sha256": "30a4862459c741935f19f7136ada8c89d0bfd2051a96860ca1619337e708170e",
+        "bytes": 221100
+      },
+      "GSM922180_Sample_D3.expression.txt.gz": {
+        "sha256": "0f305b1804f1b65713ddecddbc9f78ecf0919fb200997508899f6520cbe03378",
+        "bytes": 199803
+      },
+      "GSM922181_Sample_D4.expression.txt.gz": {
+        "sha256": "78ccd5e6d8d80af31bb965651e37f7074c6c9db974d9a667c2d8b84a60ca3642",
+        "bytes": 256541
+      },
+      "GSM922182_Sample_D5.expression.txt.gz": {
+        "sha256": "3281e3b58eb9e92f7e165b243119da98a285285813b607982b9649fe7b66a308",
+        "bytes": 231057
+      },
+      "GSM922183_Sample_D6.expression.txt.gz": {
+        "sha256": "70aead5983e3a17604357d0c579c9de086f5a9c7e8956ee2581fafd25e15656f",
+        "bytes": 219572
+      },
+      "GSM922184_Sample_D7.expression.txt.gz": {
+        "sha256": "7b8e39d74aee306854eaed0d7b13a7f16a4695e6470f822507d1f97bce95fa1e",
+        "bytes": 218526
+      },
+      "GSM922185_Sample_D8.expression.txt.gz": {
+        "sha256": "7ab6ce159a53c1efa3c995f4daa20c40adb1c01cd086f81a1d23a36f767c2de2",
+        "bytes": 178555
+      },
+      "GSM922186_Sample_F1.expression.txt.gz": {
+        "sha256": "60583ebc79da7c4bdc85b951ec70277ffbbd80114dca14aa480c65050b9cafca",
+        "bytes": 236556
+      },
+      "GSM922187_Sample_F2.expression.txt.gz": {
+        "sha256": "999ae88ed99b637e5c5578c108e146a921129d07ca379a93b80adc40e5923465",
+        "bytes": 231894
+      },
+      "GSM922188_Sample_F3.expression.txt.gz": {
+        "sha256": "2a07f9f751d168665d7174d182be2c53b4c3ca874ac068f417b6209f0b7e0214",
+        "bytes": 224041
+      },
+      "GSM922189_Sample_F4.expression.txt.gz": {
+        "sha256": "571e809a1564474efd6a11057ee9ac0f745e3b74f8b9602369b40f29eaa7060c",
+        "bytes": 222532
+      },
+      "GSM922190_Sample_F5.expression.txt.gz": {
+        "sha256": "0cc70719cf8e3be20cc8aaea519d8c82d58067a3142f8618cfeec5c5fd47a90b",
+        "bytes": 216363
+      },
+      "GSM922191_Sample_F6.expression.txt.gz": {
+        "sha256": "c78d519c3bdab9be09056858befbe1bbfa47a699fcff2d14b987837c7f9b21b3",
+        "bytes": 235650
+      },
+      "GSM922192_Sample_F7.expression.txt.gz": {
+        "sha256": "d389c1a54ede5bbf27523f8bd010dd7d8e1599cfc129859e737a36ea8d8e1376",
+        "bytes": 241309
+      },
+      "GSM922193_Sample_F8.expression.txt.gz": {
+        "sha256": "437186c26540122c04028fe8eedcade7aedcaa8f59832c4bf2e5e80f11d1e587",
+        "bytes": 217804
+      },
+      "GSM922194_Sample_G2.expression.txt.gz": {
+        "sha256": "bba171747af8d4b127d6e46fe9d911c8354f4be95e5743e07f9ea833a16cf84c",
+        "bytes": 209740
+      },
+      "GSM922195_Sample_G3.expression.txt.gz": {
+        "sha256": "acbdb616706f6d2ec6dd60f6f873e0b410fe610a4210a2e007da942acce0be9e",
+        "bytes": 197317
+      },
+      "GSM922196_Sample_G4.expression.txt.gz": {
+        "sha256": "2f93092a6744610e6f7004e516210ff51fa5dad4c8dd22cfd0f0d6dbbbc12b6d",
+        "bytes": 202550
+      },
+      "GSM922197_Sample_G5.expression.txt.gz": {
+        "sha256": "02091c92d246903c0fd2e49cd8fd4aa4020c289a8bf6f9c476b4f2ae8d5a4128",
+        "bytes": 197223
+      },
+      "GSM922198_Sample_G6.expression.txt.gz": {
+        "sha256": "ddda51b1e288f7f7314f4917140118f4c9973fc0e43e9cbe2de900e7e22c0c15",
+        "bytes": 197668
+      },
+      "GSM922199_Sample_G7.expression.txt.gz": {
+        "sha256": "cf7c1386e0d293e060765957ebfd40679dd78b23a0ec44cf82614a3c7af42539",
+        "bytes": 200200
+      },
+      "GSM922200_Sample_G8.expression.txt.gz": {
+        "sha256": "3c23296d3334cef0a9706223f24631ea3e893e962d8dccd7c0ae43db9f7e2973",
+        "bytes": 193020
+      },
+      "GSM922201_Sample_G9.expression.txt.gz": {
+        "sha256": "45ddcf5a8107e3b3e3dfc46486c9e604d15b21f1144e807f3e2420cea69b9e48",
+        "bytes": 201703
+      },
+      "GSM922202_Sample_G10.expression.txt.gz": {
+        "sha256": "6e4d9390889393f62a5c801c131492a2f92c23baf6172901b1d3f198b7479f74",
+        "bytes": 205922
+      },
+      "GSM922203_Sample_G11.expression.txt.gz": {
+        "sha256": "333293c70291f5738e0e1ea83aa686e7ff4847ee1674f68b61699a830b10a586",
+        "bytes": 190469
+      },
+      "GSM922204_Sample_G12.expression.txt.gz": {
+        "sha256": "82d261b270661ea3800f18685a29d8ebcea3479c3e39525b11ffd93756d48943",
+        "bytes": 206432
+      },
+      "GSM922205_Sample_G13.expression.txt.gz": {
+        "sha256": "12397ad36ac88f6836c6f89e3626c05bdfe4c1641e99fe6d5f97b068704c0d4e",
+        "bytes": 194391
+      },
+      "GSM922206_Sample_H1.expression.txt.gz": {
+        "sha256": "bf82ee421f2fa9a4fd7dfe89c95afe383dc2b1218ec0285862291bfd76b2d4bd",
+        "bytes": 213720
+      },
+      "GSM922207_Sample_H2.expression.txt.gz": {
+        "sha256": "34a0aaec70038eb5c1afefdd9f5075878861c13771b5c67ea5130c3097607ef5",
+        "bytes": 216431
+      },
+      "GSM922208_Sample_H3.expression.txt.gz": {
+        "sha256": "f7c862ce99ec64b628263a28f1fbcf6a280d87a5b8536b1c95b6871e23401572",
+        "bytes": 200195
+      },
+      "GSM922209_Sample_H4.expression.txt.gz": {
+        "sha256": "a712b0c20d0321cc7b10d991bcea0d01180a6c9cc56007e31e0514f615230d38",
+        "bytes": 202914
+      },
+      "GSM922210_Sample_H5.expression.txt.gz": {
+        "sha256": "3a1e09de0073c61d1e32ae79b7cdf937c0d0517b7ebd8976d07aa18423faed11",
+        "bytes": 186044
+      },
+      "GSM922211_Sample_H6.expression.txt.gz": {
+        "sha256": "a4b7bff3580837ef633f731784bbb0e9a7dddee978a1ea762674177d600f93e3",
+        "bytes": 199335
+      },
+      "GSM922212_Sample_H7.expression.txt.gz": {
+        "sha256": "62431557ab9e776f8d325db0f5eb35d0ab0a966b8579eeaeed6719895dec39aa",
+        "bytes": 193485
+      },
+      "GSM922213_Sample_H8.expression.txt.gz": {
+        "sha256": "31cae2b1298f32bcecc5ead96438fc417a936db5ac91c5914a23768546ff379e",
+        "bytes": 195999
+      },
+      "GSM922214_Sample_H9.expression.txt.gz": {
+        "sha256": "e09dfec094f0e1482cc586d464c961013b41b1ab477c4f68d84479573fbb3a87",
+        "bytes": 203698
+      },
+      "GSM922215_Sample_H10.expression.txt.gz": {
+        "sha256": "6bc3eac00279f052ad48316ba9e5ee685c1e8f609ca83f393c18962f78084314",
+        "bytes": 207252
+      },
+      "GSM922216_Sample_R1.expression.txt.gz": {
+        "sha256": "9818db29c10c18d73d9c387be43f297ab0b554bf1466cd17515d364ccce15b3d",
+        "bytes": 184460
+      },
+      "GSM922217_Sample_R2.expression.txt.gz": {
+        "sha256": "401ea750427596357b595806c953876d62b22ebd45c1cac3726ae5a9325265f0",
+        "bytes": 190921
+      },
+      "GSM922218_Sample_R3.expression.txt.gz": {
+        "sha256": "75c6211c4a34ea826ef1de5ba04d88fa7b16ce15f3b52a99788fb5471286a795",
+        "bytes": 192468
+      },
+      "GSM922219_Sample_R4.expression.txt.gz": {
+        "sha256": "6c549a759b3f9ae15283f2dbcdf79f79be2dd21bbb396b0bbaff0c6f75779d60",
+        "bytes": 194615
+      },
+      "GSM922220_Sample_R5.expression.txt.gz": {
+        "sha256": "90a549166d9277d5d49e39d3e8547f373501c14d565e7db47932e7af42b8363f",
+        "bytes": 188872
+      },
+      "GSM922221_Sample_R6.expression.txt.gz": {
+        "sha256": "9be19555774cc51ef0269c9b2a9288850130d27ab01ba41b24a2ad6ed8125b66",
+        "bytes": 186619
+      },
+      "GSM922222_Sample_R7.expression.txt.gz": {
+        "sha256": "650282fe16e287e1dc338d98a461987a6875bd71fb48ca76b8a6bca96275624e",
+        "bytes": 199706
+      },
+      "GSM922223_Sample_R8.expression.txt.gz": {
+        "sha256": "17f2ad320a4db09bda3aca815b706f224ae10f1660fda60a53aa7449aca5615c",
+        "bytes": 207752
+      }
+    }
+  }
+}

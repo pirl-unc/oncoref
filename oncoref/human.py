@@ -6,12 +6,19 @@ Dataset modules are shared with their top-level imports, for example
 """
 
 from . import (
+    antigen_annotations,
     ca_only_review,
     cta_nomination_ledger,
+    developmental,
     gtex,
     human_protein_atlas,
     human_screening_inputs,
     normal_cell_data,
+)
+from .antigen_annotations import (
+    annotate_antigens,
+    origin_summary,
+    pediatric_cautions,
 )
 from .ca_only_review import (
     ca_only_class_summary,
@@ -29,6 +36,12 @@ from .cta_nomination_ledger import (
 )
 from .cta_nomination_ledger import (
     unmapped_nominations as cta_unmapped_nominations,
+)
+from .developmental import (
+    developmental_evidence,
+    developmental_evidence_metadata,
+    developmental_promotions,
+    developmental_sources,
 )
 from .human_screening_inputs import (
     build_human_screening_inputs as screening_inputs,
@@ -81,6 +94,8 @@ target_selection_coverage = antigens.target_selection_coverage
 tumor_cohorts = antigens.tumor_cohorts
 
 __all__ = [
+    "annotate_antigens",
+    "antigen_annotations",
     "antigens",
     "ca_only_class_summary",
     "ca_only_functional_review",
@@ -103,6 +118,11 @@ __all__ = [
     "cta_tissue_annotations",
     "cta_unmapped_nominations",
     "datasets",
+    "developmental",
+    "developmental_evidence",
+    "developmental_evidence_metadata",
+    "developmental_promotions",
+    "developmental_sources",
     "evaluate_integrated_catalog",
     "evaluate_target_catalog",
     "expression",
@@ -119,6 +139,8 @@ __all__ = [
     "normal_cell_data",
     "normal_tissue_scopes",
     "normalization",
+    "origin_summary",
+    "pediatric_cautions",
     "references",
     "resolve_normal_tissue",
     "screening_datasets",

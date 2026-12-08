@@ -1,0 +1,67 @@
+{
+  "schema": "oncoref.developmental-evidence.v3",
+  "policy_id": "oncoref.developmental-evidence.2026-12-08.3",
+  "catalog_policy_id": "oncoref.target-selection.2026-11-27.1",
+  "evaluated_pegs_by_species": {
+    "human": 806,
+    "dog": 1311,
+    "mouse": 2566
+  },
+  "row_count": 1223,
+  "bytes": 48006,
+  "sha256": "52d40a48804bcd1272be8643bf7ca1f18410780c166eb50db872bb6a58782116",
+  "per_source_qualifying": {
+    "alghadeer_GSE184749": 2,
+    "cao_GSE156793": 6,
+    "gse200470_dog_oocyte": 59,
+    "gse200470_mouse_oocyte": 136,
+    "gse256514_dog_oocyte": 45,
+    "gse347336_dog_prenatal_brain": 10,
+    "xu_GSE157329": 5,
+    "xue_GSE44183": 90,
+    "yan_GSE36552": 124
+  },
+  "ca_only_promoted_by_species": {
+    "human": [
+      "AMELX",
+      "FAM90A7",
+      "HOXB1",
+      "PGAM4",
+      "PRR20A/B/C/D/E",
+      "PRR23C",
+      "RBMY1B",
+      "RBMY1E",
+      "ZNF705D"
+    ],
+    "dog": [
+      "ENSCAFG00000013842",
+      "KHDC3L",
+      "LIN28A",
+      "RFPL4B",
+      "ZNF334"
+    ],
+    "mouse": [
+      "C130073F10Rik"
+    ]
+  },
+  "ca_only_promoted_native_tpm_by_species": {
+    "human": [
+      "FAM90A7",
+      "PGAM4",
+      "PRR20A/B/C/D/E",
+      "PRR23C",
+      "RBMY1B",
+      "RBMY1E",
+      "ZNF705D"
+    ],
+    "dog": [
+      "ENSCAFG00000013842",
+      "KHDC3L",
+      "LIN28A",
+      "RFPL4B"
+    ],
+    "mouse": [
+      "C130073F10Rik"
+    ]
+  }
+}

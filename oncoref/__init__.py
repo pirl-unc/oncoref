@@ -19,6 +19,7 @@ genome and plotting features add only their named extras.
 """
 
 from . import (
+    antigen_annotations,
     antigen_coverage,
     antigen_sets,
     antigens,
@@ -41,6 +42,7 @@ from . import (
     cta_review,
     cta_selection,
     data_manifest,
+    developmental,
     dog,
     doga,
     expression_builders,
@@ -616,6 +618,7 @@ __all__ = [
     "aggregate_gene_expression",
     "aggregate_transcripts_to_genes",
     # organized API modules
+    "antigen_annotations",
     "antigen_coverage",
     "antigen_sets",
     "antigens",
@@ -790,6 +793,7 @@ __all__ = [
     "cta_warning_references",
     "curation",
     "data_manifest",
+    "developmental",
     "display_gene_name",
     "dog",
     "doga",
