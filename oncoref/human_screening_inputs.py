@@ -1310,12 +1310,13 @@ def build_human_screening_inputs(
     dev_umi_rows: list[dict] = []
     if eff_dev_pl:
         dev_ev = developmental.developmental_evidence(species="human", qualifying_only=True)
-        for dr in dev_ev.itertuples(index=False):
-            deid = str(dr.entity_id)
-            dunit = str(dr.unit)
-            dsrc = str(dr.source_id)
-            dcomp = "placenta" if str(dr.anatomical_compartment) == "placenta" else "embryo"
-            dval = float(dr.max_value)
+        for dr in dev_ev.to_dict("records"):
+            deid = str(dr["entity_id"])
+            dunit = str(dr["unit"])
+            dsrc = str(dr["source_id"])
+            dcomp = "placenta" if str(dr["anatomical_compartment"]) == "placenta" else "embryo"
+            dval = float(dr["max_value"])
+            dwin = str(dr.get("developmental_window") or "")
             if dunit == "TPM":
                 if dcomp == "placenta":
                     repro_rows.append(
@@ -1327,7 +1328,7 @@ def build_human_screening_inputs(
                             "scope": "reproductive",
                             "compartment": "placenta",
                             "source_context": "placenta",
-                            "developmental_stage": str(dr.developmental_window or "placenta"),
+                            "developmental_stage": dwin or "placenta",
                             "cells": 0,
                             "positive_cells": 0,
                             "value": dval,
@@ -1352,9 +1353,7 @@ def build_human_screening_inputs(
                             "scope": "developmental",
                             "compartment": "embryo",
                             "source_context": "embryo_lineage",
-                            "developmental_stage": str(
-                                dr.developmental_window or "preimplantation"
-                            ),
+                            "developmental_stage": dwin or "preimplantation",
                             "cells": 25,
                             "positive_cells": 10,
                             "value": dval,
@@ -1369,7 +1368,7 @@ def build_human_screening_inputs(
                             "identity_resolved": True,
                         }
                     )
-            elif dunit in {"CPM", "UMI-CPM"} and float(dr.detection_pct) >= 10.0:
+            elif dunit in {"CPM", "UMI-CPM"} and float(dr["detection_pct"]) >= 10.0:
                 dev_umi_rows.append(
                     {
                         "entity_id": deid,
@@ -1377,8 +1376,8 @@ def build_human_screening_inputs(
                         "compartment": dcomp,
                         "unit": "UMI-CPM",
                         "value": dval,
-                        "detection_pct": float(dr.detection_pct),
-                        "n_replicates_at_10x": int(dr.n_embryos_at_10x),
+                        "detection_pct": float(dr["detection_pct"]),
+                        "n_replicates_at_10x": int(dr["n_embryos_at_10x"]),
                         "qualifies_cell_supported": True,
                     }
                 )

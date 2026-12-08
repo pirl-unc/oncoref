@@ -12,7 +12,7 @@ OncoRef first screens for expression in healthy adult organs and immune cells. A
 
 > **CTA = CA ∩ RA**
 
-Using each species’ own expression data, OncoRef classifies **19,893** human, **20,082** dog and **21,433** mouse protein groups. In humans, **53** qualify only in cancer, **146** only in reproduction and **322** in both. The healthy-tissue screen flags **18,256** as Unsafe. The remaining **1,116** are Other.
+Using each species’ own expression data, OncoRef classifies **19,893** human, **20,082** dog and **21,433** mouse protein groups. In humans, **44** qualify only in cancer, **164** only in reproduction and **331** in both. The healthy-tissue screen flags **18,256** as Unsafe. The remaining **1,098** are Other.
 
 In a retrospective comparison, OncoRef flagged the primary targets in **2 of 2** regimens with documented grade 4–5 target-related injury and retained **5 of 5** tolerated CTA examples. Some outcomes informed curation. Withholding clinical organ-clearance evidence moved *CTAG2* from CTA to review. [Clinical comparison](#retrospective-clinical-concordance-in-tcr-t-and-tcr-bispecific-trials) · [*CTAG2* replay](#appendix-a-ctag2-and-the-rare-cell-review-gate).
 
@@ -68,10 +68,10 @@ Bulk RNA flagged **17,507** human protein groups as Unsafe. Other evidence flagg
 The five released categories are **Unsafe, Other, CA only, RA only and CTA**. The inclusive CA and RA counts each include CTA.
 
 - **Unsafe** (18,256) groups have normal-tissue or immune-cell evidence that meets an exclusion rule.
-- **Other** (1,116) groups either lack sufficient evidence to resolve a call or fall below both enrichment thresholds.
+- **Other** (1,098) groups either lack sufficient evidence to resolve a call or fall below both enrichment thresholds.
 - **Cancer antigen** (CA, 375 groups) requires at least one qualifying tumor specimen after the eligibility checks.
-- **Reproductive antigen** (RA, 468 groups) requires qualifying expression in reproductive tissue or a supported developmental lineage. A specified germ-cell assay can also establish membership.
-- **Cancer–testis antigen** (CTA, 322 groups) requires both CA and RA membership.
+- **Reproductive antigen** (RA, 495 groups) requires qualifying expression in reproductive tissue or a supported developmental lineage. A specified germ-cell assay can also establish membership.
+- **Cancer–testis antigen** (CTA, 331 groups) requires both CA and RA membership.
 
 For each protein, OncoRef compares tumor and reproductive RNA against the same healthy adult reference. It takes the larger of the normal and disposable tissue measurements, with a floor of 1 TPM.
 
@@ -83,7 +83,7 @@ The normal RNA term is the highest supported donor 95th percentile across vital,
 
 ![Antigen classification overview](audits/target-selection-20261110/rebuild/summary/classification-overview.png)
 
-*Figure 3.* The overlap of CA and RA contains **322** CTAs. Across both sets there are **521** distinct candidate groups.
+*Figure 3.* The overlap of CA and RA contains **331** CTAs. Across both sets there are **539** distinct candidate groups.
 
 > [!IMPORTANT]
 > These classifications are expression- and sequence-screening calls, not clinical target certifications. Translation efficiency, proteasomal processing, peptide–MHC presentation, surface topology, and receptor-specific off-target cross-reactivity require direct experimental validation.
@@ -128,7 +128,7 @@ The baseline replay reproduced all 19,893 released classifications. Disabling th
 
 ## Decision tree, attrition, and the 10× enrichment rule
 
-The normal-tissue and eligibility checks leave **833** human protein groups for comparison. **521** qualify as cancer antigens, reproductive antigens or both.
+The normal-tissue and eligibility checks leave **835** human protein groups for comparison. **539** qualify as cancer antigens, reproductive antigens or both.
 
 ![Qualifying tumor samples per human CA-only or CTA protein group](antigen-whitepaper/tumor-sample-support.png)
 
@@ -152,7 +152,7 @@ Each protein group carries one released category. Unresolved proposals appear al
 
 *Figure 11.* Sequential attrition across screening gates, assigning each excluded protein once at its first failing gate. The broken x-axis above 3,000 keeps post-bulk filters readable. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-all.csv).
 
-The following plots show the **908** groups with complete healthy-panel measurements. These include **75** groups held in Other. A group can cross the expression threshold while its normal-cell coverage or locus attribution is still unresolved.
+The following plots show the **908** groups with complete healthy-panel measurements. These include **73** groups held in Other. A group can cross the expression threshold while its normal-cell coverage or locus attribution is still unresolved.
 
 ![Cancer enrichment relative to the healthy adult baseline](audits/target-selection-20261110/rebuild/summary/cancer-enrichment.png)
 
@@ -162,17 +162,17 @@ The following plots show the **908** groups with complete healthy-panel measurem
 
 *Figure 13.* Reproductive and developmental enrichment (<span class="cat cat-ra">RA</span>) against the identical healthy adult baseline (values below 0.05 TPM clipped to the axis floor).
 
-Exclusive category and locus counts across the current `oncoref.target-selection.2026-11-27.1` catalog:
+Exclusive category and locus counts across the current `oncoref.target-selection.2026-12-08.1` catalog:
 
 | Exclusive category | Protein records | Member loci |
 | --- | --- | --- |
-| CTA | 322 | 354 |
-| Cancer Antigen only | 53 | 59 |
-| Other:Expression | 285 | 292 |
+| CTA | 331 | 367 |
+| Cancer Antigen only | 44 | 46 |
+| Other:Expression | 267 | 273 |
 | Other:Review | 737 | 738 |
 | Other:Sequence | 48 | 50 |
 | Other:Unscreened tissue | 46 | 46 |
-| Reproductive Antigen only | 146 | 147 |
+| Reproductive Antigen only | 164 | 166 |
 | Unsafe | 18,256 | 18,413 |
 
 The catalog records whether tumor expression arises outside the normal reproductive tissue of origin. Cultured cell lines can help interpret a tumor signal. Cancer membership requires a qualifying *in vivo* witness. [Appendix D. Tumor lineage, assay attribution and anatomical coverage](#appendix-d-tumor-lineage-assay-attribution-and-anatomical-coverage).
@@ -239,17 +239,17 @@ Retention tracks how strictly each paper screened healthy tissues. Focused moder
 
 ![Three-way Venn diagram of human CA, RA and published CTA or cancer-germline nominations. The entire CA and RA intersection is OncoRef CTA.](antigen-whitepaper/literature-cta-overlap.png)
 
-*Figure 21.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes 245 groups nominated in the curated CTA or cancer-germline sources and 77 without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
+*Figure 21.* **OncoRef CTA = CA ∩ RA**, regardless of literature membership. The teal region includes 249 groups nominated in the curated CTA or cancer-germline sources and 82 without a nomination in those sources. The dashed circle counts each mapped protein group once when any member gene has a nomination. Region counts are exact and circle areas are schematic. [Protein groups and source DOIs](antigen-whitepaper/literature-cta-overlap.csv) · [Source classifications](audits/target-selection-20261110/rebuild/summary/literature-sources.csv).
 
-The broader analysis below also includes placental and oncofetal nominations. Across those sources, **360** of **2,233** published nominations meet CA or RA criteria and **1,873** fall outside both sets.
+The broader analysis below also includes placental and oncofetal nominations. Across those sources, **365** of **2,233** published nominations meet CA or RA criteria and **1,868** fall outside both sets.
 
 ![Attrition of published CTA and oncofetal nominations](audits/target-selection-20261110/rebuild/summary/funnel-published.png)
 
-*Figure 22.* Sequential attrition of **2,233** published CTA/oncofetal nominations through the same gates, leaving **360** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
+*Figure 22.* Sequential attrition of **2,233** published CTA/oncofetal nominations through the same gates, leaving **365** candidates. [Baseline step counts (CSV)](audits/target-selection-20261110/rebuild/summary/funnel-published.csv).
 
 ## Peak tumor expression and edge cases
 
-Across the **521** candidate union, **149** protein groups reach **≥100 TPM** in at least one QC-passing tumor sample, **28** reach **≥1,000 TPM**, and **132** have **≥10 known independent patients** crossing the `10×` cutoff. Median peak tumor expression is **71.47 TPM** for `CTA` and **39.77 TPM** for `CA only`.
+Across the **539** candidate union, **149** protein groups reach **≥100 TPM** in at least one QC-passing tumor sample, **28** reach **≥1,000 TPM**, and **132** have **≥10 known independent patients** crossing the `10×` cutoff. Median peak tumor expression is **71.2 TPM** for `CTA` and **41.63 TPM** for `CA only`.
 
 [Appendix F. Protein rankings and literature anchors](#appendix-f-protein-rankings-and-literature-anchors).
 
@@ -268,7 +268,7 @@ Bulk measurements inherit the organ tier; permissive cell-type exceptions requir
 
 ### Biological membership versus patient-specific filtering
 
-Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</span>, and <span class="cat cat-ra">RA</span> labels record where a protein is expressed, not what a particular patient can safely lose. Default biological sets leave reproductive tissues unprotected until you opt in. Downstream patient profiles (`female-patient`, `male-patient`, lactation, pregnancy, or custom overrides) mark each compartment as <span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, or <span class="cat cat-absent">Absent</span> ([rules and limits](host-selection.md)). Protecting testis narrows the **322** biological CTAs to **74** retained candidates; pregnancy leaves **0** retained (**140** unresolved due to incomplete developmental coverage, **182** excluded by expression in a protected organ).
+Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</span>, and <span class="cat cat-ra">RA</span> labels record where a protein is expressed, not what a particular patient can safely lose. Default biological sets leave reproductive tissues unprotected until you opt in. Downstream patient profiles (`female-patient`, `male-patient`, lactation, pregnancy, or custom overrides) mark each compartment as <span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, or <span class="cat cat-absent">Absent</span> ([rules and limits](host-selection.md)). Protecting testis narrows the **331** biological CTAs to **80** retained candidates; pregnancy leaves **0** retained (**133** unresolved due to incomplete developmental coverage, **198** excluded by expression in a protected organ).
 
 ![Patient anatomy and organ-loss choices across profiles](audits/target-selection-20261110/rebuild/summary/host-profiles-matrix.png)
 
@@ -280,16 +280,16 @@ Biological <span class="cat cat-cta">CTA</span>, <span class="cat cat-ca">CA</sp
 
 ### Sex-restricted reproductive antigens and cross-sex CTAs
 
-Because male and female reproductive organs are anatomically distinct, an antigen restricted to one sex's reproductive tract has no normal target organ in non-pregnant, non-lactating patients of the opposite sex. Crucially, `HostContext` (`oncoref.host_context`) uses the **same `Protected` + negative-IHC calibration as Stage 1 somatic safety (`8.0 TPM / 8.0 nTPM` base ceiling, raised `2×` to `16.0 TPM / 16.0 nTPM` in human compartments where routine IHC is `not_detected`)**—empirically anchored by the Clinical TCR Gold Standard (`IMA203` on *PRAME* at `10.93 TPM` adrenal / `12.0 nTPM` heart fibroblasts with negative IHC and `0` organ toxicity at `52.5%` ORR). Every Reproductive Antigen (**468** RAs) and Cancer–Testis Antigen (**322** CTAs) belongs to **one of four mutually exclusive host-physiology classes** (**`RA-M` / `CTA-M`**, **`RA-P` / `CTA-P`**, **`RA-F` / `CTA-F`**, **`RA-MF` / `CTA-MF`**, with `RA-{M,P,F,MF}-only` denoting `RA \ CA` rows):
+Because male and female reproductive organs are anatomically distinct, an antigen restricted to one sex's reproductive tract has no normal target organ in non-pregnant, non-lactating patients of the opposite sex. Crucially, `HostContext` (`oncoref.host_context`) uses the **same `Protected` + negative-IHC calibration as Stage 1 somatic safety (`8.0 TPM / 8.0 nTPM` base ceiling, raised `2×` to `16.0 TPM / 16.0 nTPM` in human compartments where routine IHC is `not_detected`)**—empirically anchored by the Clinical TCR Gold Standard (`IMA203` on *PRAME* at `10.93 TPM` adrenal / `12.0 nTPM` heart fibroblasts with negative IHC and `0` organ toxicity at `52.5%` ORR). Every Reproductive Antigen (**495** RAs) and Cancer–Testis Antigen (**331** CTAs) belongs to **one of four mutually exclusive host-physiology classes** (**`RA-M` / `CTA-M`**, **`RA-P` / `CTA-P`**, **`RA-F` / `CTA-F`**, **`RA-MF` / `CTA-MF`**, with `RA-{M,P,F,MF}-only` denoting `RA \ CA` rows):
 
 | Sex-restriction class | All RAs (`RA-*`) | CTAs (`CTA-*`) | RA-only (`RA-*-only`) | Adult host-protection criterion | Representative proteins |
 | --- | --- | --- | --- | --- | --- |
-| **Male-restricted** | `RA-M` (`MRA`): **342** | `CTA-M`: **222** | `RA-M-only`: **120** | Clears all non-pregnant, non-lactating female adult organs (`ovary`, female tract, `XX resting_breast` < 8; < 16 with `IHC−`) | `NY-ESO-1`, `MAGEA4`, `XAGE1A/B`, `VCY/1B`, `CT83`, `SEMG2`, `PLAC1`, `XAGE3`, `DKKL1`, `SYCP1`, `KRTAP20-4` |
-| **Pregnancy / peripartum-only** | `RA-P` (`PRA`/`RA-E`): **60** | `CTA-P` (`CTA-E`): **48** | `RA-P-only`: **12** | Clears all non-pregnant, non-lactating adult reproductive and resting-mammary organs in **both** sexes (< 8; < 16 with `IHC−`) | `DUX4`, `ERVV-1`, `ERVV-2`, `LGALS16`, `BTN1A1`, `CER1`, `LEUTX`, `PSG7` (`RA-P-only`), `NLRP8` (`RA-P-only`) |
+| **Male-restricted** | `RA-M` (`MRA`): **349** | `CTA-M`: **224** | `RA-M-only`: **125** | Clears all non-pregnant, non-lactating female adult organs (`ovary`, female tract, `XX resting_breast` < 8; < 16 with `IHC−`) | `NY-ESO-1`, `MAGEA4`, `XAGE1A/B`, `VCY/1B`, `CT83`, `SEMG2`, `PLAC1`, `XAGE3`, `DKKL1`, `SYCP1`, `KRTAP20-4` |
+| **Pregnancy / peripartum-only** | `RA-P` (`PRA`/`RA-E`): **79** | `CTA-P` (`CTA-E`): **55** | `RA-P-only`: **24** | Clears all non-pregnant, non-lactating adult reproductive and resting-mammary organs in **both** sexes (< 8; < 16 with `IHC−`) | `DUX4`, `ERVV-1`, `ERVV-2`, `LGALS16`, `BTN1A1`, `CER1`, `LEUTX`, `PSG7` (`RA-P-only`), `NLRP8` (`RA-P-only`) |
 | **Female-restricted** | `RA-F` (`FRA`): **18** | `CTA-F`: **12** | `RA-F-only`: **6** | Clears all male adult organs (`testis`, `epididymis`, `prostate`, `seminal vesicle`, non-secretory `XY resting_breast` < 8; < 16 with `IHC−`) | `CSN2`, `LALBA`, `ZP4`, `DPPA3`, `CPSF4L`, `IZUMO1R`, `ACCSL`, `TBXT`, `KHDC3L`, `ZAR1L`, `VRTN`, `PRR23E`, `BMP15` (`RA-F-only`), `WEE2` (`RA-F-only`), `PABPN1L` (`RA-F-only`) |
-| **Shared male & female** | `RA-MF` (`SRA`): **48** | `CTA-MF`: **40** | `RA-MF-only`: **8** | ≥ 8 TPM/nTPM (or ≥ 16 with `IHC−`, or positive IHC) in adult organs of both sexes | `PRAME`, `SCGB1D4`, `CTAG2`, `MOS`, `ACTL8`, `NLRP4`, `OOSP2`, `SPO11`, `DMRTC2`, `PIWIL3`, `FOXR1`, `NLRP13` (`RA-MF-only`) |
+| **Shared male & female** | `RA-MF` (`SRA`): **49** | `CTA-MF`: **40** | `RA-MF-only`: **9** | ≥ 8 TPM/nTPM (or ≥ 16 with `IHC−`, or positive IHC) in adult organs of both sexes | `PRAME`, `SCGB1D4`, `CTAG2`, `MOS`, `ACTL8`, `NLRP4`, `OOSP2`, `SPO11`, `DMRTC2`, `PIWIL3`, `FOXR1`, `NLRP13` (`RA-MF-only`) |
 
-The cross-sex asymmetry remains stark even after rescuing adult female oocyte expression: **270** of **322** CTAs (`CTA-M + CTA-P`, **83.9%**) clear every adult female organ in non-pregnant, non-lactating women, whereas **60** (`CTA-F + CTA-P`, **18.6%**) pass the specified adult male host-organ screen, with **`CTA-M` outnumbering `CTA-F` by 18.5 to 1 (`222` vs. `12`)** and **`RA-M` outnumbering `RA-F` by 19.0 to 1 (`342` vs. `18`)** ([download full sex-restricted table](antigen-whitepaper/sex-restricted-antigens.csv)).
+The cross-sex asymmetry remains stark even after rescuing adult female oocyte expression: **279** of **331** CTAs (`CTA-M + CTA-P`, **84.3%**) clear every adult female organ in non-pregnant, non-lactating women, whereas **67** (`CTA-F + CTA-P`, **20.2%**) pass the specified adult male host-organ screen, with **`CTA-M` outnumbering `CTA-F` by 18.7 to 1 (`224` vs. `12`)** and **`RA-M` outnumbering `RA-F` by 19.4 to 1 (`349` vs. `18`)** ([download full sex-restricted table](antigen-whitepaper/sex-restricted-antigens.csv)).
 
 ![Classification by reproductive lineage](antigen-whitepaper/reproductive-lineage-classifications.png)
 
@@ -307,9 +307,9 @@ OncoRef applies one mathematical definition of <span class="cat cat-ca">CA</span
 
 | Species (taxon) | Pinned references | Comparison unit(s) | Evidence pillars | Packaged catalog status |
 | --- | --- | --- | --- | --- |
-| Homo sapiens (`human`, 9606) | `ensembl115` | `TPM` | 8/8 active | 322 CTA · 53 CA only · 146 RA only · 1,116 Other · 18,256 Unsafe |
-| Canis lupus familiaris (`dog`, 9615) | `ensembl98`, `refseq106` | `TPM`, `TMM-CPM` | 8/8 active | 86 CTA · 103 CA only · 359 RA only · 2,362 Other · 17,172 Unsafe |
-| Mus musculus (`mouse`, 10090) | `ensembl115` | `TPM` | 8/8 active | 179 CTA · 106 CA only · 945 RA only · 2,393 Other · 17,810 Unsafe |
+| Homo sapiens (`human`, 9606) | `ensembl115` | `TPM` | 8/8 active | 331 CTA · 44 CA only · 164 RA only · 1,098 Other · 18,256 Unsafe |
+| Canis lupus familiaris (`dog`, 9615) | `ensembl98`, `refseq106` | `TPM`, `TMM-CPM` | 8/8 active | 91 CTA · 98 CA only · 379 RA only · 2,342 Other · 17,172 Unsafe |
+| Mus musculus (`mouse`, 10090) | `ensembl115` | `TPM` | 8/8 active | 180 CTA · 105 CA only · 960 RA only · 2,378 Other · 17,810 Unsafe |
 
 ![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
@@ -325,17 +325,17 @@ OncoRef applies one mathematical definition of <span class="cat cat-ca">CA</span
 
 ### *Homo sapiens* (taxon 9606)
 
-The human catalog groups **20,099** coding loci into **19,893** protein groups. Across **135** tumor cohorts, **311** of **322** CTAs reached the tumor threshold outside their reproductive tissue of origin.
+The human catalog groups **20,099** coding loci into **19,893** protein groups. Across **135** tumor cohorts, **319** of **331** CTAs reached the tumor threshold outside their reproductive tissue of origin.
 
 ### *Canis lupus familiaris* (taxon 9615)
 
-The dog catalog includes **693** tumor specimens in **13** cohorts. Of **20,082** protein groups, **86** qualify on both expression routes, **103** only in cancer and **359** only in reproductive tissue. The **12** cultured lines provide a separate comparison. [Dog cohorts and normal-tissue sources](species-antigen-whitepaper.md#canis-lupus-familiaris-domestic-dog-taxon-9615).
+The dog catalog includes **693** tumor specimens in **13** cohorts. Of **20,082** protein groups, **91** qualify on both expression routes, **98** only in cancer and **379** only in reproductive tissue. The **12** cultured lines provide a separate comparison. [Dog cohorts and normal-tissue sources](species-antigen-whitepaper.md#canis-lupus-familiaris-domestic-dog-taxon-9615).
 
 ### *Mus musculus* (taxon 10090)
 
-The mouse catalog includes **599** tumors in **32** cohorts and **7** cultured lines. Of **21,433** groups, **179** qualify on both routes, **106** only in cancer and **945** only in reproductive tissue. [Mouse cohorts and cross-species comparisons](species-antigen-whitepaper.md#cross-species-cta-orthology-across-human-dog-and-mouse).
+The mouse catalog includes **599** tumors in **32** cohorts and **7** cultured lines. Of **21,433** groups, **180** qualify on both routes, **105** only in cancer and **960** only in reproductive tissue. [Mouse cohorts and cross-species comparisons](species-antigen-whitepaper.md#cross-species-cta-orthology-across-human-dog-and-mouse).
 
-An earlier expansion audit (`2026-12-03`) evaluated 22 additional *in vivo* animal cohorts using OncoRef's shipped AA21 (`U` selenocysteine-aware), all-isoform sequence-anchored cross-assembly synonym indexes (`oncoref.species_synonyms`, spanning `mm9`/`mm10`→`GRCm39` and `CanFam3.1`/`RefSeq 106`/`ROS_Cfam_1.0`→Ensembl 98), strict `≥200` OR/`Olfr` gDNA QC (`NaN` fail-closed on low-OR panels), and zero-fill elimination—motivating the subsequent full catalog promotion and cross-species data-source audit that established the current **179** mouse CTAs (`32` cohorts, `599` tumors) and **86** dog CTAs (`13` malignant cohorts, `693` tumors). [Expansion audit (2026-12-03)](audits/animal-tumor-expansion-20261203/index.md) · [Earlier intake manifests](audits/animal-tumor-intake-20261130/index.md).
+An earlier expansion audit (`2026-12-03`) evaluated 22 additional *in vivo* animal cohorts using OncoRef's shipped AA21 (`U` selenocysteine-aware), all-isoform sequence-anchored cross-assembly synonym indexes (`oncoref.species_synonyms`, spanning `mm9`/`mm10`→`GRCm39` and `CanFam3.1`/`RefSeq 106`/`ROS_Cfam_1.0`→Ensembl 98), strict `≥200` OR/`Olfr` gDNA QC (`NaN` fail-closed on low-OR panels), and zero-fill elimination—motivating the subsequent full catalog promotion and cross-species data-source audit that established the current **180** mouse CTAs (`32` cohorts, `599` tumors) and **91** dog CTAs (`13` malignant cohorts, `693` tumors). [Expansion audit (2026-12-03)](audits/animal-tumor-expansion-20261203/index.md) · [Earlier intake manifests](audits/animal-tumor-intake-20261130/index.md).
 
 ## Methods: protein grouping, sources, and thresholds
 
@@ -784,7 +784,7 @@ The download links identify the exact inputs in the inventory, including process
 
 ## Reproducing the catalog and downloads
 
-Every external reference file and per-sample tumor matrix required for a clean rebuild (policy `oncoref.target-selection.2026-11-27.1`) is SHA-256-pinned and fetched through OncoRef's uniform CLI (no out-of-band downloads or machine-local paths):
+Every external reference file and per-sample tumor matrix required for a clean rebuild (policy `oncoref.target-selection.2026-12-08.1`) is SHA-256-pinned and fetched through OncoRef's uniform CLI (no out-of-band downloads or machine-local paths):
 
 ```sh
 # 1. Fetch and verify all pinned reference datasets (add --include-tumors for all 135 tumor cohorts)
@@ -817,12 +817,12 @@ Cross-cohort tumor matrices come from distinct studies and processing pipelines;
 | [Sequence API and peptide subtraction](antigen-sequences.md) · [Data download API](antigen-data.md) | Ensembl 115 reference translations, k-mer subtraction, and programmatic dataset retrieval |
 | [Registered file inventory (`sources.csv`)](antigen-whitepaper/sources.csv) | All **324** pinned source files, catalog selectors, and SHA-256 digests |
 | [Studied CTA dispositions (`studied-proteins.csv`)](antigen-whitepaper/studied-proteins.csv) | Full measurements and exclusion reasons for all **2,238** published or clinical anchor proteins |
-| [Candidate tumor rankings (`tumor-ranks.csv`)](antigen-whitepaper/tumor-ranks.csv) | Peak tumor TPM, folds, cohort/sample IDs, and patient counts for all **521** candidates |
+| [Candidate tumor rankings (`tumor-ranks.csv`)](antigen-whitepaper/tumor-ranks.csv) | Peak tumor TPM, folds, cohort/sample IDs, and patient counts for all **539** candidates |
 | [Curated literature sources (`literature-sources.csv`)](audits/target-selection-20261110/rebuild/summary/literature-sources.csv) | Disposition counts across all **149** catalog-mapped papers grouped by antigen class |
 | [Clinical TCR gold-standard benchmark (`clinical-tcr-gold-standard.csv`)](antigen-whitepaper/clinical-tcr-gold-standard.csv) | Potency-proven human `TCR-T` and `ImmTAC` target, response, and clinical toxicity curation (**17** regimens) evaluated against OncoRef's safety proxies |
-| [Sex-restricted antigens (`sex-restricted-antigens.csv`)](antigen-whitepaper/sex-restricted-antigens.csv) | Disjoint 4-way `RA-M`/`CTA-M`, `RA-F`/`CTA-F`, `RA-P`/`CTA-P`, and `RA-MF`/`CTA-MF` calls across all **468** human RAs with organ TPMs |
+| [Sex-restricted antigens (`sex-restricted-antigens.csv`)](antigen-whitepaper/sex-restricted-antigens.csv) | Disjoint 4-way `RA-M`/`CTA-M`, `RA-F`/`CTA-F`, `RA-P`/`CTA-P`, and `RA-MF`/`CTA-MF` calls across all **495** human RAs with organ TPMs |
 | [Female-lineage CTA audit (`female-lineage-audit.csv`)](antigen-whitepaper/female-lineage-audit.csv) | Gene-by-gene disposition, BRCA/`TNBC`/OV/UCEC/UCS/CESC tumor peaks, and gating normal/male measurements across **159** canonical mammary, oocyte, meiotic, Müllerian, and placental genes |
-| [Cross-species CTA orthologs (`cross-species-orthologs.csv`)](antigen-whitepaper/cross-species-orthologs.csv) | Ortholog mapping and native catalog calls across **553** mammalian CTA families in human (`9606`), dog (`9615`), and mouse (`10090`) |
+| [Cross-species CTA orthologs (`cross-species-orthologs.csv`)](antigen-whitepaper/cross-species-orthologs.csv) | Ortholog mapping and native catalog calls across **565** mammalian CTA families in human (`9606`), dog (`9615`), and mouse (`10090`) |
 | [Normal RNA coverage](audits/target-selection-20261110/rebuild/normal-rna/index.md) · [Tumor coverage ledger](audits/target-selection-20261110/rebuild/tumor-source-coverage.csv) · [Literature adjudication](audits/target-selection-20261110/rebuild/literature.md) | Audit ledgers for healthy panels, tumor cohorts, and literature reviews |
 
 ## Appendices
@@ -949,8 +949,8 @@ Download the complete machine-readable benchmark: [`clinical-tcr-gold-standard.c
 OncoRef’s prostate adenocarcinoma cohort contains 496 TCGA tumor specimens in the Treehouse poly(A) RNA collection. The downloadable table gives the peak TPM, sample ID and number of measured specimens for each gene. [OncoRef PRAD measurements](audits/cta-expanded-funnel-20261027/tumor-union/cohorts/PRAD.csv.gz) · [Cohort provenance](audits/cta-expanded-funnel-20261027/tumor-union/cohort-availability.csv) · [TCGA-PRAD project](https://portal.gdc.cancer.gov/projects/TCGA-PRAD).
 
 1. **Tumors can keep genes from the organ where they started.** Examples include [*SEMG2*](antigen-explorer.html?gene=SEMG2) in prostate cancer, [*CSN2*](antigen-explorer.html?gene=CSN2) in breast cancer, and *PRDM14* and *KHDC3L* in testicular germ cell tumors. The catalog tracks which tumor types cross the `10×` bar.
-   - Among the **322** human CTAs, **311 (`96.6%`)** turn on **ectopically** outside their normal reproductive or breast organ (**214** pure `"ectopic"` such as *MAGEA4*, *CT83*, *DUX4*, *PLAC1*, `XAGE1A/B` + **97** `"ectopic_and_lineage_retained"` such as *NY-ESO-1*, *PRAME*, *CTAG2*, *LALBA*, *CSN2*). Only **11** (`SEMG2`, `KHDC3L`, `PRDM14`, `CST9L`, `TRIM60`, `ACTL7A`, `TEX44`, `CIMIP4`, `TPD52L3`, `TMEM202`, `GOLGA6D`) are pure `"lineage_retained"` (`81/86` = `94.2%` ectopic in dog; `159/179` = `88.8%` ectopic in mouse).
-   - What are the **53** human <span class="cat cat-ca">Cancer Antigen only</span> proteins (`CA \ RA`)? A paper-by-paper review of all `66` baseline `CA only` proteins ([full 66-protein review](audits/ca-only-functional-review-20261127/index.md)) moved **`13` proteins** out of `CA only`: **`7` hidden vital/protected cell proteins moved to `Unsafe`** (*GALP* in hypothalamus neurons, *BHLHE23* in retinal bipolar cells, *IL36B* in skin/tongue keratinocytes, *ZACN* in pancreas/brain/heart/nose, *HES3* in pancreatic islet cells, *OCSTAMP* in bone-resorbing osteoclasts, and *PROKR1* in adrenal/gut cells) and **`6` sensory, thyroid C-cell, or close-paralog hits held in `Other:Review`** (*SRMS*, *OCM2* sharing `100%` 1-mismatch 9-mers with `Unsafe` *OCM*, inner-ear *CIB3* and *OTOP1*, thyroid C-cell *GFRA4*, and sensory-nerve *MRGPRG*). Every one of the **53 kept `CA only` proteins** (`53` ectopic, `0` lineage-retained) fits into five clear groups: *(a)* **24 male germ-cell and Y/X-chromosome proteins just below `10×` in bulk testis** (*PRDM9*, *RPS4Y2*, *RBMY1E* `8.92×`, *ZNF705D* `9.49×`, *LIPJ* `9.64×`, *SLC35G3*, *PKDREJ*, `BPY2/B/C`); *(b)* **4 classic `CT-X` family members below `10×` testis** (*CSAG3* in `401` patients, *CSAG2* in `65` patients, *SSX5*, *MAGEB17*); *(c)* **6 later-fetal development proteins silent in adults** (*AMELX* in `30` CRANIO/RT patients, *DBX1* in `74` patients, *HOXC12*, *HOXB1*, *HOXD12*, *EVX2*); *(d)* **4 `Disposable` hair-shaft keratins** (*KRTAP20-3*, *KRTAP21-2*, *KRTAP21-3*, *KRTAP6-2* `≤32 TPM`); and *(e)* **15 primate repeat arrays, retrogenes, and 8-cell embryo genes** (`PRR20A–E`, `USP17L1/4/7`, *TRIM51G*, *TRIM64C*, *C1orf232*, *CCDC195*).
+   - Among the **331** human CTAs, **319 (`96.4%`)** turn on **ectopically** outside their normal reproductive or breast organ (**221** pure `"ectopic"` such as *MAGEA4*, *CT83*, *DUX4*, *PLAC1*, `XAGE1A/B` + **98** `"ectopic_and_lineage_retained"` such as *NY-ESO-1*, *PRAME*, *CTAG2*, *LALBA*, *CSN2*). Only **12** (`SEMG2`, `KHDC3L`, `PRDM14`, `CST9L`, `TRIM60`, `ACTL7A`, `ZNF705D`, `TEX44`, `CIMIP4`, `TPD52L3`, `TMEM202`, `GOLGA6D`) are pure `"lineage_retained"` (`86/91` = `94.5%` ectopic in dog; `160/180` = `88.9%` ectopic in mouse).
+   - What are the **44** human <span class="cat cat-ca">Cancer Antigen only</span> proteins (`CA \ RA`)? A paper-by-paper review of all `66` baseline `CA only` proteins ([full 66-protein review](audits/ca-only-functional-review-20261127/index.md)) moved **`13` proteins** out of `CA only`: **`7` hidden vital/protected cell proteins moved to `Unsafe`** (*GALP* in hypothalamus neurons, *BHLHE23* in retinal bipolar cells, *IL36B* in skin/tongue keratinocytes, *ZACN* in pancreas/brain/heart/nose, *HES3* in pancreatic islet cells, *OCSTAMP* in bone-resorbing osteoclasts, and *PROKR1* in adrenal/gut cells) and **`6` sensory, thyroid C-cell, or close-paralog hits held in `Other:Review`** (*SRMS*, *OCM2* sharing `100%` 1-mismatch 9-mers with `Unsafe` *OCM*, inner-ear *CIB3* and *OTOP1*, thyroid C-cell *GFRA4*, and sensory-nerve *MRGPRG*). Every one of the **44 kept `CA only` proteins** (`44` ectopic, `0` lineage-retained) fits into five clear groups: *(a)* **24 male germ-cell and Y/X-chromosome proteins just below `10×` in bulk testis** (*PRDM9*, *RPS4Y2*, *RBMY1E* `8.92×`, *ZNF705D* `9.49×`, *LIPJ* `9.64×`, *SLC35G3*, *PKDREJ*, `BPY2/B/C`); *(b)* **4 classic `CT-X` family members below `10×` testis** (*CSAG3* in `401` patients, *CSAG2* in `65` patients, *SSX5*, *MAGEB17*); *(c)* **6 later-fetal development proteins silent in adults** (*AMELX* in `30` CRANIO/RT patients, *DBX1* in `74` patients, *HOXC12*, *HOXB1*, *HOXD12*, *EVX2*); *(d)* **4 `Disposable` hair-shaft keratins** (*KRTAP20-3*, *KRTAP21-2*, *KRTAP21-3*, *KRTAP6-2* `≤32 TPM`); and *(e)* **15 primate repeat arrays, retrogenes, and 8-cell embryo genes** (`PRR20A–E`, `USP17L1/4/7`, *TRIM51G*, *TRIM64C*, *C1orf232*, *CCDC195*).
 2. **Keeping real tumors separate from cultured cell lines catches infiltrating immune cells.** Real tumor biopsies and mouse grafts contain both cancer cells and infiltrating host immune cells (`TILs`, NK cells, macrophages), whereas pure cultured cell lines lack immune cells but drift epigenetically in the dish (`CLBL-1`, `4T1`, `P815`). Requiring real *in vivo* tumors (`≥10 × H₀`) for `CA`/`CTA` while tracking pure cell lines (`12` dog lines, `7` mouse lines) separately immediately distinguishes true tumor CTAs (*Esx1*, *Tex19.1*, *Magea13*, *Pramel13* at `20–800 TPM` in both grafts and pure lines) from **infiltrating host killer-cell granzymes (*Gzmd*, *Gzme*, *Gzmf*, *Gzmg*)**, which spike to `443–2,138 TPM` inside mouse `MC38`/`CT26`/`B16F10` grafts yet measure only `0.05–2.26 TPM` in pure cultured cancer cells (`Unsafe` under our activated-NK gate).
 3. **Uniform smell and taste receptor guard (`0 CA / 0 CTA` across humans, dogs, and mice).** Mammals have `400–1,500` smell, taste, and pheromone GPCRs (`OR*`, `TAAR*`, `TAS1R*`, `TAS2R*`, `VN1R*` in human; `COR*`/`OR*`/`TAAR*`/`TAS*` in dog; `Olfr*`/`Or*`/`Taar*`/`Tas*`/`Vmn*r*` in mouse). Each sensory neuron turns on just one receptor at `100–500 TPM` inside `~0.1%` of the tissue, so whole-tissue bulk RNA dilutes it `~1,000×` to `<0.5 TPM`, while tumor `gDNA` leakage often creates false hits. Applying the same guard across all three species holds **`29` human `CA only` GPCRs** (*OR8K5*, *TAS1R2*, *OR7C2*, *OR13C9*, *OR2D2*, *OR52E2* → **`46` total `Other:Unscreened tissue`**) and moves **`3` human `CTA` ORs** (*OR1N1* → `RA-F-only`, *OR4M2* → `RA-M-only`, *OR10J1* → `RA-M-only`) out of `CTA`, leaving **`0` unvalidated smell or taste GPCRs in `CA` or `CTA` in any species**.
 
@@ -964,10 +964,10 @@ OncoRef’s prostate adenocarcinoma cohort contains 496 TCGA tumor specimens in 
 
 ## Appendix E. Mammary, ovarian and placental lineages
 
-- **Male-Restricted (`RA-M`, `342` RAs · `CTA-M`, `222` CTAs · `RA-M-only`, `120` — passes the non-pregnant, non-lactating female host-organ screen):** Active in male reproductive organs (`testis`, `epididymis`, `prostate`, `seminal vesicle`) and quiet across all non-pregnant, non-lactating female reproductive and breast tissues (`XAGE1A/B`, `SPANXA1/2`, *MAGEA4*, *NY-ESO-1*, `VCY/1B`, *PRM1*, *SPATA19*, *CT83*, *ODF1*, *ADAM2*, *DKKL1*, *SYCP1*, *GAGE2A*, *PAGE1*, *KRTAP20-4*, plus prostate/male-gland genes such as *SEMG2*, `PRR23D1/2`, *SPAG11A*, *POTEH*, *EDDM3B*). Because **336 of 514** (`65.4%`) GTEx breast biopsies come from male donors and **~60% of female GTEx donors are postmenopausal (`ages 50–79`)**, OncoRef checks female safety specifically in **reproductive-age `XX` women (`ages 20–49`)**, adds adult human egg and granulosa RNA-seq (`GSE107746`, `128` libraries), and fills in GTEx-v11-missing `vagina`/`uterus` measurements (*TSSK2* → `RA-M-only`, leaving `0` human CTAs or RAs unresolved for missing female-tract data).
-- **Pregnancy / Peripartum-Only (`RA-P`, `60` RAs · `CTA-P`, `48` CTAs · `RA-P-only`, `12` — absent in non-pregnant, non-lactating adults of both sexes):** Active only in `embryo`, `placenta`, or `lactating_breast` and quiet (`< 8` TPM/nTPM; `< 16` with negative antibody stain) across every adult male and non-pregnant, non-lactating female organ (*DUX4*, *ERVV-1*, *ERVV-2*, *LGALS16*, *BTN1A1*, *MBD3L2*, *SSU72L2*, *TRIM48*, *TRIM43B*, *CER1*, *LEUTX*). For the `12` CTAs (`13` RAs; out of `16` total peripartum CTAs / `19` RAs) that are active in placenta or nursing breast *and* also in adult testis (*PLAC1*, *XAGE3*, `MAGEA4/8/10`) or resting female breast (*LALBA*, *CSN2*), `HostContext` (`pregnant=True`, `lactating=True`) automatically protects those organs whenever a patient is pregnant or nursing.
+- **Male-Restricted (`RA-M`, `349` RAs · `CTA-M`, `224` CTAs · `RA-M-only`, `125` — passes the non-pregnant, non-lactating female host-organ screen):** Active in male reproductive organs (`testis`, `epididymis`, `prostate`, `seminal vesicle`) and quiet across all non-pregnant, non-lactating female reproductive and breast tissues (`XAGE1A/B`, `SPANXA1/2`, *MAGEA4*, *NY-ESO-1*, `VCY/1B`, *PRM1*, *SPATA19*, *CT83*, *ODF1*, *ADAM2*, *DKKL1*, *SYCP1*, *GAGE2A*, *PAGE1*, *KRTAP20-4*, plus prostate/male-gland genes such as *SEMG2*, `PRR23D1/2`, *SPAG11A*, *POTEH*, *EDDM3B*). Because **336 of 514** (`65.4%`) GTEx breast biopsies come from male donors and **~60% of female GTEx donors are postmenopausal (`ages 50–79`)**, OncoRef checks female safety specifically in **reproductive-age `XX` women (`ages 20–49`)**, adds adult human egg and granulosa RNA-seq (`GSE107746`, `128` libraries), and fills in GTEx-v11-missing `vagina`/`uterus` measurements (*TSSK2* → `RA-M-only`, leaving `0` human CTAs or RAs unresolved for missing female-tract data).
+- **Pregnancy / Peripartum-Only (`RA-P`, `79` RAs · `CTA-P`, `55` CTAs · `RA-P-only`, `24` — absent in non-pregnant, non-lactating adults of both sexes):** Active only in `embryo`, `placenta`, or `lactating_breast` and quiet (`< 8` TPM/nTPM; `< 16` with negative antibody stain) across every adult male and non-pregnant, non-lactating female organ (*DUX4*, *ERVV-1*, *ERVV-2*, *LGALS16*, *BTN1A1*, *MBD3L2*, *SSU72L2*, *TRIM48*, *TRIM43B*, *CER1*, *LEUTX*). For the `16` CTAs (`18` RAs; out of `20` total peripartum CTAs / `24` RAs) that are active in placenta or nursing breast *and* also in adult testis (*PLAC1*, *XAGE3*, `MAGEA4/8/10`) or resting female breast (*LALBA*, *CSN2*), `HostContext` (`pregnant=True`, `lactating=True`) automatically protects those organs whenever a patient is pregnant or nursing.
 - **Female-Restricted (`RA-F`, `18` RAs · `CTA-F`, `12` CTAs · `RA-F-only`, `6` — passes the adult male host-organ screen):** Active in non-pregnant female reproductive organs or resting female breast while quiet across all male reproductive organs and male breast tissue (*CSN2*, *LALBA*, *ZP4*, *DPPA3*, *CPSF4L*, *IZUMO1R*, *ACCSL*, *TBXT*, *KHDC3L*, *ZAR1L*, *VRTN*, *PRR23E*).
-- **Shared Male & Female (`RA-MF`, `48` RAs · `CTA-MF`, `40` CTAs · `RA-MF-only`, `8`):** Above the host-organ safety limit in adult reproductive or resting-breast organs of both sexes (*PRAME*, *SCGB1D4*, *CTAG2*, *MOS*, *ACTL8*, *NLRP4*, *OOSP2*, *DMRTC2*, *CIMIP2A*, *CBY2*, *SPO11*, *PIWIL3*, *FOXR1*).
+- **Shared Male & Female (`RA-MF`, `49` RAs · `CTA-MF`, `40` CTAs · `RA-MF-only`, `9`):** Above the host-organ safety limit in adult reproductive or resting-breast organs of both sexes (*PRAME*, *SCGB1D4*, *CTAG2*, *MOS*, *ACTL8*, *NLRP4*, *OOSP2*, *DMRTC2*, *CIMIP2A*, *CBY2*, *SPO11*, *PIWIL3*, *FOXR1*).
 
 #### Why so few `CTA-F` and `RA-F` antigens exist—even across BRCA_TNBC, OV, UCEC, UCS, and CESC
 
@@ -1000,22 +1000,22 @@ All **18** human `RA-F` antigens (**12** `CTA-F` and **6** `RA-F-only`):
 | Protein | Subset | Somatic N (TPM) | Qualifying RA peak (TPM) · compartments | Male repro max (testis scRNA) | XY resting breast (TPM) | Pan-cancer tumor peak |
 | --- | --- | --- | --- | --- | --- | --- |
 | *CSN2* | `CTA-F` | 2.99 | 28,460.4 · lactating_breast | 1.22 TPM (2.2 nTPM) | 2.14 | 99,761.81 · `BRCA` |
-| *LALBA* | `CTA-F` | 0.78 | 45,625.2 · lactating_breast  /  resting_breast | 7.76 TPM (4.3 nTPM) | 2.34 | 79,700.44 · `BRCA` |
-| *DPPA3* | `CTA-F` | 4 | 4,090.46 · embryo | 5.62 TPM (3.4 nTPM) | 0.08 | 2,816.91 · `TGCT` |
+| *LALBA* | `CTA-F` | 0.78 | 45,625.2 · embryo  /  lactating_breast  /  resting_breast | 7.76 TPM (4.3 nTPM) | 2.34 | 79,700.44 · `BRCA` |
+| *DPPA3* | `CTA-F` | 4 | 26,764.25 · embryo | 5.62 TPM (3.4 nTPM) | 0.08 | 2,816.91 · `TGCT` |
 | *TBXT* | `CTA-F` | 8.73 | 245.09 · embryo | 1.67 TPM (1 nTPM) | 0.87 | 1,125.51 · `SARC_CHOR` |
-| *KHDC3L* | `CTA-F` | 6.06 | 2,953.83 · embryo  /  ovary | 3.26 TPM (1 nTPM) | 0.62 | 1,115.44 · `TGCT` |
-| *IZUMO1R* | `CTA-F` | 1.75 | 57.43 · embryo  /  ovary | 0.6 TPM (0 nTPM) | 0.2 | 87.02 · `MENINGIOMA` |
+| *KHDC3L* | `CTA-F` | 6.06 | 4,790.45 · embryo  /  ovary | 3.26 TPM (1 nTPM) | 0.62 | 1,115.44 · `TGCT` |
+| *IZUMO1R* | `CTA-F` | 1.75 | 102.85 · embryo  /  ovary | 0.6 TPM (0 nTPM) | 0.2 | 87.02 · `MENINGIOMA` |
 | *ZP4* | `CTA-F` | 0.1 | 1,855.54 · embryo  /  ovary | 0.1 TPM (0.5 nTPM) | 0.04 | 74.44 · `LUSC` |
 | *VRTN* | `CTA-F` | 1.21 | 127.95 · embryo  /  ovary | 6.87 TPM (4.6 nTPM) | 0.12 | 64.15 · `TGCT` |
 | *PRR23E* | `CTA-F` | 0.73 | 1,518.22 · embryo  /  ovary | 4.59 TPM (2.2 nTPM) | 0.31 | 52.63 · `B_ALL` |
-| *CPSF4L* | `CTA-F` | 2.2 | 88.55 · ovary | 1.35 TPM (0.5 nTPM) | 0.79 | 28.67 · `BLCA` |
-| *ACCSL* | `CTA-F` | 0.7 | 160.22 · embryo  /  ovary | 2.59 TPM (3.1 nTPM) | 0.35 | 21.43 · `SARC_PEC` |
+| *CPSF4L* | `CTA-F` | 2.2 | 216.39 · embryo  /  ovary | 1.35 TPM (0.5 nTPM) | 0.79 | 28.67 · `BLCA` |
+| *ACCSL* | `CTA-F` | 0.7 | 2,866.34 · embryo  /  ovary | 2.59 TPM (3.1 nTPM) | 0.35 | 21.43 · `SARC_PEC` |
 | *ZAR1L* | `CTA-F` | 1.05 | 4,469.27 · embryo  /  ovary | 3.46 TPM (2.8 nTPM) | 0.17 | 12.08 · `T_ALL` |
-| *OR1N1* | `RA-F-only` | 1 | 12.16 · embryo  /  ovary | 0.98 TPM (0.5 nTPM) | 0.46 | 98.33 · `OV` |
+| *OR1N1* | `RA-F-only` | 1 | 112.49 · embryo  /  ovary | 0.98 TPM (0.5 nTPM) | 0.46 | 98.33 · `OV` |
 | *PABPN1L* | `RA-F-only` | 11.77 | 940.84 · embryo  /  ovary | 3.88 TPM (0.3 nTPM) | 0.85 | 53.93 · `T_ALL` |
-| *WEE2* | `RA-F-only` | 1.67 | 590.55 · embryo  /  ovary | 0.79 TPM (1.6 nTPM) | 0.6 | 10.7 · `STAD` |
-| *OR52D1* | `RA-F-only` | 1 | 13.6 · ovary | 7.16 TPM (0 nTPM) | 0.25 | 9.01 · `B_ALL` |
-| *BMP15* | `RA-F-only` | 0.25 | 322.12 · embryo  /  ovary | 1.5 TPM (2.6 nTPM) | 0.13 | 1.77 · `MESO` |
+| *WEE2* | `RA-F-only` | 1.67 | 10,702.32 · embryo  /  ovary | 0.79 TPM (1.6 nTPM) | 0.6 | 10.7 · `STAD` |
+| *OR52D1* | `RA-F-only` | 1 | 36.63 · embryo  /  ovary | 7.16 TPM (0 nTPM) | 0.25 | 9.01 · `B_ALL` |
+| *BMP15* | `RA-F-only` | 0.25 | 546 · embryo  /  ovary | 1.5 TPM (2.6 nTPM) | 0.13 | 1.77 · `MESO` |
 | *TLE7* | `RA-F-only` | 0.07 | 18.45 · embryo | 3.89 TPM (5.2 nTPM) | 0.1 | 1.34 · `B_ALL` |
 
 #### Case study: why both *CSN2* (β-casein) and *LALBA* (α-lactalbumin) are `CTA-F` (and *BTN1A1* is `CTA-P`)
@@ -1045,8 +1045,8 @@ Download the complete machine-readable audit: [`female-lineage-audit.csv`](antig
 | Biological program | Gene | Call | Top BRCA / TNBC / Gyn cohorts (TPM) | Pan-cancer peak (TPM) | Quantitative disposition & gating measurement |
 | --- | --- | --- | --- | --- | --- |
 | Mammary & lactation | `CSN2` | `CTA-F` | BRCA:99,761.81, BRCA_TNBC:987.61, OV:75.06 | 99,761.81 (`BRCA`) | Qualifies CTA-F via lactating_breast; male repro max 1.22 TPM, XY resting breast 2.14 TPM (<8 / <16 IHC−) |
-| Mammary & lactation | `BTN1A1` | `CTA-P` | BRCA:427.5, BRCA_TNBC:427.5, BRCA_Basal:6.73 | 427.5 (`BRCA`) | Adult-absent in non-pregnant/non-lactating men & women (CTA-P via lactating_breast) |
-| Mammary & lactation | `LALBA` | `CTA-F` | BRCA:79,700.44, BRCA_TNBC:2,877.1, BRCA_Basal:1,274.66 | 79,700.44 (`BRCA`) | Qualifies CTA-F via lactating_breast  /  resting_breast; male repro max 7.76 TPM, XY resting breast 2.34 TPM (<8 / <16 IHC−) |
+| Mammary & lactation | `BTN1A1` | `CTA-P` | BRCA:427.5, BRCA_TNBC:427.5, BRCA_Basal:6.73 | 427.5 (`BRCA`) | Adult-absent in non-pregnant/non-lactating men & women (CTA-P via embryo  /  lactating_breast) |
+| Mammary & lactation | `LALBA` | `CTA-F` | BRCA:79,700.44, BRCA_TNBC:2,877.1, BRCA_Basal:1,274.66 | 79,700.44 (`BRCA`) | Qualifies CTA-F via embryo  /  lactating_breast  /  resting_breast; male repro max 7.76 TPM, XY resting breast 2.34 TPM (<8 / <16 IHC−) |
 | Mammary & lactation | `CSN1S1` | `Unsafe` | BRCA:15,447.65, BRCA_TNBC:8,978.76, BRCA_Basal:40.09 | 16,571.94 (`RT`) | Unsafe (HPA tissue clusters) — brain/excitatory neurons: 16.9 nTPM (ceil 4) |
 | Mammary & lactation | `CSN3` | `Unsafe` | BRCA:14,565.83, BRCA_TNBC:14,565.83, BRCA_Basal:14,565.83 | 14,565.83 (`BRCA`) | Unsafe (Normal bulk  /  HPA tissue clusters) — salivary gland/mucus glandular cells: 261.4 nTPM (ceil 8) |
 | Mammary & lactation | `SCGB2A2` | `Unsafe` | BRCA:112,378.02, BRCA_TNBC:56,831.4, OV:7,377.42 | 112,378.02 (`BRCA`) | Unsafe (HPA normal protein  /  Normal bulk  /  HPA tissue clusters) — skin/bulk: 685.3 nTPM (ceil 8) |
@@ -1096,11 +1096,11 @@ Download the complete machine-readable audit: [`female-lineage-audit.csv`](antig
 
 ## Appendix F. Protein rankings and literature anchors
 
-Each table below ranks the top ten protein groups in its category by peak QC-passing tumor TPM ([all 521 candidates](antigen-whitepaper/tumor-ranks.csv)); `Unsafe` proteins (`18,256`) exit in Stage 1 before tumor comparison. Because `Tumor fold` divides by `max(N, D, 1 TPM)`, fold equals `Tumor TPM` whenever both `N` and `D` are below `1 TPM` (*LALBA*, *SCGB1D4*, `VCY/1B`). In `Other`, high tumor peaks (*TBATA*, *DSPP*, *CAGE1*, *OR8K5*) reflect unresolved single-cell or unscreened sensory/anatomical sub-niche holds rather than low expression. Peak TPM measures single-library abundance, not the fraction of malignant cells expressing the protein.
+Each table below ranks the top ten protein groups in its category by peak QC-passing tumor TPM ([all 539 candidates](antigen-whitepaper/tumor-ranks.csv)); `Unsafe` proteins (`18,256`) exit in Stage 1 before tumor comparison. Because `Tumor fold` divides by `max(N, D, 1 TPM)`, fold equals `Tumor TPM` whenever both `N` and `D` are below `1 TPM` (*LALBA*, *SCGB1D4*, `VCY/1B`). In `Other`, high tumor peaks (*TBATA*, *DSPP*, *CAGE1*, *OR8K5*) reflect unresolved single-cell or unscreened sensory/anatomical sub-niche holds rather than low expression. Peak TPM measures single-library abundance, not the fraction of malignant cells expressing the protein.
 
 ### CTA
 
-Top 10 of 322 groups by peak tumor sample TPM.
+Top 10 of 331 groups by peak tumor sample TPM.
 
 | Rank | Protein | Cancer type at peak | Tumor TPM | N TPM | Reproductive peak TPM | Tumor fold | Known patients at 10× |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1117,41 +1117,41 @@ Top 10 of 322 groups by peak tumor sample TPM.
 
 ### CA only
 
-Top 10 of 53 groups by peak tumor sample TPM.
+Top 10 of 44 groups by peak tumor sample TPM.
 
 | Rank | Protein | Cancer type at peak | Tumor TPM | N TPM | Reproductive peak TPM | Tumor fold | Known patients at 10× |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | *AMELX* | Rhabdoid Tumor | 1,696.17 | 1.9 | 1.53 | 892.72 | 30 |
-| 2 | *HOXC12* | Wilms Tumor / Nephroblastoma | 1,559.28 | 11.6 | 1.35 | 134.47 | 9 |
-| 3 | *RPS4Y2* | B-cell Acute Lymphoblastic Leukemia | 1,394.88 | 12.19 | 9.96 | 114.4 | 49 |
-| 4 | *CSAG3* | Lung Squamous Cell Carcinoma | 336.48 | 4.27 | 5.79 | 78.72 | 401 |
-| 5 | *DBX1* | Small Cell Lung Cancer | 297.51 | 0.78 | 1.47 | 297.51 | 74 |
-| 6 | *HOXD12* | Neuroblastoma | 279.91 | 6.2 | 8.44 | 45.12 | 15 |
-| 7 | *MAGEB17* | Pancreatic Neuroendocrine Tumor | 148.03 | 7.77 | 10.97 | 19.06 | 1 |
-| 8 | *SMIM28* | Neuroblastoma | 142.45 | 11.87 | 1.13 | 12 | 1 |
-| 9 | *CSAG2* | Lung Squamous Cell Carcinoma | 135.06 | 4.82 | 2.09 | 28 | 65 |
-| 10 | *PGAM4* | Midgut / Small Bowel Carcinoid | 116.67 | 3.33 | 0.75 | 35.06 | 0 |
+| 1 | *HOXC12* | Wilms Tumor / Nephroblastoma | 1,559.28 | 11.6 | 1.35 | 134.47 | 9 |
+| 2 | *RPS4Y2* | B-cell Acute Lymphoblastic Leukemia | 1,394.88 | 12.19 | 9.96 | 114.4 | 49 |
+| 3 | *CSAG3* | Lung Squamous Cell Carcinoma | 336.48 | 4.27 | 5.79 | 78.72 | 401 |
+| 4 | *DBX1* | Small Cell Lung Cancer | 297.51 | 0.78 | 1.47 | 297.51 | 74 |
+| 5 | *HOXD12* | Neuroblastoma | 279.91 | 6.2 | 8.44 | 45.12 | 15 |
+| 6 | *MAGEB17* | Pancreatic Neuroendocrine Tumor | 148.03 | 7.77 | 10.97 | 19.06 | 1 |
+| 7 | *SMIM28* | Neuroblastoma | 142.45 | 11.87 | 1.13 | 12 | 1 |
+| 8 | *CSAG2* | Lung Squamous Cell Carcinoma | 135.06 | 4.82 | 2.09 | 28 | 65 |
+| 9 | *SSX5* | Uveal Melanoma | 109.63 | 3.5 | 3.72 | 31.32 | 8 |
+| 10 | *EVX2* | Neuroblastoma | 100.49 | 5.41 | 20.25 | 18.57 | 5 |
 
 ### RA only
 
-Top 10 of 146 groups by peak tumor sample TPM.
+Top 10 of 164 groups by peak tumor sample TPM.
 
 | Rank | Protein | Cancer type at peak | Tumor TPM | N TPM | Reproductive peak TPM | Tumor fold | Known patients at 10× |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | *STPG3* | Merkel Cell Carcinoma | 136.45 | 16.79 | 196.89 | 8.13 | 0 |
-| 2 | *OR1N1* | Ovarian Serous Cystadenocarcinoma | 98.33 | 1 | 12.16 | 98.16 | 12 |
-| 3 | *PABPN1L* | T-cell Acute Lymphoblastic Leukemia | 53.93 | 11.77 | 940.84 | 4.58 | 0 |
-| 4 | *OR51C1* | Prostate Adenocarcinoma | 50 | 2.37 | 43.5 | 21.08 | 8 |
-| 5 | *TMEM262* | Large-Cell Neuroendocrine Carcinoma Lung | 47.43 | 7.03 | 123.95 | 6.74 | 0 |
-| 6 | *TOMM20L* | T-cell Acute Lymphoblastic Leukemia | 46.57 | 6.16 | 73.76 | 7.57 | 0 |
-| 7 | *ZNF878* | B-cell Acute Lymphoblastic Leukemia | 39.39 | 3.94 | 48.31 | 10 | 0 |
-| 8 | *RSPH6A* | Thyroid Carcinoma | 37.92 | 11.62 | 157.75 | 3.26 | 0 |
-| 9 | *CAPZA3* | Gallbladder Carcinoma | 35.6 | 4.46 | 1,435.97 | 7.99 | 0 |
-| 10 | *ADIG* | Thyroid Carcinoma | 33.82 | 7.04 | 229.73 | 4.8 | 0 |
+| 2 | *OR1N1* | Ovarian Serous Cystadenocarcinoma | 98.33 | 1 | 112.49 | 98.16 | 12 |
+| 3 | *PABPC3* | Burkitt Lymphoma | 69.66 | 13.25 | 179.74 | 5.26 | 0 |
+| 4 | *PABPN1L* | T-cell Acute Lymphoblastic Leukemia | 53.93 | 11.77 | 940.84 | 4.58 | 0 |
+| 5 | *OR51C1* | Prostate Adenocarcinoma | 50 | 2.37 | 43.5 | 21.08 | 8 |
+| 6 | *TMEM262* | Large-Cell Neuroendocrine Carcinoma Lung | 47.43 | 7.03 | 123.95 | 6.74 | 0 |
+| 7 | *TOMM20L* | T-cell Acute Lymphoblastic Leukemia | 46.57 | 6.16 | 73.76 | 7.57 | 0 |
+| 8 | *ZNF878* | B-cell Acute Lymphoblastic Leukemia | 39.39 | 3.94 | 203.42 | 10 | 0 |
+| 9 | *RSPH6A* | Thyroid Carcinoma | 37.92 | 11.62 | 157.75 | 3.26 | 0 |
+| 10 | *CAPZA3* | Gallbladder Carcinoma | 35.6 | 4.46 | 1,435.97 | 7.99 | 0 |
 
 ### Other
 
-Top 10 of 387 groups with complete baseline TPM (out of 1,116 total `Other` groups).
+Top 10 of 369 groups with complete baseline TPM (out of 1,098 total `Other` groups).
 
 | Rank | Protein | Cancer type at peak | Tumor TPM | N TPM | Reproductive peak TPM | Tumor fold | Known patients at 10× |
 | --- | --- | --- | --- | --- | --- | --- | --- |

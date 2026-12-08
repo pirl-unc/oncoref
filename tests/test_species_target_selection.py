@@ -883,7 +883,7 @@ def test_uniform_species_module_surface_cli_and_explicit_unassessed_nominations(
     assert int(dog_rows.is_cta.sum()) > 20
     assert not canine.sex_restricted_antigens().empty
     assert canine.target_selection("PRAME").iloc[0].classification == "CTA"
-    assert canine.target_selection("PRAME").iloc[0].sex_restriction_code == "CTA-M"
+    assert canine.target_selection("PRAME").iloc[0].sex_restriction_code == "CTA-MF"
     assert not classify_sex_restriction(species="mouse").empty
 
     mouse_rows = mouse.target_selection("ENSMUSG00000051257")
@@ -893,10 +893,11 @@ def test_uniform_species_module_surface_cli_and_explicit_unassessed_nominations(
     assert not mouse.target_selection(category="CTA").empty
     for mouse_lak_gzm in ("Gzmg", "Gzmd", "Gzmf", "Gzme"):
         assert mouse.target_selection(mouse_lak_gzm).iloc[0].classification == "Unsafe"
-    for mouse_cta_m in ("Sbp", "Plac1", "Tex19.1"):
+    for mouse_cta_m in ("Sbp", "Plac1"):
         assert mouse.target_selection(mouse_cta_m).iloc[0].sex_restriction_code == "CTA-M"
-    for mouse_cta_p in ("Serpinb9e", "Pramel13"):
-        assert mouse.target_selection(mouse_cta_p).iloc[0].sex_restriction_code == "CTA-P"
+    assert mouse.target_selection("Tex19.1").iloc[0].sex_restriction_code == "CTA-MF"
+    assert mouse.target_selection("Serpinb9e").iloc[0].sex_restriction_code == "CTA-P"
+    assert mouse.target_selection("Pramel13").iloc[0].sex_restriction_code == "CTA-F"
     for mouse_imm_unsafe in ("Csf3", "Cxcl2", "Peg12", "Sycp1", "Hmga2"):
         assert mouse.target_selection(mouse_imm_unsafe).iloc[0].classification == "Unsafe"
 

@@ -1,5 +1,5 @@
 policy_id,entity_id,ctag2_lete_cel_entry,ctag2_xq28_attribution,classification,other_groups_changed
-oncoref.target-selection.2026-11-27.1,PEG:0c251c50f994bfdf3967,True,True,CTA,0
-oncoref.target-selection.2026-11-27.1,PEG:0c251c50f994bfdf3967,True,False,Other:Review,0
-oncoref.target-selection.2026-11-27.1,PEG:0c251c50f994bfdf3967,False,True,Other:Review,0
-oncoref.target-selection.2026-11-27.1,PEG:0c251c50f994bfdf3967,False,False,Other:Review,0
+oncoref.target-selection.2026-12-08.1,PEG:0c251c50f994bfdf3967,True,True,CTA,0
+oncoref.target-selection.2026-12-08.1,PEG:0c251c50f994bfdf3967,True,False,Other:Review,0
+oncoref.target-selection.2026-12-08.1,PEG:0c251c50f994bfdf3967,False,True,Other:Review,0
+oncoref.target-selection.2026-12-08.1,PEG:0c251c50f994bfdf3967,False,False,Other:Review,0

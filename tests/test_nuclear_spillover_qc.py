@@ -123,9 +123,7 @@ def test_packaged_nuclear_spillover_tables_and_catalog_transitions():
     assert cat.loc["PLAC1", "rare_cell_status"] == "nuclear_only"
     assert cat.loc["PLAC1", "nuclear_rna_caution"] == "snrnaseq_intronic_spillover_cleared"
     assert float(cat.loc["PLAC1", "tumor_max_tpm"]) == pytest.approx(152.613, rel=1e-4)
-    assert float(cat.loc["PLAC1", "reproductive_supported_tpm"]) == pytest.approx(
-        187.021784, rel=1e-4
-    )
+    assert float(cat.loc["PLAC1", "reproductive_supported_tpm"]) == pytest.approx(606.79, rel=1e-3)
     assert cat.loc["TENT5D", "classification"] == "Reproductive Antigen only"
     # DUX4 remains Other:Review until #767 clears its closed D4Z4 paralog ambiguity
     assert cat.loc["DUX4", "classification"] == "Other:Review"

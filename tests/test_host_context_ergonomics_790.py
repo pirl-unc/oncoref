@@ -85,7 +85,7 @@ def test_pregnant_fail_closed_default_and_explicit_allow_incomplete_scope(capsys
     # 2. Maternal-fetal interface only ("placenta", "lactating_breast") has scope_complete=True
     maternal_interface = host_context.HostContext(protect=("placenta", "lactating_breast"))
     assessed_interface = host_context.assess(ctas, maternal_interface)
-    assert int(assessed_interface["pass_host"].sum()) == 306
+    assert int(assessed_interface["pass_host"].sum()) == 311
 
     # 3. Explicit allow_incomplete_scope=True evaluates measured early-embryo + placenta + lactating RNA (<8 TPM)
     # while still failing closed on >=8 TPM expression OR unmeasured coverage != "measured"
@@ -96,7 +96,7 @@ def test_pregnant_fail_closed_default_and_explicit_allow_incomplete_scope(capsys
     assert any("allow_incomplete_scope=True" in note for note in preg_opt_in.assumptions)
     assessed_opt_in = host_context.assess(ctas, preg_opt_in)
     n_eligible = int(assessed_opt_in["pass_host"].sum())
-    assert 100 < n_eligible < 306
+    assert 100 < n_eligible < 311
 
     # Missing coverage still fails closed even when allow_incomplete_scope=True
     missing_res = host_context.assess(
