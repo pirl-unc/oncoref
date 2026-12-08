@@ -95,6 +95,17 @@ def test_cta_o_subcategory_and_origin_filtering():
     }
     assert set(cta_o["protein_group_label"]) == expected_cta_o
 
+    # Exact 6 placental/trophoblast CTAs (CTA-Pl, including trophectoderm-shared ERVV-1/2, LGALS16, XAGE3)
+    cta_pl = antigens.table("CTA-Pl", species="human")
+    assert set(cta_pl["protein_group_label"]) == {
+        "PLAC1",
+        "XAGE3",
+        "ERVV-1",
+        "ERVV-2",
+        "LGALS16",
+        "MAGEA10",
+    }
+
     # Excluding CTA-O preserves the 313 germline / embryo / placenta CTAs
     core_ctas = antigens.table("CTA", species="human", exclude_origin="CTA-O")
     assert len(core_ctas) == 322 - len(expected_cta_o)
@@ -117,6 +128,7 @@ def test_within_20pct_top_tissues_and_pediatric_caution():
     assert tgm4["cta_origin_code"] == "CTA-O"
     assert tgm4["reproductive_origin_class"] == "sex_organ"
     assert "prostate" in str(tgm4["top_sex_tissues_within_20pct"])
+    assert "resting_breast" in str(tgm4["qualifying_sex_tissues"])
     assert tgm4["pediatric_caution"] is False
 
     prame = antigens.explain("PRAME", species="human")

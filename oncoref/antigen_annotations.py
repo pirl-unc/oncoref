@@ -246,19 +246,20 @@ def _classify_reproductive_origin(
     top_classes = {COMPARTMENT_TO_ORIGIN_CLASS.get(k, "") for k in within20} - {""}
 
     # Biological hierarchy avoids comparing diluted whole-testis bulk TPM directly against
-    # undiluted single-cell embryo TPM (so canonical germline CTAs like MAGEA4/GAGE2A stay CTA-G
-    # while sex-organ-dominant differentiation antigens like CSN2/LALBA/TGM4/RLN1/SEMG2/SCGB1D4
-    # are cleanly surfaced as CTA-O):
+    # undiluted single-cell embryo TPM (so canonical germline CTAs like MAGEA4/GAGE2A stay CTA-G,
+    # placental/trophoblast CTAs like XAGE3/ERVV-1/ERVV-2/LGALS16/PLAC1 stay CTA-Pl since
+    # blastocyst trophectoderm IS early placenta, and sex-organ-dominant differentiation antigens
+    # like CSN2/LALBA/TGM4/RLN1/SEMG2/SCGB1D4 are cleanly surfaced as CTA-O):
     if q_classes == {"sex_organ"} or (
         "sex_organ" in top_classes and not (top_classes & {"germline", "embryo_fetal", "placenta"})
     ):
         origin = "sex_organ"
     elif "germline" in q_classes:
         origin = "germline"
-    elif "embryo_fetal" in q_classes:
-        origin = "embryo_fetal"
     elif "placenta" in q_classes:
         origin = "placenta"
+    elif "embryo_fetal" in q_classes:
+        origin = "embryo_fetal"
     elif "sex_organ" in q_classes:
         origin = "sex_organ"
     else:
@@ -270,8 +271,18 @@ def _classify_reproductive_origin(
     return origin, f"{prefix}-{_ORIGIN_SUFFIX[origin]}", top_sex_str
 
 
+def _format_all_qualifying(values: dict[str, float], *, unit: str = "TPM") -> str:
+    clean = {
+        k: float(v) for k, v in values.items() if v is not None and pd.notna(v) and float(v) > 0
+    }
+    if not clean:
+        return ""
+    picked = sorted(clean.items(), key=lambda kv: (-kv[1], kv[0]))
+    return ", ".join(f"{k} ({v:.1f} {unit})" if unit else f"{k} ({v:.1f})" for k, v in picked)
+
+
 def _extract_normal_tissues_from_row(row: Any) -> dict[str, float]:
-    """Extract adult non-reproductive normal tissue peak(s) from packaged row fields."""
+    """Extract named adult non-reproductive normal tissue peak(s) from packaged row fields."""
     vals: dict[str, float] = {}
     raw_ctx = getattr(row, "normal_reference_contexts", None)
     if raw_ctx is not None and pd.notna(raw_ctx) and str(raw_ctx) not in ("", "[]"):
@@ -283,9 +294,6 @@ def _extract_normal_tissues_from_row(row: Any) -> dict[str, float]:
                     vals[t] = max(vals.get(t, 0.0), float(v))
         except Exception:
             pass
-    disp = getattr(row, "disposable_max_tpm", None)
-    if disp is not None and pd.notna(disp) and float(disp) > 0:
-        vals["disposable_max"] = max(vals.get("disposable_max", 0.0), float(disp))
     return vals
 
 
@@ -342,6 +350,7 @@ def annotate_antigens(
         for col in (
             "reproductive_origin_class",
             "cta_origin_code",
+            "qualifying_sex_tissues",
             "top_normal_tissues_within_20pct",
             "top_sex_tissues_within_20pct",
             "pediatric_caution",
@@ -376,6 +385,7 @@ def annotate_antigens(
 
     origin_classes: list[str] = []
     origin_codes: list[str] = []
+    qual_sexes: list[str] = []
     top_normals: list[str] = []
     top_sexes: list[str] = []
     ped_flags: list[bool] = []
@@ -395,6 +405,9 @@ def annotate_antigens(
         )
         origin_classes.append(o_cls)
         origin_codes.append(o_code)
+        qual_sexes.append(
+            _format_all_qualifying(qual_repro if qual_repro else all_repro, unit="TPM")
+        )
         top_sexes.append(top_sex)
 
         norm_vals = _extract_normal_tissues_from_row(r)
@@ -418,6 +431,7 @@ def annotate_antigens(
 
     out["reproductive_origin_class"] = origin_classes
     out["cta_origin_code"] = origin_codes
+    out["qualifying_sex_tissues"] = qual_sexes
     out["top_normal_tissues_within_20pct"] = top_normals
     out["top_sex_tissues_within_20pct"] = top_sexes
     out["pediatric_caution"] = ped_flags

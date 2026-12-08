@@ -308,6 +308,7 @@ def explain(
         "sex_subset": str(r.get("sex_restriction_code") or ""),
         "cta_origin_code": str(ann_row.get("cta_origin_code") or ""),
         "reproductive_origin_class": str(ann_row.get("reproductive_origin_class") or ""),
+        "qualifying_sex_tissues": str(ann_row.get("qualifying_sex_tissues") or ""),
         "top_normal_tissues_within_20pct": str(
             ann_row.get("top_normal_tissues_within_20pct") or ""
         ),
