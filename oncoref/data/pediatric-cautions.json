@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_id": "oncoref.pediatric-cautions.2026-12-08.1",
+  "description": "Informational pediatric-window safety cautions for targets that pass adult normal-tissue screening but remain active in normal developing tissues during infancy, childhood, or adolescence.",
+  "entries": [
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "AMELX",
+      "entity_id": "PEG:8cb08d77873181e36a0f",
+      "pediatric_niche": "developing_tooth_enamel",
+      "age_window": "<16 years (permanent 2nd/3rd molar crown mineralization)",
+      "severity_tier": "non_lethal_manageable",
+      "adult_status": "adult_silent (ameloblasts apoptose upon tooth eruption; adult tooth enamel is acellular; GTEx/HPA adult bulk <=0.3 TPM, adult dental pulp/bone <=0.04 TPM)",
+      "reason": "Active in secretory ameloblasts during fetal and childhood permanent tooth enamel mineralization (Alghadeer 2023 GSE184749: 92,557 CPM in 83.5% of fetal ameloblasts); targeting in young children risks non-lethal dental enamel hypoplasia, whereas adults have zero living ameloblasts.",
+      "citations": [
+        "Salido et al. 1992 Am J Hum Genet (PMID:1734713)",
+        "Alghadeer et al. 2023 Dev Cell (GSE184749; doi:10.1016/j.devcel.2023.07.013)"
+      ]
+    }
+  ]
+}

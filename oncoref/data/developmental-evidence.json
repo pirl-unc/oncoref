@@ -1,0 +1,36 @@
+{
+  "schema": "oncoref.developmental-evidence.v1",
+  "policy_id": "oncoref.developmental-evidence.2026-12-08.1",
+  "catalog_policy_id": "oncoref.target-selection.2026-11-27.1",
+  "evaluated_pegs": 806,
+  "row_count": 609,
+  "bytes": 17195,
+  "sha256": "17a8c22ba46658f6871c8f0672e3654f56047324cfcb036994b70e383e27fab9",
+  "per_source_qualifying": {
+    "alghadeer_GSE184749": 2,
+    "cao_GSE156793": 6,
+    "xu_GSE157329": 5,
+    "xue_GSE44183": 80,
+    "yan_GSE36552": 116
+  },
+  "ca_only_promoted_labels_all": [
+    "AMELX",
+    "FAM90A7",
+    "HOXB1",
+    "PGAM4",
+    "PRR20A/B/C/D/E",
+    "PRR23C",
+    "RBMY1B",
+    "RBMY1E",
+    "ZNF705D"
+  ],
+  "ca_only_promoted_labels_native_tpm": [
+    "FAM90A7",
+    "PGAM4",
+    "PRR20A/B/C/D/E",
+    "PRR23C",
+    "RBMY1B",
+    "RBMY1E",
+    "ZNF705D"
+  ]
+}

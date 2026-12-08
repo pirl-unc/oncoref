@@ -117,6 +117,18 @@ for _name, _artifact in _annotation_manifest["artifacts"].items():
         "pins": {_version: _artifact},
     }
 
+_developmental_manifest = json.loads(
+    (Path(__file__).parent / "data" / "developmental-sources.json").read_text()
+)
+for _name, _artifact in _developmental_manifest["artifacts"].items():
+    _version = _artifact["version"]
+    REFERENCE_SOURCES[_name] = {
+        **_artifact,
+        "default_version": _version,
+        "urls": {_version: _artifact["url"]},
+        "pins": {_version: _artifact},
+    }
+
 # One stable source identifier can own several concrete upstream releases.
 # A moving selector is never used as the cache/provenance version.
 _release_manifest = json.loads(
