@@ -333,3 +333,31 @@ def test_developmental_provenance_datacache_contract_and_gene_mapping(monkeypatc
 
     nat_df = developmental.load_source_expression("xue_GSE44183", map_to="native", download=False)
     assert set(nat_df["source_feature_id"]) == {"PRAME", "GAPDH", "UNMAPPED_SYNTH"}
+
+    # Canonical multi-copy PEG rollup: sums member genes, reports member completeness, honors require_complete
+    # PRR20A/B/C/D/E is a 5-gene human PEG; supplying 2 members must SUM (not max) and flag peg_complete=False
+    peg_mat = pd.DataFrame(
+        {"s1": [10.0, 25.0, 40.0], "s2": [5.0, 15.0, 0.0]},
+        index=["PRR20A", "PRR20B", "PRAME"],
+    )
+    rolled = developmental.rollup_to_protein_groups(peg_mat, species="human", unit="TPM")
+    prr = rolled[rolled["protein_group_label"].eq("PRR20A/B/C/D/E")].iloc[0]
+    assert prr["s1"] == pytest.approx(35.0)
+    assert prr["s2"] == pytest.approx(20.0)
+    assert int(prr["n_members_mapped"]) == 2
+    assert int(prr["n_members_expected"]) == 5
+    assert bool(prr["peg_complete"]) is False
+
+    prame_peg = rolled[rolled["protein_group_label"].eq("PRAME")].iloc[0]
+    assert int(prame_peg["n_members_mapped"]) == 1
+    assert int(prame_peg["n_members_expected"]) == 1
+    assert bool(prame_peg["peg_complete"]) is True
+
+    strict = developmental.rollup_to_protein_groups(
+        peg_mat, species="human", unit="TPM", require_complete=True
+    )
+    assert set(strict["protein_group_label"]) == {"PRAME"}
+
+    # Verify packaged developmental-evidence table carries explicit PEG member coverage columns
+    for col in ("n_members_mapped", "n_members_expected", "peg_complete"):
+        assert col in ev_gd.columns

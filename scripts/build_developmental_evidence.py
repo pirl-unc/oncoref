@@ -112,18 +112,24 @@ def _eval_yan_2013(pegs: pd.DataFrame) -> list[dict]:
         emb_keys[gsm] = m.group(1).strip() if m else title
 
     tpm = pd.DataFrame(cols).fillna(0.0)
+    rolled = developmental.rollup_to_protein_groups(tpm, species="human", unit="TPM")
+    cell_cols = list(tpm.columns)
     emb_map = pd.Series(emb_keys)
-    emb_means = tpm.T.groupby(emb_map).mean().T
-    emb_pos = (tpm >= 1.0).T.groupby(emb_map).mean().T * 100.0
     emb_counts = emb_map.value_counts()
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_cells = rolled.set_index("entity_id")[cell_cols]
+    emb_means = peg_cells.T.groupby(emb_map).mean().T
+    emb_pos = (peg_cells >= 1.0).T.groupby(emb_map).mean().T * 100.0
 
     rows: list[dict] = []
     for r in pegs.itertuples(index=False):
-        syms = [s for s in _member_symbols(str(r.protein_group_label)) if s in emb_means.index]
-        if not syms:
+        eid = str(r.entity_id)
+        if eid not in emb_means.index:
             continue
-        vals = emb_means.loc[syms].sum(axis=0)
-        det = emb_pos.loc[syms].max(axis=0)
+        vals = emb_means.loc[eid]
+        det = emb_pos.loc[eid]
         top_emb = str(vals.idxmax())
         max_val = float(vals.loc[top_emb])
         h0 = float(r.h0_tpm)
@@ -135,10 +141,15 @@ def _eval_yan_2013(pegs: pd.DataFrame) -> list[dict]:
         n_emb = len(qual_embs)
         if fold < 2.0:
             continue
+        pm = peg_meta.loc[eid]
         rows.append(
             {
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
                 "baseline_category": r.category,
                 "source_id": "yan_GSE36552",
                 "developmental_window": "oocyte_to_blastocyst_4_8_cell_ZGA",
@@ -173,18 +184,24 @@ def _eval_xue_2013(pegs: pd.DataFrame) -> list[dict]:
             return "8-cell embryo *"
         return c  # individual oocyte / zygote / 2-cell / 4-cell / morula
 
-    grp_map = pd.Series({c: _emb_group(c) for c in tpm.columns})
-    grp_means = tpm.T.groupby(grp_map).mean().T
-    grp_det = (tpm >= 1.0).T.groupby(grp_map).mean().T * 100.0
+    rolled = developmental.rollup_to_protein_groups(tpm, species="human", unit="TPM")
+    cell_cols = list(tpm.columns)
+    grp_map = pd.Series({c: _emb_group(c) for c in cell_cols})
     grp_counts = grp_map.value_counts()
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_cells = rolled.set_index("entity_id")[cell_cols]
+    grp_means = peg_cells.T.groupby(grp_map).mean().T
+    grp_det = (peg_cells >= 1.0).T.groupby(grp_map).mean().T * 100.0
 
     rows: list[dict] = []
     for r in pegs.itertuples(index=False):
-        syms = [s for s in _member_symbols(str(r.protein_group_label)) if s in grp_means.index]
-        if not syms:
+        eid = str(r.entity_id)
+        if eid not in grp_means.index:
             continue
-        vals = grp_means.loc[syms].sum(axis=0)
-        det = grp_det.loc[syms].max(axis=0)
+        vals = grp_means.loc[eid]
+        det = grp_det.loc[eid]
         top_g = str(vals.idxmax())
         max_val = float(vals.loc[top_g])
         h0 = float(r.h0_tpm)
@@ -195,10 +212,15 @@ def _eval_xue_2013(pegs: pd.DataFrame) -> list[dict]:
         n_emb = len(qual)
         if fold < 2.0:
             continue
+        pm = peg_meta.loc[eid]
         rows.append(
             {
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
                 "baseline_category": r.category,
                 "source_id": "xue_GSE44183",
                 "developmental_window": "oocyte_to_morula_4_8_cell_ZGA",
@@ -225,10 +247,12 @@ def _eval_xu_2023(pegs: pd.DataFrame) -> list[dict]:
     ens_to_row = {str(g): i + 1 for i, g in enumerate(genes["gene_id"])}
 
     row_to_eid: dict[int, str] = {}
+    mapped_by_eid: dict[str, list[str]] = {}
     for r in pegs.itertuples(index=False):
-        for eid in json.loads(r.member_gene_ids):
-            if eid in ens_to_row:
-                row_to_eid[ens_to_row[eid]] = str(r.entity_id)
+        for gid in json.loads(r.member_gene_ids):
+            if gid in ens_to_row:
+                row_to_eid[ens_to_row[gid]] = str(r.entity_id)
+                mapped_by_eid.setdefault(str(r.entity_id), []).append(str(gid))
 
     with tempfile.NamedTemporaryFile("w", delete=False) as tf:
         for row_num in sorted(row_to_eid):
@@ -282,10 +306,16 @@ def _eval_xu_2023(pegs: pd.DataFrame) -> list[dict]:
             continue
         # For >=20-cell fetal organogenesis lineage clusters, >=10% positive & >=10x H0
         qual = bool(fold >= 10.0 and best[1] >= 10.0 and best[4] >= 1)
+        mapped_gids = mapped_by_eid.get(eid, [])
+        n_exp = len(json.loads(r.member_gene_ids))
         rows.append(
             {
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": ";".join(mapped_gids),
+                "n_members_mapped": len(mapped_gids),
+                "n_members_expected": n_exp,
+                "peg_complete": bool(len(mapped_gids) == n_exp),
                 "baseline_category": r.category,
                 "source_id": "xu_GSE157329",
                 "developmental_window": "CS12_CS16_early_organogenesis",
@@ -341,10 +371,15 @@ def _eval_alghadeer_2023(pegs: pd.DataFrame) -> list[dict]:
         if fold < 2.0:
             continue
         qual = bool(fold >= 10.0 and best[1] >= 10.0 and best[4] >= 1)
+        n_exp = len(json.loads(r.member_gene_ids))
         rows.append(
             {
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": ";".join(eids),
+                "n_members_mapped": len(eids),
+                "n_members_expected": n_exp,
+                "peg_complete": bool(len(eids) == n_exp),
                 "baseline_category": r.category,
                 "source_id": "alghadeer_GSE184749",
                 "developmental_window": "fetal_tooth_9_22wk",
@@ -385,10 +420,15 @@ def _eval_cao_2020(pegs: pd.DataFrame) -> list[dict]:
             continue
         # Require >=10x H0 and >=5% cell detection in mid-gestation fetal cell type
         qual = bool(fold >= 10.0 and det_pct >= 5.0)
+        n_exp = len(json.loads(r.member_gene_ids))
         rows.append(
             {
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": ";".join(eids),
+                "n_members_mapped": len(eids),
+                "n_members_expected": n_exp,
+                "peg_complete": bool(len(eids) == n_exp),
                 "baseline_category": r.category,
                 "source_id": "cao_GSE156793",
                 "developmental_window": "mid_gestation_fetal_72_129d",
@@ -422,19 +462,20 @@ def _eval_oocyte_tar_tpm(
     gcol = df.columns[0]
     vcols = [c for c in df.columns[1:] if pd.api.types.is_numeric_dtype(df[c])]
     idx_df = df.groupby(gcol)[vcols].sum()
+    idx_df.index = idx_df.index.astype(str)
+
+    rolled = developmental.rollup_to_protein_groups(idx_df, species=species, unit="TPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_vals = rolled.set_index("entity_id")[vcols]
 
     rows: list[dict] = []
     for r in pegs.itertuples(index=False):
-        keys = [
-            k
-            for k in list(
-                dict.fromkeys([*json.loads(r.member_gene_ids), str(r.protein_group_label)])
-            )
-            if k in idx_df.index
-        ]
-        if not keys:
+        eid = str(r.entity_id)
+        if eid not in peg_vals.index:
             continue
-        vals = idx_df.loc[keys].max(axis=0)
+        vals = peg_vals.loc[eid]
         top_s = str(vals.idxmax())
         max_val = float(vals.loc[top_s])
         h0 = float(r.h0_tpm)
@@ -443,11 +484,16 @@ def _eval_oocyte_tar_tpm(
             continue
         n10 = int((vals >= 10.0 * h0).sum())
         det = 100.0 * float((vals >= 1.0).mean())
+        pm = peg_meta.loc[eid]
         rows.append(
             {
                 "species": species,
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
                 "baseline_category": r.category,
                 "source_id": source_id,
                 "developmental_window": "oocyte_maternal_germline",
@@ -467,17 +513,24 @@ def _eval_oocyte_tar_tpm(
 def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
     p = reference_data.local_path("gse347336_canine_prenatal_brain")
     br = pd.read_csv(p, sep="\t").set_index("Gene")
+    br.index = br.index.astype(str)
+    br = br.groupby(level=0).sum()
     br_cpm = br.div(br.sum(axis=0), axis=1) * 1e6
-    emb_of = {c: str(c).split("_")[0] for c in br_cpm.columns}
+    vcols = list(br_cpm.columns)
+    emb_of = {c: str(c).split("_")[0] for c in vcols}
+
+    rolled = developmental.rollup_to_protein_groups(br_cpm, species="dog", unit="CPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_vals = rolled.set_index("entity_id")[vcols]
 
     rows: list[dict] = []
     for r in pegs.itertuples(index=False):
-        lbl = str(r.protein_group_label)
-        if lbl not in br_cpm.index:
+        eid = str(r.entity_id)
+        if eid not in peg_vals.index:
             continue
-        vals = br_cpm.loc[lbl]
-        if isinstance(vals, pd.DataFrame):
-            vals = vals.sum(axis=0)
+        vals = peg_vals.loc[eid]
         top_s = str(vals.idxmax())
         max_val = float(vals.loc[top_s])
         h0 = float(r.h0_tpm)
@@ -486,11 +539,16 @@ def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
             continue
         qual_embs = {emb_of[c] for c in vals.index if float(vals.loc[c]) >= 10.0 * h0}
         det = 100.0 * float((vals >= 1.0).mean())
+        pm = peg_meta.loc[eid]
         rows.append(
             {
                 "species": "dog",
                 "entity_id": r.entity_id,
                 "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
                 "baseline_category": r.category,
                 "source_id": "gse347336_dog_prenatal_brain",
                 "developmental_window": "prenatal_brain_E40_E60",
@@ -507,13 +565,36 @@ def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
     return rows
 
 
-def build_table() -> pd.DataFrame:
+def _reuse_xu_2023_from_existing(pegs: pd.DataFrame) -> list[dict]:
+    """Reuse verified xu_GSE157329 rows while refreshing exact PEG member-coverage columns."""
+    p_genes = reference_data.local_path("xu_2023_organogenesis_genes")
+    genes = pd.read_csv(p_genes, sep="\t", low_memory=False)
+    gene_set = set(genes["gene_id"].astype(str))
+    existing = developmental.developmental_evidence(species="human", source="xu_GSE157329")
+    peg_gids = {
+        str(r.entity_id): json.loads(str(r.member_gene_ids)) for r in pegs.itertuples(index=False)
+    }
+    rows: list[dict] = []
+    for rec in existing.to_dict("records"):
+        eid = str(rec["entity_id"])
+        all_gids = peg_gids.get(eid, [])
+        mapped_gids = [g for g in all_gids if g in gene_set]
+        rec["source_feature_ids"] = ";".join(mapped_gids)
+        rec["n_members_mapped"] = len(mapped_gids)
+        rec["n_members_expected"] = len(all_gids)
+        rec["peg_complete"] = bool(len(mapped_gids) == len(all_gids))
+        rows.append(rec)
+    return rows
+
+
+def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
     h_pegs = _target_pegs("human")
     d_pegs = _target_pegs("dog")
     m_pegs = _target_pegs("mouse")
     print(
         f"Evaluating {len(h_pegs)} human, {len(d_pegs)} dog, and {len(m_pegs)} mouse "
-        "expression-compared PEGs across managed developmental sources..."
+        "expression-compared PEGs across managed developmental sources...",
+        flush=True,
     )
     rows: list[dict] = []
     peg_by_eid: dict[tuple[str, str], dict] = {}
@@ -526,7 +607,10 @@ def build_table() -> pd.DataFrame:
     for name, fn in [
         ("yan_GSE36552", lambda: _eval_yan_2013(h_pegs)),
         ("xue_GSE44183", lambda: _eval_xue_2013(h_pegs)),
-        ("xu_GSE157329", lambda: _eval_xu_2023(h_pegs)),
+        (
+            "xu_GSE157329",
+            lambda: _reuse_xu_2023_from_existing(h_pegs) if reuse_xu else _eval_xu_2023(h_pegs),
+        ),
         ("alghadeer_GSE184749", lambda: _eval_alghadeer_2023(h_pegs)),
         ("cao_GSE156793", lambda: _eval_cao_2020(h_pegs)),
         (
@@ -581,7 +665,8 @@ def build_table() -> pd.DataFrame:
             if x["qualifies_10x_replicated"] and x["baseline_category"] == "Cancer Antigen only"
         )
         print(
-            f"  {name:30s}: {len(part):4d} rows (>=2x H0), {n_q:3d} qualifying (>=10x), {n_ca:2d} CA-only hits"
+            f"  {name:30s}: {len(part):4d} rows (>=2x H0), {n_q:3d} qualifying (>=10x), {n_ca:2d} CA-only hits",
+            flush=True,
         )
         rows.extend(part)
 
@@ -592,6 +677,9 @@ def build_table() -> pd.DataFrame:
         "protein_group_label",
         "member_gene_ids",
         "source_feature_ids",
+        "n_members_mapped",
+        "n_members_expected",
+        "peg_complete",
         "baseline_category",
         "source_id",
         "pmid",
@@ -631,6 +719,11 @@ def main() -> None:
     ap.add_argument(
         "--check", action="store_true", help="Verify committed table and SHA-256 receipt"
     )
+    ap.add_argument(
+        "--reuse-xu",
+        action="store_true",
+        help="Reuse existing xu_GSE157329 counts while recomputing all other sources and PEG coverage",
+    )
     args = ap.parse_args()
 
     if args.check:
@@ -641,7 +734,7 @@ def main() -> None:
         print(json.dumps({"status": "ok", "rows": len(df), "sha256": receipt["sha256"]}))
         return
 
-    df = build_table()
+    df = build_table(reuse_xu=args.reuse_xu)
     gz_bytes = _serialize_deterministic_gz(df)
     digest = _sha256_bytes(gz_bytes)
     ca_promos = df[

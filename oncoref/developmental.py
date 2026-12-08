@@ -183,16 +183,16 @@ def ensure_source(
     meta = source_metadata(source_id)
     resolved: dict[str, Path] = {}
     for art_key in meta.get("artifacts", ()):
+        version = reference_data.resolve_version(art_key)
         if download:
-            resolved[art_key] = reference_data.pinned_path(art_key)
+            resolved[art_key] = reference_data.pinned_path(art_key, version)
         else:
-            p = reference_data.local_path(art_key)
+            p = reference_data.local_path(art_key, version)
             if not p.is_file():
                 raise FileNotFoundError(
                     f"Artifact {art_key!r} for source {source_id!r} is not cached at {p}. "
                     "Pass download=True to fetch via datacache."
                 )
-            version = reference_data.resolve_version(art_key)
             pin = reference_data.REFERENCE_SOURCES[art_key].get("pins", {}).get(version, {})
             if "sha256" in pin and _sha256_file(p) != pin["sha256"]:
                 raise ValueError(f"Checksum mismatch for cached artifact {art_key!r} at {p}")
@@ -263,13 +263,19 @@ def _cached_gene_index(species_name: str) -> pd.DataFrame:
     resolved = resolve_species(species_name)
     ts = packaged_species_results(resolved)
     rows: list[dict[str, Any]] = []
-    for r in ts.itertuples(index=False):
-        eid = str(r.entity_id)
-        lbl = str(r.protein_group_label)
-        cat = str(r.category)
-        gids = json.loads(str(r.member_gene_ids))
+    for eid_raw, lbl_raw, cat_raw, gids_raw in zip(
+        ts["entity_id"].tolist(),
+        ts["protein_group_label"].tolist(),
+        ts["category"].tolist(),
+        ts["member_gene_ids"].tolist(),
+    ):
+        eid = str(eid_raw)
+        lbl = str(lbl_raw)
+        cat = str(cat_raw)
+        gids = json.loads(str(gids_raw))
         expanded = _expand_compact_symbols(lbl)
         primary_sym = expanded[0] if expanded else lbl
+        n_members = len(gids)
         for i, gid in enumerate(gids):
             sym = expanded[i] if i < len(expanded) else primary_sym
             rows.append(
@@ -280,6 +286,7 @@ def _cached_gene_index(species_name: str) -> pd.DataFrame:
                     "symbol": str(sym),
                     "protein_group_label": lbl,
                     "entity_id": eid,
+                    "member_count": n_members,
                     "category": cat,
                 }
             )
@@ -300,9 +307,9 @@ def _human_alias_map() -> dict[str, str]:
     syn_df = get_data("ncbi-symbol-synonyms")
     officials = set(syn_df["official_symbol"].astype(str).str.strip().str.upper())
     alias_sets: dict[str, set[str]] = {}
-    for r in syn_df.itertuples(index=False):
-        a = str(r.alias).strip().upper()
-        o = str(r.official_symbol).strip().upper()
+    for a_raw, o_raw in zip(syn_df["alias"].tolist(), syn_df["official_symbol"].tolist()):
+        a = str(a_raw).strip().upper()
+        o = str(o_raw).strip().upper()
         if a and o:
             alias_sets.setdefault(a, set()).add(o)
     return {
@@ -327,12 +334,21 @@ def resolve_gene_queries(genes: Iterable[str], *, species: str = "human") -> pd.
     sym_map: dict[str, tuple[str, str, str]] = {}
     lbl_map: dict[str, tuple[str, str, str]] = {}
     eid_map: dict[str, tuple[str, str, str]] = {}
-    for r in idx.itertuples(index=False):
-        tup = (str(r.ensembl_gene_id), str(r.symbol), str(r.protein_group_label), str(r.entity_id))
-        gid_map.setdefault(str(r.ensembl_gene_id).upper(), (tup[0], tup[1], tup[3]))
-        sym_map.setdefault(str(r.symbol).upper(), (tup[0], tup[1], tup[3]))
-        lbl_map.setdefault(str(r.protein_group_label).upper(), (tup[0], tup[1], tup[3]))
-        eid_map.setdefault(str(r.entity_id), (tup[0], tup[1], tup[3]))
+    for gid_raw, sym_raw, lbl_raw, eid_raw in zip(
+        idx["ensembl_gene_id"].tolist(),
+        idx["symbol"].tolist(),
+        idx["protein_group_label"].tolist(),
+        idx["entity_id"].tolist(),
+    ):
+        gid_s = str(gid_raw)
+        sym_s = str(sym_raw)
+        lbl_s = str(lbl_raw)
+        eid_s = str(eid_raw)
+        val = (gid_s, sym_s, eid_s)
+        gid_map.setdefault(gid_s.upper(), val)
+        sym_map.setdefault(sym_s.upper(), val)
+        lbl_map.setdefault(lbl_s.upper(), val)
+        eid_map.setdefault(eid_s, val)
 
     eid_to_lbl = dict(zip(idx["entity_id"], idx["protein_group_label"]))
     human_aliases = _human_alias_map() if resolved.name == "human" else {}
@@ -469,7 +485,8 @@ def _load_raw_source_matrix(source_id: str, paths: dict[str, Path]) -> pd.DataFr
         genes = pd.read_csv(paths["alghadeer_2023_tooth_genes"])
         mtx = mmread(paths["alghadeer_2023_tooth_counts"]).tocsr()
         cell_totals = np.asarray(mtx.sum(axis=0)).ravel().astype(float)
-        clusters = cells["sub_cluster"].astype(str).to_numpy()
+        cluster_col = "cluster" if "cluster" in cells.columns else "sub_cluster"
+        clusters = cells[cluster_col].astype(str).to_numpy()
         gids = [str(g).split(".", 1)[0] for g in genes["id"]]
         cols_dict: dict[str, np.ndarray] = {}
         for cl in sorted(set(clusters)):
@@ -488,11 +505,107 @@ def _load_raw_source_matrix(source_id: str, paths: dict[str, Path]) -> pd.DataFr
     )
 
 
+def rollup_to_protein_groups(
+    matrix: pd.DataFrame,
+    *,
+    species: str = "human",
+    unit: str = "",
+    require_complete: bool = False,
+) -> pd.DataFrame:
+    """Roll a native-indexed expression matrix up to OncoRef Protein Equivalence Groups (PEGs).
+
+    Follows the same canonical rollup invariant as
+    :func:`oncoref.species_target_selection._project_complete_group_matrix`:
+
+    1. Maps every source feature ID to canonical ``ensembl_gene_id`` and ``entity_id`` via
+       :func:`resolve_gene_queries` (summing split features per canonical gene first).
+    2. **Sums** expression across all mapped member genes belonging to each ``entity_id``
+       (``min_count=1`` — never takes ``max`` across identical-protein paralogs).
+    3. Records explicit member-coverage metadata (``n_members_mapped``,
+       ``n_members_expected``, ``peg_complete``) on every PEG row, and optionally filters
+       to complete PEGs when ``require_complete=True``.
+    """
+    resolved = resolve_species(species)
+    idx = _cached_gene_index(resolved.name)
+    expected_by_eid = dict(zip(idx["entity_id"], idx["member_count"]))
+    value_cols = list(matrix.columns)
+
+    resolved_feats = resolve_gene_queries(matrix.index.tolist(), species=resolved.name)
+    feat_meta = pd.DataFrame(
+        {
+            "source_feature_id": resolved_feats["query"].tolist(),
+            "ensembl_gene_id": resolved_feats["ensembl_gene_id"].tolist(),
+            "symbol": resolved_feats["symbol"].tolist(),
+            "protein_group_label": resolved_feats["protein_group_label"].tolist(),
+            "entity_id": resolved_feats["entity_id"].tolist(),
+        },
+        index=matrix.index,
+    )
+    mapped = pd.concat([feat_meta, matrix], axis=1)
+    mapped = mapped[mapped["entity_id"].ne("")].copy()
+    if mapped.empty:
+        return pd.DataFrame(
+            columns=[
+                "entity_id",
+                "protein_group_label",
+                "ensembl_gene_ids",
+                "source_feature_ids",
+                "n_members_mapped",
+                "n_members_expected",
+                "peg_complete",
+                "unit",
+                *value_cols,
+            ]
+        )
+
+    # First sum any split source features resolving to the same canonical Ensembl gene
+    gene_meta = mapped.groupby("ensembl_gene_id", sort=True, as_index=False).agg(
+        {
+            "entity_id": "first",
+            "protein_group_label": "first",
+            "source_feature_id": lambda s: ";".join(dict.fromkeys(str(x) for x in s if x)),
+        }
+    )
+    gene_vals = mapped.groupby("ensembl_gene_id", sort=True, as_index=False)[value_cols].sum(
+        min_count=1
+    )
+    per_gene = gene_meta.merge(gene_vals, on="ensembl_gene_id", how="inner")
+
+    # Then sum across canonical member genes into each Protein Equivalence Group (entity_id)
+    peg_meta = per_gene.groupby("entity_id", sort=True, as_index=False).agg(
+        {
+            "protein_group_label": "first",
+            "ensembl_gene_id": lambda s: ";".join(sorted({str(x) for x in s if x})),
+            "source_feature_id": lambda s: ";".join(dict.fromkeys(str(x) for x in s if x)),
+        }
+    )
+    peg_meta = peg_meta.rename(
+        columns={
+            "ensembl_gene_id": "ensembl_gene_ids",
+            "source_feature_id": "source_feature_ids",
+        }
+    )
+    peg_counts = per_gene.groupby("entity_id", sort=True)["ensembl_gene_id"].nunique()
+    peg_meta["n_members_mapped"] = [int(peg_counts[eid]) for eid in peg_meta["entity_id"]]
+    peg_meta["n_members_expected"] = [
+        int(expected_by_eid.get(eid, 1)) for eid in peg_meta["entity_id"]
+    ]
+    peg_meta["peg_complete"] = peg_meta["n_members_mapped"].eq(peg_meta["n_members_expected"])
+    peg_meta["unit"] = str(unit)
+
+    peg_vals = per_gene.groupby("entity_id", sort=True, as_index=False)[value_cols].sum(min_count=1)
+    out = peg_meta.merge(peg_vals, on="entity_id", how="inner")
+    if require_complete:
+        out = out[out["peg_complete"]].reset_index(drop=True)
+    return out
+
+
 def load_source_expression(
     source_id: str,
     *,
     genes: Iterable[str] | None = None,
     map_to: str = "ensembl",
+    require_complete: bool = False,
     download: bool = False,
 ) -> pd.DataFrame:
     """Load a reproducible, full-gene normalized expression table from a ``datacache`` source.
@@ -512,7 +625,13 @@ def load_source_expression(
         - ``"ensembl"`` (default): maps to canonical species Ensembl gene IDs (summing split
           source features that resolve to the same Ensembl gene ID).
         - ``"symbol"``: maps to canonical gene symbols.
-        - ``"entity_id"``: maps to OncoRef protein-equivalence group ``entity_id``.
+        - ``"entity_id"``: rolls up to OncoRef Protein Equivalence Groups via
+          :func:`rollup_to_protein_groups` (summing member genes and reporting
+          ``n_members_mapped``, ``n_members_expected``, and ``peg_complete``).
+    require_complete
+        Only used when ``map_to="entity_id"``: when ``True``, retain only PEGs where every
+        canonical member gene is assayed in the source (matching
+        ``species_target_selection._project_complete_group_matrix``).
     download
         If ``True``, fetch missing raw artifacts via ``datacache``; if ``False`` (default),
         operate strictly offline against verified cached files.
@@ -527,6 +646,16 @@ def load_source_expression(
     paths = ensure_source(source_id, download=download)
     mat = _load_raw_source_matrix(source_id, paths)
     value_cols = list(mat.columns)
+
+    if map_to == "entity_id":
+        combined = rollup_to_protein_groups(
+            mat, species=species, unit=unit, require_complete=require_complete
+        )
+        if genes is not None:
+            qdf = resolve_gene_queries(genes, species=species)
+            q_eids = {x for x in qdf["entity_id"].tolist() if x}
+            combined = combined[combined["entity_id"].isin(q_eids)].reset_index(drop=True)
+        return combined
 
     resolved_feats = resolve_gene_queries(mat.index.tolist(), species=species)
     feat_meta = pd.DataFrame(
@@ -543,11 +672,7 @@ def load_source_expression(
     combined = pd.concat([feat_meta, mat], axis=1).reset_index(drop=True)
 
     if map_to != "native":
-        key_col = {
-            "ensembl": "ensembl_gene_id",
-            "symbol": "symbol",
-            "entity_id": "entity_id",
-        }[map_to]
+        key_col = "ensembl_gene_id" if map_to == "ensembl" else "symbol"
         combined = combined[combined[key_col].ne("")].copy()
         agg_meta = combined.groupby(key_col, sort=True, as_index=False).agg(
             {
@@ -559,7 +684,7 @@ def load_source_expression(
                 "unit": "first",
             }
         )
-        agg_vals = combined.groupby(key_col, sort=True, as_index=False)[value_cols].sum()
+        agg_vals = combined.groupby(key_col, sort=True, as_index=False)[value_cols].sum(min_count=1)
         combined = agg_meta.merge(agg_vals, on=key_col, how="inner")
 
     if genes is not None:
@@ -664,5 +789,6 @@ __all__ = [
     "gene_index",
     "load_source_expression",
     "resolve_gene_queries",
+    "rollup_to_protein_groups",
     "source_metadata",
 ]
