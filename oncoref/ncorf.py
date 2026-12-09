@@ -358,6 +358,7 @@ def screen_peptides_against_somatic_ncorfs(
     species: str = "human",
     k: int = 9,
     catalogs: str | list[str] | None = None,
+    download: bool = False,
 ) -> pd.DataFrame:
     """Screen canonical CTA/CA-only proteins or user peptides against somatic ``Unsafe|Other`` ncORFs.
 
@@ -397,7 +398,7 @@ def screen_peptides_against_somatic_ncorfs(
         eid_to_cls = dict(zip(ts["entity_id"], ts["classification"]))
         eid_to_lbl = dict(zip(ts["entity_id"], ts["protein_group_label"]))
         ca_eids = set(ts.loc[ts["is_cancer_antigen"].astype(bool), "entity_id"])
-        sb_df = sequence_bundle.sequences_table()
+        sb_df = sequence_bundle.sequences_table(download=download)
         sb_df = sb_df.assign(
             _eid=sb_df["gene_id"].astype(str).str.split(".").str[0].map(gid_to_eid)
         )
