@@ -522,8 +522,8 @@ def render_html() -> str:
     </div>
     <nav class="nav-links">
       <a href="index.html">Home</a>
-      <a href="antigen-whitepaper/index.html">Antigen Whitepaper</a>
-      <a href="species-antigen-whitepaper/index.html">Multi-Species Whitepaper</a>
+      <a href="preprint/index.html">Preprint</a>
+      <a href="antigen-technical-report/index.html">Technical Report</a>
       <a href="api/index.html">Python &amp; CLI API</a>
     </nav>
   </div>

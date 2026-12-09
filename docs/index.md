@@ -7,9 +7,8 @@ cancer-type ontology, RNA-seq cohorts, clean-TPM normalization, tumor mutational
 <span class="cat cat-cta">CTA</span> classification.
 
 [Interactive antigen explorer](antigen-explorer.html) ·
-[Antigen preprint (PDF)](preprint/index.md) ·
-[Antigen whitepaper](antigen-whitepaper.md) ·
-[Multi-species whitepaper](species-antigen-whitepaper.md) ·
+[Antigen preprint (readable paper & PDF)](preprint/index.md) ·
+[Antigen technical report (full methods & appendices)](antigen-technical-report.md) ·
 [Classification rules](target-selection.md) ·
 [Patient profiles & filters](target-filters.md) ·
 [CLI & builds](curation.md) ·
@@ -27,7 +26,7 @@ cancer-type ontology, RNA-seq cohorts, clean-TPM normalization, tumor mutational
 
 Across **19,893** human protein groups (**20,099** Ensembl 115 coding loci), OncoRef
 classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and
-18,256 Unsafe**—using the same mathematical screening architecture across **human**, **domestic dog** (**91** CTAs), and **laboratory mouse** (**192** *in vivo* CTAs):
+18,256 Unsafe**—using the same mathematical screening architecture across **human**, **domestic dog** (**98** CTAs), and **laboratory mouse** (**194** *in vivo* CTAs):
 
 1. **Normal-tissue safety screen:** Bulk RNA (GTEx v11, HPA v23), sorted and activated immune subsets,
    single-cell clusters, donor-resolved rare-cell UMI atlases (CELLxGENE + Siletti), adult cornea scRNA,
@@ -46,15 +45,15 @@ classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,0
    <span class="cat cat-absent">Absent</span>—partitioning all **335** human CTAs into four mutually exclusive host-physiology classes:
    **229** `CTA-M` (`283` passing the non-pregnant, non-lactating female host-organ screen, `CTA-M + CTA-P`), **12** `CTA-F` (`66` passing the male host-organ screen, `CTA-F + CTA-P`),
    **54** adult-absent pregnancy/peripartum `CTA-P`, and **40** shared `CTA-MF`
-   ([cross-sex CTAs](antigen-whitepaper.md#sex-restricted-reproductive-antigens-and-cross-sex-ctas),
-   [multi-species whitepaper](species-antigen-whitepaper.md),
+   ([cross-sex CTAs](antigen-technical-report.md#sex-restricted-reproductive-antigens-and-cross-sex-ctas),
+   [multi-species appendices](antigen-technical-report.md#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger),
    [rules and limits](host-selection.md)).
 
 ![Antigen classification overview](audits/target-selection-20261110/rebuild/summary/source-to-tiers-architecture.png)
 
 [Interactive antigen explorer](antigen-explorer.html) ·
 [Antigen preprint (PDF)](preprint/index.md) ·
-[Antigen whitepaper](antigen-whitepaper.md) ·
+[Antigen technical report](antigen-technical-report.md) ·
 [Summary figures](audits/target-selection-20261110/rebuild/summary.md) ·
 [Data & downloads](antigen-data.md) ·
 [Donor-level rare-cell RNA](audits/normal-cell-atlas-20261110/rare-cell/index.md)

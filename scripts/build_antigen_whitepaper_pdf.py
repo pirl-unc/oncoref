@@ -10,9 +10,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Build the standalone academic preprint PDF from ``docs/antigen-whitepaper.md``.
+"""Build the standalone Technical Report PDF from ``docs/antigen-technical-report.md``.
 
-Mirrors the classic academic preprint aesthetic used across PIRL whitepapers
+Mirrors the classic academic monograph aesthetic used across PIRL technical reports
 (Palatino serif justified body, Helvetica Neue headings/kickers/tables, Menlo
 inline code, monochrome ink with restrained #1B4F72 accent, framed Abstract,
 uppercase section kickers, LaTeX booktabs tables, and figure+caption blocks).
@@ -57,8 +57,8 @@ from oncoref import audit_archive  # noqa: E402
 from oncoref.version import __version__ as VERSION  # noqa: E402
 
 DOCS = ROOT / "docs"
-WP_MD = DOCS / "antigen-whitepaper.md"
-OUT_PDF = DOCS / "antigen-whitepaper" / "oncoref-antigen-whitepaper.pdf"
+WP_MD = DOCS / "antigen-technical-report.md"
+OUT_PDF = DOCS / "antigen-whitepaper" / "oncoref-antigen-technical-report.pdf"
 SITE_URL = "https://pirl-unc.github.io/oncoref/"
 
 # Classic academic preprint palette (monochrome ink + restrained academic blue accent)
@@ -95,6 +95,7 @@ KICKER_BY_HEADING = {
     "comparative multi-species framework: human, dog, and mouse": "COMPARATIVE GENOMICS",
     "methods: protein grouping, sources, and thresholds": "METHODS",
     "reproducing the catalog and downloads": "REPRODUCIBILITY",
+    "appendices": "APPENDICES",
 }
 
 SYS_FONT_DIR = Path("/System/Library/Fonts")
@@ -163,7 +164,7 @@ def resolve_url(href: str) -> str:
     if href.startswith(("http://", "https://", "mailto:")):
         return href
     if href.startswith("#"):
-        return SITE_URL + "antigen-whitepaper/" + href
+        return SITE_URL + "antigen-technical-report/" + href
     return SITE_URL + href.lstrip("./")
 
 
@@ -702,7 +703,7 @@ def build_pdf(md_path: Path = WP_MD, out_pdf: Path = OUT_PDF) -> Path:
             story.append(
                 Paragraph(
                     f"OncoRef v{escape_xml(VERSION)}  ·  December 2026  ·  Interactive explorer &amp; online edition: "
-                    f'<a href="{SITE_URL}antigen-whitepaper/" color="#1B4F72">pirl-unc.github.io/oncoref</a>',
+                    f'<a href="{SITE_URL}antigen-technical-report/" color="#1B4F72">pirl-unc.github.io/oncoref</a>',
                     styles["meta"],
                 )
             )

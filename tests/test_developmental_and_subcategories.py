@@ -571,3 +571,43 @@ def test_wave_a_folliculogenesis_epididymis_and_pediatric_thymus():
     thym_meta = developmental.source_metadata("gse144870_human_postnatal_thymus")
     assert thym_meta["status"] == "managed_safety_niche"
     assert thym_meta["pmid"] == "32304633"
+
+
+def test_human_exception_ctas_have_honest_decision_reason_and_supported_context():
+    """All 5 non-standard human CTAs and developmental native-TPM promotions report exact provenance."""
+    from oncoref import target_selection
+
+    ts = target_selection.results().set_index("protein_group_label")
+
+    # 3 protamine-diluted testis TF exception CTAs
+    for sym in ("FOXR2", "PPP4R3C", "SPATA31A3"):
+        row = ts.loc[sym]
+        assert row["classification"] == "CTA"
+        reason = str(row["decision_reason"])
+        assert "protamine-diluted testis TF exception" in reason
+        assert "both cancer and reproductive/developmental 10x native-TPM" not in reason
+
+    # 2 fetal UMI-CPM developmental exception CTAs (AMELX must NOT say Testis as supported context!)
+    amelx = ts.loc["AMELX"]
+    assert amelx["classification"] == "CTA"
+    assert "fetal_tooth" in str(amelx["reproductive_supported_context"])
+    assert "alghadeer_GSE184749" in str(amelx["reproductive_supported_context"])
+    assert str(amelx["reproductive_supported_context"]) != "Testis"
+    assert "fetal UMI-CPM" in str(amelx["decision_reason"])
+    assert "alghadeer_GSE184749" in str(amelx["decision_reason"])
+
+    hoxb1 = ts.loc["HOXB1"]
+    assert hoxb1["classification"] == "CTA"
+    assert "xu_GSE157329" in str(hoxb1["reproductive_supported_context"])
+    assert "fetal UMI-CPM" in str(hoxb1["decision_reason"])
+
+    # Native-TPM developmental promotions must reflect their embryo/germline source context
+    for sym, expected_src in (
+        ("PRR23C", "xue_GSE44183"),
+        ("RBMY1E", "yan_GSE36552"),
+        ("FAM90A7", "yan_GSE36552"),
+    ):
+        row = ts.loc[sym]
+        assert row["classification"] == "CTA"
+        assert expected_src in str(row["reproductive_supported_context"])
+        assert expected_src in str(row["decision_reason"])

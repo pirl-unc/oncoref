@@ -40,7 +40,7 @@ def test_tables_agree_with_unfiltered_membership_and_preserve_unmeasured_peaks()
 
 
 def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_comparisons():
-    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    paper = (DOCS / "antigen-technical-report.md").read_text()
     catalog = target_selection.results()
     for title, category in [
         ("CTA", "CTA"),
@@ -130,7 +130,7 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
 
 
 def test_graphical_abstract_and_ctag2_appendix_reconcile_with_release():
-    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    paper = (DOCS / "antigen-technical-report.md").read_text()
     main, appendices = paper.split("\n## Appendices\n")
     assert "](antigen-whitepaper/graphical-abstract.png)" in main
     assert (ASSETS / "graphical-abstract.png").is_file()
@@ -160,7 +160,7 @@ def test_abstract_order_and_source_directory():
     import json
     import re
 
-    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    paper = (DOCS / "antigen-technical-report.md").read_text()
     assert re.findall(r"^## (.+)$", paper, re.MULTILINE)[:2] == ["Abstract", "Graphical abstract"]
     directory = paper.split("### Human tumor RNA sources\n", 1)[1].split(
         "### Versioned source files"
@@ -249,15 +249,24 @@ def test_three_paper_venn_matches_source_nominations_before_oncoref_screening():
 def test_species_whitepaper_and_exported_ledgers_reconcile_with_policies():
     from oncoref import canine, mouse, species_policies
 
-    species_paper = (DOCS / "species-antigen-whitepaper.md").read_text()
-    main_paper = (DOCS / "antigen-whitepaper.md").read_text()
-    assert "## Comparative multi-species framework: human, dog, and mouse" in main_paper
+    tech_report = (DOCS / "antigen-technical-report.md").read_text()
+    wp_redirect = (DOCS / "antigen-whitepaper.md").read_text()
+    sp_redirect = (DOCS / "species-antigen-whitepaper.md").read_text()
+    assert "antigen-technical-report.md" in wp_redirect
+    assert "antigen-technical-report.md" in sp_redirect
+    assert "## Comparative multi-species framework: human, dog, and mouse" in tech_report
     for heading in (
-        "## *Homo sapiens* (human · taxon 9606)",
-        "## *Canis lupus familiaris* (domestic dog · taxon 9615)",
-        "## *Mus musculus* (laboratory mouse · taxon 10090)",
+        "## Appendix G.",
+        "## Appendix H.",
+        "## Appendix I.",
+        "## Appendix J.",
     ):
-        assert heading in species_paper
+        assert heading in tech_report
+    near_csv = pd.read_csv(ASSETS / "near-cta-literature-audit.csv")
+    assert len(near_csv) >= 12
+    assert {"IGF2BP1", "CLDN6", "ROPN1", "MAGEA3", "XAGE2", "LY6K", "HORMAD1", "WT1"} <= set(
+        near_csv["symbol"]
+    )
     ds = pd.read_csv(ASSETS / "species-datasets.csv")
     assert set(ds.taxon_id) == {9606, 9615, 10090}
     assert set(ds.role) == set(species_policies.ROLE_IDS)
@@ -280,7 +289,7 @@ def test_standalone_figures_and_linked_gene_records():
     import json
     import re
 
-    paper = (DOCS / "antigen-whitepaper.md").read_text()
+    paper = (DOCS / "antigen-technical-report.md").read_text()
     main, appendix = paper.split("## Appendices", 1)
     figures = re.findall(r"^\*Figure (\d+)\.\*", main, re.M)
     assert list(map(int, figures)) == list(range(0, 32))

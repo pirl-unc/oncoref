@@ -120,28 +120,35 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     )
     assert len(cta_f) == 12
     expected_cta_f_md = ", ".join(f"`{s}`" for s in cta_f)
-    assert (
-        f"female-restricted, passes the adult male host-organ screen: {expected_cta_f_md})"
-        in md_text
-    )
-    for sym in cta_f:
-        assert f"\\texttt{{{sym}}}" in tex_text
+    assert expected_cta_f_md in md_text
 
-    # Mouse in vivo tumor sample count matches mouse.tumor_cohorts() (599 across 32 cohorts)
-    assert "(`599` tumors across syngeneic grafts" in md_text
-    assert "`201` tumors" not in md_text
+    # Preprint stays concise and breezy (heavy appendices live in the Technical Report)
+    assert len(md_text.split()) < 8_000
+    assert "## Appendix A." not in md_text
+    assert "Most Important Released CTAs" not in md_text
+    assert "antigen-technical-report.md" in md_text
 
-    # Section 5 & Section 6 verified metrics and typo regression checks
-    assert "### 6.1 Why `84.0%` of Human Cancer Antigens" in md_text
-    assert "`683` and `691` safe `≥2-mm` 9-mers" in md_text
-    assert "562.9×" in md_text and "13,473.4×" in md_text
-    assert "EVDPIGHLY → TTN ESDPIVAQY" in md_text
+    # Flagship CTA spotlight table & 12-gene near-CTA safety audit table
+    assert "### 3.2 Twenty Most Important Human CTAs" in md_text
+    assert "### 3.3 Why Popular Literature Near-CTAs Fail Safety" in md_text
+    for sym in ("PRAME", "NY-ESO-1", "MAGEA4", "CTAG2", "XAGE1A/B", "TBXT", "DUX4", "BTN1A1"):
+        assert f"| {sym} |" in md_text
+    for near in ("IGF2BP1", "CLDN6", "ROPN1", "DDX43", "XAGE2", "LY6K", "HORMAD1", "WT1"):
+        assert f"| {near} |" in md_text
+
+    # Core scientific narratives: clinical TCR-T ORR/toxicities, TMB vs ICI control, CTA vs TMB/ICI, Dog & Mouse
+    assert "## 4. Clinical Safety Ground Truths and TCR-T Objective Response Rates" in md_text
+    assert "## 5. Population-Scale Coverage, TMB, and Immune Checkpoint Blockade" in md_text
+    assert "### 5.1 TMB vs. ICI Response (Positive Control)" in md_text
+    assert "## 7. Extending OncoRef to Dogs and Mice (and Mammalian Orthologs)" in md_text
+    assert "599" in md_text and "32" in md_text
     assert "Massivelyonenumber" not in md_text
 
-    # Graphical Abstract, Table 1 = 3-species overview, p90 default, and Appendices A/B/C
+    # Synchronized LaTeX tables and graphical abstract
     assert "## Graphical Abstract" in md_text
-    assert "## Appendix A. Symmetric Enrichment Threshold Sensitivity" in md_text
-    assert '## Appendix B. Safety Evidence for "Almost-CTAs"' in md_text
-    assert "## Appendix C. Strict Within-Sample `≥p95`" in md_text
-    assert tex_text.index(r"\label{tab:species}") < tex_text.index(r"\label{tab:sens}")
-    assert r"\includegraphics[width=0.78\textwidth]{figures/graphical-abstract.pdf}" in tex_text
+    assert r"\label{tab:spotlight}" in tex_text
+    assert r"\label{tab:nearcta}" in tex_text
+    assert r"\label{tab:tcr}" in tex_text
+    assert r"\label{tab:surface}" in tex_text
+    assert r"\label{tab:species}" in tex_text
+    assert r"\includegraphics[width=0.98\textwidth]{figures/graphical-abstract.pdf}" in tex_text

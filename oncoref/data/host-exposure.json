@@ -2,7 +2,7 @@
   "schema": "oncoref.host-exposure.v1",
   "policy_id": "oncoref.host-selection.2026-11-25.1",
   "catalog_policy_id": "oncoref.target-selection.2026-12-08.2",
-  "catalog_data_sha256": "f23bddf6bd1be9a1af81a8881a61257d6721b580233dc9171a1252c5806ecbb5",
+  "catalog_data_sha256": "97d7d5c441add50f40ae7f47287e0e865197ea859bc5eff0ec92a504f13f23aa",
   "sha256": "c796c0fd1750353e45a9c0d74cfb6aff6b6d374cca299b07cffe979a21715f05",
   "inputs": {
     "docs/audits/target-selection-20261110/rebuild/reproductive-comparison.csv.gz": "7d5a856c718f323155e62ba512d4cc5c59c79fd7882a127165f077071e93d4ac",

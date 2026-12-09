@@ -261,6 +261,7 @@
     "oncoref/data/host-exposure.csv.gz",
     "oncoref/data/host-exposure.json",
     "docs/antigen-explorer.html",
+    "docs/antigen-technical-report.md",
     "docs/antigen-whitepaper.md",
     "docs/species-antigen-whitepaper.md",
     "docs/tissue-hierarchy.md",
