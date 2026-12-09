@@ -2,7 +2,7 @@
 
 Species-invariant antigen screening definitions parameterized natively across human (9606), domestic dog (9615), and laboratory mouse (10090)
 
-**December 2026** · **OncoRef v1.64.1** · [Main CTA Whitepaper PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Main CTA Whitepaper](antigen-whitepaper.md) · [Interactive Explorer](antigen-explorer.html) · [Compact Preprint](preprint/index.md)
+**December 2026** · **OncoRef v1.65.0** · [Main CTA Whitepaper PDF](antigen-whitepaper/oncoref-antigen-whitepaper.pdf) · [Main CTA Whitepaper](antigen-whitepaper.md) · [Interactive Explorer](antigen-explorer.html) · [Compact Preprint](preprint/index.md)
 
 *[Dataset bindings (CSV)](antigen-whitepaper/species-datasets.csv) · [Non-human nominations (CSV)](antigen-whitepaper/species-nominations.csv) · [Cross-species orthologs (CSV)](antigen-whitepaper/cross-species-orthologs.csv) · [Species & data groups API](species.md)*
 
