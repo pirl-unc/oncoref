@@ -28,6 +28,7 @@ from .antigen_annotations import (
     match_origin_mask,
     origin_summary,
     pediatric_cautions,
+    sensory_niche_cautions,
 )
 from .host_context import SEX_RESTRICTION_CODES
 from .species import available_species, resolve_species
@@ -322,6 +323,9 @@ def explain(
         "pediatric_caution": bool(ann_row.get("pediatric_caution", False)),
         "pediatric_caution_niche": str(ann_row.get("pediatric_caution_niche") or ""),
         "pediatric_caution_reason": str(ann_row.get("pediatric_caution_reason") or ""),
+        "niche_caution": bool(ann_row.get("niche_caution", False)),
+        "niche_caution_compartment": str(ann_row.get("niche_caution_compartment") or ""),
+        "niche_caution_reason": str(ann_row.get("niche_caution_reason") or ""),
         "extended_developmental_hits": str(ann_row.get("extended_developmental_hits") or ""),
         "activation_mode": str(r.get("tumor_activation_mode") or ""),
         "tumor_support": str(r.get("tumor_support") or ""),
@@ -680,6 +684,7 @@ __all__ = [
     "gene_ids",
     "origin_summary",
     "pediatric_cautions",
+    "sensory_niche_cautions",
     "sequences",
     "subtract",
     "summary",

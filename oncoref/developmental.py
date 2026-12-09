@@ -124,6 +124,16 @@ EMTAB6967_EXCLUDED_HAEM_VASCULAR_CELLTYPES: frozenset[str] = frozenset(
     }
 )
 
+#: Canonical sensory hair-cell markers used to enrich GSE213796 human inner-ear hair-cell pseudobulks.
+INNER_EAR_HAIR_CELL_MARKERS: tuple[str, ...] = (
+    "MYO7A",
+    "ATOH1",
+    "POU4F3",
+    "OTOF",
+    "ESPN",
+    "OCM",
+)
+
 #: Canonical marker signatures for deterministic Z-scored spermatogenic/FGC stage assignment.
 HUMAN_SPERMATOGENESIS_STAGE_MARKERS: dict[str, tuple[str, ...]] = {
     "Immune": ("PTPRC", "CD163", "C1QA"),
@@ -1021,6 +1031,70 @@ def _load_raw_source_matrix(
         tpm = counts_to_exonic_union_tpm(cnt, species="dog", download=download)
         return tpm.groupby(level=0).sum()
 
+    if source_id == "gse213796_human_inner_ear":
+        from scipy.io import mmread
+
+        cols_out: dict[str, pd.Series] = {}
+        with tarfile.open(paths["gse213796_human_inner_ear_raw"], "r") as tf:
+            for prefix, label in (
+                ("GSM6594421_Fetal_75", "Fetal_W7.5"),
+                ("GSM6594422_Fetal_92", "Fetal_W9.2"),
+                ("GSM6594423_Adult", "Adult_Vestibular"),
+            ):
+                ef_feat = tf.extractfile(f"{prefix}_features.tsv.gz")
+                ef_mtx = tf.extractfile(f"{prefix}_matrix.mtx.gz")
+                if ef_feat is None or ef_mtx is None:
+                    continue
+                with gzip.open(ef_feat, "rt", encoding="utf-8", errors="ignore") as fh:
+                    feats = [line.strip().split("\t") for line in fh if line.strip()]
+                gids = [f[0].split(".", 1)[0] for f in feats]
+                syms = [f[1] if len(f) > 1 else f[0] for f in feats]
+                with gzip.open(ef_mtx, "rb") as fh:
+                    mtx = mmread(io.BytesIO(fh.read())).tocsr()
+                cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+                keep = cell_umi >= 500.0
+                mtx = mtx[:, keep]
+                cell_umi = cell_umi[keep]
+                tot_umi = float(cell_umi.sum())
+                if tot_umi > 0:
+                    all_counts = np.asarray(mtx.sum(axis=1)).ravel().astype(np.float64)
+                    cols_out[f"{label}_all"] = pd.Series(all_counts * (1e6 / tot_umi), index=gids)
+                sym2i = {s: i for i, s in enumerate(syms)}
+                hc_score = np.zeros(mtx.shape[1], dtype=np.float64)
+                for mk in INNER_EAR_HAIR_CELL_MARKERS:
+                    if mk in sym2i:
+                        hc_score += np.asarray(mtx[sym2i[mk], :].todense()).ravel()
+                hc_mask = hc_score >= 3.0
+                if int(hc_mask.sum()) >= 10:
+                    hc_umi = float(cell_umi[hc_mask].sum())
+                    if hc_umi > 0:
+                        hc_counts = (
+                            np.asarray(mtx[:, hc_mask].sum(axis=1)).ravel().astype(np.float64)
+                        )
+                        cols_out[f"{label}_hair_cells"] = pd.Series(
+                            hc_counts * (1e6 / hc_umi), index=gids
+                        )
+        out = pd.DataFrame(cols_out).fillna(0.0)
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse142653_human_fetal_pituitary":
+        info = pd.read_csv(paths["gse142653_human_pituitary_cellinfo"]).rename(
+            columns={"Unnamed: 0": "cell"}
+        )
+        cnt = pd.read_csv(paths["gse142653_human_pituitary_counts"], index_col=0)
+        info = info[info["cell"].isin(cnt.columns)].reset_index(drop=True)
+        mat = cnt[info["cell"].tolist()].to_numpy(dtype=np.float64)
+        cell_umi = mat.sum(axis=0)
+        ct_arr = info["cell_type"].astype(str).to_numpy()
+        cols_dict = {}
+        for ct in sorted(set(ct_arr.tolist())):
+            m = ct_arr == ct
+            tot = float(cell_umi[m].sum())
+            if tot > 0:
+                cols_dict[ct] = mat[:, m].sum(axis=1) * (1e6 / tot)
+        out = pd.DataFrame(cols_dict, index=cnt.index.astype(str))
+        return out.groupby(level=0).sum()
+
     raise NotImplementedError(
         f"Direct full-matrix loading is not implemented for {source_id!r} "
         "(use developmental_evidence(source=...) or materialize raw sparse files via ensure_source())."
@@ -1514,6 +1588,12 @@ def germline_evidence(
     return df[mask].reset_index(drop=True)
 
 
+def safety_niche_sources(*, species: str | None = None) -> pd.DataFrame:
+    """Return structured provenance metadata for managed protected safety-niche atlases."""
+    df = developmental_sources(species=species)
+    return df[df["status"].eq("managed_safety_niche")].reset_index(drop=True)
+
+
 __all__ = [
     "DEVELOPMENTAL_EVIDENCE_POLICY_ID",
     "DEVELOPMENTAL_SOURCE_ORDER",
@@ -1522,6 +1602,7 @@ __all__ = [
     "GSE126031_HEALTHY_PLACENTA_SAMPLES",
     "HUMAN_FETAL_PGC_STAGE_MARKERS",
     "HUMAN_SPERMATOGENESIS_STAGE_MARKERS",
+    "INNER_EAR_HAIR_CELL_MARKERS",
     "MOUSE_SPERMATOGENESIS_STAGE_MARKERS",
     "counts_to_exonic_union_tpm",
     "developmental_evidence",
@@ -1539,5 +1620,6 @@ __all__ = [
     "placental_sources",
     "resolve_gene_queries",
     "rollup_to_protein_groups",
+    "safety_niche_sources",
     "source_metadata",
 ]

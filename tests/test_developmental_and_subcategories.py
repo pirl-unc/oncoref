@@ -46,6 +46,9 @@ def test_developmental_sources_registered_in_reference_data():
         "emtab6967_mouse_gastrulation_atlas": 10090,
         "gse92283_dog_embryonic_gonad_fpkm": 9615,
         "gse126031_dog_placenta_raw": 9615,
+        "gse213796_human_inner_ear_raw": 9606,
+        "gse142653_human_pituitary_cellinfo": 9606,
+        "gse142653_human_pituitary_counts": 9606,
     }
     for name, expected_tax in expected_artifacts.items():
         assert name in reference_data.REFERENCE_SOURCES, f"Missing {name} in REFERENCE_SOURCES"
@@ -54,11 +57,18 @@ def test_developmental_sources_registered_in_reference_data():
         assert spec["sha256"]
 
     all_src = developmental.developmental_sources(species="all")
-    assert len(all_src) == 22
+    assert len(all_src) == 24
     assert set(developmental.DEVELOPMENTAL_SOURCE_ORDER) <= set(all_src["source_id"])
-    assert len(developmental.developmental_sources(species="human")) == 12
+    assert len(developmental.developmental_sources(species="human")) == 14
     assert len(developmental.developmental_sources(species="dog")) == 5
     assert len(developmental.developmental_sources(species="mouse")) == 5
+    niche_src = developmental.safety_niche_sources(species="all")
+    assert set(niche_src["source_id"]) == {
+        "gse213796_human_inner_ear",
+        "gse142653_human_fetal_pituitary",
+    }
+    # Protected safety-niche atlases must never enter developmental RA promotion order
+    assert not (set(niche_src["source_id"]) & set(developmental.DEVELOPMENTAL_SOURCE_ORDER))
     assert set(developmental.placental_sources(species="all")["source_id"]) == {
         "gse247382_human_placenta",
         "gse89497_human_trophoblast",
@@ -305,6 +315,32 @@ def test_within_20pct_top_tissues_pediatric_caution_and_multispecies_explain():
     dog_khdc3l = antigens.explain("KHDC3L", species="dog")
     assert "gse200470_dog_oocyte" in str(dog_khdc3l["extended_developmental_hits"])
 
+    # Verify expanded multi-species pediatric & sensory-niche cautions
+    ped_h = antigen_annotations.pediatric_cautions(species="human")
+    assert {"AMELX", "AMELY"} <= set(ped_h["protein_group_label"])
+    ped_d = antigen_annotations.pediatric_cautions(species="dog")
+    assert {"LIN28A", "LIN28B", "IGF2BP1"} <= set(ped_d["protein_group_label"])
+
+    niche_h = antigen_annotations.sensory_niche_cautions(species="human")
+    assert {"CCDC195", "C1orf232", "CTXND2", "ADAD1", "CIMIP4", "DBX1"} <= set(
+        niche_h["protein_group_label"]
+    )
+    niche_d = antigen_annotations.sensory_niche_cautions(species="dog")
+    assert "TECTA" in set(niche_d["protein_group_label"])
+
+    adad1 = antigens.explain("ADAD1", species="human")
+    assert adad1["niche_caution"] is True
+    assert adad1["niche_caution_compartment"] == "inner_ear_hair_cells"
+    assert "GSE213796" in str(adad1["niche_caution_reason"])
+
+    dbx1 = antigens.explain("DBX1", species="human")
+    assert dbx1["niche_caution"] is True
+    assert dbx1["niche_caution_compartment"] == "brainstem_prebotzinger_respiratory_neurons"
+
+    dog_tecta = antigens.explain("TECTA", species="dog")
+    assert dog_tecta["niche_caution"] is True
+    assert dog_tecta["niche_caution_compartment"] == "inner_ear_tectorial_membrane"
+
     # Verify exact 80%-of-max formatting behavior directly
     fmt = antigen_annotations._format_within_20pct(
         {"prostate": 100.0, "seminal vesicle": 82.0, "testis": 79.9}, unit="TPM"
@@ -332,6 +368,7 @@ def test_human_module_exports():
     assert callable(human.developmental_promotions)
     assert callable(human.origin_summary)
     assert callable(human.pediatric_cautions)
+    assert callable(human.sensory_niche_cautions)
 
 
 def test_developmental_provenance_datacache_contract_and_gene_mapping(monkeypatch, tmp_path):

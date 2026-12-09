@@ -531,6 +531,57 @@
         "gse126031_dog_placenta_raw"
       ],
       "caveats": "Strictly excludes group3 antigestagen-induced abortion placentas (GSM3589428-GSM3589430). Completes tri-species managed placental coverage alongside human GSE247382/GSE89497 and mouse GSE152248."
+    },
+    {
+      "source_id": "gse213796_human_inner_ear",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE213796",
+      "pmid": "37289589",
+      "doi": "10.1038/s41467-023-39051-1",
+      "study": "van der Valk et al. 2023 Nat Commun (GSE213796, primary human fetal W7.5/W9.2 and adult vestibular inner ear 10x scRNA-seq UMI-CPM)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213796",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "inner_ear",
+      "developmental_window": "fetal_W7.5_W9.2_and_adult_vestibular",
+      "age_convention": "gestational_weeks_and_adult",
+      "assay_type": "10x_3prime_scrna",
+      "unit": "UMI-CPM",
+      "normalization_note": "10x Genomics 3'-end raw UMI counts across 3 primary in vivo human inner ear specimens (GSM6594421 Fetal W7.5, GSM6594422 Fetal W9.2 membranous labyrinth, GSM6594423 Adult vestibular utricle & crista ampullaris; cells >=500 UMI) aggregated as whole-organ and hair-cell-enriched (MYO7A/ATOH1/POU4F3/OTOF/ESPN/OCM >=3 UMI) pseudobulk UMI-CPM; strictly a protected sensory safety-niche screen (never promotes into RA).",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 23792,
+      "n_donors_or_embryos": 3,
+      "status": "managed_safety_niche",
+      "artifacts": [
+        "gse213796_human_inner_ear_raw"
+      ],
+      "caveats": "Protected sensory organ safety-niche screen only (excluded from developmental RA promotion). Surfaces adult & fetal inner-ear hair-cell expression on targets missed by GTEx/HPA bulk panels (CCDC195, C1orf232, CTXND2, ADAD1, CIMIP4)."
+    },
+    {
+      "source_id": "gse142653_human_fetal_pituitary",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE142653",
+      "pmid": "33077725",
+      "doi": "10.1038/s41467-020-18973-w",
+      "study": "Zhang et al. 2020 Nat Commun (GSE142653, primary human developing pituitary W7-W25 scRNA-seq UMI-CPM)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142653",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "pituitary",
+      "developmental_window": "fetal_pituitary_W7_W25",
+      "age_convention": "gestational_weeks",
+      "assay_type": "strt_seq_umi_scrna",
+      "unit": "UMI-CPM",
+      "normalization_note": "Modified STRT-seq raw UMI counts across 4,113 author-QC-passed cells from 21 human fetal pituitaries (7-25 weeks gestation) aggregated as pseudobulk UMI-CPM across 14 endocrine, stem, posterior-pituitary, and stromal populations; strictly a protected neuroendocrine safety-niche screen (never promotes into RA).",
+      "gene_id_namespace": "hgnc_symbol",
+      "n_samples_or_cells": 4113,
+      "n_donors_or_embryos": 21,
+      "status": "managed_safety_niche",
+      "artifacts": [
+        "gse142653_human_pituitary_cellinfo",
+        "gse142653_human_pituitary_counts"
+      ],
+      "caveats": "Protected neuroendocrine safety-niche screen only (excluded from developmental RA promotion). Confirms adult normal screening already clears pituitary endocrine lineage genes across human target candidates."
     }
   ],
   "artifacts": {
@@ -1028,6 +1079,51 @@
       "sha256": "95df6425c23856cad6b687562d5d962c4ca1fb62f1e51ea4d6bb5e534cd713d7",
       "bytes": 1054720,
       "archive_sha256": "95df6425c23856cad6b687562d5d962c4ca1fb62f1e51ea4d6bb5e534cd713d7"
+    },
+    "gse213796_human_inner_ear_raw": {
+      "version": "2023",
+      "kind": "reference",
+      "filename": "GSE213796_RAW.tar",
+      "description": "van der Valk et al. 2023 Nat Commun (GSE213796): primary human fetal W7.5/W9.2 and adult vestibular inner ear 10x scRNA-seq matrices",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE213nnn/GSE213796/suppl/GSE213796_RAW.tar",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213796",
+      "taxonomy_id": 9606,
+      "unit": "UMI-CPM",
+      "developmental_window": "fetal_W7.5_W9.2_and_adult_vestibular",
+      "sha256": "beef6a3437bdb3a511cebcaee0159457131f925fb8fe63303fd88f46f1aca03f",
+      "bytes": 197703680,
+      "archive_sha256": "beef6a3437bdb3a511cebcaee0159457131f925fb8fe63303fd88f46f1aca03f"
+    },
+    "gse142653_human_pituitary_cellinfo": {
+      "version": "2020",
+      "kind": "reference",
+      "filename": "GSE142653_pit_dev_CellInfo.csv.gz",
+      "description": "Zhang et al. 2020 Nat Commun (GSE142653): cell annotations for 4,113 QC-passed human developing pituitary cells (21 embryos, W7-W25)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE142nnn/GSE142653/suppl/GSE142653_pit_dev_CellInfo.csv.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142653",
+      "taxonomy_id": 9606,
+      "unit": "metadata",
+      "developmental_window": "fetal_pituitary_W7_W25",
+      "sha256": "03dc95484106c2e17a3572049e9f40316ef7e695d0779dc9cb6e8d446a87991a",
+      "bytes": 83071,
+      "archive_sha256": "03dc95484106c2e17a3572049e9f40316ef7e695d0779dc9cb6e8d446a87991a"
+    },
+    "gse142653_human_pituitary_counts": {
+      "version": "2020",
+      "kind": "reference",
+      "filename": "GSE142653_pit_dev_5181_count.csv.gz",
+      "description": "Zhang et al. 2020 Nat Commun (GSE142653): raw UMI count matrix for human developing pituitary scRNA-seq (24,190 genes x 5,181 cells)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE142nnn/GSE142653/suppl/GSE142653_pit_dev_5181_count.csv.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142653",
+      "taxonomy_id": 9606,
+      "unit": "UMI-CPM",
+      "developmental_window": "fetal_pituitary_W7_W25",
+      "sha256": "ef08f1fe44d23dbea4abca62d5f359c9d6ec6e03b6f6aef94f817d3611262405",
+      "bytes": 28751636,
+      "archive_sha256": "ef08f1fe44d23dbea4abca62d5f359c9d6ec6e03b6f6aef94f817d3611262405"
     }
   },
   "yan_2013_embryo_cells": {

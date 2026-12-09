@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "policy_id": "oncoref.sensory-niche-cautions.2026-12-08.1",
+  "description": "Informational adult and developmental protected sensory/CNS micro-niche safety cautions for targets passing standard bulk-normal screens that exhibit empirically measured or established expression in unscreened specialized niches (inner ear hair cells, cochlear tectorial membrane, brainstem respiratory rhythm neurons).",
+  "entries": [
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "CCDC195",
+      "entity_id": "PEG:681f6031fd1d237e6454",
+      "niche_compartment": "inner_ear_hair_cells",
+      "severity_tier": "protected_sensory_ototoxicity",
+      "evidence_source": "gse213796_human_inner_ear",
+      "reason": "Brightly expressed in primary human adult vestibular inner-ear hair cells (GSE213796 GSM6594423_Adult: 185.1 UMI-CPM, 22.8% of hair cells, 119 cells >=2 UMI, 117.8x H0) and fetal W9.2 inner-ear hair cells (236.0 UMI-CPM, 34.3%, 266 cells >=2 UMI); systemic targeting risks irreversible sensorineural ototoxicity/vestibular toxicity missed by GTEx/HPA bulk panels.",
+      "citations": [
+        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+      ]
+    },
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "C1orf232",
+      "entity_id": "PEG:d6516f95f1d583fd03f9",
+      "niche_compartment": "inner_ear_hair_cells",
+      "severity_tier": "protected_sensory_ototoxicity",
+      "evidence_source": "gse213796_human_inner_ear",
+      "reason": "Consistently enriched in primary human adult vestibular inner-ear hair cells (GSE213796 Adult: 42.1 UMI-CPM, 37.0% of hair cells, 33 cells >=2 UMI, 34.4x H0) as well as fetal W9.2 (59.9 UMI-CPM, 66.7%) and W7.5 (39.8 UMI-CPM, 31.2%) hair cells; targeting risks sensorineural hearing/vestibular toxicity.",
+      "citations": [
+        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+      ]
+    },
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "CTXND2",
+      "entity_id": "PEG:7bad8fb4daf83a0e99c7",
+      "niche_compartment": "inner_ear_hair_cells",
+      "severity_tier": "protected_sensory_ototoxicity",
+      "evidence_source": "gse213796_human_inner_ear",
+      "reason": "Enriched in primary human adult vestibular inner-ear hair cells (GSE213796 Adult: 29.9 UMI-CPM, 26.0% of hair cells, 33 cells >=2 UMI, 33.2x H0) and fetal W9.2 hair cells (10.7 UMI-CPM, 18.5%); targeting risks sensorineural ototoxicity.",
+      "citations": [
+        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+      ]
+    },
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "ADAD1",
+      "entity_id": "PEG:e0de5f18d0ea628bce02",
+      "niche_compartment": "inner_ear_hair_cells",
+      "severity_tier": "protected_sensory_ototoxicity",
+      "evidence_source": "gse213796_human_inner_ear",
+      "reason": "Classical testis CTA that also shows consistent expression in primary human adult vestibular hair cells (GSE213796 Adult: 23.7 UMI-CPM, 15.4% of hair cells, 20 cells >=2 UMI, 65.8x H0) and fetal W9.2/W7.5 hair cells (107.0-130.1 UMI-CPM, 50.0%-77.8%); requires pre-clinical cochlear/vestibular protein confirmation before clinical targeting.",
+      "citations": [
+        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+      ]
+    },
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "CIMIP4",
+      "entity_id": "PEG:7d0f1203d9b572ba779d",
+      "niche_compartment": "inner_ear_hair_cells",
+      "severity_tier": "protected_sensory_ototoxicity",
+      "evidence_source": "gse213796_human_inner_ear",
+      "reason": "Ciliary microtubule inner protein detected in primary human adult vestibular inner-ear hair cells (GSE213796 Adult: 13.4 UMI-CPM, 15.4% of hair cells, 8 cells >=2 UMI, 35.3x H0); requires pre-clinical inner-ear safety verification.",
+      "citations": [
+        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+      ]
+    },
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "DBX1",
+      "entity_id": "PEG:9fac95b13d17e0e6dd6e",
+      "niche_compartment": "brainstem_prebotzinger_respiratory_neurons",
+      "severity_tier": "vital_cns_micro_niche",
+      "evidence_source": "literature_cns_micro_niche",
+      "reason": "Homeobox transcription factor defining ventral spinal cord V0 interneurons and the brainstem pre-Botzinger complex respiratory rhythm generator; although diluted below bulk brainstem RNA ceilings, loss or ablation of Dbx1-lineage neurons causes fatal central respiratory failure in mammals.",
+      "citations": [
+        "Bouvier et al. 2010 Nat Neurosci (PMID:20657592)",
+        "Gray et al. 2010 Nat Neurosci (PMID:20657593)"
+      ]
+    },
+    {
+      "taxon_id": 9615,
+      "protein_group_label": "TECTA",
+      "entity_id": "PEG:565e68b92bca746cb36c",
+      "niche_compartment": "inner_ear_tectorial_membrane",
+      "severity_tier": "protected_sensory_ototoxicity",
+      "evidence_source": "comparative_orthology_and_human_unsafe",
+      "reason": "Alpha-tectorin, the major non-collagenous glycoprotein of the cochlear tectorial membrane; absent from canine bulk normal atlases (CA-only in dog) but Unsafe in human and essential for auditory mechanotransduction (loss causes deafness).",
+      "citations": [
+        "Legan et al. 2000 Neuron (PMID:11086985)",
+        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+      ]
+    }
+  ]
+}

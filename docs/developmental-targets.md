@@ -53,6 +53,18 @@ downloaded and cached through `datacache` (via `oncoref._downloads.fetch_file` /
 | Mouse | `gse109033_mouse_testis_scrna` | `GSE109033` | Adult mouse spermatogenesis 10x (`4,651` cells, 3 replicates) | `testis` | `UMI-CPM` | Active in policy |
 | Mouse | `gse66582_mouse_preimplantation` | `GSE66582` | Preimplantation MII oocyte → ICM (`7` in vivo stages; mESC excluded) | `embryo` | `TPM` | Active in policy |
 | Mouse | `emtab6967_mouse_gastrulation` | `E-MTAB-6967` | Gastrulation E6.5–E8.5 10x (`116,312` QC-passed cells, 37 lineages, 36 samples) | `embryo` | `UMI-CPM` | Active in policy |
+| Human | `gse213796_human_inner_ear` | `GSE213796` | Primary fetal W7.5/W9.2 + adult vestibular inner ear (`23,792` QC cells, 3 specimens) | `inner_ear` | `UMI-CPM` | Protected safety-niche screen only |
+| Human | `gse142653_human_fetal_pituitary` | `GSE142653` | Primary developing pituitary W7–W25 (`4,113` QC cells, 21 embryos, 14 lineages) | `pituitary` | `UMI-CPM` | Protected safety-niche screen only |
+
+> **Protected safety-niche screens & pediatric cautions:** `gse213796_human_inner_ear` and
+> `gse142653_human_fetal_pituitary` are registered strictly as `status="managed_safety_niche"`
+> (never promoting protected sensory/neuroendocrine niches into `RA`). Empirically confirmed
+> inner-ear hair-cell hits (`CCDC195`, `C1orf232`, `CTXND2`, `ADAD1`, `CIMIP4`), brainstem
+> pre-Bötzinger respiratory neurons (`DBX1`), and canine cochlear `TECTA` are surfaced via
+> `antigen_annotations.sensory_niche_cautions()` (`niche_caution`), while postnatal
+> developmental-window cautions (`AMELX`, `AMELY`, canine `LIN28A`/`LIN28B`/`IGF2BP1`) are
+> surfaced via `antigen_annotations.pediatric_cautions()` (`pediatric_caution`). See also
+> [ncorf-targets.md](ncorf-targets.md) for empirically translated uORFs/ncORFs via `orfdata`.
 
 ![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
 
