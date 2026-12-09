@@ -2368,6 +2368,44 @@
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE95048"
         }
       }
+    },
+    "hpa_cell_line_rna": {
+      "description": "Human Protein Atlas v23 + CCLE harmonized human cell-line RNA-seq (1,206 cell lines, 20,162 Ensembl genes, native linear TPM; strictly filtered to verified DepMap 24Q4 malignant cancer cell lines for pure in-vitro purity and model-selection reference)",
+      "filename": "rna_celline.tsv",
+      "kind": "reference",
+      "taxonomy_id": 9606,
+      "default_version": "v23",
+      "versions": {
+        "v23": {
+          "url": "https://v23.proteinatlas.org/download/rna_celline.tsv.zip",
+          "sha256": "155fcbcc96161c6d9c7934939ffc86823364bc6050f16d67c29fc1fe406bc1ac",
+          "archive_sha256": "e5b11779308c2720cfe89d9cb19932ad4c0c3fea0fa37e8c61a14d501995852a",
+          "bytes": 1069805463,
+          "taxon_id": 9606,
+          "unit": "TPM",
+          "reference": "Ensembl 109",
+          "publication_url": "https://v23.proteinatlas.org/about/download"
+        }
+      }
+    },
+    "depmap_model_metadata": {
+      "description": "DepMap 24Q4 Public Model.csv metadata (2,105 human cell-line models with OncotreeLineage, OncotreePrimaryDisease, OncotreeCode, RRID, Sex, PrimaryOrMetastasis; used to strictly segregate malignant human cancer cell lines from non-cancerous/immortalized lines)",
+      "filename": "Model.csv",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9606,
+      "default_version": "24Q4",
+      "versions": {
+        "24Q4": {
+          "url": "https://ndownloader.figshare.com/files/51065297",
+          "sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa",
+          "archive_sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa",
+          "bytes": 645696,
+          "taxon_id": 9606,
+          "reference": "DepMap 24Q4 Public",
+          "publication_url": "https://doi.org/10.25452/figshare.plus.27993248.v1"
+        }
+      }
     }
   }
 }

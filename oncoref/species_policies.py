@@ -373,12 +373,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "tumor_rna",
-                "oncoref_tumor_union_135_cohorts",
-                "135 QC-passing per-sample in-vivo human tumor cohorts (TCGA, TARGET, BEAT-AML, Treehouse, GEO)",
+                "oncoref_tumor_union_135_cohorts_plus_hpa_depmap_cell_lines",
+                "135 QC-passing per-sample in-vivo human tumor cohorts (TCGA, TARGET, BEAT-AML, Treehouse, GEO) + segregated HPA v23 / DepMap 24Q4 pure malignant cancer cell-line purity panel",
                 "TPM",
                 "active_in_catalog",
-                "CA qualifies when >=1 QC-passing in-vivo tumor library reaches >=10 x H0; tags ectopic vs lineage_retained activation",
-                "Cross-study cohorts use library gDNA QC and nonnegative linear TPM checks rather than batch correction.",
+                "CA qualifies strictly when >=1 QC-passing in-vivo tumor library reaches >=10 x H0; tags ectopic vs lineage_retained activation; pure in-vitro cell lines populate cell_line_max_tpm/qualifying_cell_lines without granting CA/CTA",
+                "Cross-study cohorts use library gDNA QC and nonnegative linear TPM checks rather than batch correction; non-cancerous/immortalized lines are excluded via DepMap 24Q4 Model.csv.",
             ),
             SpeciesDatasetBinding(
                 "curated_literature_and_clinical",

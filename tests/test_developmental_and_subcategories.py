@@ -452,6 +452,47 @@ def test_developmental_provenance_datacache_contract_and_gene_mapping(monkeypatc
     q_m = developmental.resolve_gene_queries(["C130073F10Rik", "Sycp1"], species="mouse")
     assert q_m["matched"].all()
 
+    # Regression: abbreviated multi-copy PEG labels & custom aliases (NY-ESO-1 -> CTAG1A/CTAG1B,
+    # BPY2/B/C -> BPY2B/BPY2C, MAGEA2/B -> MAGEA2B, SSX2/B -> SSX2B, CT47A10..12, VCY1B, TSPY3)
+    # must resolve every canonical member gene symbol accurately (zero lost/scrambled symbols).
+    tricky = [
+        ("CTAG1A", "NY-ESO-1"),
+        ("CTAG1B", "NY-ESO-1"),
+        ("NY-ESO-1", "NY-ESO-1"),
+        ("BPY2B", "BPY2/B/C"),
+        ("BPY2C", "BPY2/B/C"),
+        ("MAGEA2B", "MAGEA2/B"),
+        ("MAGEA9B", "MAGEA9/B"),
+        ("SSX2B", "SSX2/B"),
+        ("SSX4B", "SSX4/B"),
+        ("CT47A10", "CT47A1/10/11/12/2/3/4/5/6/7/8/9"),
+        ("CXorf49B", "CXorf49/B"),
+        ("TSPY3", "TSPY10/3"),
+        ("VCY1B", "VCY/1B"),
+    ]
+    q_tricky = developmental.resolve_gene_queries([g for g, _ in tricky], species="human")
+    assert q_tricky["matched"].all()
+    assert q_tricky["protein_group_label"].tolist() == [lbl for _, lbl in tricky]
+
+    # Every human/dog/mouse member Ensembl ID with a canonical symbol must map accurately
+    from oncoref import gene_ids
+    from oncoref.species_synonyms import load_species_synonyms
+
+    h_by_gid = dict(zip(h_idx["ensembl_gene_id"].astype(str), h_idx["symbol"].astype(str)))
+    for gid, sym in h_by_gid.items():
+        canon = gene_ids.canonical_gene_symbol(gid)
+        if canon:
+            assert sym.upper() == canon.upper(), f"human mismatch {gid}: {sym} != {canon}"
+    for sp in ("dog", "mouse"):
+        sp_idx = developmental.gene_index(species=sp)
+        sp_by_gid = dict(zip(sp_idx["ensembl_gene_id"].astype(str), sp_idx["symbol"].astype(str)))
+        syn = load_species_synonyms(sp)
+        for sym, (gid, tier) in syn.symbol_exact_map.items():
+            if tier == "canonical_symbol" and gid in sp_by_gid:
+                assert sp_by_gid[gid].upper() == sym.upper(), (
+                    f"{sp} mismatch {gid}: {sp_by_gid[gid]} != {sym}"
+                )
+
     # General-purpose full-gene expression loader works offline on verified cached files
     sample_tsv = tmp_path / "xue.tsv.gz"
     pd.DataFrame(

@@ -28,8 +28,8 @@ from oncoref import (  # noqa: E402
     target_filters,
     target_selection,
     tcr_trials,
-    version as oncoref_version,
 )
+from oncoref import version as oncoref_version  # noqa: E402
 from oncoref.audit_archive import audit_dir, audit_path  # noqa: E402
 from oncoref.cta_nomination_ledger import REVIEW_FIELDS  # noqa: E402
 
@@ -481,6 +481,19 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
         "mouse_nominations_table": nom_tables["mouse"],
     }
     h_cat = human.target_selection()
+    h_cell_lines = human.cell_lines()
+    h_cta_all = h_cat[h_cat["is_cta"].astype(bool)]
+    h_cta_cl_qual = (
+        h_cta_all["qualifying_cell_lines"].fillna("").astype(str).str.strip().ne("")
+        if "qualifying_cell_lines" in h_cta_all.columns
+        else pd.Series(False, index=h_cta_all.index)
+    )
+    h_cta_rep_mask = h_cta_all["tumor_support"].eq("replicated")
+    h_cta_single_mask = h_cta_all["tumor_support"].eq("single_sample")
+    h_cta_rep_n = int(h_cta_rep_mask.sum())
+    h_cta_single_n = int(h_cta_single_mask.sum())
+    h_cta_rep_in_cl_n = int((h_cta_rep_mask & h_cta_cl_qual).sum())
+    h_cta_single_in_cl_n = int((h_cta_single_mask & h_cta_cl_qual).sum())
     d_cat = canine.target_selection()
     d_sex = canine.sex_restricted_antigens()
     d_sex_cta = d_sex[d_sex["is_cta"].astype(bool)] if not d_sex.empty else d_sex
@@ -698,6 +711,14 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
 
     template_vars.update(
         {
+            "human_cell_lines_n": f"{len(h_cell_lines):,}",
+            "human_cta_in_cell_lines_n": f"{int(h_cta_cl_qual.sum()):,}",
+            "human_cta_rep_n": f"{h_cta_rep_n:,}",
+            "human_cta_rep_in_cl_n": f"{h_cta_rep_in_cl_n:,}",
+            "human_cta_rep_in_cl_pct": f"{100.0 * h_cta_rep_in_cl_n / max(h_cta_rep_n, 1):.1f}",
+            "human_cta_single_n": f"{h_cta_single_n:,}",
+            "human_cta_single_in_cl_n": f"{h_cta_single_in_cl_n:,}",
+            "human_cta_single_in_cl_pct": f"{100.0 * h_cta_single_in_cl_n / max(h_cta_single_n, 1):.1f}",
             "dog_n": f"{len(d_cat):,}",
             "dog_loci": f"{d_loci:,}",
             "dog_cta": f"{int((d_ca & d_ra).sum()):,}",

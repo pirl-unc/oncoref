@@ -2,8 +2,8 @@
   "schema": "oncoref.host-exposure.v1",
   "policy_id": "oncoref.host-selection.2026-11-25.1",
   "catalog_policy_id": "oncoref.target-selection.2026-12-08.2",
-  "catalog_data_sha256": "7d70625c0103677d629a1c2ed9e4b516862027777347a405b4fd3903a533dcbc",
-  "sha256": "aee7e94a8e2bea476b999960f172b08dcb4b0ae8f1d96da9c11d8dcc72663036",
+  "catalog_data_sha256": "f23bddf6bd1be9a1af81a8881a61257d6721b580233dc9171a1252c5806ecbb5",
+  "sha256": "c796c0fd1750353e45a9c0d74cfb6aff6b6d374cca299b07cffe979a21715f05",
   "inputs": {
     "docs/audits/target-selection-20261110/rebuild/reproductive-comparison.csv.gz": "7d5a856c718f323155e62ba512d4cc5c59c79fd7882a127165f077071e93d4ac",
     "docs/audits/cta-selection-20261028/hpa_rna_consensus-accepted-identities.csv.gz": "1220745efe2441e091101ff5635d3a9d02b8fed0f04528e56cb57448573f38e6",
