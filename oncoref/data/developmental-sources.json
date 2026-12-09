@@ -582,6 +582,81 @@
         "gse142653_human_pituitary_counts"
       ],
       "caveats": "Protected neuroendocrine safety-niche screen only (excluded from developmental RA promotion). Confirms adult normal screening already clears pituitary endocrine lineage genes across human target candidates."
+    },
+    {
+      "source_id": "gse107746_human_folliculogenesis",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE107746",
+      "pmid": "30420494",
+      "doi": "10.1016/j.molcel.2018.10.029",
+      "study": "Zhang et al. 2018 Mol Cell (GSE107746, adult human ovarian folliculogenesis oocyte & granulosa Smart-seq2 FPKM->TPM)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107746",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "ovary",
+      "developmental_window": "adult_folliculogenesis_oocyte_and_granulosa",
+      "age_convention": "follicular_stage_adult",
+      "assay_type": "smart_seq2_scrna",
+      "unit": "TPM",
+      "normalization_note": "Published log2(FPKM + 1) inverted to linear FPKM (2^x - 1) and linearly rescaled to exact 1,000,000 TPM per cell across 128 QC-passing (<=2.5% ectopic OR-share gDNA QC; 23/151 libraries dropped) adult human ovarian follicle cells (58 oocytes across primordial/primary/secondary/antral stages + 70 granulosa cells across primordial through preovulatory stages, 7 adult donors).",
+      "gene_id_namespace": "hgnc_symbol",
+      "n_samples_or_cells": 128,
+      "n_donors_or_embryos": 7,
+      "status": "managed_extended_pillar",
+      "artifacts": [
+        "gse107746_human_folliculogenesis_fpkm"
+      ],
+      "caveats": "Cufflinks FPKM quantification: RA/evidence evaluation enforces <=2.5% ectopic OR-share library QC, restricts to unambiguous low-paralog-risk single-gene loci (<5% 31-mer cDNA overlap, matching oncoref.reproductive_age_female), and excludes chrY genes from XX female oocyte evaluation."
+    },
+    {
+      "source_id": "gse148963_human_epididymis",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE148963",
+      "pmid": "32855272",
+      "doi": "10.26508/lsa.202000744",
+      "study": "Leir et al. 2020 Life Sci Alliance (GSE148963, adult human proximal epididymis 10x scRNA-seq UMI-CPM)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE148963",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "epididymis",
+      "developmental_window": "adult_proximal_epididymis_3_donors",
+      "age_convention": "adult",
+      "assay_type": "10x_3prime_scrna",
+      "unit": "UMI-CPM",
+      "normalization_note": "10x Genomics 3'-end raw UMI counts across 5,299 QC-passed cells (>=500 UMI, 142.2M total UMIs) from 3 healthy adult human proximal epididymis donors (AXH009, AXH012, AXH014) aggregated as donor-resolved and pooled pseudobulk UMI-CPM; strictly separate from full-length TPM.",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 5299,
+      "n_donors_or_embryos": 3,
+      "status": "managed_extended_pillar",
+      "artifacts": [
+        "gse148963_human_epididymis_raw"
+      ],
+      "caveats": "3'-end 10x UMI-CPM (never length-divided). Adult male sex-accessory reproductive tract compartment (epididymis, O) rather than germline (G)."
+    },
+    {
+      "source_id": "gse144870_human_postnatal_thymus",
+      "species": "human",
+      "taxon_id": 9606,
+      "accession": "GSE144870",
+      "pmid": "32304633",
+      "doi": "10.1016/j.immuni.2020.03.019",
+      "study": "Lavaert et al. 2020 Immunity (GSE144870, human postnatal pediatric thymus 10x scRNA-seq UMI-CPM)",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE144870",
+      "license": "NCBI GEO public domain",
+      "anatomical_compartment": "thymus",
+      "developmental_window": "postnatal_pediatric_thymus",
+      "age_convention": "postnatal_pediatric",
+      "assay_type": "10x_3prime_scrna",
+      "unit": "UMI-CPM",
+      "normalization_note": "10x Genomics 3'-end raw UMI counts across 72,278 QC-passed cells (>=500 UMI, 616M total UMIs) from 7 primary human postnatal pediatric thymus libraries (5 pediatric donors: CISE10, CISE11, S1-S3, TTA15, TTA16) aggregated as per-library and pooled pseudobulk UMI-CPM; strictly a pediatric safety-niche screen (never promotes into RA).",
+      "gene_id_namespace": "ensembl_gene_id",
+      "n_samples_or_cells": 72278,
+      "n_donors_or_embryos": 5,
+      "status": "managed_safety_niche",
+      "artifacts": [
+        "gse144870_human_postnatal_thymus_raw"
+      ],
+      "caveats": "Pediatric postnatal thymopoiesis safety-niche screen only (excluded from developmental RA promotion). Empirically confirms 0/549 human target candidates reach >=10x H0 & >=5% cells in >=2 pediatric thymus donors."
     }
   ],
   "artifacts": {
@@ -1124,6 +1199,51 @@
       "sha256": "ef08f1fe44d23dbea4abca62d5f359c9d6ec6e03b6f6aef94f817d3611262405",
       "bytes": 28751636,
       "archive_sha256": "ef08f1fe44d23dbea4abca62d5f359c9d6ec6e03b6f6aef94f817d3611262405"
+    },
+    "gse107746_human_folliculogenesis_fpkm": {
+      "version": "2018",
+      "kind": "reference",
+      "filename": "GSE107746_Folliculogenesis_FPKM.log2.txt.gz",
+      "description": "Zhang et al. 2018 Mol Cell (GSE107746): adult human ovarian folliculogenesis oocyte & granulosa Smart-seq2 log2(FPKM+1) matrix (151 cells, 128 pass <=2.5% OR gDNA QC)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE107nnn/GSE107746/suppl/GSE107746_Folliculogenesis_FPKM.log2.txt.gz",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107746",
+      "taxonomy_id": 9606,
+      "unit": "TPM",
+      "developmental_window": "adult_folliculogenesis_oocyte_and_granulosa",
+      "sha256": "c2ad0080919345c2b756ef12063cd73d4a7a641421c1ee7f8a3c444a382064e0",
+      "bytes": 17704611,
+      "archive_sha256": "c2ad0080919345c2b756ef12063cd73d4a7a641421c1ee7f8a3c444a382064e0"
+    },
+    "gse148963_human_epididymis_raw": {
+      "version": "2020",
+      "kind": "reference",
+      "filename": "GSE148963_RAW.tar",
+      "description": "Leir et al. 2020 Life Sci Alliance (GSE148963): adult human proximal epididymis 10x scRNA-seq raw UMI matrices (3 donors: AXH009, AXH012, AXH014)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE148nnn/GSE148963/suppl/GSE148963_RAW.tar",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE148963",
+      "taxonomy_id": 9606,
+      "unit": "UMI-CPM",
+      "developmental_window": "adult_proximal_epididymis_3_donors",
+      "sha256": "e4d383410014911a753288ad8c76d1aa06310a4e87b946df11065974080cb282",
+      "bytes": 73687040,
+      "archive_sha256": "e4d383410014911a753288ad8c76d1aa06310a4e87b946df11065974080cb282"
+    },
+    "gse144870_human_postnatal_thymus_raw": {
+      "version": "2020",
+      "kind": "reference",
+      "filename": "GSE144870_RAW.tar",
+      "description": "Lavaert et al. 2020 Immunity (GSE144870): human postnatal pediatric thymus 10x scRNA-seq raw UMI matrices (7 libraries across 5 pediatric donors)",
+      "archive_format": "file",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE144nnn/GSE144870/suppl/GSE144870_RAW.tar",
+      "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE144870",
+      "taxonomy_id": 9606,
+      "unit": "UMI-CPM",
+      "developmental_window": "postnatal_pediatric_thymus",
+      "sha256": "0dfd27f32bd4fdd55f0385d37ce78337fd7e041d2d0e500faa6e59086f26c41a",
+      "bytes": 538951680,
+      "archive_sha256": "0dfd27f32bd4fdd55f0385d37ce78337fd7e041d2d0e500faa6e59086f26c41a"
     }
   },
   "yan_2013_embryo_cells": {

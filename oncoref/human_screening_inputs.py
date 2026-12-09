@@ -1326,11 +1326,13 @@ def build_human_screening_inputs(
             dunit = str(dr["unit"])
             dsrc = str(dr["source_id"])
             raw_comp = str(dr["anatomical_compartment"])
-            dcomp = raw_comp if raw_comp in {"placenta", "testis", "ovary"} else "embryo"
+            dcomp = (
+                raw_comp if raw_comp in {"placenta", "testis", "ovary", "epididymis"} else "embryo"
+            )
             dval = float(dr["max_value"])
             dwin = str(dr.get("developmental_window") or "")
             if dunit == "TPM":
-                if dcomp in {"placenta", "testis", "ovary"}:
+                if dcomp in {"placenta", "testis", "ovary", "epididymis"}:
                     repro_rows.append(
                         {
                             "entity_id": deid,

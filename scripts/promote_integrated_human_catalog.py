@@ -730,7 +730,9 @@ def _clean_and_sex_stratify_host_exposures(
         if deid not in out:
             continue
         raw_comp = str(dr["anatomical_compartment"])
-        dcomp = raw_comp if raw_comp in {"placenta", "testis", "ovary"} else "embryo"
+        dcomp = (
+            raw_comp if raw_comp in {"placenta", "testis", "ovary", "epididymis"} else "embryo"
+        )
         dunit = str(dr["unit"])
         dval = float(dr["max_value"])
         dsrc = str(dr["source_id"])
@@ -744,7 +746,7 @@ def _clean_and_sex_stratify_host_exposures(
                     "dev_only": True,
                     "max_ntpm": None,
                     "protein_status": "not_assessed",
-                    "scope_complete": dcomp in {"placenta", "testis", "ovary"},
+                    "scope_complete": dcomp in {"placenta", "testis", "ovary", "epididymis"},
                     "sources": [dsrc],
                 }
             else:
@@ -753,7 +755,7 @@ def _clean_and_sex_stratify_host_exposures(
                     item["pre_dev_max_tpm"] = prev_tpm
                 if prev_tpm is None or dval > float(prev_tpm):
                     item["max_tpm"] = round(dval, 6)
-                if dcomp in {"placenta", "testis", "ovary"}:
+                if dcomp in {"placenta", "testis", "ovary", "epididymis"}:
                     item["scope_complete"] = True
                 srcs = list(item.get("sources") or [])
                 if dsrc not in srcs:

@@ -64,7 +64,7 @@ from filelock import FileLock
 from . import _downloads, reference_data, species_assets
 from .species import resolve_species
 
-DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.6"
+DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.7"
 
 DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "yan_GSE36552",
@@ -77,6 +77,8 @@ DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "gse106487_human_spermatogenesis",
     "gse86146_human_fetal_pgc",
     "gse142585_human_testis_scrna",
+    "gse107746_human_folliculogenesis",
+    "gse148963_human_epididymis",
     "gse200470_dog_oocyte",
     "gse256514_dog_oocyte",
     "gse347336_dog_prenatal_brain",
@@ -1093,6 +1095,114 @@ def _load_raw_source_matrix(
             if tot > 0:
                 cols_dict[ct] = mat[:, m].sum(axis=1) * (1e6 / tot)
         out = pd.DataFrame(cols_dict, index=cnt.index.astype(str))
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse107746_human_folliculogenesis":
+        raw = pd.read_csv(paths["gse107746_human_folliculogenesis_fpkm"], sep="\t")
+        gcol = str(raw.columns[0])
+        scols = list(raw.columns[1:])
+        raw[gcol] = raw[gcol].astype(str).str.strip()
+        raw = raw[raw[gcol].ne("")].groupby(gcol, sort=False)[scols].max()
+        fpkm_mat = np.clip(np.exp2(raw.to_numpy(dtype=np.float64)) - 1.0, 0.0, None)
+        col_sums = fpkm_mat.sum(axis=0)
+        tpm_mat = (fpkm_mat / np.where(col_sums > 0.0, col_sums, np.nan)) * 1e6
+        or_re = re.compile(r"^OR\d+[A-Z]+\d+$")
+        or_mask = np.array([bool(or_re.match(sym)) for sym in raw.index], dtype=bool)
+        or_shares = (tpm_mat[or_mask, :] >= 5.0).mean(axis=0)
+        keep_cols = [c for c, sh in zip(scols, or_shares) if float(sh) <= 0.025]
+        out = pd.DataFrame(tpm_mat, index=raw.index.astype(str), columns=scols)[keep_cols]
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse148963_human_epididymis":
+        from scipy.io import mmread
+
+        cols_out_ep: dict[str, pd.Series] = {}
+        pooled_counts_ep: pd.Series | None = None
+        pooled_umi_ep = 0.0
+        with tarfile.open(paths["gse148963_human_epididymis_raw"], "r") as tf:
+            for prefix, label in (
+                ("GSM4486714_AXH009", "AXH009"),
+                ("GSM4486715_AXH012", "AXH012"),
+                ("GSM4486716_AXH014", "AXH014"),
+            ):
+                ef_feat = tf.extractfile(f"{prefix}_genes.tsv.gz")
+                ef_mtx = tf.extractfile(f"{prefix}_matrix.mtx.gz")
+                if ef_feat is None or ef_mtx is None:
+                    continue
+                with gzip.open(ef_feat, "rt", encoding="utf-8", errors="ignore") as fh:
+                    feats = [line.strip().split("\t") for line in fh if line.strip()]
+                gids = [f[0].split(".", 1)[0] for f in feats]
+                with gzip.open(ef_mtx, "rb") as fh:
+                    mtx = mmread(io.BytesIO(fh.read())).tocsr()
+                cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+                keep = cell_umi >= 500.0
+                mtx = mtx[:, keep]
+                cell_umi = cell_umi[keep]
+                tot_umi = float(cell_umi.sum())
+                if tot_umi <= 0:
+                    continue
+                counts = pd.Series(
+                    np.asarray(mtx.sum(axis=1)).ravel().astype(np.float64), index=gids
+                )
+                counts = counts.groupby(level=0).sum()
+                cols_out_ep[label] = counts * (1e6 / tot_umi)
+                pooled_counts_ep = (
+                    counts
+                    if pooled_counts_ep is None
+                    else pooled_counts_ep.add(counts, fill_value=0.0)
+                )
+                pooled_umi_ep += tot_umi
+        if pooled_counts_ep is not None and pooled_umi_ep > 0:
+            cols_out_ep["All_Proximal_Epididymis"] = pooled_counts_ep * (1e6 / pooled_umi_ep)
+        out = pd.DataFrame(cols_out_ep).fillna(0.0)
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse144870_human_postnatal_thymus":
+        from scipy.io import mmread
+
+        cols_out_th: dict[str, pd.Series] = {}
+        pooled_counts_th: pd.Series | None = None
+        pooled_umi_th = 0.0
+        with tarfile.open(paths["gse144870_human_postnatal_thymus_raw"], "r") as tf:
+            for prefix, label in (
+                ("GSM4299783_CISE10", "CISE10"),
+                ("GSM4299784_CISE11", "CISE11"),
+                ("GSM4299785_s1_S1", "S1"),
+                ("GSM4299786_s2_S2", "S2"),
+                ("GSM4299787_s3_S3", "S3"),
+                ("GSM4299788_TTA15", "TTA15"),
+                ("GSM4299789_TTA16", "TTA16"),
+            ):
+                ef_feat = tf.extractfile(f"{prefix}_genes.tsv.gz")
+                ef_mtx = tf.extractfile(f"{prefix}_matrix.mtx.gz")
+                if ef_feat is None or ef_mtx is None:
+                    continue
+                with gzip.open(ef_feat, "rt", encoding="utf-8", errors="ignore") as fh:
+                    feats = [line.strip().split("\t") for line in fh if line.strip()]
+                gids = [f[0].split(".", 1)[0] for f in feats]
+                with gzip.open(ef_mtx, "rb") as fh:
+                    mtx = mmread(io.BytesIO(fh.read())).tocsr()
+                cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+                keep = cell_umi >= 500.0
+                mtx = mtx[:, keep]
+                cell_umi = cell_umi[keep]
+                tot_umi = float(cell_umi.sum())
+                if tot_umi <= 0:
+                    continue
+                counts = pd.Series(
+                    np.asarray(mtx.sum(axis=1)).ravel().astype(np.float64), index=gids
+                )
+                counts = counts.groupby(level=0).sum()
+                cols_out_th[label] = counts * (1e6 / tot_umi)
+                pooled_counts_th = (
+                    counts
+                    if pooled_counts_th is None
+                    else pooled_counts_th.add(counts, fill_value=0.0)
+                )
+                pooled_umi_th += tot_umi
+        if pooled_counts_th is not None and pooled_umi_th > 0:
+            cols_out_th["All_Postnatal_Thymus"] = pooled_counts_th * (1e6 / pooled_umi_th)
+        out = pd.DataFrame(cols_out_th).fillna(0.0)
         return out.groupby(level=0).sum()
 
     raise NotImplementedError(
