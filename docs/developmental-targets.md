@@ -46,9 +46,13 @@ downloaded and cached through `datacache` (via `oncoref._downloads.fetch_file` /
 | Dog | `gse200470_dog_oocyte` | `GSE200470` | Isolated mature oocytes (`n=4`) | `ovary` | `TPM` | Active in policy |
 | Dog | `gse256514_dog_oocyte` | `GSE256514` | Isolated mature oocytes (`n=3`) | `ovary` | `TPM` | Active in policy |
 | Dog | `gse347336_dog_prenatal_brain` | `GSE347336` | Prenatal brain E40–E60 (`21` samples, 7 embryos) | `fetal_brain` | `TPM` (exonic-union) | Active in policy |
+| Dog | `gse92283_dog_embryonic_gonad` | `GSE92283` | Healthy control embryonic gonads d34–d44 (`20` controls; DSD excluded) | `embryo` | `TPM` | Active in policy |
+| Dog | `gse126031_dog_placenta` | `GSE126031` | Healthy mid-gestation & prepartum placenta (`6` placentas; abortion excluded) | `placenta` | `TPM` (exonic-union) | Active in policy |
 | Mouse | `gse200470_mouse_oocyte` | `GSE200470` | Isolated mature oocytes (`n=5`) | `ovary` | `TPM` | Active in policy |
 | Mouse | `gse152248_mouse_placenta_snrna` | `GSE152248` | E9.5–E14.5 trophoblast nuclei (`16,836` nuclei, 13 lineages) | `placenta` | `UMI-CPM` | Active in policy |
 | Mouse | `gse109033_mouse_testis_scrna` | `GSE109033` | Adult mouse spermatogenesis 10x (`4,651` cells, 3 replicates) | `testis` | `UMI-CPM` | Active in policy |
+| Mouse | `gse66582_mouse_preimplantation` | `GSE66582` | Preimplantation MII oocyte → ICM (`7` in vivo stages; mESC excluded) | `embryo` | `TPM` | Active in policy |
+| Mouse | `emtab6967_mouse_gastrulation` | `E-MTAB-6967` | Gastrulation E6.5–E8.5 10x (`116,312` QC-passed cells, 37 lineages, 36 samples) | `embryo` | `UMI-CPM` | Active in policy |
 
 ![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
 

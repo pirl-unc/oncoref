@@ -42,6 +42,10 @@ def test_developmental_sources_registered_in_reference_data():
         "gse109033_mouse_testis_barcodes": 10090,
         "gse109033_mouse_testis_genes": 10090,
         "gse109033_mouse_testis_matrix": 10090,
+        "gse66582_mouse_preimplantation_fpkm": 10090,
+        "emtab6967_mouse_gastrulation_atlas": 10090,
+        "gse92283_dog_embryonic_gonad_fpkm": 9615,
+        "gse126031_dog_placenta_raw": 9615,
     }
     for name, expected_tax in expected_artifacts.items():
         assert name in reference_data.REFERENCE_SOURCES, f"Missing {name} in REFERENCE_SOURCES"
@@ -50,15 +54,16 @@ def test_developmental_sources_registered_in_reference_data():
         assert spec["sha256"]
 
     all_src = developmental.developmental_sources(species="all")
-    assert len(all_src) == 18
+    assert len(all_src) == 22
     assert set(developmental.DEVELOPMENTAL_SOURCE_ORDER) <= set(all_src["source_id"])
     assert len(developmental.developmental_sources(species="human")) == 12
-    assert len(developmental.developmental_sources(species="dog")) == 3
-    assert len(developmental.developmental_sources(species="mouse")) == 3
+    assert len(developmental.developmental_sources(species="dog")) == 5
+    assert len(developmental.developmental_sources(species="mouse")) == 5
     assert set(developmental.placental_sources(species="all")["source_id"]) == {
         "gse247382_human_placenta",
         "gse89497_human_trophoblast",
         "gse152248_mouse_placenta_snrna",
+        "gse126031_dog_placenta",
     }
     assert set(developmental.germline_sources(species="all")["source_id"]) == {
         "yan_GSE36552",
@@ -68,8 +73,10 @@ def test_developmental_sources_registered_in_reference_data():
         "gse142585_human_testis_scrna",
         "gse200470_dog_oocyte",
         "gse256514_dog_oocyte",
+        "gse92283_dog_embryonic_gonad",
         "gse200470_mouse_oocyte",
         "gse109033_mouse_testis_scrna",
+        "gse66582_mouse_preimplantation",
     }
 
 
@@ -138,18 +145,29 @@ def test_developmental_evidence_receipt_and_key_promotions():
         assert h_cta.loc[sym, "reproductive_unit"] == "UMI-CPM"
 
     m_cta = antigens.table("CTA", species="mouse").set_index("protein_group_label")
-    for sym in ("Sohlh1", "Luzp4", "Dcaf8l", "Zglp1", "Rhox2a/Rhox2e"):
+    for sym in ("Sohlh1", "Luzp4", "Dcaf8l", "Zglp1", "Rhox2a/Rhox2e", "Gsc"):
         assert sym in m_cta.index
         assert m_cta.loc[sym, "reproductive_unit"] == "UMI-CPM"
+    for sym in ("C130073F10Rik", "Eif1ad10/Eif1ad8"):
+        assert sym in m_cta.index
+        assert m_cta.loc[sym, "reproductive_unit"] == "TPM"
 
     d_cta = antigens.table("CTA", species="dog").set_index("protein_group_label")
-    for sym in ("ENSCAFG00000013842", "KHDC3L", "LIN28A", "RFPL4B", "ZNF334"):
+    for sym in (
+        "ENSCAFG00000013842",
+        "KHDC3L",
+        "LIN28A",
+        "RFPL4B",
+        "ZNF334",
+        "ENSCAFG00000000485",
+        "ENSCAFG00000001473",
+    ):
         assert sym in d_cta.index
         assert d_cta.loc[sym, "reproductive_unit"] == "TPM"
 
-    m_cta = antigens.table("CTA", species="mouse").set_index("protein_group_label")
-    assert "C130073F10Rik" in m_cta.index
-    assert m_cta.loc["C130073F10Rik", "reproductive_unit"] == "TPM"
+    # Tri-species placental evidence table spans human, mouse, and dog
+    pl_all_sp = developmental.placental_evidence(species="all", qualifying_only=True)
+    assert set(pl_all_sp["species"]) == {"human", "dog", "mouse"}
 
     # Synthetic counts_to_exonic_union_tpm unit check (exact TPM scaling & length normalization)
     synth_counts = pd.DataFrame(

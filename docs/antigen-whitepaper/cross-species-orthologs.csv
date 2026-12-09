@@ -123,6 +123,8 @@ DKKL1,human,DKKL1,CTA,CTA-M,DKKL1,Unsafe,,Dkkl1,Unsafe,,Divergent somatic / revi
 DMRT1,human|dog|mouse,DMRT1,CTA,CTA-M,DMRT1,CTA,CTA-M,Dmrt1,CTA,CTA-M,Conserved multi-species CTA
 DMRTB1,human,DMRTB1,CTA,CTA-MF,,absent,,Dmrtb1,Unsafe,,Divergent somatic / review gate
 DMRTC2,human,DMRTC2,CTA,CTA-MF,DMRTC2,Reproductive Antigen only,RA-M-only,Dmrtc2,Reproductive Antigen only,RA-M-only,CTA + conserved RA-only ortholog
+DOG:ENSCAFG00000000485,dog,,absent,,ENSCAFG00000000485,CTA,CTA-P,,absent,,Lineage-specific / no 1:1 symbol ortholog
+DOG:ENSCAFG00000001473,dog,,absent,,ENSCAFG00000001473,CTA,CTA-P,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000003142,dog,,absent,,ENSCAFG00000003142,CTA,CTA-MF,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000003964,dog,,absent,,ENSCAFG00000003964,CTA,CTA-M,,absent,,Lineage-specific / no 1:1 symbol ortholog
 DOG:ENSCAFG00000010638,dog,,absent,,ENSCAFG00000010638,CTA,CTA-MF,,absent,,Lineage-specific / no 1:1 symbol ortholog
@@ -155,6 +157,7 @@ DUXA,human,DUXA,CTA,CTA-P,,absent,,,absent,,Lineage-specific / no 1:1 symbol ort
 EBLN1,human,EBLN1,CTA,CTA-MF,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 EDDM3A,human,EDDM3A,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 EDDM3B,human,EDDM3B,CTA,CTA-M,EDDM3B,Unsafe,,Eddm3b,Other:Review,,Divergent somatic / review gate
+EIF1AD10,mouse,,absent,,,absent,,Eif1ad10/Eif1ad8,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 EIF1AD3,mouse,,absent,,,absent,,Eif1ad3,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 EIF1AD7,mouse,,absent,,,absent,,Eif1ad7,CTA,CTA-P,Lineage-specific / no 1:1 symbol ortholog
 ENTHD1,dog|mouse,ENTHD1,Unsafe,,ENTHD1,CTA,CTA-M,Enthd1,CTA,CTA-M,Conserved multi-species CTA
@@ -204,6 +207,7 @@ GOLGA6L1,human,GOLGA6L1,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 sy
 GOLGA6L2,human,GOLGA6L2,CTA,CTA-M,,absent,,,absent,,Lineage-specific / no 1:1 symbol ortholog
 GPAT2,dog,GPAT2,Unsafe,,GPAT2,CTA,CTA-MF,Gpat2,Unsafe,,Divergent somatic / review gate
 GPC2,dog,GPC2,Unsafe,,GPC2,CTA,CTA-M,Gpc2,Unsafe,,Divergent somatic / review gate
+GSC,mouse,GSC,Unsafe,,GSC,Unsafe,,Gsc,CTA,CTA-P,Divergent somatic / review gate
 GSTT4,mouse,GSTT4,Other:Expression,,,absent,,Gstt4,CTA,CTA-M,Divergent somatic / review gate
 H1F6,mouse,,absent,,,absent,,H1f6,CTA,CTA-M,Lineage-specific / no 1:1 symbol ortholog
 H2AB1,human,H2AB1,CTA,CTA-M,,absent,,H2ab1,Unsafe,,Divergent somatic / review gate

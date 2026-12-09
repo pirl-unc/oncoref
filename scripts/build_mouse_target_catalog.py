@@ -4073,6 +4073,8 @@ def build_all(
         "gse200470_mouse_oocyte",
         "gse152248_mouse_placenta_snrna",
         "gse109033_mouse_testis_scrna",
+        "gse66582_mouse_preimplantation",
+        "emtab6967_mouse_gastrulation",
     ):
         smeta = developmental.source_metadata(msrc_id)
         art_key = str(smeta["artifacts"][0])

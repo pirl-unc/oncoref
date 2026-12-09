@@ -27,10 +27,10 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "fd963abd29b543658c34559a788616ff89ba8558110e4e2b9eba84320feb5571",
-  "data_bytes": 3788673,
-  "host_exposure_sha256": "232971717d3f26efa52c3adf4f596fc244aeb25adafe0564bdc6efd0221d3636",
-  "host_exposure_bytes": 1969481,
+  "data_sha256": "dbd0413a8c12430e683707cd2e1538ce567ed7d55fa2a4f26bd242f451dab9c8",
+  "data_bytes": 3788798,
+  "host_exposure_sha256": "e194d875b3295b04f2ba2fd0b77fbe61b92b8a57cc450790907d3fcaa5f3a8e5",
+  "host_exposure_bytes": 1969478,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
   "sequences_bytes": 10609284,
   "required_normal_contexts": [
@@ -113,40 +113,40 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 91,
-      "Cancer Antigen only": 98,
-      "Reproductive Antigen only": 379,
-      "Other": 2342,
+      "CTA": 93,
+      "Cancer Antigen only": 96,
+      "Reproductive Antigen only": 380,
+      "Other": 2341,
       "Unsafe": 17172
     },
     "classifications": {
-      "CTA": 91,
-      "Cancer Antigen only": 98,
-      "Other:Expression": 743,
+      "CTA": 93,
+      "Cancer Antigen only": 96,
+      "Other:Expression": 742,
       "Other:Review": 1585,
       "Other:Sequence": 4,
       "Other:Unscreened tissue": 10,
-      "Reproductive Antigen only": 379,
+      "Reproductive Antigen only": 380,
       "Unsafe": 17172
     },
     "sex_restriction_codes": {
       "CTA-F": 4,
       "CTA-M": 59,
       "CTA-MF": 23,
-      "CTA-P": 5,
+      "CTA-P": 7,
       "RA-F-only": 19,
       "RA-M-only": 323,
       "RA-MF-only": 30,
-      "RA-P-only": 7
+      "RA-P-only": 8
     },
     "sex_restriction_classes": {
       "Female-restricted": 23,
       "Male-restricted": 382,
-      "Pregnancy / peripartum-only": 12,
+      "Pregnancy / peripartum-only": 15,
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 85,
+      "ectopic": 87,
       "ectopic_and_lineage_retained": 1,
       "lineage_retained": 5
     }

@@ -48,9 +48,9 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 91
-    assert int((ca & ~ra).sum()) == 98
-    assert int((ra & ~ca).sum()) == 379
+    assert int(cta.sum()) == 93
+    assert int((ca & ~ra).sum()) == 96
+    assert int((ra & ~ca).sum()) == 380
     assert int(cat.category.eq("Unsafe").sum()) == 17172
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]

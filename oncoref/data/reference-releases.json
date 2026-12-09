@@ -1945,7 +1945,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-08-p3",
+      "default_version": "2026-12-08-p4",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-target-selection.csv.gz",
@@ -2016,6 +2016,13 @@
           "archive_sha256": "33ed041c4f5a6e3d96b092e989eaefce0830fdf13621b8a6e219b80159a46880",
           "bytes": 3140195,
           "taxon_id": 10090
+        },
+        "2026-12-08-p4": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261208-p4/mouse-target-selection.csv.gz",
+          "sha256": "c37952e2648fc967f3972da8fb4bf101ca2d2682141e5c7aa888da5ad34f859e",
+          "archive_sha256": "c37952e2648fc967f3972da8fb4bf101ca2d2682141e5c7aa888da5ad34f859e",
+          "bytes": 3139960,
+          "taxon_id": 10090
         }
       }
     },
@@ -2025,7 +2032,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-08-p3",
+      "default_version": "2026-12-08-p4",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-host-exposure.csv.gz",
@@ -2095,6 +2102,13 @@
           "sha256": "3f06b46a2ffb7f5cc3f3e2a9f6482b750998cf18ac545b386f7ba6c8e6307399",
           "archive_sha256": "3f06b46a2ffb7f5cc3f3e2a9f6482b750998cf18ac545b386f7ba6c8e6307399",
           "bytes": 2466434,
+          "taxon_id": 10090
+        },
+        "2026-12-08-p4": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261208-p4/mouse-host-exposure.csv.gz",
+          "sha256": "750101d8fb5fe6059938ce7bc815204f05f75aa3bc94da1be7ce2f40253247c6",
+          "archive_sha256": "750101d8fb5fe6059938ce7bc815204f05f75aa3bc94da1be7ce2f40253247c6",
+          "bytes": 2466721,
           "taxon_id": 10090
         }
       }
@@ -2171,7 +2185,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-08",
+      "default_version": "2026-12-08-p4",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2214,6 +2228,13 @@
           "archive_sha256": "fd963abd29b543658c34559a788616ff89ba8558110e4e2b9eba84320feb5571",
           "bytes": 3788673,
           "taxon_id": 9615
+        },
+        "2026-12-08-p4": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261208-p4/dog-target-selection.csv.gz",
+          "sha256": "dbd0413a8c12430e683707cd2e1538ce567ed7d55fa2a4f26bd242f451dab9c8",
+          "archive_sha256": "dbd0413a8c12430e683707cd2e1538ce567ed7d55fa2a4f26bd242f451dab9c8",
+          "bytes": 3788798,
+          "taxon_id": 9615
         }
       }
     },
@@ -2223,7 +2244,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-08",
+      "default_version": "2026-12-08-p4",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-host-exposure.csv.gz",
@@ -2265,6 +2286,13 @@
           "sha256": "232971717d3f26efa52c3adf4f596fc244aeb25adafe0564bdc6efd0221d3636",
           "archive_sha256": "232971717d3f26efa52c3adf4f596fc244aeb25adafe0564bdc6efd0221d3636",
           "bytes": 1969481,
+          "taxon_id": 9615
+        },
+        "2026-12-08-p4": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261208-p4/dog-host-exposure.csv.gz",
+          "sha256": "e194d875b3295b04f2ba2fd0b77fbe61b92b8a57cc450790907d3fcaa5f3a8e5",
+          "archive_sha256": "e194d875b3295b04f2ba2fd0b77fbe61b92b8a57cc450790907d3fcaa5f3a8e5",
+          "bytes": 1969478,
           "taxon_id": 9615
         }
       }

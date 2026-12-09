@@ -1,20 +1,22 @@
 {
   "schema": "oncoref.developmental-evidence.v3",
-  "policy_id": "oncoref.developmental-evidence.2026-12-08.5",
+  "policy_id": "oncoref.developmental-evidence.2026-12-08.6",
   "catalog_policy_id": "oncoref.target-selection.2026-12-08.2",
   "evaluated_pegs_by_species": {
     "human": 806,
     "dog": 1311,
     "mouse": 2566
   },
-  "row_count": 2970,
-  "bytes": 122976,
-  "sha256": "071e3cae9f4017e874fc943a796fb0d2986bcd3c02486f82519ddf6fa03eda3b",
+  "row_count": 3588,
+  "bytes": 149353,
+  "sha256": "346700104cd78919700a914afe45a09b592bee714c2b1f111d4db7913330b843",
   "per_source_qualifying": {
     "alghadeer_GSE184749": 2,
     "cao_GSE156793": 6,
+    "emtab6967_mouse_gastrulation": 46,
     "gse106487_human_spermatogenesis": 243,
     "gse109033_mouse_testis_scrna": 567,
+    "gse126031_dog_placenta": 4,
     "gse142585_human_testis_scrna": 169,
     "gse152248_mouse_placenta_snrna": 64,
     "gse200470_dog_oocyte": 59,
@@ -22,8 +24,10 @@
     "gse247382_human_placenta": 13,
     "gse256514_dog_oocyte": 45,
     "gse347336_dog_prenatal_brain": 13,
+    "gse66582_mouse_preimplantation": 234,
     "gse86146_human_fetal_pgc": 58,
     "gse89497_human_trophoblast": 9,
+    "gse92283_dog_embryonic_gonad": 10,
     "xu_GSE157329": 5,
     "xue_GSE44183": 90,
     "yan_GSE36552": 124
