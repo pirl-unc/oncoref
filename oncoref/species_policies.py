@@ -410,8 +410,8 @@ def _policies() -> dict[int, SpeciesPolicy]:
             "scRNA-seq atlases across 5 organs (lung, duodenum, bone marrow + separated CD34+ "
             "HSPCs, neuroretina, three independent PBMC cohorts, and Beagle T cells), Pfizer "
             "38-tissue quantitative TMT proteomics (MSV000099744), comparative canine reproductive, "
-            "placental (7 healthy canine placentas), and embryonic compartments, 13 malignant "
-            "spontaneous canine patient tumor cohorts across 11 histologies (693 samples), and "
+            "placental (7 healthy canine placentas), and embryonic compartments, 14 malignant "
+            "spontaneous canine patient tumor cohorts across 12 histologies (706 samples), and "
             "12 canine cancer cell lines."
         ),
         datasets=(
@@ -471,8 +471,8 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "tumor_rna",
-                "dog_13_malignant_spontaneous_cohorts_plus_12_cell_lines",
-                "13 malignant spontaneous companion-dog patient tumor cohorts across 11 histologies (OSA, CMT, HSA, LYM, GLIOMA, URO, STS, COSCC, HS, THCA, LEUK; 693 samples) + 12 canine cancer cell lines (CLBL-1, 8 MGT, 3 HS)",
+                "dog_14_malignant_spontaneous_cohorts_plus_12_cell_lines",
+                "14 malignant spontaneous companion-dog patient tumor cohorts across 12 histologies (OSA, CMT, HSA, LYM, GLIOMA, URO, STS, COSCC, HS, THCA, LEUK, MNG [GSE95048]; 706 samples) + 12 canine cancer cell lines (CLBL-1, 8 MGT, 3 HS)",
                 "TPM",
                 "active_in_catalog",
                 "CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA) malignant spontaneous in-vivo patient tumor at >=10 x H0 (excluding benign tumors, 3'-tag CEL-seq, quantile-floor matrices, and ultra-low-depth FFPE libraries); cell lines populate cell_line_* model-selection reference only",

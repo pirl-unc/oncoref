@@ -2849,6 +2849,58 @@ def load_dog_tumor_cohorts(
                     }
                 )
 
+    # 21. MNG (GSE95048, Grenier et al. 2017 PLoS One, PMID:29073243: 13 spontaneous primary
+    # canine meningiomas C_0..C_12 on native CanFam3.1 ENSCAFG FPKM -> linear TPM; strictly
+    # excludes 3 normal arachnoid/dura controls N_0..N_2 and applies Cufflinks paralog mask)
+    p950 = reference_data.local_path("gse95048_dog_meningioma_fpkm")
+    if p950.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse95048-mng",
+                "pillar": "tumor_rna",
+                "filename": p950.name,
+                "unit": "TPM (from native ENSCAFG FPKM)",
+                "strain": "multi-breed companion dogs (primary intracranial meningioma)",
+                "bytes": p950.stat().st_size,
+                "sha256": _sha256(p950),
+            }
+        )
+        df950 = pd.read_csv(
+            p950,
+            sep="\t",
+            usecols=["tracking_id", "condition", "replicate", "FPKM"],
+        )
+        df950 = df950[df950["condition"].astype(str).eq("C")].copy()
+        df950["tracking_id"] = df950["tracking_id"].astype(str).str.split(".").str[0]
+        df950["sample_id"] = [f"C_{int(r)}" for r in df950["replicate"]]
+        piv950 = (
+            df950.groupby(["tracking_id", "sample_id"], sort=False)["FPKM"]
+            .sum()
+            .unstack(fill_value=0.0)
+        )
+        mng_raw = sorted(piv950.columns.tolist(), key=lambda x: int(x.split("_")[1]))
+        tpm950 = _fpkm_to_tpm(piv950[mng_raw])
+        mng_cols = _qc_cols(tpm950, mng_raw)
+        tpm950_t = tpm950[mng_cols].copy()
+        tpm950_t.loc[tpm950_t.index.isin(risk_gids)] = np.nan
+        peg950 = _project_peg_matrix(tpm950_t, groups_df)
+        cohort_matrices.append(
+            ("gse95048", "MNG", mng_cols, [f"GSE95048:{c}" for c in mng_cols], peg950)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "MNG",
+                "label": "Spontaneous primary canine intracranial meningioma (Grenier 2017)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE95048",
+                "n_samples": len(mng_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "within-sample linear TPM from Cufflinks FPKM (paralog-masked)",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()

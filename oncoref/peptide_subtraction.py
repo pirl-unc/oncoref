@@ -53,6 +53,12 @@ def near_self_contract() -> dict:
             "default_min_af": 0.001,
             "coordinate_system": "1-based reference amino-acid position, validated fail-closed",
         },
+        "somatic_ncorf_support": {
+            "helper": "PeptideIndex.with_somatic_ncorfs / apply_somatic_ncorfs",
+            "opt_in_flag": "antigens.subtract(..., include_somatic_ncorfs=True)",
+            "contract_id": sequence_bundle.NCORF_TE_CONTRACT_ID,
+            "note": "Opt-in somatic Unsafe|Other translated uORF/dORF/ncORF self-proteome subtraction via orfdata (lazy import).",
+        },
     }
 
 
@@ -536,3 +542,81 @@ class PeptideIndex:
             strict_targets=strict_targets,
         )
         return PeptideIndex(augmented, policy=self.policy, lengths=self.lengths)
+
+    def with_somatic_ncorfs(
+        self,
+        *,
+        species: str = "human",
+        catalogs: str | list[str] | None = None,
+        orf_types: Iterable[str] | None = None,
+        ms_only: bool = False,
+    ) -> PeptideIndex:
+        """Return a new ``PeptideIndex`` augmented with somatic ``Unsafe|Other`` translated ncORFs.
+
+        Lazily loads empirically translated uORFs/dORFs/intORFs/ncORFs from ``orfdata`` via
+        :func:`oncoref.ncorf.somatic_ncorf_background_records` so minimal core installations
+        remain zero-dependency unless this opt-in method is called.
+        """
+        augmented = apply_somatic_ncorfs(
+            self._records,
+            species=species,
+            catalogs=catalogs,
+            orf_types=orf_types,
+            ms_only=ms_only,
+        )
+        return PeptideIndex(augmented, policy=self.policy, lengths=self.lengths)
+
+
+def apply_somatic_ncorfs(
+    records: pd.DataFrame,
+    *,
+    species: str = "human",
+    catalogs: str | list[str] | None = None,
+    orf_types: Iterable[str] | None = None,
+    ms_only: bool = False,
+) -> pd.DataFrame:
+    """Append empirically translated somatic ``Unsafe|Other`` ncORFs to a background sequence table.
+
+    Retains every original canonical row (``is_somatic_ncorf=False``) and appends somatic ncORF
+    translations (``is_somatic_ncorf=True``) from :mod:`oncoref.ncorf` with ``orf_id``,
+    ``orf_type``, and ``catalog_source`` provenance columns.
+    """
+    if "sequence" not in records or not records.sequence.map(lambda s: isinstance(s, str)).all():
+        raise ValueError("Every record requires a sequence string")
+
+    from . import ncorf, sequence_bundle
+
+    ncorf_df = ncorf.somatic_ncorf_background_records(
+        species=species,
+        catalogs=catalogs,
+        orf_types=orf_types,
+        ms_only=ms_only,
+    )
+    base = records.copy()
+    if "is_somatic_ncorf" not in base.columns:
+        base["is_somatic_ncorf"] = False
+    for extra_col in ("orf_id", "orf_type", "catalog_source"):
+        if extra_col not in base.columns:
+            base[extra_col] = ""
+
+    if ncorf_df.empty:
+        base.attrs.update(records.attrs)
+        base.attrs["somatic_ncorf_count"] = 0
+        base.attrs["ncorf_contract_id"] = sequence_bundle.NCORF_TE_CONTRACT_ID
+        return base
+
+    all_cols = list(dict.fromkeys([*base.columns, *ncorf_df.columns]))
+    aligned_ncorf = pd.DataFrame(index=ncorf_df.index)
+    for col in all_cols:
+        if col in ncorf_df.columns:
+            aligned_ncorf[col] = ncorf_df[col]
+        elif col == "is_coding_variant":
+            aligned_ncorf[col] = False
+        else:
+            aligned_ncorf[col] = ""
+    aligned_base = base.reindex(columns=all_cols, fill_value="")
+    combined = pd.concat([aligned_base, aligned_ncorf], ignore_index=True)
+    combined.attrs.update(records.attrs)
+    combined.attrs["somatic_ncorf_count"] = len(ncorf_df)
+    combined.attrs["ncorf_contract_id"] = sequence_bundle.NCORF_TE_CONTRACT_ID
+    return combined

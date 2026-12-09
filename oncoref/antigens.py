@@ -608,8 +608,14 @@ def subtract(
     max_mismatches: float = 0.0,
     lengths: Iterable[int] = range(8, 12),
     sequence_source: str = "auto",
+    include_somatic_ncorfs: bool = False,
+    ncorf_catalogs: str | list[str] | None = None,
 ) -> pd.DataFrame:
-    """Subtract host self-proteome k-mers from a protein sequence (or gene symbol)."""
+    """Subtract host self-proteome k-mers from a protein sequence (or gene symbol).
+
+    Pass ``include_somatic_ncorfs=True`` to also subtract empirically translated somatic
+    ``Unsafe|Other`` uORFs/dORFs/ncORFs via :mod:`oncoref.ncorf` (requires optional ``orfdata``).
+    """
     from .peptide_subtraction import MatchPolicy, PeptideIndex
 
     resolved = resolve_species(species)
@@ -668,6 +674,8 @@ def subtract(
             "Background has missing gene translations; subtraction coverage incomplete"
         )
     idx = PeptideIndex(bg_records, policy=policy, lengths=lengths_list)
+    if include_somatic_ncorfs:
+        idx = idx.with_somatic_ncorfs(species=resolved.name, catalogs=ncorf_catalogs)
     parts = [
         idx.subtract(seq, lengths=lengths_list).assign(query_id=qid) for qid, seq in query_records
     ]

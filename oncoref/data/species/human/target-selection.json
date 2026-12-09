@@ -29,12 +29,12 @@
     "reference_id": "openvax:reference:v1:sha256:ba6f6186a301a3ef9217ea0199ec3b851f9da2eb43558b7ba7e0d6fcd9cd85e9"
   },
   "data_path": "target-selection.csv.gz",
-  "data_sha256": "505eaf8f55a395bdb28737b1848dcf12d9da597a36e1d24521066b2222067935",
-  "data_bytes": 3736488,
+  "data_sha256": "7d70625c0103677d629a1c2ed9e4b516862027777347a405b4fd3903a533dcbc",
+  "data_bytes": 3736670,
   "host_exposure_path": "host-exposure.csv.gz",
   "host_exposure_receipt_path": "host-exposure.json",
-  "host_exposure_sha256": "d1f9693c4eb3332c47b30f179c959c38f44f2dbdc66beefccd372a2d64d84e0d",
-  "host_exposure_bytes": 284126,
+  "host_exposure_sha256": "aee7e94a8e2bea476b999960f172b08dcb4b0ae8f1d96da9c11d8dcc72663036",
+  "host_exposure_bytes": 284932,
   "sequence_provider": "sequence_bundle",
   "symbol_index": "canonical-gene-space",
   "summary": {

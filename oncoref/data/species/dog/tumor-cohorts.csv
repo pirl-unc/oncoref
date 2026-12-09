@@ -12,3 +12,4 @@ COSCC,Spontaneous canine oral squamous cell carcinoma,spontaneous_patient_tumor,
 HS,Spontaneous disseminated & hemophagocytic histiocytic sarcoma,spontaneous_patient_tumor,Bernese Mountain Dog,diverse DLA,GSE288068,18,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp
 THCA,Spontaneous follicular & compact thyroid gland carcinoma,spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE289443,30,Ensembl gene (ENSCAFG),linear TPM from raw counts and CanFam3.1 exonic_bp
 LEUK,Spontaneous canine acute myeloid & lymphoid leukemia,spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE345838,110,Ensembl gene (ENSCAFG),linear TPM from featureCounts and Length
+MNG,Spontaneous primary canine intracranial meningioma (Grenier 2017),spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE95048,13,Ensembl gene (ENSCAFG),within-sample linear TPM from Cufflinks FPKM (paralog-masked)

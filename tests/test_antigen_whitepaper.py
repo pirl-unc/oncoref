@@ -283,7 +283,7 @@ def test_standalone_figures_and_linked_gene_records():
     paper = (DOCS / "antigen-whitepaper.md").read_text()
     main, appendix = paper.split("## Appendices", 1)
     figures = re.findall(r"^\*Figure (\d+)\.\*", main, re.M)
-    assert list(map(int, figures)) == list(range(1, 32))
+    assert list(map(int, figures)) == list(range(0, 32))
     assert re.findall(r"^\*Appendix figure E(\d+)\.\*", appendix, re.M) == ["1", "2", "3"]
     assert "decision-features.png" not in paper
     assert "](#prostate-adenocarcinoma-prad)" in paper

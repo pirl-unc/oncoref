@@ -467,12 +467,237 @@ def screen_peptides_against_somatic_ncorfs(
     return pd.DataFrame(hits, columns=cols)
 
 
+def somatic_ncorf_background_records(
+    *,
+    species: str = "human",
+    catalogs: str | list[str] | None = None,
+    orf_types: Iterable[str] | None = None,
+    ms_only: bool = False,
+) -> pd.DataFrame:
+    """Return somatic ``Unsafe|Other`` translated ncORFs formatted as peptide-subtraction records.
+
+    Intended for :func:`oncoref.peptide_subtraction.apply_somatic_ncorfs` and
+    :meth:`oncoref.peptide_subtraction.PeptideIndex.with_somatic_ncorfs` so downstream
+    TCR/pMHC pipelines can optionally subtract empirically translated somatic uORFs/dORFs/ncORFs
+    alongside the canonical self-proteome without ever conflating ncORFs with canonical PEGs.
+    """
+    resolved = resolve_species(species)
+    orfs = load_translated_orfs(
+        species=resolved.name,
+        catalogs=catalogs,
+        orf_types=orf_types,
+        ms_only=ms_only,
+    )
+    cols = [
+        "entity_id",
+        "gene_id",
+        "transcript_id",
+        "protein_group_label",
+        "classification",
+        "orf_id",
+        "orf_type",
+        "catalog_source",
+        "sequence",
+        "is_somatic_ncorf",
+    ]
+    if orfs.empty:
+        out = pd.DataFrame(columns=cols)
+        out.attrs["species"] = resolved.name
+        out.attrs["contract_id"] = sequence_bundle.NCORF_TE_CONTRACT_ID
+        return out
+    somatic = orfs[
+        orfs["host_classification"].isin(_SOMATIC_RISK_CLASSIFICATIONS)
+        & orfs["protein_sequence"].astype(str).str.len().gt(0)
+    ].copy()
+    out = pd.DataFrame(
+        {
+            "entity_id": somatic["host_entity_id"].astype(str).to_numpy(),
+            "gene_id": somatic["host_ensembl_gene_id"].astype(str).to_numpy(),
+            "transcript_id": somatic["transcript_id"].astype(str).to_numpy(),
+            "protein_group_label": somatic["host_protein_group_label"].astype(str).to_numpy(),
+            "classification": somatic["host_classification"].astype(str).to_numpy(),
+            "orf_id": somatic["orf_id"].astype(str).to_numpy(),
+            "orf_type": somatic["orf_type"].astype(str).to_numpy(),
+            "catalog_source": somatic["catalog_source"].astype(str).to_numpy(),
+            "sequence": somatic["protein_sequence"].astype(str).str.upper().to_numpy(),
+            "is_somatic_ncorf": True,
+        },
+        columns=cols,
+    )
+    out.attrs["species"] = resolved.name
+    out.attrs["contract_id"] = sequence_bundle.NCORF_TE_CONTRACT_ID
+    return out
+
+
+def score_ncorf_candidates(
+    *,
+    species: str = "human",
+    orf_types: Iterable[str] | None = None,
+    host_categories: Iterable[str] = (
+        "CTA",
+        "Cancer Antigen only",
+        "Reproductive Antigen only",
+    ),
+    catalogs: str | list[str] | None = None,
+    k: int = 9,
+    ms_only: bool = False,
+) -> pd.DataFrame:
+    """Score empirically translated uORFs/ncORFs hosted on clean OncoRef target genes.
+
+    Combines ``orfdata`` translation proof (Ribo-seq studies and MS peptides), OncoRef host-gene
+    tumor/normal/reproductive expression, exact ``k``-mer uniqueness against somatic
+    ``Unsafe|Other`` translated ncORFs, and an explicit :data:`NCORF_TE_CONTRACT_ID` gate audit
+    (recording that tumor-vs-normal ribosome-profiling translational efficiency ``TE`` remains a
+    required downstream experimental/cohort gate).
+    """
+    if k < 6:
+        raise ValueError(f"k must be >= 6; got {k}")
+    resolved = resolve_species(species)
+    all_orfs = load_translated_orfs(
+        species=resolved.name,
+        catalogs=catalogs,
+        orf_types=None,
+        ms_only=False,
+    )
+    cols = [
+        "species",
+        "taxon_id",
+        "orf_id",
+        "orf_type",
+        "host_entity_id",
+        "host_ensembl_gene_id",
+        "host_symbol",
+        "host_protein_group_label",
+        "host_category",
+        "host_classification",
+        "host_sex_restriction_code",
+        "host_normal_reference_tpm",
+        "host_tumor_max_tpm",
+        "host_tumor_fold",
+        "host_reproductive_fold",
+        "start_codon",
+        "aa_length",
+        "n_riboseq_studies",
+        "n_ms_peptides",
+        "has_riboseq",
+        "has_ms_peptide",
+        "passes_translation_gate",
+        "total_kmers",
+        "somatic_ncorf_matched_kmers",
+        "unique_vs_somatic_ncorf_kmers",
+        "somatic_ncorf_clean_pct",
+        "te_gate_status",
+        "catalog_source",
+        "protein_sequence",
+        "contract_id",
+    ]
+    if all_orfs.empty:
+        return pd.DataFrame(columns=cols)
+
+    # Index somatic Unsafe|Other ncORF k-mers from the same catalog universe
+    somatic_kmers: set[str] = set()
+    somatic_rows = all_orfs[all_orfs["host_classification"].isin(_SOMATIC_RISK_CLASSIFICATIONS)]
+    for seq_raw in somatic_rows["protein_sequence"].astype(str):
+        seq = seq_raw.upper()
+        if len(seq) >= k:
+            for i in range(len(seq) - k + 1):
+                somatic_kmers.add(seq[i : i + k])
+
+    wanted_cats = {str(c) for c in host_categories}
+    cand = all_orfs[all_orfs["host_category"].isin(wanted_cats)].copy()
+    if orf_types is not None:
+        wanted_types = {_normalize_biotype(t) for t in orf_types}
+        cand = cand[cand["orf_type"].isin(wanted_types)]
+    if ms_only:
+        cand = cand[cand["has_ms_peptide"].astype(bool)]
+    if cand.empty:
+        return pd.DataFrame(columns=cols)
+
+    ts = packaged_species_results(resolved)
+    ts_by_eid = {str(r["entity_id"]): r for r in ts.to_dict("records")}
+
+    out_rows: list[dict[str, Any]] = []
+    for rec in cand.to_dict("records"):
+        eid = str(rec["host_entity_id"])
+        host_rec = ts_by_eid.get(eid, {})
+        seq = str(rec.get("protein_sequence") or "").upper()
+        if len(seq) >= k:
+            uniq_kmers = {seq[i : i + k] for i in range(len(seq) - k + 1)}
+            tot_k = len(uniq_kmers)
+            hit_k = sum(1 for km in uniq_kmers if km in somatic_kmers)
+            clean_k = tot_k - hit_k
+            clean_pct = round(100.0 * clean_k / tot_k, 2) if tot_k else 0.0
+        else:
+            tot_k, hit_k, clean_k, clean_pct = 0, 0, 0, 0.0
+
+        t_fold_raw = host_rec.get("tumor_fold")
+        r_fold_raw = host_rec.get("reproductive_fold")
+        out_rows.append(
+            {
+                "species": resolved.name,
+                "taxon_id": resolved.taxon_id,
+                "orf_id": str(rec["orf_id"]),
+                "orf_type": str(rec["orf_type"]),
+                "host_entity_id": eid,
+                "host_ensembl_gene_id": str(rec["host_ensembl_gene_id"]),
+                "host_symbol": str(rec["host_symbol"]),
+                "host_protein_group_label": str(rec["host_protein_group_label"]),
+                "host_category": str(rec["host_category"]),
+                "host_classification": str(rec["host_classification"]),
+                "host_sex_restriction_code": str(host_rec.get("sex_restriction_code") or ""),
+                "host_normal_reference_tpm": float(rec["host_normal_reference_tpm"]),
+                "host_tumor_max_tpm": float(rec["host_tumor_max_tpm"]),
+                "host_tumor_fold": (
+                    float(t_fold_raw)
+                    if t_fold_raw is not None and pd.notna(t_fold_raw)
+                    else float("nan")
+                ),
+                "host_reproductive_fold": (
+                    float(r_fold_raw)
+                    if r_fold_raw is not None and pd.notna(r_fold_raw)
+                    else float("nan")
+                ),
+                "start_codon": str(rec["start_codon"]),
+                "aa_length": int(rec["aa_length"]),
+                "n_riboseq_studies": int(rec["n_riboseq_studies"]),
+                "n_ms_peptides": int(rec["n_ms_peptides"]),
+                "has_riboseq": bool(rec["has_riboseq"]),
+                "has_ms_peptide": bool(rec["has_ms_peptide"]),
+                "passes_translation_gate": bool(rec["passes_translation_gate"]),
+                "total_kmers": tot_k,
+                "somatic_ncorf_matched_kmers": hit_k,
+                "unique_vs_somatic_ncorf_kmers": clean_k,
+                "somatic_ncorf_clean_pct": clean_pct,
+                "te_gate_status": (
+                    "host_clean_ribo_or_ms_supported_pending_tumor_te"
+                    if bool(rec["passes_translation_gate"])
+                    else "unverified_translation"
+                ),
+                "catalog_source": str(rec["catalog_source"]),
+                "protein_sequence": seq,
+                "contract_id": sequence_bundle.NCORF_TE_CONTRACT_ID,
+            }
+        )
+
+    out = pd.DataFrame(out_rows, columns=cols)
+    out = out.sort_values(
+        ["has_ms_peptide", "host_tumor_fold", "aa_length", "host_protein_group_label"],
+        ascending=[False, False, False, True],
+        na_position="last",
+    ).reset_index(drop=True)
+    out.attrs["contract_id"] = sequence_bundle.NCORF_TE_CONTRACT_ID
+    out.attrs["species"] = resolved.name
+    return out
+
+
 __all__ = [
     "BIOTYPE_ALIASES",
     "UORF_BIOTYPES",
     "cta_host_ncorfs",
     "load_translated_orfs",
     "ncorf_catalog_status",
+    "score_ncorf_candidates",
     "screen_peptides_against_somatic_ncorfs",
+    "somatic_ncorf_background_records",
     "uorfs",
 ]

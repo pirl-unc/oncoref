@@ -48,9 +48,9 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 93
+    assert int(cta.sum()) == 98
     assert int((ca & ~ra).sum()) == 96
-    assert int((ra & ~ca).sum()) == 380
+    assert int((ra & ~ca).sum()) == 375
     assert int(cat.category.eq("Unsafe").sum()) == 17172
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
@@ -69,7 +69,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert (sources["bytes"] > 0).all()
 
     cohorts = canine.tumor_cohorts()
-    assert len(cohorts) == 13
+    assert len(cohorts) == 14
     assert set(cohorts.cancer_code) == {
         "OSA_NCI",
         "CMT",
@@ -84,9 +84,16 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "HS",
         "THCA",
         "LEUK",
+        "MNG",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 693
+    assert int(cohorts.n_samples.sum()) == 706
+
+    # GSE95048 intracranial meningioma (MNG) lifts genuine canine CTAs
+    for mng_cta in ("TDRD9", "WFDC10B", "TEX47"):
+        row = canine.target_selection(mng_cta).iloc[0]
+        assert row.classification == "CTA"
+        assert row.tumor_top_cancer_code == "MNG"
 
     cell_lines = canine.cell_lines()
     assert len(cell_lines) == 12

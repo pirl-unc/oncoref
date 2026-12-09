@@ -1144,6 +1144,199 @@ def _eval_gse142585_human_testis_scrna(pegs: pd.DataFrame) -> list[dict]:
     return rows
 
 
+def _eval_gse107746_human_folliculogenesis(pegs: pd.DataFrame) -> list[dict]:
+    """Zhang et al. 2018 Mol Cell (GSE107746): 128 QC-passing adult human oocyte/granulosa cells."""
+    from oncoref.load_dataset import get_data
+
+    mat = developmental.load_source_expression(
+        "gse107746_human_folliculogenesis", map_to="native", download=False
+    )
+    meta_cols = {
+        "source_feature_id",
+        "ensembl_gene_id",
+        "symbol",
+        "protein_group_label",
+        "entity_id",
+        "unit",
+    }
+    sample_cols = [c for c in mat.columns if c not in meta_cols]
+    # Restrict to unambiguous low-paralog-risk single-gene loci (<5% 31-mer cDNA overlap,
+    # matching oncoref.reproductive_age_female) AND exclude chrY loci from XX female oocytes.
+    risk_df = get_data("gene-mapping-risk")
+    high_risk_gids = set(
+        risk_df.loc[
+            (pd.to_numeric(risk_df["shared_kmer_fraction"], errors="coerce").fillna(0.0) >= 0.05)
+            | risk_df["host_overlapped"].fillna(False).astype(bool)
+            | risk_df["mapping_risk"].fillna(False).astype(bool),
+            "gene_id",
+        ].astype(str)
+    )
+    chr_y_gids: set[str] = set()
+    try:
+        from pyensembl import EnsemblRelease
+
+        ens = EnsemblRelease(115)
+        chr_y_gids = {g.gene_id for g in ens.genes_at_locus("Y", 1, 60_000_000)}
+    except Exception:
+        chr_y_gids = set()
+
+    # Map unique low-risk entity_id -> row values
+    mat_mapped = mat[mat["entity_id"].ne("")].copy()
+    row_by_eid: dict[str, tuple[str, pd.Series]] = {}
+    for _, mrow in mat_mapped.iterrows():
+        eid = str(mrow["entity_id"])
+        egid = str(mrow["ensembl_gene_id"])
+        if egid in high_risk_gids or egid in chr_y_gids:
+            continue
+        if eid not in row_by_eid:
+            row_by_eid[eid] = (str(mrow["source_feature_id"]), mrow[sample_cols].astype(float))
+
+    stage_groups: list[tuple[str, list[str]]] = []
+    for pop_lbl, suffix in (("Oocyte", "O"), ("Granulosa", "G")):
+        for st in (
+            "Primordial_follicle",
+            "Primary_follicle",
+            "Secondary_follicle",
+            "Antral_follicle",
+            "Preovulatory_follicle_MII",
+        ):
+            cs = [c for c in sample_cols if c.startswith(f"{st}_") and c.endswith(suffix)]
+            if len(cs) >= 2:
+                stage_groups.append((f"{pop_lbl}:{st}", cs))
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        all_gids = json.loads(str(r.member_gene_ids))
+        if len(all_gids) != 1 or all_gids[0] in high_risk_gids or all_gids[0] in chr_y_gids:
+            continue
+        if eid not in row_by_eid:
+            continue
+        src_feat, vals_s = row_by_eid[eid]
+        h0 = float(r.h0_tpm)
+        best: tuple[float, float, float, int, int, str, bool] | None = None
+        for st_lbl, cs in stage_groups:
+            arr = vals_s[cs].to_numpy(dtype=np.float64)
+            mean_v = float(arr.mean())
+            det = float((arr >= 1.0).mean()) * 100.0
+            n10 = int((arr >= 10.0 * h0).sum())
+            fold = mean_v / h0
+            qual = bool(fold >= 10.0 and det >= 10.0 and n10 >= 2)
+            if best is None or (qual and not best[6]) or (qual == best[6] and fold > best[0]):
+                best = (fold, mean_v, det, n10, len(cs), st_lbl, qual)
+        if best is None or best[0] < 2.0:
+            continue
+        fold, max_val, det, n10, ntot, top_st, qual = best
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": eid,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": src_feat,
+                "n_members_mapped": 1,
+                "n_members_expected": 1,
+                "peg_complete": True,
+                "baseline_category": r.category,
+                "source_id": "gse107746_human_folliculogenesis",
+                "developmental_window": "adult_folliculogenesis_oocyte_and_granulosa",
+                "unit": "TPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_st} ({n10}/{ntot} cells >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": n10,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
+def _eval_gse148963_human_epididymis(pegs: pd.DataFrame) -> list[dict]:
+    """Leir et al. 2020 Life Sci Alliance (GSE148963): 3-donor adult human proximal epididymis UMI-CPM."""
+    tar_p = reference_data.local_path("gse148963_human_epididymis_raw")
+    donor_mats: list[tuple[str, dict[str, int], object, np.ndarray]] = []
+    with tarfile.open(tar_p, "r") as tf:
+        for prefix, label in (
+            ("GSM4486714_AXH009", "AXH009"),
+            ("GSM4486715_AXH012", "AXH012"),
+            ("GSM4486716_AXH014", "AXH014"),
+        ):
+            ef_feat = tf.extractfile(f"{prefix}_genes.tsv.gz")
+            ef_mtx = tf.extractfile(f"{prefix}_matrix.mtx.gz")
+            if ef_feat is None or ef_mtx is None:
+                continue
+            with gzip.open(ef_feat, "rt", encoding="utf-8", errors="ignore") as fh:
+                feats = [line.strip().split("\t") for line in fh if line.strip()]
+            g2i = {f[0].split(".", 1)[0]: i for i, f in enumerate(feats)}
+            with gzip.open(ef_mtx, "rb") as fh:
+                mtx = mmread(io.BytesIO(fh.read())).tocsr()
+            cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+            keep = cell_umi >= 500.0
+            donor_mats.append((label, g2i, mtx[:, keep], cell_umi[keep]))
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        all_gids = json.loads(str(r.member_gene_ids))
+        h0 = float(r.h0_tpm)
+        tot_c = 0.0
+        tot_pos = 0
+        tot_cells = 0
+        tot_umi = 0.0
+        n_don10 = 0
+        mapped_union: set[str] = set()
+        for _lbl, g2i, mtx, cell_umi in donor_mats:
+            mapped_d = [g for g in all_gids if g in g2i]
+            if not mapped_d:
+                continue
+            mapped_union.update(mapped_d)
+            idxs = [g2i[g] for g in mapped_d]
+            cnt = np.asarray(mtx[idxs, :].sum(axis=0)).ravel().astype(np.float64)
+            u_sum = float(cell_umi.sum())
+            if u_sum <= 0:
+                continue
+            d_cpm = float(cnt.sum()) * (1e6 / u_sum)
+            d_det = float((cnt > 0).mean())
+            if d_cpm >= 10.0 * h0 and d_det >= 0.10:
+                n_don10 += 1
+            tot_c += float(cnt.sum())
+            tot_pos += int((cnt > 0).sum())
+            tot_cells += len(cnt)
+            tot_umi += u_sum
+        if not mapped_union or tot_umi <= 0 or tot_cells == 0:
+            continue
+        all_cpm = tot_c * (1e6 / tot_umi)
+        all_det = (tot_pos / tot_cells) * 100.0
+        fold = all_cpm / h0
+        if fold < 2.0:
+            continue
+        qual = bool(fold >= 10.0 and all_det >= 10.0 and n_don10 >= 2)
+        mapped_sorted = sorted(mapped_union)
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": ";".join(mapped_sorted),
+                "n_members_mapped": len(mapped_sorted),
+                "n_members_expected": len(all_gids),
+                "peg_complete": bool(len(mapped_sorted) == len(all_gids)),
+                "baseline_category": r.category,
+                "source_id": "gse148963_human_epididymis",
+                "developmental_window": "adult_proximal_epididymis_3_donors",
+                "unit": "UMI-CPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(all_cpm, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"Proximal_Epididymis ({n_don10}/3 donors >=10x)",
+                "detection_pct": round(all_det, 1),
+                "n_embryos_at_10x": n_don10,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
 def _eval_gse109033_mouse_testis_scrna(pegs: pd.DataFrame) -> list[dict]:
     """Hermann et al. 2018 Cell Rep (GSE109033): 3-replicate adult mouse testis 10x scRNA (UMI-CPM)."""
     bc_path = reference_data.local_path("gse109033_mouse_testis_barcodes")
@@ -1550,6 +1743,8 @@ def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
         ("gse106487_human_spermatogenesis", lambda: _eval_gse106487_human_spermatogenesis(h_pegs)),
         ("gse86146_human_fetal_pgc", lambda: _eval_gse86146_human_fetal_pgc(h_pegs)),
         ("gse142585_human_testis_scrna", lambda: _eval_gse142585_human_testis_scrna(h_pegs)),
+        ("gse107746_human_folliculogenesis", lambda: _eval_gse107746_human_folliculogenesis(h_pegs)),
+        ("gse148963_human_epididymis", lambda: _eval_gse148963_human_epididymis(h_pegs)),
         (
             "gse200470_dog_oocyte",
             lambda: _eval_oocyte_tar_tpm(

@@ -72,6 +72,9 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
         .fillna("")
         .eq("germline_tf_protamine_diluted_qualified")
     )
+    dev_umi_ra = elig["reproductive_unit"].fillna("").eq("UMI-CPM") & elig[
+        "is_reproductive_antigen"
+    ].fillna(False).astype(bool)
 
     mults = [2.0, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 20.0, 30.0, 50.0]
     cta_n, ca_n, ra_n, oth_n = [], [], [], []
@@ -85,9 +88,12 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
         oth_n.append(int((~ca_m & ~ra_m).sum()))
 
     ca_10 = (elig["tumor_fold"].fillna(0) >= 10.0) & (~unmeas_home)
-    ra_10_rel = (elig["reproductive_fold"].fillna(0) >= 10.0) | protamine_tf
+    ra_10_rel = (elig["reproductive_fold"].fillna(0) >= 10.0) | protamine_tf | dev_umi_ra
     released_cta_10 = int((ca_10 & ra_10_rel).sum())
     n_protamine = int((ca_10 & protamine_tf).sum())
+    n_dev_umi = int(
+        (ca_10 & dev_umi_ra & ~protamine_tf & (elig["reproductive_fold"].fillna(0) < 10.0)).sum()
+    )
 
     fig, ax = plt.subplots(figsize=(8.8, 4.9))
     ax.set_xscale("log")
@@ -108,7 +114,10 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
         marker="*",
         s=115,
         zorder=6,
-        label=f"Released 10× policy ({released_cta_10} = {cta_n[idx10]} + {n_protamine} germline-TF)",
+        label=(
+            f"Released 10× policy ({released_cta_10} = {cta_n[idx10]} "
+            f"+ {n_protamine} germline-TF + {n_dev_umi} fetal UMI)"
+        ),
     )
 
     ax.axvspan(8.5, 11.8, color="#ccfbf1", alpha=0.45, zorder=1)
@@ -131,7 +140,7 @@ def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
     )
 
     ax.annotate(
-        f"{cta_n[idx10]} direct\n(+{n_protamine} = {released_cta_10} released)",
+        f"{cta_n[idx10]} direct\n(+{n_protamine}+{n_dev_umi} = {released_cta_10} released)",
         (10.0, released_cta_10),
         xytext=(16, 44),
         textcoords="offset points",

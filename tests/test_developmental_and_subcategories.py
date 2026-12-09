@@ -49,6 +49,9 @@ def test_developmental_sources_registered_in_reference_data():
         "gse213796_human_inner_ear_raw": 9606,
         "gse142653_human_pituitary_cellinfo": 9606,
         "gse142653_human_pituitary_counts": 9606,
+        "gse107746_human_folliculogenesis_fpkm": 9606,
+        "gse148963_human_epididymis_raw": 9606,
+        "gse144870_human_postnatal_thymus_raw": 9606,
     }
     for name, expected_tax in expected_artifacts.items():
         assert name in reference_data.REFERENCE_SOURCES, f"Missing {name} in REFERENCE_SOURCES"
@@ -57,15 +60,16 @@ def test_developmental_sources_registered_in_reference_data():
         assert spec["sha256"]
 
     all_src = developmental.developmental_sources(species="all")
-    assert len(all_src) == 24
+    assert len(all_src) == 27
     assert set(developmental.DEVELOPMENTAL_SOURCE_ORDER) <= set(all_src["source_id"])
-    assert len(developmental.developmental_sources(species="human")) == 14
+    assert len(developmental.developmental_sources(species="human")) == 17
     assert len(developmental.developmental_sources(species="dog")) == 5
     assert len(developmental.developmental_sources(species="mouse")) == 5
     niche_src = developmental.safety_niche_sources(species="all")
     assert set(niche_src["source_id"]) == {
         "gse213796_human_inner_ear",
         "gse142653_human_fetal_pituitary",
+        "gse144870_human_postnatal_thymus",
     }
     # Protected safety-niche atlases must never enter developmental RA promotion order
     assert not (set(niche_src["source_id"]) & set(developmental.DEVELOPMENTAL_SOURCE_ORDER))
@@ -81,6 +85,7 @@ def test_developmental_sources_registered_in_reference_data():
         "gse106487_human_spermatogenesis",
         "gse86146_human_fetal_pgc",
         "gse142585_human_testis_scrna",
+        "gse107746_human_folliculogenesis",
         "gse200470_dog_oocyte",
         "gse256514_dog_oocyte",
         "gse92283_dog_embryonic_gonad",
@@ -500,3 +505,28 @@ def test_developmental_provenance_datacache_contract_and_gene_mapping(monkeypatc
     # Verify packaged developmental-evidence table carries explicit PEG member coverage columns
     for col in ("n_members_mapped", "n_members_expected", "peg_complete"):
         assert col in ev_gd.columns
+
+
+def test_wave_a_folliculogenesis_epididymis_and_pediatric_thymus():
+    ev_h = developmental.developmental_evidence(species="human")
+
+    # GSE107746 adult folliculogenesis enforces OR-share gDNA QC + Cufflinks paralog/chrY guards:
+    # real oocyte genes (ZP4, NLRP4, BMP15) are measured in native TPM while chrY (TGIF2LY)
+    # and paralog-ambiguous FUT5 are excluded from RA promotion.
+    foll = ev_h[ev_h["source_id"].eq("gse107746_human_folliculogenesis")]
+    assert not foll.empty
+    assert set(foll["unit"]) == {"TPM"}
+    assert {"ZP4", "NLRP4", "BMP15"} <= set(foll["protein_group_label"])
+    assert "TGIF2LY" not in set(foll["protein_group_label"])
+    assert "FUT5" not in set(foll["protein_group_label"])
+
+    # GSE148963 proximal epididymis stays in strict native UMI-CPM
+    epi = ev_h[ev_h["source_id"].eq("gse148963_human_epididymis")]
+    assert not epi.empty
+    assert set(epi["unit"]) == {"UMI-CPM"}
+
+    # GSE144870 postnatal pediatric thymus is a protected safety niche and NEVER promotes into RA
+    assert "gse144870_human_postnatal_thymus" not in set(ev_h["source_id"])
+    thym_meta = developmental.source_metadata("gse144870_human_postnatal_thymus")
+    assert thym_meta["status"] == "managed_safety_niche"
+    assert thym_meta["pmid"] == "32304633"

@@ -80,3 +80,91 @@ def test_screen_peptides_against_somatic_ncorfs_catches_real_collisions():
     assert len(full_hits) >= 80
     assert {"BTN1A1", "ZNF479", "ZNF560", "ZNF679"} <= set(full_hits["target_label"])
     assert (full_hits["contract_id"] == sequence_bundle.NCORF_TE_CONTRACT_ID).all()
+
+
+def test_peptide_index_with_somatic_ncorfs_and_score_candidates(monkeypatch):
+    import pandas as pd
+
+    from oncoref import antigens, peptide_subtraction
+
+    # Synthetic unit test (runs even without orfdata installed) verifying apply_somatic_ncorfs
+    # and PeptideIndex.with_somatic_ncorfs filter shared 9-mers while preserving unique ones.
+    base_df = pd.DataFrame(
+        [
+            {
+                "entity_id": "PEG:UNSAFE",
+                "protein_id": "ENSP_UNSAFE",
+                "symbol": "UNSAFE1",
+                "classification": "Unsafe",
+                "sequence": "MCCCCCCCCCCCCCCCCCCC",
+            }
+        ]
+    )
+    synth_ncorf_df = pd.DataFrame(
+        [
+            {
+                "entity_id": "NCORF:c6norep53",
+                "protein_id": "c6norep53",
+                "symbol": "BTN3A2",
+                "classification": "Unsafe",
+                "sequence": "XXRHYWEVEVGYY",
+                "is_somatic_ncorf": True,
+                "orf_id": "c6norep53",
+                "orf_type": "dORF",
+                "catalog_source": "synthetic",
+            }
+        ]
+    )
+    query_seq = "MAAAAARHYWEVEVGKKKKK"
+    idx = peptide_subtraction.PeptideIndex(base_df, lengths=(9,))
+    assert "RHYWEVEVG" in set(idx.subtract(query_seq, lengths=[9])["peptide"])
+
+    with monkeypatch.context() as mp:
+        mp.setattr(ncorf, "somatic_ncorf_background_records", lambda **kw: synth_ncorf_df)
+        idx_nc = idx.with_somatic_ncorfs(species="human")
+        assert idx_nc.metadata["somatic_ncorf_count"] == 1
+        assert idx_nc.metadata["ncorf_contract_id"] == sequence_bundle.NCORF_TE_CONTRACT_ID
+        after = idx_nc.subtract(query_seq, lengths=[9])
+        assert "RHYWEVEVG" not in set(after["peptide"])
+        assert "MAAAAARHY" in set(after["peptide"])
+
+    # Contract explicitly documents somatic ncORF opt-in support
+    contract = peptide_subtraction.near_self_contract()
+    assert "with_somatic_ncorfs" in contract["somatic_ncorf_support"]["helper"]
+    assert "include_somatic_ncorfs=True" in contract["somatic_ncorf_support"]["opt_in_flag"]
+    assert contract["somatic_ncorf_support"]["contract_id"] == sequence_bundle.NCORF_TE_CONTRACT_ID
+
+    # Real orfdata integration tests (skip cleanly if optional orfdata is not installed)
+    pytest.importorskip("orfdata")
+    bg_recs = ncorf.somatic_ncorf_background_records(species="human", catalogs="bundled")
+    assert len(bg_recs) >= 4000
+    assert (bg_recs["is_somatic_ncorf"]).all()
+    assert bg_recs["orf_id"].ne("").all()
+    assert (
+        bg_recs["classification"].eq("Unsafe") | bg_recs["classification"].str.startswith("Other:")
+    ).all()
+
+    scored = ncorf.score_ncorf_candidates(species="human", catalogs="bundled")
+    assert not scored.empty
+    assert {"MAGEA2/B", "VRTN", "CER1"} <= set(scored["host_protein_group_label"])
+    assert (scored["contract_id"] == sequence_bundle.NCORF_TE_CONTRACT_ID).all()
+    assert (scored["te_gate_status"] == "host_clean_ribo_or_ms_supported_pending_tumor_te").all()
+    assert (scored["unique_vs_somatic_ncorf_kmers"] > 0).all()
+
+    # End-to-end antigens.subtract(..., include_somatic_ncorfs=True) removes BTN3A2-dORF
+    # 9-mer (RHYWEVEVG) using real orfdata bundled somatic ncORFs (fast, bundle-independent).
+    from oncoref import antigen_sets
+
+    with monkeypatch.context() as mp:
+        mp.setattr(antigen_sets, "sequences", lambda *a, **kw: base_df)
+        canon_res = antigens.subtract(query_seq, species="human", lengths=[9])
+        nc_res = antigens.subtract(
+            query_seq,
+            species="human",
+            lengths=[9],
+            include_somatic_ncorfs=True,
+            ncorf_catalogs="bundled",
+        )
+    assert "RHYWEVEVG" in set(canon_res["peptide"])
+    assert "RHYWEVEVG" not in set(nc_res["peptide"])
+    assert "MAAAAARHY" in set(nc_res["peptide"])
