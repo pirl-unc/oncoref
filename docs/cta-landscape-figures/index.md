@@ -10,16 +10,16 @@ A full run generates **153 single-panel figures** (high-resolution `.png` + vect
 
 ---
 
-## Key Quantitative Takeaways (`source-v5.22.16`, `322` Human CTAs)
+## Key Quantitative Takeaways (`source-v5.22.16`, `335` Released Human CTAs / `338` Features)
 
 | Metric | Value | Headline Finding |
 | --- | --- | --- |
-| **US Annual Cancer Incidence Addressable (`≥p95`)** | **31.1%** (`28.5%` excl. MAGE-A/B/C) | Top CTA **`PRAME` (`10.5%`)**, followed by **`XAGE1A/B` (`~8.0%`)**, **`MAGE-A4`**, **`RLN1`**, **`CSAG1`**, **`TGM4`**, **`MAGE-A6`**, **`CTAG2`**, **`NY-ESO-1`** (`89` cohorts → `26` deduplicated categories, `90.1%` ceiling) |
+| **US Annual Cancer Incidence Addressable (`≥p95`)** | **31.1%** (`28.5%` excl. MAGE-A/B/C) | Top CTA **`PRAME` (`10.5%`)**, followed by **`XAGE1A/B` (`~8.0%`)**, **`MAGE-A4`**, **`RLN1`**, **`CSAG1`**, **`TGM4`**, **`MAGE-A6`**, **`CTAG2`**, **`NY-ESO-1`** (`89` cohorts → `26` deduplicated categories, `90.1%` ceiling; `41.2%` at `≥p90`) |
 | **US Annual Cancer Deaths Addressable (`≥p95`)** | **27.6%** (`24.6%` excl. MAGE-A/B/C) | Top CTA **`XAGE1A/B` (`10.2%`)** driven by lung cancer, followed by **`PRAME` (`~7.1%`)**, **`MAGE-A4`**, **`MAGE-A6`**, **`CTAG2`**, **`CSAG1`**, **`NY-ESO-1`** (`83.8%` ceiling; `37.0%` at `≥p90`) |
-| **Worldwide Burden Addressable (`≥p95`)** | **25.7%** incidence / **27.4%** deaths | `35.6%` / `38.0%` at `≥p90`; **`XAGE1A/B`** leads global mortality (`10.2%`) |
+| **Worldwide Burden Addressable (`≥p95`)** | **25.7%** incidence / **27.4%** deaths | `35.6%` / `38.0%` at `≥p90`; **`XAGE1A/B`** leads global `≥p95` mortality (`10.2%`) and **`PRAME`** leads `≥p90` (`11.6%`) |
 | **TMB vs Checkpoint Recapitulation** | **ρ = +0.675** (strict aPD-1) / **+0.669** (broad ICI) | Strongly recapitulates Yarchoan/Goodman across `61` curated ICI cohorts (`58` strict anti-PD-1); viral etiology **ρ = +0.321 / +0.298** |
 | **CTA Burden vs Checkpoint & TMB** | **ρ = +0.06 to +0.14** vs ORR | CTAs are largely **orthogonal to TMB**: mutation-poor sarcomas (`SARC_CHOR`, `SARC_SYN`, `SARC_DSRCT`, `SARC_RMS_ERMS`), `TGCT`, and `UCEC_CNL`/`CNH` occupy the high-coverage `"antigen-rich / mutation-poor"` quadrant |
-| **Immune Exclusion & Causal Model** | **R² = 0.565, ρ = +0.683** (`n = 44`) | Curated `TGF-β` (**ρ = −0.176**) and `Wnt` (**ρ = −0.141** ICI) signatures track inversely with response; **83.9%** (`52/62`) of cancer types carry at least one antigen or suppression handle |
+| **Immune Exclusion & Causal Model** | **R² = 0.566, ρ = +0.677** (`n = 44`) | Curated `TGF-β` (**ρ = −0.152**) and `Wnt` (**ρ = −0.125** ICI) signatures track inversely with response; **83.9%** (`52/62`) of cancer types carry at least one antigen or suppression handle |
 
 ---
 

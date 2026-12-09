@@ -40,6 +40,7 @@ from oncoref import (  # noqa: E402
     curation,
     developmental,
     host_context,
+    human_cell_lines,
     human_screening_inputs,
     library_qc,
     normal_library_qc,
@@ -730,9 +731,7 @@ def _clean_and_sex_stratify_host_exposures(
         if deid not in out:
             continue
         raw_comp = str(dr["anatomical_compartment"])
-        dcomp = (
-            raw_comp if raw_comp in {"placenta", "testis", "ovary", "epididymis"} else "embryo"
-        )
+        dcomp = raw_comp if raw_comp in {"placenta", "testis", "ovary", "epididymis"} else "embryo"
         dunit = str(dr["unit"])
         dval = float(dr["max_value"])
         dsrc = str(dr["source_id"])
@@ -1612,6 +1611,17 @@ def main() -> None:
             promoted.at[idx, "tumor_support"] = ""
             if not bool(promoted.at[idx, "is_reproductive_antigen"]):
                 promoted.at[idx, "reproductive_qualifying_compartments"] = ""
+
+    # Populate segregated pure in-vitro human malignant cancer cell-line purity & model-selection
+    # reference (HPA v23 rna_celline + DepMap 24Q4 Model.csv; never alters CA/RA/CTA admission).
+    cl_registry_df, cl_summary_df = human_cell_lines.build_human_cell_line_artifacts(promoted)
+    cl_registry_path = ROOT / "oncoref/data/species/human/cell-lines.csv"
+    cl_registry_path.parent.mkdir(parents=True, exist_ok=True)
+    cl_registry_df.to_csv(cl_registry_path, index=False, lineterminator="\n")
+    cl_aligned = cl_summary_df.reindex(promoted["entity_id"].astype(str))
+    promoted["cell_line_max_tpm"] = cl_aligned["cell_line_max_tpm"].to_numpy()
+    promoted["cell_line_top_model"] = cl_aligned["cell_line_top_model"].fillna("").to_numpy()
+    promoted["qualifying_cell_lines"] = cl_aligned["qualifying_cell_lines"].fillna("").to_numpy()
 
     # Compute compact 2026-11-20.2 delta JSON so _baseline_2026_11_20_frame() restores base_df byte-accurately
     base_cols = list(base_df.columns)

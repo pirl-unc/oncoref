@@ -412,6 +412,28 @@ def _cached_gene_index(species_name: str) -> pd.DataFrame:
 
     resolved = resolve_species(species_name)
     ts = packaged_species_results(resolved)
+
+    gid_to_canon: dict[str, str] = {}
+    if resolved.name == "human":
+        from . import gene_ids as _gene_ids
+
+        for gids_raw in ts["member_gene_ids"].tolist():
+            for gid in json.loads(str(gids_raw)):
+                gid_s = str(gid)
+                canon = _gene_ids.canonical_gene_symbol(gid_s)
+                if canon:
+                    gid_to_canon[gid_s] = str(canon)
+    else:
+        try:
+            from .species_synonyms import load_species_synonyms
+
+            syn = load_species_synonyms(resolved.name)
+            for sym, (gid, tier) in syn.symbol_exact_map.items():
+                if tier == "canonical_symbol":
+                    gid_to_canon.setdefault(str(gid), str(sym))
+        except FileNotFoundError:
+            pass
+
     rows: list[dict[str, Any]] = []
     for eid_raw, lbl_raw, cat_raw, gids_raw in zip(
         ts["entity_id"].tolist(),
@@ -427,12 +449,18 @@ def _cached_gene_index(species_name: str) -> pd.DataFrame:
         primary_sym = expanded[0] if expanded else lbl
         n_members = len(gids)
         for i, gid in enumerate(gids):
-            sym = expanded[i] if i < len(expanded) else primary_sym
+            gid_s = str(gid)
+            sym = gid_to_canon.get(gid_s)
+            if not sym:
+                if n_members == 1:
+                    sym = lbl
+                else:
+                    sym = expanded[i] if i < len(expanded) else primary_sym
             rows.append(
                 {
                     "species": resolved.name,
                     "taxon_id": resolved.taxon_id,
-                    "ensembl_gene_id": str(gid),
+                    "ensembl_gene_id": gid_s,
                     "symbol": str(sym),
                     "protein_group_label": lbl,
                     "entity_id": eid,

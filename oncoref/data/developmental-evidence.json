@@ -7,9 +7,9 @@
     "dog": 1309,
     "mouse": 2566
   },
-  "row_count": 3713,
-  "bytes": 154291,
-  "sha256": "235e8bc92a8bcd21b4f678c90406407c2a7bad8448e0ffed79925d2476a5116a",
+  "row_count": 3717,
+  "bytes": 154523,
+  "sha256": "e6ba42ef27174e717fb600b323834cb802dc469bca89be9cf37b3bab6994d027",
   "per_source_qualifying": {
     "alghadeer_GSE184749": 2,
     "cao_GSE156793": 6,
@@ -31,7 +31,7 @@
     "gse89497_human_trophoblast": 9,
     "gse92283_dog_embryonic_gonad": 10,
     "xu_GSE157329": 5,
-    "xue_GSE44183": 90,
+    "xue_GSE44183": 91,
     "yan_GSE36552": 124
   },
   "ca_only_promoted_by_species": {
