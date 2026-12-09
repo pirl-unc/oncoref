@@ -65,7 +65,7 @@ PEG:09f640f8885b032d69bc,True,False,False,CIMIP2C,Unsafe,False,True,True,False
 PEG:09fd4789213610fde6cc,False,False,True,ZNF620,Unsafe,False,True,True,False
 PEG:0a05cf85b9164fd1c04c,False,False,True,SCML2,Unsafe,True,True,True,True
 PEG:0a153b39a85b40142148,False,False,True,DNAH11,Unsafe,False,True,True,True
-PEG:0a4b2bf7732910a4788a,True,True,False,OR7E24,Other,False,False,False,False
+PEG:0a4b2bf7732910a4788a,True,True,False,OR7E24,Reproductive Antigen only,False,False,False,False
 PEG:0a7a6025bcf4899566de,False,False,True,CACNA2D4,Unsafe,False,True,True,False
 PEG:0a895bd15a539141969e,False,False,True,FAHD1,Unsafe,False,True,True,True
 PEG:0aa76adcb5ca23a6ed21,True,False,False,CRACD,Unsafe,False,True,True,False
@@ -380,7 +380,7 @@ PEG:379acfa6990c2ed86842,True,False,False,CBLN1,Unsafe,False,True,True,False
 PEG:37a65a7b313672e2a32c,True,False,False,ASF1B,Unsafe,False,True,True,True
 PEG:37c74c9c4c1e3378c094,True,False,False,TRIM17,Unsafe,False,True,True,True
 PEG:382fb1e15843f64c7a21,True,True,False,CRISP2,Unsafe,False,True,True,False
-PEG:3882fc757cfe17c3c170,True,True,True,PABPC3,Other,False,False,False,False
+PEG:3882fc757cfe17c3c170,True,True,True,PABPC3,Reproductive Antigen only,False,False,False,False
 PEG:389d62c5e29861e4fa2b,True,False,False,LOXHD1,Unsafe,False,True,True,False
 PEG:38b1f070bfd60bf02e4f,True,False,False,CCER1,CTA,False,False,False,False
 PEG:38edd394393ab8781208,False,True,False,NKX2-4,Unsafe,False,True,False,False
@@ -411,7 +411,7 @@ PEG:3bc0197ae8d0d1c145a9,False,False,True,DNAH9,Unsafe,False,True,True,True
 PEG:3be4fb371d1b35227ca5,False,True,True,PCDHA1,Unsafe,False,True,False,True
 PEG:3c243668ed40fc3b2348,False,False,True,ZNF765,Unsafe,False,True,True,False
 PEG:3c24e38d3e8903e078df,False,True,False,TRIM51,Unsafe,False,False,False,False
-PEG:3c4275978dcfdf840f9e,True,False,False,RBMY1E,Cancer Antigen only,False,False,False,False
+PEG:3c4275978dcfdf840f9e,True,False,False,RBMY1E,CTA,False,False,False,False
 PEG:3c495d99f165bd40402f,False,True,False,OR2A4,Unsafe,False,False,False,False
 PEG:3c49c57874f7d783c277,False,False,True,PRPH2,Unsafe,False,True,True,True
 PEG:3c6a74a74c79eeb3d20f,True,True,False,TENT5D,Reproductive Antigen only,True,False,False,False
@@ -929,7 +929,7 @@ PEG:85e5ab85d41871a7ba4a,True,False,False,SPDYA,Unsafe,False,False,True,False
 PEG:85e87b31ffd9132db27a,False,False,True,ZNF501,Unsafe,False,True,True,False
 PEG:86019bba2fd7f70681c3,False,False,True,B3GNT5,Unsafe,False,True,True,False
 PEG:862520e1110b319b1f52,False,False,True,ZNF264,Unsafe,False,True,True,False
-PEG:8683edcee4e284d8b165,True,False,False,RBMY1B,Cancer Antigen only,False,False,False,False
+PEG:8683edcee4e284d8b165,True,False,False,RBMY1B,CTA,False,False,False,False
 PEG:86966b0586c92982e6bb,False,True,False,H2BC3,Unsafe,False,True,True,True
 PEG:86b1d52cfb8f43515e8f,True,False,False,IHO1,Unsafe,False,True,True,False
 PEG:86c0573ac5b314924664,True,True,False,CPXCR1,Reproductive Antigen only,True,False,False,False
@@ -1003,7 +1003,7 @@ PEG:907a4ffc019786105a70,False,False,True,CCDC170,Unsafe,False,True,True,True
 PEG:907afc09b849c99787c3,False,False,True,ZNF681,Unsafe,False,True,True,False
 PEG:90b79af251900a5474b3,True,False,True,CFAP210,Unsafe,False,True,True,True
 PEG:90eab91573d0f31164fb,True,False,False,CDC45,Unsafe,False,True,True,True
-PEG:90fd94e49593855ed245,False,True,False,AMELY,Other,False,False,False,False
+PEG:90fd94e49593855ed245,False,True,False,AMELY,Reproductive Antigen only,False,False,False,False
 PEG:910c9b23c8324a6650d8,True,False,True,PRR19,Unsafe,False,True,False,False
 PEG:911310d906be55c67727,True,True,False,C9orf153,Unsafe,False,True,True,False
 PEG:91507417b11aa6a61374,True,True,False,NUP210L,Unsafe,False,True,True,False
@@ -1063,7 +1063,7 @@ PEG:988c6c85c58b7819943f,False,False,True,XRCC2,Unsafe,False,True,True,False
 PEG:989ac4ce65415f88d52f,True,True,False,TTC29,Unsafe,False,True,True,False
 PEG:98d7a63c348b460e68cd,True,False,False,TEX12,Unsafe,False,True,False,False
 PEG:98eabd751f5df3b3dbcb,False,False,True,PCDHGA1,Unsafe,False,True,False,False
-PEG:98ef0bcf47d9683cb231,True,True,False,ZNF705D,Cancer Antigen only,False,False,False,False
+PEG:98ef0bcf47d9683cb231,True,True,False,ZNF705D,CTA,False,False,False,False
 PEG:98f4916cd47341dafc95,False,False,True,CERS1,Unsafe,False,True,True,True
 PEG:992b9a83e40ecf9b1cf4,True,True,False,SPATA12,Unsafe,False,True,False,False
 PEG:992dc7efb730cb2d0ce9,True,True,False,SYNGR4,Unsafe,False,True,False,False
@@ -1071,7 +1071,7 @@ PEG:993e8402060e4131ae19,True,False,False,TROAP,Unsafe,False,True,True,False
 PEG:9943ebd75fa16fadc001,False,False,True,ZNF70,Unsafe,False,True,True,False
 PEG:9993404483b0003acf3a,False,False,True,SKA1,Unsafe,False,True,True,True
 PEG:99a8115f0f9bd355b3f6,False,True,False,KRT82,Unsafe,False,True,False,False
-PEG:99c8e4ce9caf969f3854,False,True,False,PRR23A,Other,False,False,False,False
+PEG:99c8e4ce9caf969f3854,False,True,False,PRR23A,Reproductive Antigen only,False,False,False,False
 PEG:99efbd7f36a6fdf24709,True,False,False,CCDC169,Unsafe,False,True,True,False
 PEG:9a3096d4d558fd2c3da2,True,False,False,SYCP2,Unsafe,False,True,True,False
 PEG:9a4474f82b95215088a3,True,True,False,ACRV1,Unsafe,False,False,False,False
@@ -1218,7 +1218,7 @@ PEG:acdbad0ccc68c0d81798,False,False,True,CCDC138,Unsafe,False,True,True,True
 PEG:ad2b100e859da8cb3782,False,False,True,RFX8,Unsafe,False,True,True,False
 PEG:ad90c6f72865cfdfbe62,True,True,False,C2orf78,CTA,False,False,False,False
 PEG:adb5badef887353bd1a2,False,False,True,MDGA2,Unsafe,False,True,True,False
-PEG:adcf19afb9ea7e46e7b1,True,True,False,PRR23B,Other,False,False,False,False
+PEG:adcf19afb9ea7e46e7b1,True,True,False,PRR23B,Reproductive Antigen only,False,False,False,False
 PEG:add389c4abd0006b8650,True,False,False,PKDREJ,Cancer Antigen only,False,False,False,False
 PEG:adde7603614f9e59e562,True,False,True,DIAPH3,Unsafe,False,True,True,False
 PEG:addef27283d279966a9c,True,False,False,CCDC157,Unsafe,False,True,True,False
@@ -1367,7 +1367,7 @@ PEG:c0795092ceefb5a8e2f1,True,False,True,RIBC2,Unsafe,False,True,True,True
 PEG:c0a054193314eab08702,False,False,True,TMPRSS9,Unsafe,False,True,True,False
 PEG:c0a233013895f4db4877,True,False,False,TRIM42,CTA,False,False,False,False
 PEG:c0abd30a13b99ebc9cc1,False,True,False,CTAGE1,CTA,False,False,False,False
-PEG:c0fa6589ee4f4179ecac,True,False,False,PRR23C,Cancer Antigen only,False,False,False,False
+PEG:c0fa6589ee4f4179ecac,True,False,False,PRR23C,CTA,False,False,False,False
 PEG:c0fb760e7d3139ec60a3,True,False,True,EFCAB6,Unsafe,False,True,True,False
 PEG:c1366cc6a81598c2916f,True,False,True,CLSPN,Unsafe,False,True,True,False
 PEG:c196f671d83dec9c2c2e,True,False,False,HJURP,Unsafe,False,True,True,False

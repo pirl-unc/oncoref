@@ -23,21 +23,25 @@ def test_human_evaluate_species_catalog_achieves_exact_19893_baseline_parity():
     assert cat_default["is_reproductive_antigen"].equals(
         promoted["is_reproductive_antigen"].astype(bool)
     )
-    assert int(promoted["is_cta"].sum()) == 322
+    assert int(promoted["is_cta"].sum()) == 331
 
-    # Exact sex-restriction subset parity across all 468 human RA/CTA proteins
+    # Exact sex-restriction subset parity across all 495 human RA/CTA proteins
     expected_sex = human.sex_restricted_antigens().set_index("entity_id")["sex_restriction_code"]
     got_sex = res_default.sex_restricted_antigens().set_index("entity_id")["sex_restriction_code"]
     pd.testing.assert_series_equal(got_sex.sort_index(), expected_sex.sort_index())
 
-    # Orthogonal single-rule ablation turning off chemosensory GPCR guard restores 325 CTA (2026-11-26.1)
-    res_no_gpcr = human.evaluate_integrated_catalog(include_chemosensory_gpcr_guard=False)
-    assert int(res_no_gpcr.catalog["is_cta"].sum()) == 325
+    # Orthogonal single-rule ablation turning off developmental/placental promotion restores 322 CTA
+    res_no_dev = human.evaluate_integrated_catalog(include_developmental_and_placental=False)
+    assert int(res_no_dev.catalog["is_cta"].sum()) == 322
 
-    # Orthogonal single-rule ablation turning off CA-only niche review restores 66 CA-only (2026-11-26.2)
+    # Orthogonal single-rule ablation turning off chemosensory GPCR guard restores +3 GPCR CTAs (334)
+    res_no_gpcr = human.evaluate_integrated_catalog(include_chemosensory_gpcr_guard=False)
+    assert int(res_no_gpcr.catalog["is_cta"].sum()) == 334
+
+    # Orthogonal single-rule ablation turning off CA-only niche review restores 57 CA-only (vs 44 active)
     res_no_ca_niche = human.evaluate_integrated_catalog(include_ca_only_niche_adjudications=False)
-    assert int(res_no_ca_niche.catalog["classification"].eq("Cancer Antigen only").sum()) == 66
-    assert int(res_default.catalog["classification"].eq("Cancer Antigen only").sum()) == 53
+    assert int(res_no_ca_niche.catalog["classification"].eq("Cancer Antigen only").sum()) == 57
+    assert int(res_default.catalog["classification"].eq("Cancer Antigen only").sum()) == 44
 
     # Disabling all integrated layers reproduces the frozen 2026-11-20.2 baseline (327 CTA)
     baseline_20261120 = target_selection._baseline_2026_11_20_frame()
@@ -54,9 +58,9 @@ def test_human_evaluate_species_catalog_achieves_exact_19893_baseline_parity():
     assert res_base.catalog["classification"].equals(baseline_20261120["classification"])
     assert int(res_base.catalog["is_cta"].sum()) == 327
 
-    # Pinned default human catalog matches promoted policy_id (322 CTA)
+    # Pinned default human catalog matches promoted policy_id (331 CTA)
     assert human.target_selection().attrs["policy_id"] == target_selection.POLICY_ID
-    assert int(human.target_selection()["is_cta"].sum()) == 322
+    assert int(human.target_selection()["is_cta"].sum()) == 331
     assert set(promoted.loc[promoted["is_cta"], "tumor_activation_mode"]) == {
         "ectopic",
         "ectopic_and_lineage_retained",
@@ -157,10 +161,10 @@ def test_upgraded_737_tumor_observations_and_integrated_policy_preview():
     assert by_label.loc["DAZL", "classification_integrated"] == "Unsafe"
     assert "#711:confounder_rejected" in by_label.loc["DAZL", "transition_driver"]
 
-    # #735 insufficient 10x fold over home moves OR11A1 and PABPC3 to Other:Expression,
-    # while high-fold chemosensory GPCRs sit in Other:Unscreened tissue / RA only on integrated_cat
+    # #735 insufficient 10x fold over home moves OR11A1 to Other:Expression, while PABPC3
+    # qualifies in Yan 2013 preimplantation embryo (back to Reproductive Antigen only, unchanged vs 2026-11-20)
     assert by_label.loc["OR11A1", "classification_integrated"] == "Other:Expression"
-    assert by_label.loc["PABPC3", "classification_integrated"] == "Other:Expression"
+    assert "PABPC3" not in by_label.index
 
     # #735 incomplete anatomical sub-niche (DSPP soft dental pulp) stays conservatively unchanged
     assert "DSPP" not in by_label.index

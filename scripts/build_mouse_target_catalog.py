@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from oncoref import mouse, target_selection  # noqa: E402
+from oncoref import developmental, mouse, reference_data, target_selection  # noqa: E402
 from oncoref.reference_identity import ReferenceIdentity  # noqa: E402
 from oncoref.species_policies import POLICY_SCHEMA_ID  # noqa: E402
 from oncoref.species_synonyms import SpeciesSynonymIndex, load_species_synonyms  # noqa: E402
@@ -4022,6 +4022,72 @@ def build_all(
         flush=True,
     )
 
+    # Fold managed Phase 1 oocyte TPM and Phase 2 placental trophoblast UMI-CPM evidence
+    mouse_dev_ev = developmental.developmental_evidence(species="mouse", qualifying_only=True)
+    mouse_dev_tpm_rows: list[dict] = []
+    mouse_dev_umi_rows: list[dict] = []
+    for dr in mouse_dev_ev.itertuples(index=False):
+        dsrc = str(dr.source_id)
+        dunit = str(dr.unit)
+        dcomp = (
+            "ovary"
+            if str(dr.anatomical_compartment) == "ovary"
+            else ("placenta" if str(dr.anatomical_compartment) == "placenta" else "embryo")
+        )
+        if dunit == "TPM":
+            dscope = "reproductive" if dcomp in {"ovary", "placenta"} else "developmental"
+            rec_m: dict[str, object] = {
+                "entity_id": str(dr.entity_id),
+                "source_id": dsrc,
+                "sample_id": f"{dsrc}:{dcomp}",
+                "participant_id": f"{dsrc}:replicated",
+                "scope": dscope,
+                "compartment": dcomp,
+                "tissue": dcomp,
+                "value": float(dr.max_value),
+                "comparison_id": COMPARISON_ID,
+                "unit": "TPM",
+                "qc_pass": True,
+                "identity_resolved": True,
+            }
+            if dscope == "developmental":
+                rec_m["cells"] = 100
+                rec_m["positive_cells"] = 100
+                rec_m["developmental_stage"] = str(dr.developmental_window or "embryonic")
+                rec_m["source_context"] = "embryo"
+            mouse_dev_tpm_rows.append(rec_m)
+        elif dunit in {"CPM", "UMI-CPM"} and float(dr.detection_pct) >= 10.0:
+            mouse_dev_umi_rows.append(
+                {
+                    "entity_id": str(dr.entity_id),
+                    "source_id": dsrc,
+                    "compartment": dcomp,
+                    "unit": "UMI-CPM",
+                    "value": float(dr.max_value),
+                    "detection_pct": float(dr.detection_pct),
+                    "n_replicates_at_10x": int(dr.n_embryos_at_10x),
+                    "qualifies_cell_supported": True,
+                }
+            )
+    if mouse_dev_tpm_rows:
+        comp_repro = pd.concat([comp_repro, pd.DataFrame(mouse_dev_tpm_rows)], ignore_index=True)
+    comp_dev_umi = pd.DataFrame(mouse_dev_umi_rows) if mouse_dev_umi_rows else None
+    for msrc_id in ("gse200470_mouse_oocyte", "gse152248_mouse_placenta_snrna"):
+        smeta = developmental.source_metadata(msrc_id)
+        art_key = str(smeta["artifacts"][0])
+        art_spec = reference_data.REFERENCE_SOURCES[art_key]
+        norm_sources.append(
+            {
+                "source_id": msrc_id,
+                "pillar": "reproductive_and_developmental_rna",
+                "filename": str(art_spec["filename"]),
+                "unit": str(smeta["unit"]),
+                "strain": str(smeta["study"]),
+                "bytes": int(art_spec["bytes"]),
+                "sha256": str(art_spec["sha256"]),
+            }
+        )
+
     print(
         "6/6 Running SpeciesScreeningSpec & 16-compartment HostContext sex-restriction...",
         flush=True,
@@ -4049,6 +4115,7 @@ def build_all(
         comparison_reproductive=comp_repro,
         comparison_tumors=comp_tumors,
         comparison_cell_lines=comp_cell_lines if not comp_cell_lines.empty else None,
+        comparison_developmental_umi_cpm=comp_dev_umi,
     )
 
     cat = res.catalog.copy()
@@ -4065,6 +4132,28 @@ def build_all(
                 "protein_status": "not_assessed",
                 "scope_complete": not is_dev,
             }
+    if comp_dev_umi is not None and not comp_dev_umi.empty:
+        for ur in comp_dev_umi.itertuples(index=False):
+            ueid = str(ur.entity_id)
+            ucomp = str(ur.compartment)
+            uval = round(float(ur.value), 3)
+            if ueid not in full_host_exposure:
+                continue
+            prev = full_host_exposure[ueid].get(ucomp)
+            if prev is None:
+                full_host_exposure[ueid][ucomp] = {
+                    "coverage": "measured",
+                    "max_tpm": None,
+                    "max_umi_cpm": uval,
+                    "unit": "UMI-CPM",
+                    "max_ntpm": None,
+                    "protein_status": "not_assessed",
+                    "scope_complete": False,
+                }
+            else:
+                prev_umi = prev.get("max_umi_cpm")
+                if prev_umi is None or uval > float(prev_umi):
+                    prev["max_umi_cpm"] = uval
 
     # Add human-parity convenience columns used by CLI/reports
     h0 = (

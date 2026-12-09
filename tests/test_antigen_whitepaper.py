@@ -231,7 +231,8 @@ def test_three_paper_venn_matches_source_nominations_before_oncoref_screening():
     assert regions.get_group((True, True, True)).category.value_counts().to_dict() == {
         "Unsafe": 33,
         "CTA": 10,
-        "Other": 2,
+        "Other": 1,
+        "Reproductive Antigen only": 1,
     }
     for column, reason in (
         ("bulk_rna_flag", "Normal bulk"),

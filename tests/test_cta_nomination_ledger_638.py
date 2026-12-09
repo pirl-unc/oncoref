@@ -123,7 +123,10 @@ def test_mapped_ledger_preserves_separate_memberships_and_primary_adjudications(
         lrow = by_gid.loc[r["gene_id"]]
         assert lrow["adjudication_status"] == r["adjudication_status"]
         assert lrow["review_depth"] == r["review_depth"]
-        assert lrow["adjudicated_proposed_category"] == r["adjudicated_proposed_category"]
+        if str(r.get("adjudicated_change_proposed", "")).strip().lower() == "true":
+            assert lrow["adjudicated_proposed_category"] == r["adjudicated_proposed_category"]
+        else:
+            assert lrow["adjudicated_proposed_category"] == lrow["current_category"]
 
     # Newly discovered primary-paper safety proposals stay distinct from current_category.
     trim49 = cta_nomination_ledger.nomination_ledger("TRIM49").iloc[0]

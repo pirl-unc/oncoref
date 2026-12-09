@@ -21,20 +21,20 @@ def test_antigens_top_level_export_and_summary():
     assert list(summ["species"]) == ["human", "dog", "mouse"]
     by_sp = summ.set_index("species")
 
-    assert by_sp.loc["human", "CTA"] == 322
-    assert by_sp.loc["human", "CTA_ectopic"] == 311
+    assert by_sp.loc["human", "CTA"] == 331
+    assert by_sp.loc["human", "CTA_ectopic"] == 319
     assert by_sp.loc["human", "tumor_cohorts"] == 135
     assert (
         by_sp.loc["human", "CTA_M"]
         + by_sp.loc["human", "CTA_P"]
         + by_sp.loc["human", "CTA_F"]
         + by_sp.loc["human", "CTA_MF"]
-        == 322
+        == 331
     )
-    assert by_sp.loc["dog", "CTA"] == 86
+    assert by_sp.loc["dog", "CTA"] == 91
     assert by_sp.loc["dog", "tumor_cohorts"] == 13
     assert by_sp.loc["dog", "cell_lines"] == 12
-    assert by_sp.loc["mouse", "CTA"] == 179
+    assert by_sp.loc["mouse", "CTA"] == 180
     assert by_sp.loc["mouse", "tumor_cohorts"] == 32
     assert by_sp.loc["mouse", "cell_lines"] == 7
 
@@ -44,7 +44,7 @@ def test_antigens_sex_protection_differs_from_empty_legacy_profile():
     # and resting mammary organs AND requires >=10x effective tumor fold over protected
     # female exposure -> 258 of the 270 (CTA-M + CTA-P) CTAs pass both organ ceiling and >=10x margin
     fem = antigens.table("CTA", sex="female")
-    assert len(fem) == 258
+    assert len(fem) == 267
     assert set(fem["sex_restriction_code"]) == {"CTA-M", "CTA-P"}
     assert (fem["effective_tumor_fold"] >= 10.0).all()
     assert "MAGEA4" in set(fem["protein_group_label"])
@@ -52,10 +52,9 @@ def test_antigens_sex_protection_differs_from_empty_legacy_profile():
     assert "LALBA" not in set(fem["protein_group_label"])
     assert "CSN2" not in set(fem["protein_group_label"])
 
-    # sex="male" protects all adult male reproductive & resting mammary organs + >=10x margin -> 58 CTAs
-    # (57 CTA-F / CTA-P plus FOXR2 at 4.96 TPM testis < 8 TPM Protected ceiling with 28.8x tumor fold)
+    # sex="male" protects all adult male reproductive & resting mammary organs + >=10x margin -> 63 CTAs
     male = antigens.table("CTA", sex="male")
-    assert len(male) == 58
+    assert len(male) == 63
     assert set(male["sex_restriction_code"]) == {"CTA-F", "CTA-P", "CTA-M"}
     assert set(male.loc[male["sex_restriction_code"].eq("CTA-M"), "protein_group_label"]) == {
         "FOXR2"
@@ -86,13 +85,13 @@ def test_antigens_sex_protection_differs_from_empty_legacy_profile():
 
 def test_antigens_ectopic_and_replicated_filters_across_species():
     ect_human = antigens.table("CTA", ectopic_only=True)
-    assert len(ect_human) == 311
+    assert len(ect_human) == 319
     assert "SEMG2" not in set(ect_human["protein_group_label"])
     assert "CSN2" in set(ect_human["protein_group_label"])
 
     rep_human = antigens.table("CTA", replicated_only=True)
     assert (rep_human["tumor_support"] == "replicated").all()
-    assert 0 < len(rep_human) < 322
+    assert 0 < len(rep_human) < 331
 
     dog_rep = antigens.table("CTA", species="dog", ectopic_only=True, replicated_only=True)
     assert not dog_rep.empty
@@ -100,7 +99,7 @@ def test_antigens_ectopic_and_replicated_filters_across_species():
     assert set(dog_rep["tumor_activation_mode"]) <= {"ectopic", "ectopic_and_lineage_retained"}
 
     mouse_ect = antigens.table("CTA", species="mouse", ectopic_only=True)
-    assert len(mouse_ect) == 159
+    assert len(mouse_ect) == 160
     assert "Svs5" not in set(mouse_ect["protein_group_label"])
     assert "Plac1" in set(mouse_ect["protein_group_label"])
     assert "Tex19.1" in set(mouse_ect["protein_group_label"])

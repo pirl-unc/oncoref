@@ -515,11 +515,11 @@ def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
     br = pd.read_csv(p, sep="\t").set_index("Gene")
     br.index = br.index.astype(str)
     br = br.groupby(level=0).sum()
-    br_cpm = br.div(br.sum(axis=0), axis=1) * 1e6
-    vcols = list(br_cpm.columns)
+    br_tpm = developmental.counts_to_exonic_union_tpm(br, species="dog")
+    vcols = list(br_tpm.columns)
     emb_of = {c: str(c).split("_")[0] for c in vcols}
 
-    rolled = developmental.rollup_to_protein_groups(br_cpm, species="dog", unit="CPM")
+    rolled = developmental.rollup_to_protein_groups(br_tpm, species="dog", unit="TPM")
     peg_meta = rolled.set_index("entity_id")[
         ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
     ]
@@ -552,7 +552,7 @@ def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
                 "baseline_category": r.category,
                 "source_id": "gse347336_dog_prenatal_brain",
                 "developmental_window": "prenatal_brain_E40_E60",
-                "unit": "CPM",
+                "unit": "TPM",
                 "h0_tpm": round(h0, 4),
                 "max_value": round(max_val, 3),
                 "fold_over_h0": round(fold, 3),
@@ -560,6 +560,271 @@ def _eval_dog_prenatal_brain(pegs: pd.DataFrame) -> list[dict]:
                 "detection_pct": round(det, 1),
                 "n_embryos_at_10x": len(qual_embs),
                 "qualifies_10x_replicated": bool(len(qual_embs) >= 2),
+            }
+        )
+    return rows
+
+
+def _eval_gse247382_human_placenta(pegs: pd.DataFrame) -> list[dict]:
+    p = reference_data.local_path("gse247382_human_placenta_tpm")
+    pl = pd.read_csv(p, index_col=0)
+    pl.index = [str(x).split("_", 1)[0].split(".", 1)[0] for x in pl.index]
+    pl = pl.groupby(level=0).sum()
+    vcols = list(pl.columns)
+    cvs_cols = [c for c in vcols if c.startswith("CVS_")]
+    pl_cols = [c for c in vcols if c.startswith("PL_")]
+
+    rolled = developmental.rollup_to_protein_groups(pl, species="human", unit="TPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_vals = rolled.set_index("entity_id")[vcols]
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        if eid not in peg_vals.index:
+            continue
+        vals = peg_vals.loc[eid]
+        arr_cvs = vals[cvs_cols].to_numpy(dtype=float)
+        arr_pl = vals[pl_cols].to_numpy(dtype=float)
+        h0 = float(r.h0_tpm)
+        # Replicated supported value: 2nd-highest independent pregnancy within each trimester
+        supp_cvs = float(np.sort(arr_cvs)[-2]) if len(arr_cvs) >= 2 else 0.0
+        supp_pl = float(np.sort(arr_pl)[-2]) if len(arr_pl) >= 2 else 0.0
+        n_cvs_10x = int((arr_cvs >= 10.0 * h0).sum())
+        n_pl_10x = int((arr_pl >= 10.0 * h0).sum())
+        if supp_cvs >= supp_pl:
+            supp_val = supp_cvs
+            top_ctx = f"1st_tri_CVS ({n_cvs_10x}/{len(cvs_cols)} >=10x; 3rd_tri={n_pl_10x}/{len(pl_cols)})"
+            det = 100.0 * float((arr_cvs >= 1.0).mean())
+        else:
+            supp_val = supp_pl
+            top_ctx = (
+                f"3rd_tri_PL ({n_pl_10x}/{len(pl_cols)} >=10x; 1st_tri={n_cvs_10x}/{len(cvs_cols)})"
+            )
+            det = 100.0 * float((arr_pl >= 1.0).mean())
+        fold = supp_val / h0
+        if fold < 2.0:
+            continue
+        # Independent subject IDs (numeric suffix) qualifying at >=10x across either trimester
+        qual_subjects = {
+            str(c).rsplit("_", 1)[-1] for c in vcols if float(vals.loc[c]) >= 10.0 * h0
+        }
+        pm = peg_meta.loc[eid]
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
+                "baseline_category": r.category,
+                "source_id": "gse247382_human_placenta",
+                "developmental_window": "placenta_first_and_third_trimester",
+                "unit": "TPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(supp_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": top_ctx,
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": len(qual_subjects),
+                "qualifies_10x_replicated": bool(supp_val >= 10.0 * h0 and len(qual_subjects) >= 2),
+            }
+        )
+    return rows
+
+
+def _eval_gse89497_human_trophoblast(pegs: pd.DataFrame) -> list[dict]:
+    paths = developmental.ensure_source("gse89497_human_trophoblast", download=False)
+    tr = developmental._load_raw_source_matrix("gse89497_human_trophoblast", paths)
+
+    def _group_label(col: str) -> str:
+        toks = col.split("_")
+        stage, ct = toks[0], toks[1]
+        if ct.startswith("CTB"):
+            return f"{stage}_CTB"
+        if ct.startswith("STR"):
+            return f"{stage}_STR"
+        return f"{stage}_{ct}"
+
+    grp_by_col = {c: _group_label(c) for c in tr.columns}
+    troph_groups = sorted({g for g in grp_by_col.values() if not g.endswith("_STR")})
+    grp_cols = {g: [c for c, cg in grp_by_col.items() if cg == g] for g in troph_groups}
+
+    rolled = developmental.rollup_to_protein_groups(tr, species="human", unit="TPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    vcols = [c for c in tr.columns if c in rolled.columns]
+    peg_vals = rolled.set_index("entity_id")[vcols]
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        if eid not in peg_vals.index:
+            continue
+        s = peg_vals.loc[eid]
+        h0 = float(r.h0_tpm)
+        best_mn = 0.0
+        best_grp = ""
+        best_det = 0.0
+        best_pos = 0
+        best_n = 0
+        n_grps_10x = 0
+        for g in troph_groups:
+            cols_g = [c for c in grp_cols[g] if c in s.index]
+            if not cols_g:
+                continue
+            arr = s[cols_g].to_numpy(dtype=float)
+            n_cells = len(arr)
+            pos = int((arr >= 1.0).sum())
+            det = 100.0 * pos / n_cells if n_cells else 0.0
+            mn = float(arr.mean()) if n_cells else 0.0
+            if n_cells >= 20 and pos >= 5 and det >= 10.0 and mn >= 10.0 * h0:
+                n_grps_10x += 1
+            if mn > best_mn:
+                best_mn = mn
+                best_grp = g
+                best_det = det
+                best_pos = pos
+                best_n = n_cells
+        fold = best_mn / h0
+        if fold < 2.0:
+            continue
+        qual = bool(best_n >= 20 and best_pos >= 5 and best_det >= 10.0 and fold >= 10.0)
+        pm = peg_meta.loc[eid]
+        rows.append(
+            {
+                "species": "human",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
+                "baseline_category": r.category,
+                "source_id": "gse89497_human_trophoblast",
+                "developmental_window": "placenta_trophoblast_W8_W24",
+                "unit": "TPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(best_mn, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{best_grp} (n={best_n})",
+                "detection_pct": round(best_det, 1),
+                "n_embryos_at_10x": n_grps_10x,
+                "qualifies_10x_replicated": qual,
+            }
+        )
+    return rows
+
+
+def _eval_gse152248_mouse_placenta_snrna(pegs: pd.DataFrame) -> list[dict]:
+    p_mat = reference_data.local_path("gse152248_mouse_placenta_snrna_matrix")
+    p_cl = reference_data.local_path("gse152248_mouse_placenta_snrna_clusters")
+    cl_df = pd.read_csv(p_cl, sep="\t")
+    stage_map = {"1": "E9.5", "2": "E10.5", "3": "E12.5", "4": "E14.5"}
+
+    # Build fast candidate symbol filter (all non-Unsafe mouse coding symbols & synonyms)
+    gidx = developmental.gene_index(species="mouse")
+    peg_eids = set(pegs["entity_id"].astype(str))
+    target_syms: set[str] = set()
+    for lbl in pegs["protein_group_label"].astype(str):
+        for tok in lbl.split("/"):
+            target_syms.add(tok.upper())
+    for sym in gidx.loc[gidx["entity_id"].isin(peg_eids), "symbol"].astype(str):
+        if sym:
+            target_syms.add(sym.upper())
+    try:
+        from oncoref.species_synonyms import load_species_synonyms
+
+        for sym in load_species_synonyms("mouse").symbol_exact_map:
+            target_syms.add(sym.upper())
+    except FileNotFoundError:
+        pass
+
+    matched_rows: dict[str, np.ndarray] = {}
+    with gzip.open(p_mat, "rt", encoding="utf-8") as fh:
+        cols = [c.strip('"') for c in fh.readline().rstrip("\n").split("\t")]
+        cl_arr = cl_df["cluster"].reindex(cols).fillna("Unknown").to_numpy()
+        st_arr = np.array([stage_map.get(c.rsplit("_", 1)[-1], "?") for c in cols])
+        clusters = sorted(set(cl_arr))
+        stages = sorted(set(st_arr))
+        cl_masks = {k: (cl_arr == k) for k in clusters}
+        cl_st_masks = {
+            (k, st): (cl_arr == k) & (st_arr == st)
+            for k in clusters
+            for st in stages
+            if int(((cl_arr == k) & (st_arr == st)).sum()) >= 10
+        }
+        for line in fh:
+            tab = line.find("\t")
+            if tab <= 0:
+                continue
+            gname = line[:tab].strip('"')
+            if gname.upper() not in target_syms:
+                continue
+            vals = np.fromstring(line[tab + 1 :], sep="\t", dtype=np.float64)
+            matched_rows[gname] = np.expm1(vals) * 100.0
+
+    raw_df = pd.DataFrame(
+        {g: [float(arr[cl_masks[k]].mean()) for k in clusters] for g, arr in matched_rows.items()},
+        index=clusters,
+    ).T
+    rolled = developmental.rollup_to_protein_groups(raw_df, species="mouse", unit="UMI-CPM")
+    peg_meta = rolled.set_index("entity_id")[
+        ["source_feature_ids", "n_members_mapped", "n_members_expected", "peg_complete"]
+    ]
+    peg_vals = rolled.set_index("entity_id")[clusters]
+
+    rows: list[dict] = []
+    for r in pegs.itertuples(index=False):
+        eid = str(r.entity_id)
+        if eid not in peg_vals.index:
+            continue
+        vals = peg_vals.loc[eid]
+        top_cl = str(vals.idxmax())
+        max_val = float(vals.loc[top_cl])
+        h0 = float(r.h0_tpm)
+        fold = max_val / h0
+        if fold < 2.0:
+            continue
+        pm = peg_meta.loc[eid]
+        feats = [f for f in str(pm["source_feature_ids"]).split(";") if f in matched_rows]
+        comb = np.sum([matched_rows[f] for f in feats], axis=0)
+        det = 100.0 * float((comb[cl_masks[top_cl]] > 0).mean())
+        n_stages_10x = 0
+        for st in stages:
+            m = cl_st_masks.get((top_cl, st))
+            if (
+                m is not None
+                and float(comb[m].mean()) >= 10.0 * h0
+                and float((comb[m] > 0).mean()) >= 0.10
+            ):
+                n_stages_10x += 1
+        qual = bool(fold >= 10.0 and det >= 10.0 and n_stages_10x >= 2)
+        rows.append(
+            {
+                "species": "mouse",
+                "entity_id": r.entity_id,
+                "protein_group_label": r.protein_group_label,
+                "source_feature_ids": str(pm["source_feature_ids"]),
+                "n_members_mapped": int(pm["n_members_mapped"]),
+                "n_members_expected": int(pm["n_members_expected"]),
+                "peg_complete": bool(pm["peg_complete"]),
+                "baseline_category": r.category,
+                "source_id": "gse152248_mouse_placenta_snrna",
+                "developmental_window": "placenta_trophoblast_E9.5_E14.5",
+                "unit": "UMI-CPM",
+                "h0_tpm": round(h0, 4),
+                "max_value": round(max_val, 3),
+                "fold_over_h0": round(fold, 3),
+                "top_context": f"{top_cl} ({n_stages_10x}/4 stages >=10x)",
+                "detection_pct": round(det, 1),
+                "n_embryos_at_10x": n_stages_10x,
+                "qualifies_10x_replicated": qual,
             }
         )
     return rows
@@ -574,11 +839,13 @@ def _reuse_xu_2023_from_existing(pegs: pd.DataFrame) -> list[dict]:
     peg_gids = {
         str(r.entity_id): json.loads(str(r.member_gene_ids)) for r in pegs.itertuples(index=False)
     }
+    peg_cats = {str(r.entity_id): str(r.category) for r in pegs.itertuples(index=False)}
     rows: list[dict] = []
     for rec in existing.to_dict("records"):
         eid = str(rec["entity_id"])
         all_gids = peg_gids.get(eid, [])
         mapped_gids = [g for g in all_gids if g in gene_set]
+        rec["baseline_category"] = peg_cats.get(eid, rec["baseline_category"])
         rec["source_feature_ids"] = ";".join(mapped_gids)
         rec["n_members_mapped"] = len(mapped_gids)
         rec["n_members_expected"] = len(all_gids)
@@ -613,6 +880,8 @@ def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
         ),
         ("alghadeer_GSE184749", lambda: _eval_alghadeer_2023(h_pegs)),
         ("cao_GSE156793", lambda: _eval_cao_2020(h_pegs)),
+        ("gse247382_human_placenta", lambda: _eval_gse247382_human_placenta(h_pegs)),
+        ("gse89497_human_trophoblast", lambda: _eval_gse89497_human_trophoblast(h_pegs)),
         (
             "gse200470_dog_oocyte",
             lambda: _eval_oocyte_tar_tpm(
@@ -644,6 +913,7 @@ def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
                 source_id="gse200470_mouse_oocyte",
             ),
         ),
+        ("gse152248_mouse_placenta_snrna", lambda: _eval_gse152248_mouse_placenta_snrna(m_pegs)),
     ]:
         developmental.ensure_source(name, download=False)
         smeta = developmental.source_metadata(name)

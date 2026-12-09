@@ -366,8 +366,14 @@ def build_ledger() -> dict[str, object]:
             else oct25_cat
         )
         entity_id, cur_cat, group_label, ts_reason = ts_row
+        nov29_change_proposed = bool(
+            nov29_item
+            and str(nov29_item.get("adjudicated_change_proposed", "")).strip().lower() == "true"
+        )
         adj_prop_cat = (
-            str(nov29_item["adjudicated_proposed_category"]).strip() if nov29_item else cur_cat
+            str(nov29_item["adjudicated_proposed_category"]).strip()
+            if nov29_change_proposed and nov29_item is not None
+            else cur_cat
         )
 
         basis = row["Assessment basis"].strip()

@@ -1,50 +1,74 @@
-# Developmental, Embryonic & Oocyte Reference Atlases
+# Developmental, Placental & Oocyte Reference Atlases
 
-## Managed multi-species developmental sources (`oncoref.developmental`)
+## Managed multi-species developmental & placental sources (`oncoref.developmental`)
 
-`oncoref.developmental` provides SHA-256-pinned, `datacache`-managed developmental and
-oocyte reference atlases across **human (`9606`)**, **dog (`9615`)**, and **mouse (`10090`)**,
-alongside non-disjoint biological-origin annotations (`oncoref.antigen_annotations`) and
-pediatric-window safety cautions (`oncoref/data/pediatric-cautions.json`).
+`oncoref.developmental` provides SHA-256-pinned, `datacache`-managed developmental,
+placental, and oocyte reference atlases across **human (`9606`)**, **dog (`9615`)**, and
+**mouse (`10090`)**, alongside non-disjoint biological-origin annotations
+(`oncoref.antigen_annotations`) and pediatric-window safety cautions
+(`oncoref/data/pediatric-cautions.json`).
 
 All external files are registered in `oncoref/data/developmental-sources.json` (and
-auto-registered into `oncoref.reference_data.REFERENCE_SOURCES`), downloaded and cached
-through `datacache` (via `oncoref._downloads.fetch_file` / `reference_data.pinned_path`),
-and verified by SHA-256 before use. Native assay units (`TPM` vs. droplet/count `CPM`)
-are strictly preserved and never mixed.
+auto-registered into `oncoref.reference_data.REFERENCE_SOURCES` as `kind="reference"`),
+downloaded and cached through `datacache` (via `oncoref._downloads.fetch_file` /
+`reference_data.pinned_path`), and verified by SHA-256 before use.
+
+### Strict dual-unit & canonical PEG rollup policy
+
+- **Full-length RNA-seq (`TPM`):** Native TPM studies and full-length bulk raw-count studies
+  converted via `developmental.counts_to_exonic_union_tpm(...)` (backed by each species'
+  pinned Ensembl GTF in `oncoref.species_assets`: Ensembl 115 for human/mouse, Ensembl 98
+  CanFam3.1 for dog) qualify on the standard `TPM` `RA` track (`reproductive_unit = "TPM"`).
+- **3′-end UMI droplet / snRNA / sci-RNA-seq3 (`UMI-CPM`):** UMI counts are **never**
+  length-divided. They qualify on a separate cell-supported `UMI-CPM` track (`≥10 × H₀`,
+  `≥10%` cells positive, replicated donor/stage support), recorded explicitly in
+  `reproductive_unit = "UMI-CPM"` and `reproductive_umi_cpm` without polluting any `*_tpm`
+  column.
+- **Canonical PEG rollup (`developmental.rollup_to_protein_groups`):** Maps source features
+  to canonical Ensembl genes (via Ensembl IDs, symbols, NCBI aliases, and sequence-anchored
+  `species_synonyms`), sums split features per canonical gene, and **sums** member genes
+  per `entity_id` with explicit `n_members_mapped`, `n_members_expected`, and `peg_complete`.
 
 | Species | `source_id` | Accession | Developmental window | Compartment | Native unit | Status |
 |---|---|---|---|---|---|---|
-| Human | `petropoulos_E-MTAB-3929` | `E-MTAB-3929` | Preimplantation E3–E7 | `embryo` | `TPM` | Baseline in policy |
-| Human | `tyser_E-MTAB-9388` | `E-MTAB-9388` | Gastrulation CS7 (`n=1`) | `embryo` | `TPM` | Baseline in policy |
-| Human | `yan_GSE36552` | `GSE36552` | Oocyte → blastocyst (4–8 cell ZGA) | `embryo` | `TPM` | Managed extended pillar |
-| Human | `xue_GSE44183` | `GSE44183` | Oocyte → morula (4–8 cell ZGA) | `embryo` | `TPM` | Managed extended pillar |
-| Human | `xu_GSE157329` | `GSE157329` | CS12–CS16 early organogenesis | `embryo` | `CPM` | Managed extended pillar |
-| Human | `alghadeer_GSE184749` | `GSE184749` | Fetal tooth epithelium (9–22 wk) | `fetal_tooth` | `CPM` | Managed extended pillar |
-| Human | `cao_GSE156793` | `GSE156793` | Mid-gestation fetal (72–129d, 15 organs) | `fetal_multi_organ` | `CPM` | Managed extended pillar |
-| Dog | `gse200470_dog_oocyte` | `GSE200470` | Isolated mature oocytes (`n=4`) | `ovary` | `TPM` | Managed extended pillar |
-| Dog | `gse256514_dog_oocyte` | `GSE256514` | Isolated mature oocytes (`n=3`) | `ovary` | `TPM` | Managed extended pillar |
-| Dog | `gse347336_dog_prenatal_brain` | `GSE347336` | Prenatal brain E40–E60 (`21` samples) | `fetal_brain` | `CPM` | Managed extended pillar |
-| Mouse | `gse200470_mouse_oocyte` | `GSE200470` | Isolated mature oocytes (`n=5`) | `ovary` | `TPM` | Managed extended pillar |
+| Human | `petropoulos_E-MTAB-3929` | `E-MTAB-3929` | Preimplantation E3–E7 | `embryo` | `TPM` | Active in policy |
+| Human | `tyser_E-MTAB-9388` | `E-MTAB-9388` | Gastrulation CS7 (`n=1`) | `embryo` | `TPM` | Active in policy |
+| Human | `yan_GSE36552` | `GSE36552` | Oocyte → blastocyst (4–8 cell ZGA) | `embryo` | `TPM` | Active in policy |
+| Human | `xue_GSE44183` | `GSE44183` | Oocyte → morula (4–8 cell ZGA) | `embryo` | `TPM` | Active in policy |
+| Human | `xu_GSE157329` | `GSE157329` | CS12–CS16 early organogenesis | `embryo` | `CPM` (`UMI-CPM`) | Active in policy |
+| Human | `alghadeer_GSE184749` | `GSE184749` | Fetal tooth epithelium (9–22 wk) | `fetal_tooth` | `CPM` (`UMI-CPM`) | Active in policy + pediatric caution |
+| Human | `cao_GSE156793` | `GSE156793` | Mid-gestation fetal (72–129d, 15 organs) | `fetal_multi_organ` | `CPM` (`UMI-CPM`) | Active in policy |
+| Human | `gse247382_human_placenta` | `GSE247382` | 1st-tri CVS (`n=124`) + 3rd-tri placenta (`n=43`) | `placenta` | `TPM` | Active in policy |
+| Human | `gse89497_human_trophoblast` | `GSE89497` | W8/W24 `CTB`/`STB`/`EVT` Smart-seq2 (`1,374` QC-clean cells) | `placenta` | `TPM` | Active in policy |
+| Dog | `gse200470_dog_oocyte` | `GSE200470` | Isolated mature oocytes (`n=4`) | `ovary` | `TPM` | Active in policy |
+| Dog | `gse256514_dog_oocyte` | `GSE256514` | Isolated mature oocytes (`n=3`) | `ovary` | `TPM` | Active in policy |
+| Dog | `gse347336_dog_prenatal_brain` | `GSE347336` | Prenatal brain E40–E60 (`21` samples, 7 embryos) | `fetal_brain` | `TPM` (exonic-union) | Active in policy |
+| Mouse | `gse200470_mouse_oocyte` | `GSE200470` | Isolated mature oocytes (`n=5`) | `ovary` | `TPM` | Active in policy |
+| Mouse | `gse152248_mouse_placenta_snrna` | `GSE152248` | E9.5–E14.5 trophoblast nuclei (`16,836` nuclei, 13 lineages) | `placenta` | `UMI-CPM` | Active in policy |
 
-### Reusable general-purpose API (gene mapping & full-gene loading)
+### Reusable general-purpose API (gene mapping, exonic-union TPM, & full-gene loading)
 
 ```python
 from oncoref import antigens, developmental
 
 # 1. Inspect full provenance metadata (PMID, DOI, license, unit, caveats)
 sources = developmental.developmental_sources(species="all")
-meta = developmental.source_metadata("xue_GSE44183")
+pl_sources = developmental.placental_sources(species="all")
+meta = developmental.source_metadata("gse247382_human_placenta")
 
 # 2. Map arbitrary gene IDs, symbols, synonyms, or entity_ids in/out
 mapped = developmental.resolve_gene_queries(["PRAME", "ENSG00000164458", "PRR20A"], species="human")
 
-# 3. Load full-gene normalized expression directly from datacache
+# 3. Load full-gene normalized expression directly from datacache (rolled up to PEG or Ensembl)
 expr = developmental.load_source_expression(
-    "xue_GSE44183", genes=["PRAME", "TBXT", "PRR20A"], map_to="ensembl", download=True
+    "gse247382_human_placenta", genes=["NY-ESO-1", "PLAC1", "PAGE2"], map_to="entity_id", download=True
 )
 
-# 4. Query non-disjoint composite biological-origin sub-categories (G, Dev, Pl, O)
+# 4. Convert any full-length bulk RNA-seq raw count matrix to exonic-union TPM
+lengths_bp = developmental.exonic_union_gene_lengths_bp("dog")
+# tpm = developmental.counts_to_exonic_union_tpm(raw_counts_df, species="dog")
+
+# 5. Query non-disjoint composite biological-origin sub-categories (G, Dev, Pl, O)
 placental_ctas = antigens.table("CTA", species="human", origin="placenta")
 core_non_organ_ctas = antigens.table("CTA", species="human", exclude_origin="CTA-O")
 ```

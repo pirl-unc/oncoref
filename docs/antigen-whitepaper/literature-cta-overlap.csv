@@ -11,6 +11,7 @@ PEG:00f002ef1a4f63a6343f,ZNF407,Unsafe,False,False,"[""10.1038/s41388-018-0357-2
 PEG:01034c09c65d1b34895e,CCL27,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:012b8108dceb5ce514a4,SLC9C2,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:013bdbe363b632ff9882,ZIM3,Reproductive Antigen only,False,True,"[""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
+PEG:016334e0b1d75212638e,FAM90A10,Reproductive Antigen only,False,True,[],False
 PEG:01b6d6ae5250f6c71526,RNF148,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
 PEG:02053e37f8d52dcfddad,H1-8,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:020e4b93f993a54a4be8,CDY2A/B,Other,False,False,"[""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
@@ -84,7 +85,7 @@ PEG:09fd4789213610fde6cc,ZNF620,Unsafe,False,False,"[""10.1038/s41388-018-0357-2
 PEG:0a05cf85b9164fd1c04c,SCML2,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:0a153b39a85b40142148,DNAH11,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:0a48677ce4d9f60fb792,RPS4Y2,Cancer Antigen only,True,False,[],False
-PEG:0a4b2bf7732910a4788a,OR7E24,Other,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
+PEG:0a4b2bf7732910a4788a,OR7E24,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:0a704749ed1cd5f41a05,R3HCC1L,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:0a7a6025bcf4899566de,CACNA2D4,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:0a895bd15a539141969e,FAHD1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
@@ -333,6 +334,7 @@ PEG:250c76c69b39b2f7c56e,ELOVL2,Unsafe,False,False,"[""10.1002/1878-0261.12900""
 PEG:25119ede6d0417aa6af9,RAD54B,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:252232cf7ddad4db3109,ZNF723,CTA,True,True,"[""10.1371/journal.pgen.1011734""]",True
 PEG:253106455439a373357d,ZNF543,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
+PEG:25435452e3e373ae40dc,FAM90A8,Reproductive Antigen only,False,True,[],False
 PEG:2568e1a5681727bc5a6f,CATSPERD,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:25892ccdff47f28b013c,GARIN2,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1136/jitc-2023-007935"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
 PEG:2593b7ff17025afc657a,IL7,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1038/s41388-018-0357-2""]",True
@@ -350,6 +352,7 @@ PEG:26ad16fb4c21ed3c6a52,SVOPL,Unsafe,False,False,"[""10.1038/s41388-018-0357-2"
 PEG:26b53c38093061d5aeb7,MGAT4C,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:26c21ec0b8327dbb45d3,RBM12B,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:26ca3e8bb761b2d4e27b,TEX28,CTA,True,True,[],False
+PEG:26ff43d9bcd3fb095cf7,KRTAP19-8,Reproductive Antigen only,False,True,[],False
 PEG:26ffac09c4378b5122f6,TRIML1,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:2725170f15390e487656,TATDN2,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:276090530a257361d2f0,SSU72L3,CTA,True,True,[],False
@@ -499,7 +502,7 @@ PEG:37b7d959243ba5c5a004,TEX13A,Reproductive Antigen only,False,True,[],False
 PEG:37c74c9c4c1e3378c094,TRIM17,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:382fb1e15843f64c7a21,CRISP2,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
 PEG:384ee9aacd7da5a6beb8,H2BC1,CTA,True,True,"[""10.1002/cam4.2223""]",True
-PEG:3882fc757cfe17c3c170,PABPC3,Other,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2"", ""10.1136/jitc-2023-007935"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
+PEG:3882fc757cfe17c3c170,PABPC3,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2"", ""10.1136/jitc-2023-007935"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
 PEG:389d62c5e29861e4fa2b,LOXHD1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:389fb70279c51523bab7,KRTAP20-3,Cancer Antigen only,True,False,[],False
 PEG:38a0d9c3e5559e612c04,WEE2,Reproductive Antigen only,False,True,[],False
@@ -542,7 +545,7 @@ PEG:3be4fb371d1b35227ca5,PCDHA1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2
 PEG:3c0174c85faca3351919,THADA,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:3c243668ed40fc3b2348,ZNF765,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:3c24e38d3e8903e078df,TRIM51,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
-PEG:3c4275978dcfdf840f9e,RBMY1E,Cancer Antigen only,True,False,"[""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734""]",True
+PEG:3c4275978dcfdf840f9e,RBMY1E,CTA,True,True,"[""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734""]",True
 PEG:3c495d99f165bd40402f,OR2A4,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:3c49c57874f7d783c277,PRPH2,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:3c6a74a74c79eeb3d20f,TENT5D,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
@@ -596,6 +599,7 @@ PEG:40f5c587de30aa19b2b3,CLIP3,Unsafe,False,False,"[""10.1002/1878-0261.12900""]
 PEG:410a628d9926cc045c22,HMHB1,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:4117a647c3e166d18dc1,PSKH2,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:4150dfcc4851b8bcda36,TPRX1,CTA,True,True,"[""10.1038/ncomms10499""]",True
+PEG:4154e3c3fb7219afd346,FAM90A9,Reproductive Antigen only,False,True,[],False
 PEG:416113cc13b53d0f635d,KCNK13,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:4163f8eb6f1458a83c77,DYNLRB2,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:4182d88ed01f30868284,MAGEA12,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1136/jitc-2023-007935"", ""10.1186/s12967-024-04918-0"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
@@ -908,9 +912,10 @@ PEG:612045266ac53328445a,FSCN3,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/
 PEG:613c5f36b06b05b16d49,SLC9B1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:614623f61a27bdc771ba,SLC16A7,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:61579cf719f63a5b5844,SPATA22,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
-PEG:616f17194f8722d560c9,HOXB1,Cancer Antigen only,True,False,[],False
+PEG:616f17194f8722d560c9,HOXB1,CTA,True,True,[],False
 PEG:6176aa2810a16ba8ed15,IGBP1C,Reproductive Antigen only,False,True,[],False
 PEG:6177108fc331edf77e02,SFR1,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
+PEG:61916c8400f8f0bb9028,OR2T4,Reproductive Antigen only,False,True,[],False
 PEG:61a6addb9232f8b9672e,DDX43,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True
 PEG:61d3553743c78ae41bd5,XAGE1A/B,CTA,True,True,"[""10.1186/s12967-024-04918-0"", ""10.1371/journal.pgen.1011734""]",True
 PEG:61d9c48df188e202cff6,LRRC73,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
@@ -1005,7 +1010,7 @@ PEG:6b55aa07e152f11869ae,SPMIP10,Reproductive Antigen only,False,True,"[""10.100
 PEG:6b5e3d28c7e73acf661e,CCHCR1,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:6b75abb692a6abfbb5cf,SPMAP2L,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1136/jitc-2023-007935""]",True
 PEG:6b93d7c0a857dfdf6db3,TEKTL1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.18632/oncotarget.21715""]",True
-PEG:6b9cddb2e2f02ea3bb35,FAM90A7,Cancer Antigen only,True,False,[],False
+PEG:6b9cddb2e2f02ea3bb35,FAM90A7,CTA,True,True,[],False
 PEG:6bb3cdb872a5c86206d4,CSTL1,Other,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
 PEG:6bc890437cb6853c3890,MTFR2,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True
 PEG:6be626847ed8ab1f7700,DEFB128,Reproductive Antigen only,False,True,[],False
@@ -1136,6 +1141,7 @@ PEG:77e8d2e6a3e7d5fd510e,DEFB136,Cancer Antigen only,True,False,[],False
 PEG:77f4a99f285b5f75f8e3,BHLHE23,Unsafe,False,False,"[""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:7805d619adddce37f08a,DDIAS,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:781f061ae1714a41f29d,UBE3C,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
+PEG:7822ac31db10e1d13f43,FAM90A18/9,Reproductive Antigen only,False,True,[],False
 PEG:7854d49132e461d985ca,L3MBTL4,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:78559dedca662dbe64d5,PSG7,Reproductive Antigen only,False,True,[],False
 PEG:7858c8373d1b9167fba0,KRTAP6-2,Cancer Antigen only,True,False,[],False
@@ -1151,7 +1157,7 @@ PEG:7904d09bcd9869f4c86f,SAMD15,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10
 PEG:795c2519c1d5c56ff52c,AP3B2,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:79b2a44aafbc0f87340f,SLC36A3,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:79c36a5819ecbd560574,ZFAND4,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
-PEG:79e4b75bdef4defd0ff3,PGAM4,Cancer Antigen only,True,False,[],False
+PEG:79e4b75bdef4defd0ff3,PGAM4,CTA,True,True,[],False
 PEG:79e642a18c9ecd3638ef,DNAJC24,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:7a08e086d86482a6a943,H1-1,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:7a8c4b71c1f5087b54ac,MAGEB2,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2"", ""10.1136/jitc-2023-007935"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
@@ -1185,6 +1191,7 @@ PEG:7cd695fcb26e001c4f48,SPATA31A5,Other,False,False,"[""10.18632/oncotarget.217
 PEG:7d0a2d1ac56857c7c470,ZFX,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:7d0b760cdf2026d0e1c2,SOX1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:7d0f1203d9b572ba779d,CIMIP4,CTA,True,True,"[""10.1002/cam4.2223""]",True
+PEG:7d3f2ee2de49d72c9bd8,CDX4,Reproductive Antigen only,False,True,[],False
 PEG:7d51770a8c6cc1cc8b19,GPX5,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:7d9952b5d9f27ee43651,RNF151,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1136/jitc-2023-007935"", ""10.18632/oncotarget.21715""]",True
 PEG:7daa94d2214229bda762,CNBD1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
@@ -1197,6 +1204,7 @@ PEG:7e0751baf397da3f875c,C11orf71,Unsafe,False,False,"[""10.1038/s41388-018-0357
 PEG:7e1bc85a1ebe8e01c759,C1orf56,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:7e233af3dde11aeacc17,H1-6,Unsafe,False,False,"[""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:7e41194ac0edbb7616fa,FAM161A,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
+PEG:7e6065a833b3787635cd,OR2M7,Reproductive Antigen only,False,True,[],False
 PEG:7e9e35f46f0411d2e887,ABRAXAS1,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1038/s41388-018-0357-2""]",True
 PEG:7ec7ab271adfcbfb2250,ZNF208,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:7ec7c8b70f999c54883a,EID3,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
@@ -1256,7 +1264,7 @@ PEG:85e87b31ffd9132db27a,ZNF501,Unsafe,False,False,"[""10.1038/s41388-018-0357-2
 PEG:86019bba2fd7f70681c3,B3GNT5,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:862520e1110b319b1f52,ZNF264,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:8656c909cf1632c3e5ef,SPAG1,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
-PEG:8683edcee4e284d8b165,RBMY1B,Cancer Antigen only,True,False,"[""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734""]",True
+PEG:8683edcee4e284d8b165,RBMY1B,CTA,True,True,"[""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734""]",True
 PEG:86966b0586c92982e6bb,H2BC3,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:86b1d52cfb8f43515e8f,IHO1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:86c0573ac5b314924664,CPXCR1,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
@@ -1314,7 +1322,7 @@ PEG:8c1cf529251ad867108f,AMER1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2"
 PEG:8c34056aa933e34923ec,KIAA1586,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:8c37ea99729c02e6e199,NEXMIF,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:8c6fb58053678bcf3bc1,LDHC,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
-PEG:8cb08d77873181e36a0f,AMELX,Cancer Antigen only,True,False,[],False
+PEG:8cb08d77873181e36a0f,AMELX,CTA,True,True,[],False
 PEG:8cd92900a56f2af04179,AZIN2,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:8ce02989695ec9165acd,SAGE1,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1136/jitc-2023-007935"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
 PEG:8d02381db0aeb0497672,GOLGA6L7,Unsafe,False,False,"[""10.1136/jitc-2023-007935"", ""10.1371/journal.pgen.1011734""]",True
@@ -1350,7 +1358,7 @@ PEG:90b79af251900a5474b3,CFAP210,Unsafe,False,False,"[""10.1002/cam4.2223"", ""1
 PEG:90e65476c38a522b8c70,HSFX3,Reproductive Antigen only,False,True,[],False
 PEG:90eab91573d0f31164fb,CDC45,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:90f36e06ce4a7c18eaea,GAGE12F/G,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1371/journal.pgen.1011734""]",True
-PEG:90fd94e49593855ed245,AMELY,Other,False,False,"[""10.18632/oncotarget.21715""]",True
+PEG:90fd94e49593855ed245,AMELY,Reproductive Antigen only,False,True,"[""10.18632/oncotarget.21715""]",True
 PEG:910c9b23c8324a6650d8,PRR19,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True
 PEG:911310d906be55c67727,C9orf153,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:9130dc9178a77db96946,CLEC2D,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
@@ -1420,7 +1428,7 @@ PEG:989ac4ce65415f88d52f,TTC29,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.
 PEG:98a8e51c0b3c467aa265,ZIC2,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:98d7a63c348b460e68cd,TEX12,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:98eabd751f5df3b3dbcb,PCDHGA1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
-PEG:98ef0bcf47d9683cb231,ZNF705D,Cancer Antigen only,True,False,"[""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
+PEG:98ef0bcf47d9683cb231,ZNF705D,CTA,True,True,"[""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:98f4916cd47341dafc95,CERS1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:992b9a83e40ecf9b1cf4,SPATA12,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1136/jitc-2023-007935"", ""10.18632/oncotarget.21715""]",True
 PEG:992dc7efb730cb2d0ce9,SYNGR4,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734"", ""10.18632/oncotarget.21715""]",True
@@ -1428,7 +1436,7 @@ PEG:993e8402060e4131ae19,TROAP,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.
 PEG:9943ebd75fa16fadc001,ZNF70,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:9993404483b0003acf3a,SKA1,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:99a8115f0f9bd355b3f6,KRT82,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
-PEG:99c8e4ce9caf969f3854,PRR23A,Other,False,False,"[""10.18632/oncotarget.21715""]",True
+PEG:99c8e4ce9caf969f3854,PRR23A,Reproductive Antigen only,False,True,"[""10.18632/oncotarget.21715""]",True
 PEG:99efbd7f36a6fdf24709,CCDC169,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734""]",True
 PEG:9a3096d4d558fd2c3da2,SYCP2,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:9a4474f82b95215088a3,ACRV1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
@@ -1607,6 +1615,7 @@ PEG:ac1b0b7301e37edce142,PRPS1L1,Other,False,False,"[""10.1002/cam4.2223"", ""10
 PEG:ac4e5b6b37fb2b5ed17e,HIPK4,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:ac8c6acad1697fabc194,ZNF98,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:acb1fc55a4ba93ddb1e4,ATP8A2,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
+PEG:acd544ce0020891334de,OR1E2,Reproductive Antigen only,False,True,[],False
 PEG:acdbad0ccc68c0d81798,CCDC138,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1038/s41388-018-0357-2""]",True
 PEG:ace20b4017c2000087ca,RBM14,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:ad1b7c2ba58859365a95,CXorf51A/B,CTA,True,True,"[""10.1371/journal.pgen.1011734""]",True
@@ -1615,7 +1624,7 @@ PEG:ad2b100e859da8cb3782,RFX8,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""
 PEG:ad8d14b176b549e91a98,BLTP1,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:ad90c6f72865cfdfbe62,C2orf78,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:adb5badef887353bd1a2,MDGA2,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
-PEG:adcf19afb9ea7e46e7b1,PRR23B,Other,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
+PEG:adcf19afb9ea7e46e7b1,PRR23B,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:add389c4abd0006b8650,PKDREJ,Cancer Antigen only,True,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1136/jitc-2023-007935""]",True
 PEG:add7ee5f0bff0ca046ab,GOPC,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:adde7603614f9e59e562,DIAPH3,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True
@@ -1643,6 +1652,7 @@ PEG:b0586d039e06132ef7b8,CDCA5,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.
 PEG:b059bf0cc05ee59b83ee,CCT8L2,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:b0a3fa4ff2fcd422c314,TRIM48,CTA,True,True,"[""10.18632/oncotarget.21715""]",True
 PEG:b0a4e8da60ea41925613,FOXB1,Unsafe,False,False,"[""10.1038/ncomms10499""]",True
+PEG:b0b59d55889c6e0379e1,PRAMEF5,Reproductive Antigen only,False,True,[],False
 PEG:b0d6c8f02d3c93179b43,ANKRD60,CTA,True,True,[],False
 PEG:b1192eca2f07c89969bf,MBD2,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:b11d7047767cef633d42,ASZ1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
@@ -1749,6 +1759,7 @@ PEG:b8cd8289981d07104dcf,CPT1A,Unsafe,False,False,"[""10.1002/1878-0261.12900""]
 PEG:b8d836f0ac2e64d02d0f,SPATA31D4,Other,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:b8e9f49afccceff53f85,POLR2M,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:b911e6df81a7b0aec3ae,MAGEB3,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
+PEG:b951c836671b7f8134af,WNT8B,Reproductive Antigen only,False,True,[],False
 PEG:b958c621e5533839d692,ZNF525,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:b973e61b574ff72e6af6,CEP19,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:b97878fa790d60633532,ACVR2B,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
@@ -1769,6 +1780,7 @@ PEG:ba9dc5771dc5b797c49b,SEL1L2,Unsafe,False,False,"[""10.18632/oncotarget.21715
 PEG:bab13913b75e89e05e8b,CFAP298,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
 PEG:bab41d47e30df0836db8,CFAP57,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:bb11919b615a3a5c01b8,KLHL35,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
+PEG:bb4a6082f958f150b887,OR8G1,Reproductive Antigen only,False,True,[],False
 PEG:bb614b16d4e2122128ba,PPIAL4D,Cancer Antigen only,True,False,[],False
 PEG:bb671fdeae3888f7c4ec,OPN1LW,Unsafe,False,False,"[""10.18632/oncotarget.21715""]",True
 PEG:bc273408b5e2864c15a1,INSL6,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
@@ -1808,6 +1820,7 @@ PEG:bf26b51ff2c788f2d2e8,OR51A7,Other,False,False,"[""10.18632/oncotarget.21715"
 PEG:bf3e0053e1bfd6934bbb,WDR87,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
 PEG:bf6ff1fdbd86e89e8c05,SASS6,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
 PEG:bf74b1d1a638e14f9344,EXD1,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
+PEG:bf75b24ff665964e18de,RBMY1D,Reproductive Antigen only,False,True,[],False
 PEG:bfef527e66ed7cfde7bf,IZUMO4,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:c03a52804d8b5f913d38,IQCA1L,CTA,True,True,[],False
 PEG:c0429b84125a6f175a7d,MRPS17,Unsafe,False,False,"[""10.1038/s41388-018-0357-2""]",True
@@ -1818,7 +1831,7 @@ PEG:c0a054193314eab08702,TMPRSS9,Unsafe,False,False,"[""10.1038/s41388-018-0357-
 PEG:c0a233013895f4db4877,TRIM42,CTA,True,True,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499""]",True
 PEG:c0abd30a13b99ebc9cc1,CTAGE1,CTA,True,True,"[""10.18632/oncotarget.21715""]",True
 PEG:c0bb7ea33f8517ff5fd8,PHTF1,Unsafe,False,False,"[""10.1002/1878-0261.12900""]",True
-PEG:c0fa6589ee4f4179ecac,PRR23C,Cancer Antigen only,True,False,"[""10.1038/ncomms10499""]",True
+PEG:c0fa6589ee4f4179ecac,PRR23C,CTA,True,True,"[""10.1038/ncomms10499""]",True
 PEG:c0fb760e7d3139ec60a3,EFCAB6,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True
 PEG:c10beeb1fcc1ed59ac51,BPIFA3,Reproductive Antigen only,False,True,"[""10.1002/cam4.2223""]",True
 PEG:c1366cc6a81598c2916f,CLSPN,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True
@@ -2330,7 +2343,7 @@ PEG:f91fc9fef407e7e101be,TVP23C,Unsafe,False,False,"[""10.1038/s41388-018-0357-2
 PEG:f927241cb642f27b39eb,GNAT3,Unsafe,False,False,"[""10.1038/ncomms10499""]",True
 PEG:f95266b2bf86806a84e3,FBXW10,Unsafe,False,False,"[""10.1002/1878-0261.12900"", ""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1371/journal.pgen.1011734""]",True
 PEG:f953a7ee6b955ef8d14b,ENTHD1,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.18632/oncotarget.21715""]",True
-PEG:f99b14bd4ed9be445a51,PRR20A/B/C/D/E,Cancer Antigen only,True,False,[],False
+PEG:f99b14bd4ed9be445a51,PRR20A/B/C/D/E,CTA,True,True,[],False
 PEG:f9a42776af304f6808d7,ZNF878,Reproductive Antigen only,False,True,[],False
 PEG:f9b97c7f8faf5a7950b0,SSU72L1,CTA,True,True,[],False
 PEG:f9ff59bf0793249b0a61,PLK4,Unsafe,False,False,"[""10.1002/cam4.2223"", ""10.1038/ncomms10499"", ""10.1038/s41388-018-0357-2""]",True

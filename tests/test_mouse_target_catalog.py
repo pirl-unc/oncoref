@@ -147,9 +147,13 @@ def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
     cta_f = antigen_sets.proteins("CTA-F", species="mouse")
     cta_mf = antigen_sets.proteins("CTA-MF", species="mouse")
     total_cta = antigen_sets.proteins("CTA", species="mouse")
-    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 179
-    assert {"Sbp", "Plac1", "Tex19.1", "Magea13", "Dmrt1"} <= set(cta_m.protein_group_label)
-    assert {"Serpinb9e", "Pramel13", "Magea8"} <= set(cta_e.protein_group_label)
+    assert len(cta_m) + len(cta_e) + len(cta_f) + len(cta_mf) == len(total_cta) == 180
+    assert {"Sbp", "Plac1", "Magea13", "Dmrt1"} <= set(cta_m.protein_group_label)
+    # Tex19.1 is expressed in both testis and isolated murine oocytes (GSE200470) -> CTA-MF
+    assert "Tex19.1" in set(cta_mf.protein_group_label)
+    assert {"Serpinb9e", "Magea8"} <= set(cta_e.protein_group_label)
+    # Pramel13 is expressed in isolated murine oocytes (GSE200470) -> CTA-F (female-protected!)
+    assert "Pramel13" in set(cta_f.protein_group_label)
 
     # Sorted & activated immune gates (ImmGen ULI/MNP + LPS BMDM + IL-15/IL-2/LAK NK) and
     # expanded 5.14M-cell adult mouse single-cell screening (Tabula Muris + Census + Allen WMB-10Xv3
@@ -281,7 +285,9 @@ def test_mouse_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-mouse-20261206" in prov["url"]
+        assert "reference-mouse-20261208" in prov["url"] or (
+            stem == "mouse-proteome-sequences" and "reference-mouse-20261206" in prov["url"]
+        )
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha

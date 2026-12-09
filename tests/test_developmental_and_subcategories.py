@@ -28,6 +28,12 @@ def test_developmental_sources_registered_in_reference_data():
         "gse200470_mammalian_oocytes_tpm": 9615,
         "gse256514_mammalian_oocytes_tpm": 9615,
         "gse347336_canine_prenatal_brain": 9615,
+        "gse247382_human_placenta_tpm": 9606,
+        "gse247382_human_placenta_matrix": 9606,
+        "gse89497_human_trophoblast_tpm": 9606,
+        "gse89497_human_trophoblast_matrix": 9606,
+        "gse152248_mouse_placenta_snrna_matrix": 10090,
+        "gse152248_mouse_placenta_snrna_clusters": 10090,
     }
     for name, expected_tax in expected_artifacts.items():
         assert name in reference_data.REFERENCE_SOURCES, f"Missing {name} in REFERENCE_SOURCES"
@@ -36,11 +42,16 @@ def test_developmental_sources_registered_in_reference_data():
         assert spec["sha256"]
 
     all_src = developmental.developmental_sources(species="all")
-    assert len(all_src) == 11
+    assert len(all_src) == 14
     assert set(developmental.DEVELOPMENTAL_SOURCE_ORDER) <= set(all_src["source_id"])
-    assert len(developmental.developmental_sources(species="human")) == 7
+    assert len(developmental.developmental_sources(species="human")) == 9
     assert len(developmental.developmental_sources(species="dog")) == 3
-    assert len(developmental.developmental_sources(species="mouse")) == 1
+    assert len(developmental.developmental_sources(species="mouse")) == 2
+    assert set(developmental.placental_sources(species="all")["source_id"]) == {
+        "gse247382_human_placenta",
+        "gse89497_human_trophoblast",
+        "gse152248_mouse_placenta_snrna",
+    }
 
 
 def test_developmental_evidence_receipt_and_key_promotions():
@@ -50,52 +61,67 @@ def test_developmental_evidence_receipt_and_key_promotions():
     assert len(ev_all) > 100
 
     ev_human = developmental.developmental_evidence(species="human")
-    # Native units are strictly separated (TPM vs CPM)
-    assert set(ev_human[ev_human["source_id"].isin(["yan_GSE36552", "xue_GSE44183"])]["unit"]) == {
-        "TPM"
-    }
+    # Native units are strictly separated (TPM vs CPM/UMI-CPM)
+    assert set(
+        ev_human[
+            ev_human["source_id"].isin(
+                [
+                    "yan_GSE36552",
+                    "xue_GSE44183",
+                    "gse247382_human_placenta",
+                    "gse89497_human_trophoblast",
+                ]
+            )
+        ]["unit"]
+    ) == {"TPM"}
     assert set(
         ev_human[
             ev_human["source_id"].isin(["xu_GSE157329", "alghadeer_GSE184749", "cao_GSE156793"])
         ]["unit"]
     ) == {"CPM"}
+    # Dog prenatal brain is upgraded to exonic-union TPM; mouse placental snRNA stays UMI-CPM
+    ev_dog = developmental.developmental_evidence(species="dog")
+    assert set(ev_dog["unit"]) == {"TPM"}
+    ev_mouse_pl = developmental.placental_evidence(species="mouse", qualifying_only=True)
+    assert not ev_mouse_pl.empty and set(ev_mouse_pl["unit"]) == {"UMI-CPM"}
 
-    promos_human = developmental.developmental_promotions(species="human")
-    promo_labels = set(promos_human["protein_group_label"])
-    # Native-TPM 4-cell/8-cell ZGA promotions (multi-embryo replicated)
+    # Phase 1 promoted all 9 human, 5 dog, and 1 mouse developmental CA-only genes into CTA
+    assert developmental.developmental_promotions(species="all").empty
+    h_cta = antigens.table("CTA", species="human").set_index("protein_group_label")
     for sym in ("PRR20A/B/C/D/E", "FAM90A7", "PGAM4", "ZNF705D", "RBMY1B", "RBMY1E", "PRR23C"):
-        assert sym in promo_labels, f"Expected {sym} in developmental promotions"
+        assert sym in h_cta.index
+        assert h_cta.loc[sym, "reproductive_unit"] == "TPM"
+    for sym in ("HOXB1", "AMELX"):
+        assert sym in h_cta.index
+        assert h_cta.loc[sym, "reproductive_unit"] == "UMI-CPM"
 
-    # Native-CPM post-gastrulation organogenesis / fetal tooth promotions
-    assert "HOXB1" in promo_labels
-    assert "AMELX" in promo_labels
+    d_cta = antigens.table("CTA", species="dog").set_index("protein_group_label")
+    for sym in ("ENSCAFG00000013842", "KHDC3L", "LIN28A", "RFPL4B", "ZNF334"):
+        assert sym in d_cta.index
+        assert d_cta.loc[sym, "reproductive_unit"] == "TPM"
 
-    # Native-TPM-only filter excludes CPM-only organogenesis/tooth hits
-    promos_tpm = developmental.developmental_promotions(species="human", native_tpm_only=True)
-    tpm_labels = set(promos_tpm["protein_group_label"])
-    assert "PRR20A/B/C/D/E" in tpm_labels
-    assert "PGAM4" in tpm_labels
-    assert "AMELX" not in tpm_labels
-    assert "HOXB1" not in tpm_labels
+    m_cta = antigens.table("CTA", species="mouse").set_index("protein_group_label")
+    assert "C130073F10Rik" in m_cta.index
+    assert m_cta.loc["C130073F10Rik", "reproductive_unit"] == "TPM"
 
-    # Dog developmental promotions: native-TPM isolated oocytes + native-CPM prenatal brain
-    promos_dog_all = developmental.developmental_promotions(species="dog")
-    dog_all_labels = set(promos_dog_all["protein_group_label"])
-    for sym in ("KHDC3L", "LIN28A", "RFPL4B", "ZNF334"):
-        assert sym in dog_all_labels, f"Expected canine promotion {sym}"
-    promos_dog_tpm = developmental.developmental_promotions(species="dog", native_tpm_only=True)
-    dog_tpm_labels = set(promos_dog_tpm["protein_group_label"])
-    assert {"KHDC3L", "LIN28A", "RFPL4B"} <= dog_tpm_labels
-    assert "ZNF334" not in dog_tpm_labels
-
-    # Mouse native-TPM oocyte promotion
-    promos_mouse = developmental.developmental_promotions(species="mouse", native_tpm_only=True)
-    assert "C130073F10Rik" in set(promos_mouse["protein_group_label"])
+    # Synthetic counts_to_exonic_union_tpm unit check (exact TPM scaling & length normalization)
+    synth_counts = pd.DataFrame(
+        {"s1": [100.0, 200.0], "s2": [50.0, 400.0]},
+        index=["G_SHORT", "G_LONG"],
+    )
+    synth_lens = pd.Series({"G_SHORT": 1000.0, "G_LONG": 2000.0})
+    synth_tpm = developmental.counts_to_exonic_union_tpm(
+        synth_counts, species="human", lengths_bp=synth_lens
+    )
+    assert synth_tpm.attrs["unit"] == "TPM"
+    assert abs(float(synth_tpm.loc["G_SHORT", "s1"]) - 500_000.0) < 1e-6
+    assert abs(float(synth_tpm.loc["G_LONG", "s1"]) - 500_000.0) < 1e-6
+    assert abs(float(synth_tpm["s2"].sum()) - 1_000_000.0) < 1e-6
 
 
 def test_composite_origin_subcategories_and_filtering():
     ctas = antigens.table("CTA", species="human")
-    assert len(ctas) == 322
+    assert len(ctas) == 331
     for col in (
         "dominant_origin_class",
         "reproductive_origin_class",
@@ -110,19 +136,18 @@ def test_composite_origin_subcategories_and_filtering():
     ):
         assert col in ctas.columns
 
-    # Exact 8 adult sex-accessory organ-only differentiation antigens (CTA-O)
+    # Pure adult sex-accessory organ-only differentiation antigens (CTA-O); BTN1A1, LALBA, POTEH, RLN1
+    # now also qualify in Yan/Xue preimplantation embryo (CTA-Dev+O)
     cta_o = antigens.table("CTA-O", species="human")
     expected_cta_o = {
-        "LALBA",
         "CSN2",
-        "BTN1A1",
         "TGM4",
-        "RLN1",
         "SEMG2",
-        "POTEH",
         "LCN9",
     }
     assert set(cta_o["protein_group_label"]) == expected_cta_o
+    cta_dev_o = antigens.table("CTA-Dev+O", species="human")
+    assert {"BTN1A1", "LALBA", "POTEH", "RLN1"} <= set(cta_dev_o["protein_group_label"])
 
     # SCGB1D4 qualifies in both germline (testis) and sex_organ (prostate/breast), dominated by sex_organ
     scgb = antigens.explain("SCGB1D4", species="human")
@@ -130,21 +155,30 @@ def test_composite_origin_subcategories_and_filtering():
     assert scgb["dominant_origin_class"] == "sex_organ"
     assert scgb["reproductive_origin_classes"] == "germline+sex_organ"
 
-    # Non-disjoint composite placental codes: CTA-Pl (2), CTA-Dev+Pl (4), CTA-G+Pl (1), CTA-G+Dev+Pl (1)
+    # Non-disjoint composite placental codes (now including Phase 2 first-trimester & trophoblast CTAs!)
     assert set(antigens.table("CTA-Pl", species="human")["protein_group_label"]) == {
-        "PLAC1",
         "MAGEA10",
     }
     assert set(antigens.table("CTA-Dev+Pl", species="human")["protein_group_label"]) == {
+        "PLAC1",
         "XAGE3",
         "ERVV-1",
         "ERVV-2",
         "LGALS16",
     }
-    assert set(antigens.table("CTA-G+Pl", species="human")["protein_group_label"]) == {"MAGEA8"}
-    assert set(antigens.table("CTA-G+Dev+Pl", species="human")["protein_group_label"]) == {"MAGEA4"}
+    assert set(antigens.table("CTA-G+Pl", species="human")["protein_group_label"]) == {
+        "MAGEA8",
+        "MAGEA11",
+        "MAGEA9/B",
+        "NY-ESO-1",
+    }
+    assert set(antigens.table("CTA-G+Dev+Pl", species="human")["protein_group_label"]) == {
+        "MAGEA4",
+        "DPPA2",
+        "PAGE2",
+    }
 
-    # Component filter origin="placenta" (or "Pl") returns ALL 8 CTAs qualifying in placenta
+    # Component filter origin="placenta" (or "Pl") returns ALL 13 CTAs qualifying in placenta
     pl_all = antigens.table("CTA", species="human", origin="placenta")
     pl_short = antigens.table("CTA", species="human", origin="Pl")
     assert set(pl_all["protein_group_label"]) == {
@@ -156,12 +190,17 @@ def test_composite_origin_subcategories_and_filtering():
         "LGALS16",
         "MAGEA8",
         "MAGEA4",
+        "NY-ESO-1",
+        "PAGE2",
+        "MAGEA11",
+        "MAGEA9/B",
+        "DPPA2",
     }
     assert set(pl_short["entity_id"]) == set(pl_all["entity_id"])
 
-    # Excluding exact CTA-O removes the 8 organ-only CTAs while keeping dual CTA-G+O (314 remaining)
+    # Excluding exact CTA-O removes the 8 organ-only CTAs while keeping dual CTA-G+O (323 remaining)
     core_ctas = antigens.table("CTA", species="human", exclude_origin="CTA-O")
-    assert len(core_ctas) == 322 - len(expected_cta_o)
+    assert len(core_ctas) == 331 - len(expected_cta_o)
     assert not (set(core_ctas["protein_group_label"]) & expected_cta_o)
     assert "SCGB1D4" in set(core_ctas["protein_group_label"])
 

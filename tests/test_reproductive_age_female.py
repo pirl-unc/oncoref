@@ -113,9 +113,12 @@ def test_reproductive_age_female_promotions_and_single_rule_ablation():
     assert sex_df.loc["CIMIP2A", "sex_restriction_code"] == "CTA-MF"
     assert sex_df.loc["H1-8", "sex_restriction_code"] == "RA-MF-only"
 
-    # Orthogonal single-rule ablation turning off include_reproductive_age_female (under active GPCR guard)
+    # Orthogonal single-rule ablation turning off include_reproductive_age_female on the pre-developmental baseline
+    # (note: under the live policy with Yan/Xue oocyte-to-blastocyst TPM enabled, MOS is independently
+    # rescued by early-embryo/oocyte RNA even when adult GSE107746 is ablated).
     ablated = human_screening_inputs.evaluate_human_catalog(
-        include_reproductive_age_female=False
+        include_reproductive_age_female=False,
+        include_developmental_and_placental=False,
     ).catalog.set_index("protein_group_label")
     assert ablated.loc["MOS", "classification"] == "Cancer Antigen only"
     assert ablated.loc["CPSF4L", "classification"] == "Cancer Antigen only"
@@ -125,10 +128,12 @@ def test_reproductive_age_female_promotions_and_single_rule_ablation():
     assert ablated.loc["TBXT", "sex_restriction_code"] == "CTA-P"
     assert int(ablated["category"].eq("CTA").sum()) == 320
 
-    # Turning off both reproductive-age female and chemosensory GPCR guard restores exact 1.51.0 counts (323 CTA)
+    # Turning off reproductive-age female, chemosensory GPCR guard, and developmental/placental promotion
+    # restores exact 1.51.0 counts (323 CTA)
     ablated_151 = human_screening_inputs.evaluate_human_catalog(
         include_reproductive_age_female=False,
         include_chemosensory_gpcr_guard=False,
+        include_developmental_and_placental=False,
     ).catalog.set_index("protein_group_label")
     assert int(ablated_151["category"].eq("CTA").sum()) == 323
     assert ablated_151.loc[

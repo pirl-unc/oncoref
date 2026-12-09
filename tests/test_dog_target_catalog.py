@@ -48,9 +48,9 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 86
-    assert int((ca & ~ra).sum()) == 103
-    assert int((ra & ~ca).sum()) == 359
+    assert int(cta.sum()) == 91
+    assert int((ca & ~ra).sum()) == 98
+    assert int((ra & ~ca).sum()) == 379
     assert int(cat.category.eq("Unsafe").sum()) == 17172
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
@@ -152,7 +152,9 @@ def test_dog_comparative_anatomy_host_context_and_four_way_sex_subsets(capsys):
     ra_f = antigen_sets.proteins("RA-F", species="dog")
     total_cta = antigen_sets.proteins("CTA", species="dog")
     assert len(cta_m) + len(cta_p) + len(cta_f) + len(cta_mf) == len(total_cta)
-    assert {"PRAME", "SSX6", "PLD6", "PSMA8", "FKBP6", "DAZL"} <= set(cta_m.protein_group_label)
+    assert {"SSX6", "PLD6"} <= set(cta_m.protein_group_label)
+    # DAZL, PRAME, PSMA8, and FKBP6 are expressed in both testis and isolated canine oocytes -> CTA-MF
+    assert {"DAZL", "PRAME", "PSMA8", "FKBP6"} <= set(cta_mf.protein_group_label)
     # NAA11 is excluded by healthy canine buccal mucosa (GSE272909 > 8 TPM), while pure cell-line
     # expression never promotes non-in-vivo genes (ENSCAFG00000031216 -> Other:Expression) and
     # annotates genuine canine CTAs (DDX43 -> CLBL-1; HORMAD1 -> HS_PJ) on qualifying_cell_lines
@@ -230,7 +232,9 @@ def test_dog_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-dog-20261205-2" in prov["url"]
+        assert "reference-dog-20261208" in prov["url"] or (
+            stem == "dog-proteome-sequences" and "reference-dog-20261205-2" in prov["url"]
+        )
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():
             assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha
