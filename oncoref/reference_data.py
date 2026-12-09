@@ -75,24 +75,6 @@ REFERENCE_SOURCES: dict[str, dict] = {
             "v23": "https://v23.proteinatlas.org/download/rna_single_cell_type.tsv.zip",
         },
     },
-    "gse95048_dog_meningioma_fpkm": {
-        "description": "Grenier et al. 2017 PLoS One (GSE95048): spontaneous canine primary meningioma CanFam3.1 Cufflinks FPKM (13 tumors C_0..C_12; excludes 3 arachnoid/dura controls N_0..N_2)",
-        "filename": "GSE95048_genes.read_group_tracking.txt.gz",
-        "kind": "reference",
-        "taxonomy_id": 9615,
-        "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE95048",
-        "default_version": "2017",
-        "urls": {
-            "2017": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE95nnn/GSE95048/suppl/GSE95048_genes.read_group_tracking.txt.gz",
-        },
-        "pins": {
-            "2017": {
-                "sha256": "add385b3722c16267178507fcd170a8c9f5b5397c1f38a42f98432db518029f4",
-                "bytes": 4125604,
-                "archive_sha256": "add385b3722c16267178507fcd170a8c9f5b5397c1f38a42f98432db518029f4",
-            },
-        },
-    },
 }
 
 _cancer_manifest = json.loads(
