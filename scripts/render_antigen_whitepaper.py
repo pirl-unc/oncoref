@@ -494,6 +494,20 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
     h_cta_single_n = int(h_cta_single_mask.sum())
     h_cta_rep_in_cl_n = int((h_cta_rep_mask & h_cta_cl_qual).sum())
     h_cta_single_in_cl_n = int((h_cta_single_mask & h_cta_cl_qual).sum())
+    h_cl_lin_counts = (
+        h_cell_lines["oncotree_lineage"]
+        .fillna("Other")
+        .replace("", "Other")
+        .value_counts()
+        .head(15)
+    )
+    h_cl_lineage_table = table(
+        ["OncoTree lineage", "Verified malignant lines", "Share of panel"],
+        [
+            [lin, f"{int(cnt):,}", f"{100.0 * int(cnt) / max(len(h_cell_lines), 1):.1f}%"]
+            for lin, cnt in h_cl_lin_counts.items()
+        ],
+    )
     d_cat = canine.target_selection()
     d_sex = canine.sex_restricted_antigens()
     d_sex_cta = d_sex[d_sex["is_cta"].astype(bool)] if not d_sex.empty else d_sex
@@ -719,6 +733,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
             "human_cta_single_n": f"{h_cta_single_n:,}",
             "human_cta_single_in_cl_n": f"{h_cta_single_in_cl_n:,}",
             "human_cta_single_in_cl_pct": f"{100.0 * h_cta_single_in_cl_n / max(h_cta_single_n, 1):.1f}",
+            "human_cell_lines_lineage_table": h_cl_lineage_table,
             "dog_n": f"{len(d_cat):,}",
             "dog_loci": f"{d_loci:,}",
             "dog_cta": f"{int((d_ca & d_ra).sum()):,}",
@@ -2283,13 +2298,180 @@ def build():
     outputs[f"{ASSETS}/clinical-tcr-gold-standard.csv"] = tcr_eval_df.to_csv(
         index=False, lineterminator="\n"
     )
+    near_cta_specs = [
+        (
+            "IGF2BP1",
+            "1.73x",
+            "HPA Enhanced IHC + HPA clusters",
+            "Kidney collecting ducts (Medium Enhanced IHC; 4 kidney clusters 7.0–8.7 nTPM) & bronchus respiratory epithelium (Low Enhanced IHC; 8.4 nTPM)",
+            "1 ex-vivo / 50 total cancer peps; 0 healthy MS",
+            "TCR-T Unsafe (closest numerical edge case, but concordant Enhanced IHC + scRNA in two Vital organs)",
+        ),
+        (
+            "CLDN6",
+            "8.10x",
+            "Normal bulk + HPA clusters",
+            "Pancreas single-cell clusters 64.8 / 39.9 / 15.3 nTPM (16x Vital ceiling); pancreas & basal ganglia bulk",
+            "0 ex-vivo / 1 cell-line pep; 0 healthy MS",
+            "TCR-T Unsafe; CAR-T / ADC / bispecific modality-distinct (intact normal tight junctions sterically shield IgG/CAR-T, whereas MHC-I presents intracellular CLDN6)",
+        ),
+        (
+            "ROPN1",
+            "4.11x",
+            "HPA clusters + Vital rare-cell review",
+            "Heart cardiomyocytes 13.0 nTPM & salivary serous 32.9 nTPM; 96%-identical paralog ROPN1B Unsafe in heart (36.8 nTPM), cortical L2/3 neurons, and corneal melanocytes (17.7% >=2-UMI)",
+            "1 ex-vivo / 4 total cancer peps; 0 healthy MS",
+            "TCR-T Unsafe (Vital cardiomyocyte expression + 96%-identical heart/brain paralog; loosening cluster ceiling to 35 nTPM floods 193 Unsafe genes)",
+        ),
+        (
+            "MAGEA3",
+            "13.3x",
+            "HPA clusters + fatal clinical toxicity",
+            "Colon cluster 53.1 nTPM; two fatal clinical TCR-T trials (Morgan 2013 fatal CNS leukoencephalopathy via MAGEA12; Linette 2013 fatal cardiogenic shock via TTN)",
+            "3 ex-vivo / 17 total cancer peps; 0 healthy MS",
+            "TCR-T Unsafe (textbook proof that 0 bulk-organ MS hits cannot override scRNA/clinical neurotoxicity; loosening to 55 nTPM floods 223 Unsafe genes)",
+        ),
+        (
+            "MAGEA12",
+            "1.4x",
+            "Established rare normal-cell RNA + fatal clinical CNS link",
+            "Brain cortical/hypothalamic neurons (donor-replicated rare-cell UMI); implicated as the CNS cross-target in Morgan 2013 fatal anti-MAGE-A3 neurotoxicity",
+            "3 ex-vivo / 17 total cancer peps; 0 healthy MS",
+            "TCR-T Unsafe (rare-neuron CNS expression invisible to bulk organ MHC-IP MS)",
+        ),
+        (
+            "DDX43",
+            "11.6x",
+            "5 pillars: HPA Enhanced IHC + clusters + Monaco + DICE + rare-cell RNA",
+            "Medium Enhanced IHC in lung macrophages; kidney (8.0), liver (7.7/6.8), vascular (6.9 nTPM) clusters; sorted peripheral immune cells (Monaco & DICE); donor-replicated CELLxGENE UMI",
+            "2 ex-vivo / 7 total cancer peps; 0 healthy MS",
+            "TCR-T Unsafe (five independent Vital-organ and immune gates concur)",
+        ),
+        (
+            "XAGE2",
+            "12.5x",
+            "Normal bulk + HPA clusters + rare-cell RNA",
+            "Lung AT2 clusters 49.9 / 40.7 nTPM, HPA bulk lung 5.3 nTPM, and 1,254/10,205 pulmonary AT1 cells (12.3% >=2-UMI) across 39 donors / 8 studies (zero XAGE1* bleed, zero readthrough)",
+            "0 ex-vivo / 0 cell-line peps; 0 healthy MS",
+            "TCR-T Unsafe (replicated Vital alveolar lung epithelium across 39 donors)",
+        ),
+        (
+            "LY6K",
+            "14.8x",
+            "Normal bulk + HPA clusters + cornea + rare-cell RNA",
+            "Esophagus bulk 12.0 nTPM (GTEx 9.4 TPM), tongue keratinocytes 51–106 nTPM, esophagus 43.4 nTPM, conjunctiva 14.8% >=2-UMI across 9 donors / 2 studies, and Collin adult cornea (2.1–5.9%)",
+            "0 ex-vivo / 5 cell-line peps; 0 healthy MS",
+            "TCR-T Unsafe (replicated Vital ocular-surface and squamous mucosal liability)",
+        ),
+        (
+            "HORMAD1",
+            "33.9x",
+            "HPA clusters + DICE + cornea + rare-cell RNA",
+            "Eye basal epithelium 33.9% >=2-UMI (966/2,848 cells) across 7 donors / 3 studies + Collin adult cornea (9.5% basal / 9.2% limbal) + tongue basal 14.8 nTPM + skin 6.4 nTPM + DICE monocytes 10.2 TPM (CTSS readthrough plausible in monocytes, unresolved in cornea)",
+            "0 ex-vivo / 3 cell-line peps; 0 healthy MS",
+            "TCR-T Unsafe (multi-organ ocular/corneal + mucosal replication; requires primary corneal basal cytotoxicity/MS clearance before reconsidering)",
+        ),
+        (
+            "PRSS21",
+            "8.25x",
+            "5 pillars: HPA Enhanced IHC + bulk + clusters + Monaco + DICE",
+            "Originally cloned from eosinophils (ESP-1): HPA eosinophils 33.0 / basophils 16.2 nTPM, Monaco HSPCs 10.0 TPM, salivary 15.9–20.1, lung/pancreas macrophages 32–33 nTPM, Medium Enhanced IHC in lung macrophages",
+            "4 ex-vivo / 22 total cancer peps; 1 healthy pep (1 PMID)",
+            "TCR-T Unsafe (5-pillar myeloid/HSPC/salivary liability)",
+        ),
+        (
+            "BIRC5",
+            "54.2x",
+            "5 pillars: 19 Enhanced IHC tissues + bulk + clusters + cornea + immune",
+            "Mitotic proliferation gene: tongue basal 221, erythroid progenitors 217, colon crypts 199 nTPM, marrow bulk 35.8 nTPM, cornea limbal progenitors 6.7%, 19 positive Enhanced IHC somatic organs",
+            "7 ex-vivo / 12 total cancer peps; 12 healthy peps (2 PMIDs)",
+            "TCR-T Unsafe (ubiquitous dividing adult stem-cell liability, corroborated directly by healthy MS)",
+        ),
+        (
+            "WT1",
+            "9.91x",
+            "Multiple bulk, cluster, IHC, and immune pillars",
+            "Vital kidney podocytes, pleura/mesothelium, spleen, and hematopoietic progenitors across bulk RNA, single-cell clusters, and Enhanced IHC",
+            "9 ex-vivo / 21 total cancer peps; 7 healthy peps (5 PMIDs)",
+            "TCR-T Unsafe at gene level (tolerated clinical AML RFS relied on immunoproteasome-specific epitope processing rather than gene silence)",
+        ),
+        (
+            "AFP",
+            "98.3x",
+            "Bulk RNA + HPA clusters + IHC",
+            "Adult liver hepatocytes and GI epithelia well above Vital organ ceilings across bulk RNA, clusters, and protein",
+            "1 ex-vivo / 20 total cancer peps; 3 healthy peps (3 PMIDs)",
+            "TCR-T Unsafe (confirmed adult hepatic baseline expression and healthy MHC-IP presentation)",
+        ),
+    ]
+    by_lbl_near = data.set_index("protein_group_label")
+    near_csv_rows = []
+    near_md_rows = []
+    for sym, breach, gates, somatic_ev, ms_note, verdict in near_cta_specs:
+        r_near = by_lbl_near.loc[sym] if sym in by_lbl_near.index else None
+        cl_val = (
+            f"{float(r_near['cell_line_max_tpm']):.1f} ({r_near['cell_line_top_model']})"
+            if r_near is not None
+            and "cell_line_max_tpm" in r_near.index
+            and pd.notna(r_near["cell_line_max_tpm"])
+            and float(r_near["cell_line_max_tpm"]) > 0
+            else "—"
+        )
+        cat_str = str(r_near["classification"]) if r_near is not None else "Unsafe"
+        near_csv_rows.append(
+            {
+                "symbol": sym,
+                "oncoref_call": cat_str,
+                "peak_breach_ratio": breach,
+                "failing_pillars": gates,
+                "exact_somatic_liability": somatic_ev,
+                "cell_line_peak_tpm": cl_val,
+                "hitlist_ms_summary": ms_note,
+                "modality_and_verdict": verdict,
+            }
+        )
+        near_md_rows.append(
+            [f"**`{sym}`** (`{cat_str}`, `{breach}`)", gates, somatic_ev, ms_note, verdict]
+        )
+    values["near_cta_audit_table"] = table(
+        [
+            "Gene (Call, Peak Breach)",
+            "Failing Pillars",
+            "Exact Vital / Protected Somatic Liability",
+            "hitlist Endogenous MS",
+            "Modality & Verdict",
+        ],
+        near_md_rows,
+    )
+    outputs[f"{ASSETS}/near-cta-literature-audit.csv"] = pd.DataFrame(near_csv_rows).to_csv(
+        index=False, lineterminator="\n"
+    )
     species_vars, species_csvs = build_species_sections()
     values.update(species_vars)
     values["version"] = oncoref_version.__version__
     outputs.update(species_csvs)
-    outputs["antigen-whitepaper.md"] = Template(TEMPLATE.read_text()).substitute(values)
-    outputs["species-antigen-whitepaper.md"] = Template(SPECIES_TEMPLATE.read_text()).substitute(
-        values
+    outputs["antigen-technical-report.md"] = Template(TEMPLATE.read_text()).substitute(values)
+    outputs["antigen-whitepaper.md"] = (
+        "# Antigen Whitepaper (Moved to Technical Report)\n\n"
+        "The OncoRef Antigen Whitepaper and Multi-Species Whitepaper have been consolidated into "
+        "a single comprehensive **[OncoRef Antigen Technical Report](antigen-technical-report.md)** "
+        "([PDF](antigen-whitepaper/oncoref-antigen-technical-report.pdf)), paired with the "
+        "readable **[OncoRef Antigen Preprint](preprint/index.md)** "
+        "([PDF](preprint/oncoref-antigen-preprint.pdf)).\n\n"
+        "- Full human, canine, and murine methods, clinical trials, and Appendices A–J: "
+        "[antigen-technical-report.md](antigen-technical-report.md)\n"
+        "- Readable manuscript summarizing the selection framework, top CTAs, near-CTAs, "
+        "population burden, and checkpoint complementarity: [preprint/index.md](preprint/index.md)\n"
+    )
+    outputs["species-antigen-whitepaper.md"] = (
+        "# Multi-Species Antigen Whitepaper (Consolidated into Technical Report)\n\n"
+        "The canine (`9615`), murine (`10090`), human cell-line purity, and cross-species "
+        "orthology specifications now live inside the unified "
+        "**[OncoRef Antigen Technical Report](antigen-technical-report.md)** "
+        "([Appendix H: Canine](antigen-technical-report.md#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger), "
+        "[Appendix I: Murine](antigen-technical-report.md#appendix-i-murine-10090-parameterization-in-vivo-cohorts-cell-lines-and-p1a-audit), "
+        "[Appendix J: Human Cell Lines & Cross-Species Orthology](antigen-technical-report.md#appendix-j-human-malignant-cancer-cell-line-purity-panel-and-cross-species-cta-orthology)).\n\n"
+        "For the concise, readable overview, see the **[OncoRef Antigen Preprint](preprint/index.md)**.\n"
     )
     return outputs
 

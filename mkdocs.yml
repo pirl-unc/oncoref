@@ -17,10 +17,9 @@ nav:
   - Home: index.md
   - Antigens:
       - Interactive antigen explorer: antigen-explorer.html
-      - Antigen preprint (full paper & PDF): preprint/index.md
+      - Antigen preprint (readable paper & PDF): preprint/index.md
+      - Antigen technical report (full methods & appendices): antigen-technical-report.md
       - CTA landscape & ICI figure outline: cta-landscape-figures/index.md
-      - Antigen whitepaper: antigen-whitepaper.md
-      - Multi-species whitepaper: species-antigen-whitepaper.md
       - Classification rules: target-selection.md
       - CA-only functional review: audits/ca-only-functional-review-20261127/index.md
       - CTA nomination ledger (#638): cta-literature-completeness.md

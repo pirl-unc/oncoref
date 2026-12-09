@@ -829,6 +829,31 @@ def main() -> None:
         else orig_pkg_he_ref(species, **kw)
     )  # type: ignore[assignment]
 
+    # Index qualifying human developmental/germline/placental evidence by entity_id so promoted
+    # rows record exact provenance contexts & explanations (never mislabeling fetal UMI-CPM
+    # or protamine-diluted germline exceptions as native-TPM Testis 10x hits).
+    dev_ev_qual = developmental.developmental_evidence(species="human", qualifying_only=True)
+    dev_tpm_best_by_eid: dict[str, dict] = {}
+    dev_umi_best_by_eid: dict[str, dict] = {}
+    for dr in dev_ev_qual.to_dict("records"):
+        deid = str(dr["entity_id"])
+        dunit = str(dr["unit"])
+        dfold = float(dr["fold_over_h0"])
+        if dunit == "TPM":
+            prev = dev_tpm_best_by_eid.get(deid)
+            if prev is None or dfold > float(prev["fold_over_h0"]):
+                dev_tpm_best_by_eid[deid] = dr
+        elif dunit in {"CPM", "UMI-CPM"} and float(dr["detection_pct"]) >= 10.0:
+            prev = dev_umi_best_by_eid.get(deid)
+            if prev is None or dfold > float(prev["fold_over_h0"]):
+                dev_umi_best_by_eid[deid] = dr
+
+    protamine_eids = {
+        str(r["entity_id"])
+        for r in assay_boundary_adjudications.assay_boundary_adjudications().to_dict("records")
+        if str(r.get("disposition", "")) == "germline_tf_protamine_diluted_qualified"
+    }
+
     base_eval = human_screening_inputs.evaluate_human_catalog(
         include_home_panels=False,
         include_adjudications=False,
@@ -1466,12 +1491,102 @@ def main() -> None:
                 ]
             )
 
-        # Update human-readable decision_reason on changed rows
-        if cls_now != str(old_row["classification"]):
-            if cls_now == "CTA":
-                promoted.at[idx, "decision_reason"] = (
-                    "Qualifies both cancer and reproductive/developmental 10x routes under integrated 2026-11-26 policy"
+        # Reconcile reproductive_supported_context & observations when promoted via developmental
+        # native-TPM or replicated fetal UMI-CPM atlases (keep reproductive_supported_tpm strictly
+        # in native TPM; never misattribute fetal tooth / neural tube UMI-CPM hits to Testis).
+        if bool(promoted.at[idx, "is_reproductive_antigen"]) and pd.notna(n_tpm):
+            r_fold_cur = (
+                float(promoted.at[idx, "reproductive_fold"])
+                if pd.notna(promoted.at[idx, "reproductive_fold"])
+                else 0.0
+            )
+            old_was_ra = bool(old_row["is_reproductive_antigen"])
+            if not old_was_ra and r_fold_cur < 10.0 and eid in dev_umi_best_by_eid:
+                ud = dev_umi_best_by_eid[eid]
+                u_comp = str(ud["anatomical_compartment"])
+                u_src = str(ud["source_id"])
+                u_ctx = str(ud["top_context"])
+                u_val = float(ud["max_value"])
+                promoted.at[idx, "reproductive_supported_context"] = (
+                    f"{u_comp}: {u_ctx} ({u_src}, {u_val:,.1f} UMI-CPM)"
                 )
+                promoted.at[idx, "reproductive_supported_observations"] = json.dumps(
+                    [
+                        {
+                            "source_id": u_src,
+                            "tissue": u_comp,
+                            "compartment": (
+                                u_comp
+                                if u_comp in {"placenta", "testis", "ovary", "epididymis"}
+                                else "embryo"
+                            ),
+                            "source_context": f"{u_comp}: {u_ctx}",
+                            "value": round(u_val, 3),
+                            "unit": "UMI-CPM",
+                        }
+                    ]
+                )
+            elif not old_was_ra and r_fold_cur >= 10.0 and eid in dev_tpm_best_by_eid:
+                td = dev_tpm_best_by_eid[eid]
+                t_comp = str(td["anatomical_compartment"])
+                t_src = str(td["source_id"])
+                t_ctx = str(td["top_context"])
+                t_val = float(td["max_value"])
+                if eid not in foll_by_eid:
+                    promoted.at[idx, "reproductive_supported_context"] = (
+                        f"{t_comp}: {t_ctx} ({t_src})"
+                    )
+                    promoted.at[idx, "reproductive_supported_observations"] = json.dumps(
+                        [
+                            {
+                                "source_id": t_src,
+                                "tissue": t_comp,
+                                "compartment": (
+                                    t_comp
+                                    if t_comp in {"placenta", "testis", "ovary", "epididymis"}
+                                    else "embryo"
+                                ),
+                                "source_context": f"{t_comp}: {t_ctx}",
+                                "value": round(t_val, 3),
+                                "unit": "TPM",
+                            }
+                        ]
+                    )
+
+        # Update human-readable decision_reason on changed rows (and exact exception routes on CTAs)
+        if cls_now != str(old_row["classification"]) or (
+            cls_now == "CTA" and (eid in protamine_eids or eid in dev_umi_best_by_eid)
+        ):
+            if cls_now == "CTA":
+                r_fold_cur = (
+                    float(promoted.at[idx, "reproductive_fold"])
+                    if pd.notna(promoted.at[idx, "reproductive_fold"])
+                    else 0.0
+                )
+                if r_fold_cur < 10.0 and eid in protamine_eids:
+                    promoted.at[idx, "decision_reason"] = (
+                        f"Qualifies cancer 10x route; reproductive germline qualified via "
+                        f"documented protamine-diluted testis TF exception "
+                        f"({r_fold_cur:.2f}x whole-testis TPM)"
+                    )
+                elif r_fold_cur < 10.0 and eid in dev_umi_best_by_eid:
+                    ud = dev_umi_best_by_eid[eid]
+                    promoted.at[idx, "decision_reason"] = (
+                        f"Qualifies cancer 10x route; developmental RA qualified via replicated "
+                        f"fetal UMI-CPM ({ud['source_id']} {ud['anatomical_compartment']}: "
+                        f"{ud['top_context']}, {float(ud['fold_over_h0']):,.1f}x H0)"
+                    )
+                elif not bool(old_row["is_reproductive_antigen"]) and eid in dev_tpm_best_by_eid:
+                    td = dev_tpm_best_by_eid[eid]
+                    promoted.at[idx, "decision_reason"] = (
+                        f"Qualifies both cancer 10x and native-TPM developmental/germline 10x "
+                        f"routes ({td['source_id']} {td['anatomical_compartment']}: "
+                        f"{td['top_context']})"
+                    )
+                else:
+                    promoted.at[idx, "decision_reason"] = (
+                        "Qualifies both cancer and reproductive/developmental 10x native-TPM routes"
+                    )
             elif cls_now == "Cancer Antigen only":
                 promoted.at[idx, "decision_reason"] = (
                     "Qualifies cancer 10x route after #735/#737 home-tissue and cohort integration"
