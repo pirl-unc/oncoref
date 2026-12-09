@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from dataclasses import asdict, dataclass
 from importlib.resources import files
 from pathlib import Path
 
@@ -41,6 +42,7 @@ from . import (
 )
 from .load_dataset import get_data
 from .reference_identity import ReferenceIdentity
+from .screening_config import DEFAULT_SCREENING_CONFIG, ScreeningConfig
 from .species import resolve_species
 from .species_policies import species_policy
 from .species_target_selection import (
@@ -87,10 +89,40 @@ def _sha256_bytes(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def human_screening_spec(
+@dataclass(frozen=True)
+class ResolvedHumanPolicy:
+    """Single source of truth for resolved human screening switches and policy identity (#858)."""
+
+    include_home_panels: bool
+    include_adjudications: bool
+    include_737_cohorts: bool
+    include_multiplex_bleed_qc: bool
+    include_nuclear_spillover_qc: bool
+    include_clinical_clearances: bool
+    include_repeat_family_equivalence: bool
+    include_assay_boundary_fixes: bool
+    include_tumor_gdna_qc: bool
+    include_reproductive_age_female: bool
+    include_chemosensory_gpcr_guard: bool
+    include_ca_only_niche_adjudications: bool
+    include_developmental_and_placental: bool
+    has_extra_tumor_observations: bool
+    config: ScreeningConfig
+    policy_id: str
+    comparison_id: str
+    mode: str
+
+    def to_dict(self) -> dict[str, object]:
+        payload = asdict(self)
+        payload["config"] = self.config.to_dict()
+        return payload
+
+
+def resolve_human_policy(
     *,
     policy_id: str | None = None,
     include_home_panels: bool = True,
+    include_adjudications: bool = True,
     include_737_cohorts: bool = True,
     include_multiplex_bleed_qc: bool = True,
     include_nuclear_spillover_qc: bool = True,
@@ -102,15 +134,11 @@ def human_screening_spec(
     include_chemosensory_gpcr_guard: bool | None = None,
     include_ca_only_niche_adjudications: bool | None = None,
     include_developmental_and_placental: bool | None = None,
-) -> SpeciesScreeningSpec:
-    """Construct the declarative ``SpeciesScreeningSpec`` for human Ensembl 115 GRCh38."""
-    pol = species_policy("human")
-    meta = packaged_species_metadata("human")
-    ref = (
-        ReferenceIdentity.from_dict(meta["reference"])
-        if meta is not None
-        else pol.primary_reference
-    )
+    has_extra_tumor_observations: bool = False,
+    config: ScreeningConfig | None = None,
+) -> ResolvedHumanPolicy:
+    """Resolve all human policy switches once and assign an unambiguous policy identity."""
+    cfg = DEFAULT_SCREENING_CONFIG if config is None else config
     base_any = (
         include_home_panels
         or include_737_cohorts
@@ -136,85 +164,396 @@ def human_screening_spec(
         if include_ca_only_niche_adjudications is None
         else bool(include_ca_only_niche_adjudications)
     )
-    all_layers = (
-        include_home_panels
-        and include_737_cohorts
-        and include_multiplex_bleed_qc
-        and include_nuclear_spillover_qc
-        and include_clinical_clearances
-        and include_repeat_family_equivalence
-        and include_assay_boundary_fixes
-        and eff_gdna
-        and eff_repro_f
-        and eff_chemo
-        and eff_ca_niche
+    eff_dev_pl = (
+        base_any
+        if include_developmental_and_placental is None
+        else bool(include_developmental_and_placental)
     )
-    any_layer = base_any or eff_gdna or eff_repro_f or eff_chemo or eff_ca_niche
-    if policy_id is not None:
-        effective_policy = policy_id
-    elif all_layers:
-        effective_policy = target_selection.POLICY_ID
-    elif not any_layer:
-        effective_policy = target_selection.BASELINE_2026_11_20_POLICY_ID
+    flags = {
+        "include_home_panels": bool(include_home_panels),
+        "include_adjudications": bool(include_adjudications),
+        "include_737_cohorts": bool(include_737_cohorts),
+        "include_multiplex_bleed_qc": bool(include_multiplex_bleed_qc),
+        "include_nuclear_spillover_qc": bool(include_nuclear_spillover_qc),
+        "include_clinical_clearances": bool(include_clinical_clearances),
+        "include_repeat_family_equivalence": bool(include_repeat_family_equivalence),
+        "include_assay_boundary_fixes": bool(include_assay_boundary_fixes),
+        "include_tumor_gdna_qc": eff_gdna,
+        "include_reproductive_age_female": eff_repro_f,
+        "include_chemosensory_gpcr_guard": eff_chemo,
+        "include_ca_only_niche_adjudications": eff_ca_niche,
+        "include_developmental_and_placental": eff_dev_pl,
+    }
+    all_layers = all(flags.values())
+    any_layer = any(flags.values())
+    is_released = all_layers and not has_extra_tumor_observations and cfg.is_default()
+    is_historical_baseline = not any_layer and not has_extra_tumor_observations and cfg.is_default()
+    ablation_sig = hashlib.sha256(
+        json.dumps(
+            {
+                "flags": flags,
+                "extra_tumor_observations": bool(has_extra_tumor_observations),
+                "config": cfg.diff_from_default(),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()[:10]
+    if is_released:
+        mode = "released"
+        default_pid = target_selection.POLICY_ID
+        comp_id = HUMAN_INTEGRATED_COMPARISON_ID
+    elif is_historical_baseline:
+        mode = "historical_baseline"
+        default_pid = target_selection.BASELINE_2026_11_20_POLICY_ID
+        comp_id = HUMAN_BASELINE_COMPARISON_ID
     else:
-        effective_policy = "oncoref.human-integrated-ablation.2026-11-27.1"
-    comp_id = HUMAN_INTEGRATED_COMPARISON_ID if any_layer else HUMAN_BASELINE_COMPARISON_ID
+        mode = "ablation"
+        default_pid = f"oncoref.human-integrated-ablation.{ablation_sig}"
+        base_comp = HUMAN_INTEGRATED_COMPARISON_ID if any_layer else HUMAN_BASELINE_COMPARISON_ID
+        comp_id = f"{base_comp}+ablation.{ablation_sig}"
+    if policy_id is not None:
+        effective_policy = cfg.policy_id_for(policy_id) if not cfg.is_default() else policy_id
+    else:
+        effective_policy = default_pid
+    return ResolvedHumanPolicy(
+        include_home_panels=bool(include_home_panels),
+        include_adjudications=bool(include_adjudications),
+        include_737_cohorts=bool(include_737_cohorts),
+        include_multiplex_bleed_qc=bool(include_multiplex_bleed_qc),
+        include_nuclear_spillover_qc=bool(include_nuclear_spillover_qc),
+        include_clinical_clearances=bool(include_clinical_clearances),
+        include_repeat_family_equivalence=bool(include_repeat_family_equivalence),
+        include_assay_boundary_fixes=bool(include_assay_boundary_fixes),
+        include_tumor_gdna_qc=eff_gdna,
+        include_reproductive_age_female=eff_repro_f,
+        include_chemosensory_gpcr_guard=eff_chemo,
+        include_ca_only_niche_adjudications=eff_ca_niche,
+        include_developmental_and_placental=eff_dev_pl,
+        has_extra_tumor_observations=bool(has_extra_tumor_observations),
+        config=cfg,
+        policy_id=effective_policy,
+        comparison_id=comp_id,
+        mode=mode,
+    )
+
+
+@dataclass(frozen=True)
+class ScopedClearance:
+    """Finding-scoped clearance record shared by normal gates and provenance annotations (#855)."""
+
+    entity_id: str
+    rule_family: str
+    disposition: str
+    cleared_findings: frozenset[str] = frozenset()
+    clears_rare_cell_hold: bool = False
+    cleared_organs: frozenset[str] = frozenset()
+    cleared_epitopes: tuple[str, ...] = ()
+    cleared_transcripts: tuple[str, ...] = ()
+    clearance_scope: str = ""
+    nuclear_caution: str = ""
+    comparison_payload: dict | None = None
+
+
+_ASSAY_BOUNDARY_FINDING_MAP: dict[str, frozenset[str]] = {
+    "ihc_rna_zero_cleared": frozenset({"HPA normal protein"}),
+    "adult_cornea_sparse_umi_cleared": frozenset({"Adult cornea"}),
+    "sc_soup_and_cis_spillover_cleared": frozenset({"HPA tissue clusters"}),
+}
+
+
+def _resolve_scoped_clearances(
+    policy: ResolvedHumanPolicy,
+) -> tuple[
+    dict[str, list[ScopedClearance]],
+    dict[str, dict],
+    dict[str, str],
+    dict[str, str],
+    dict[str, str],
+    dict[str, str],
+    set[str],
+    set[str],
+]:
+    """Resolve all reviewed human clearances once at finding/compartment scope (#855)."""
+    by_eid: dict[str, list[ScopedClearance]] = {}
+    cleared_obs_map: dict[str, dict] = {}
+    nuc_disp_map: dict[str, str] = {}
+    nuc_caution_map: dict[str, str] = {}
+    clin_disp_map: dict[str, str] = {}
+    rf_disp_map: dict[str, str] = {}
+    nuc_cleared_rare: set[str] = set()
+    germline_tf_eids: set[str] = set()
+
+    nuc_by_eid: dict[str, dict] = {}
+    if policy.include_nuclear_spillover_qc:
+        nuc_all = rare_cell_compartment_qc.nuclear_spillover_adjudications()
+        nuc_obs = rare_cell_compartment_qc.cleared_candidate_comparison_observations()["candidates"]
+        for nr in nuc_all.to_dict("records"):
+            neid = str(nr["entity_id"])
+            nuc_by_eid[neid] = nr
+            disp_str = str(nr["disposition"])
+            caut_str = (
+                str(nr["nuclear_rna_caution"])
+                if pd.notna(nr.get("nuclear_rna_caution")) and str(nr.get("nuclear_rna_caution"))
+                else ""
+            )
+            nuc_disp_map[neid] = disp_str
+            if caut_str:
+                nuc_caution_map[neid] = caut_str
+            if (
+                bool(nr.get("nuclear_spillover_cleared"))
+                and disp_str == "nuclear_spillover_cleared"
+            ):
+                nuc_cleared_rare.add(neid)
+                payload = nuc_obs.get(neid)
+                if payload is not None:
+                    cleared_obs_map[neid] = payload
+                by_eid.setdefault(neid, []).append(
+                    ScopedClearance(
+                        entity_id=neid,
+                        rule_family="nuclear_spillover_765",
+                        disposition=disp_str,
+                        cleared_findings=frozenset({"Established rare normal-cell RNA"}),
+                        clears_rare_cell_hold=True,
+                        nuclear_caution=caut_str,
+                        comparison_payload=payload,
+                    )
+                )
+
+    if policy.include_clinical_clearances:
+        coc_doc = clinical_organ_clearance.ledger()
+        entries_by_eid: dict[str, list[dict]] = {}
+        for entry in coc_doc.get("entries", []):
+            if entry.get("status") == "cleared":
+                entries_by_eid.setdefault(str(entry["entity_id"]), []).append(entry)
+        for attr in coc_doc.get("locus_attributions", {}).values():
+            aeid = str(attr.get("entity_id") or "")
+            if not aeid or aeid not in entries_by_eid:
+                continue
+            c_entries = entries_by_eid[aeid]
+            c_organs = frozenset(
+                str(o).strip().lower()
+                for e in c_entries
+                for o in (e.get("cleared_organs") or [])
+                if str(o).strip()
+            )
+            if not c_organs:
+                continue
+            c_epitopes = tuple(
+                sorted({str(ep) for e in c_entries for ep in (e.get("cleared_epitopes") or [])})
+            )
+            c_tx = tuple(
+                sorted({str(tx) for e in c_entries for tx in (e.get("cleared_transcripts") or [])})
+            )
+            c_scope = str(c_entries[0].get("clearance_scope") or "epitope")
+            clin_disp_map[aeid] = "clinical_organ_and_xq28_cleared"
+            by_eid.setdefault(aeid, []).append(
+                ScopedClearance(
+                    entity_id=aeid,
+                    rule_family="clinical_organ_clearance_766",
+                    disposition="clinical_organ_and_xq28_cleared",
+                    cleared_findings=frozenset(),
+                    clears_rare_cell_hold=True,
+                    cleared_organs=c_organs,
+                    cleared_epitopes=c_epitopes,
+                    cleared_transcripts=c_tx,
+                    clearance_scope=c_scope,
+                )
+            )
+
+    if policy.include_repeat_family_equivalence:
+        rf_all = repeat_family_equivalence.repeat_family_adjudications()
+        rf_obs = repeat_family_equivalence.repeat_family_comparison_observations()["candidates"]
+        for rf_row in rf_all.itertuples(index=False):
+            rf_eid = str(rf_row.entity_id)
+            rf_disp_map[rf_eid] = str(rf_row.disposition)
+            if not bool(rf_row.closed_repeat_family_cleared):
+                continue
+            rc_status = str(rf_row.baseline_rare_cell_status or "below_screen")
+            can_clear = False
+            if rc_status in {"below_screen", "dismissed"}:
+                can_clear = True
+            elif policy.include_nuclear_spillover_qc and rf_eid in nuc_by_eid:
+                nr = nuc_by_eid[rf_eid]
+                re_eval = rare_cell_compartment_qc.evaluate_nuclear_rare_cell_disposition(
+                    baseline_rare_cell_status=str(nr["baseline_rare_cell_status"]),
+                    nucleus_only_signal=bool(nr["nucleus_only_signal"]),
+                    finding_bulk_tpm=_to_float(nr["finding_bulk_tpm"]),
+                    somatic_ihc_positive=bool(nr["somatic_ihc_positive"]),
+                    literature_effect=str(nr["literature_effect"]),
+                    other_unsafe_gates=bool(nr["other_unsafe_gates"]),
+                    transcriptional_spillover_risk=bool(nr["transcriptional_spillover_risk"]),
+                    paralog_ambiguous=bool(nr["paralog_ambiguous"]),
+                    host_overlapped=bool(nr["host_overlapped"]),
+                    closed_repeat_family_cleared=True,
+                )
+                can_clear = bool(re_eval["cleared"])
+                if can_clear:
+                    nuc_disp_map[rf_eid] = str(re_eval["disposition"])
+                    if str(re_eval.get("nuclear_rna_caution") or ""):
+                        nuc_caution_map[rf_eid] = str(re_eval["nuclear_rna_caution"])
+                    nuc_cleared_rare.add(rf_eid)
+            if can_clear:
+                payload = rf_obs.get(rf_eid)
+                if payload is not None:
+                    cleared_obs_map[rf_eid] = payload
+                by_eid.setdefault(rf_eid, []).append(
+                    ScopedClearance(
+                        entity_id=rf_eid,
+                        rule_family="repeat_family_equivalence_767",
+                        disposition=str(rf_row.disposition),
+                        cleared_findings=frozenset({"Established rare normal-cell RNA"}),
+                        clears_rare_cell_hold=True,
+                        comparison_payload=payload,
+                    )
+                )
+
+    if policy.include_assay_boundary_fixes:
+        ab_df = assay_boundary_adjudications.assay_boundary_adjudications()
+        ab_obs = assay_boundary_adjudications.assay_boundary_comparison_observations()["candidates"]
+        for ab_row in ab_df.itertuples(index=False):
+            ab_eid = str(ab_row.entity_id)
+            disp = str(ab_row.disposition)
+            if disp in _ASSAY_BOUNDARY_FINDING_MAP:
+                payload = ab_obs.get(ab_eid)
+                if payload is not None:
+                    cleared_obs_map[ab_eid] = payload
+                by_eid.setdefault(ab_eid, []).append(
+                    ScopedClearance(
+                        entity_id=ab_eid,
+                        rule_family="assay_boundary_768",
+                        disposition=disp,
+                        cleared_findings=_ASSAY_BOUNDARY_FINDING_MAP[disp],
+                        clears_rare_cell_hold=False,
+                        comparison_payload=payload,
+                    )
+                )
+            elif disp == "germline_tf_protamine_diluted_qualified":
+                germline_tf_eids.add(ab_eid)
+
+    return (
+        by_eid,
+        cleared_obs_map,
+        nuc_disp_map,
+        nuc_caution_map,
+        clin_disp_map,
+        rf_disp_map,
+        nuc_cleared_rare,
+        germline_tf_eids,
+    )
+
+
+def human_screening_spec(
+    *,
+    policy_id: str | None = None,
+    include_home_panels: bool = True,
+    include_adjudications: bool = True,
+    include_737_cohorts: bool = True,
+    include_multiplex_bleed_qc: bool = True,
+    include_nuclear_spillover_qc: bool = True,
+    include_clinical_clearances: bool = True,
+    include_repeat_family_equivalence: bool = True,
+    include_assay_boundary_fixes: bool = True,
+    include_tumor_gdna_qc: bool | None = None,
+    include_reproductive_age_female: bool | None = None,
+    include_chemosensory_gpcr_guard: bool | None = None,
+    include_ca_only_niche_adjudications: bool | None = None,
+    include_developmental_and_placental: bool | None = None,
+    has_extra_tumor_observations: bool = False,
+    config: ScreeningConfig | None = None,
+    resolved_policy: ResolvedHumanPolicy | None = None,
+) -> SpeciesScreeningSpec:
+    """Construct the declarative ``SpeciesScreeningSpec`` for human Ensembl 115 GRCh38."""
+    pol = species_policy("human")
+    meta = packaged_species_metadata("human")
+    ref = (
+        ReferenceIdentity.from_dict(meta["reference"])
+        if meta is not None
+        else pol.primary_reference
+    )
+    rp = (
+        resolved_policy
+        if resolved_policy is not None
+        else resolve_human_policy(
+            policy_id=policy_id,
+            include_home_panels=include_home_panels,
+            include_adjudications=include_adjudications,
+            include_737_cohorts=include_737_cohorts,
+            include_multiplex_bleed_qc=include_multiplex_bleed_qc,
+            include_nuclear_spillover_qc=include_nuclear_spillover_qc,
+            include_clinical_clearances=include_clinical_clearances,
+            include_repeat_family_equivalence=include_repeat_family_equivalence,
+            include_assay_boundary_fixes=include_assay_boundary_fixes,
+            include_tumor_gdna_qc=include_tumor_gdna_qc,
+            include_reproductive_age_female=include_reproductive_age_female,
+            include_chemosensory_gpcr_guard=include_chemosensory_gpcr_guard,
+            include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
+            include_developmental_and_placental=include_developmental_and_placental,
+            has_extra_tumor_observations=has_extra_tumor_observations,
+            config=config,
+        )
+    )
     notes = [
         "Evaluated through species_target_selection.evaluate_species_catalog (#755).",
     ]
-    if include_home_panels:
+    if rp.include_home_panels:
         notes.append(
             "Includes #735 unit-separated adult normal panels for unmeasured home tissues."
         )
-    if include_737_cohorts:
+    if rp.include_737_cohorts:
         notes.append("Includes #737 QC-passing linear-TPM tumor cohorts (THYMCA, BCC, cSCC).")
-    if include_multiplex_bleed_qc:
+    if rp.include_multiplex_bleed_qc:
         notes.append(
             "Includes #764 stoichiometric multiplex index-hopping / cross-sample bleed QC."
         )
-    if include_nuclear_spillover_qc:
+    if rp.include_nuclear_spillover_qc:
         notes.append(
             "Includes #765 nuclear snRNA-seq compartment and transcriptional spillover QC."
         )
-    if include_clinical_clearances:
+    if rp.include_clinical_clearances:
         notes.append(
             "Includes #766 epitope/isoform-scoped clinical organ-safety clearances & Xq28 attribution."
         )
-    if include_repeat_family_equivalence:
+    if rp.include_repeat_family_equivalence:
         notes.append(
             "Includes #767 closed homologous repeat-family sequence equivalence & symmetric quantification."
         )
-    if include_assay_boundary_fixes:
+    if rp.include_assay_boundary_fixes:
         notes.append(
             "Includes #768 TGCT admixture witness, RNA-zero HPA IHC, adult cornea multi-UMI, and germline TF rules."
         )
-    if eff_gdna:
+    if rp.include_tumor_gdna_qc:
         notes.append("Includes tightened tumor gDNA library QC (olfactory_share_ge5 <= 2.5%).")
-    if eff_repro_f:
+    if rp.include_reproductive_age_female:
         notes.append(
             "Includes reproductive-age female GTEx (20-49) & GSE107746 adult human follicle/oocyte RNA."
         )
-    if eff_chemo:
+    if rp.include_chemosensory_gpcr_guard:
         notes.append(
             "Holds unvalidated monogenic chemosensory GPCRs (OR*, TAS1R*, TAS2R*, VN1R*) out of CA/CTA."
         )
-    if eff_ca_niche:
+    if rp.include_ca_only_niche_adjudications:
         notes.append(
             "Includes 66-protein CA-only functional & adult micro-niche literature adjudications (7 Unsafe, 6 Other:Review)."
+        )
+    if rp.include_developmental_and_placental:
+        notes.append(
+            "Includes curated human developmental, placental, and spermatogenic evidence (native TPM & unit-separated UMI-CPM)."
         )
     return SpeciesScreeningSpec(
         species=resolve_species("human"),
         reference=ref,
-        policy_id=effective_policy,
-        comparison_id=comp_id,
+        policy_id=rp.policy_id,
+        comparison_id=rp.comparison_id,
         comparability_reference="docs/audits/target-selection-20261110/rebuild/manifest.json",
         comparison_unit="TPM",
         required_normal_contexts=frozenset({REQUIRED_PERIPHERAL_CONTEXT}),
         anatomy=pol.anatomy,
         rare_cell_provenance_resolver=target_selection.resolve_rare_cell_provenance,
-        disposable_cap=pol.thresholds.disposable_cap,
-        enrichment_fold=pol.thresholds.enrichment_fold,
-        detection_floor=pol.thresholds.detection_floor,
+        disposable_cap=rp.config.disposable_cap,
+        enrichment_fold=rp.config.enrichment_fold,
+        detection_floor=rp.config.detection_floor,
+        config=rp.config,
         notes=tuple(notes),
     )
 
@@ -251,136 +590,72 @@ def build_human_screening_inputs(
     include_developmental_and_placental: bool | None = None,
     extra_tumor_observations: pd.DataFrame | None = None,
     policy_id: str | None = None,
+    config: ScreeningConfig | None = None,
+    resolved_policy: ResolvedHumanPolicy | None = None,
+    baseline_frame: pd.DataFrame | None = None,
+    host_exposures: dict[str, dict] | None = None,
 ) -> dict:
     """Materialize human screening inputs in ``evaluate_species_catalog`` format."""
-    base_any = (
-        include_home_panels
-        or include_737_cohorts
-        or include_multiplex_bleed_qc
-        or include_nuclear_spillover_qc
-        or include_clinical_clearances
-        or include_repeat_family_equivalence
-        or include_assay_boundary_fixes
-        or extra_tumor_observations is not None
+    has_extra_tumors = extra_tumor_observations is not None and not extra_tumor_observations.empty
+    rp = (
+        resolved_policy
+        if resolved_policy is not None
+        else resolve_human_policy(
+            policy_id=policy_id,
+            include_home_panels=include_home_panels,
+            include_adjudications=include_adjudications,
+            include_737_cohorts=include_737_cohorts,
+            include_multiplex_bleed_qc=include_multiplex_bleed_qc,
+            include_nuclear_spillover_qc=include_nuclear_spillover_qc,
+            include_clinical_clearances=include_clinical_clearances,
+            include_repeat_family_equivalence=include_repeat_family_equivalence,
+            include_assay_boundary_fixes=include_assay_boundary_fixes,
+            include_tumor_gdna_qc=include_tumor_gdna_qc,
+            include_reproductive_age_female=include_reproductive_age_female,
+            include_chemosensory_gpcr_guard=include_chemosensory_gpcr_guard,
+            include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
+            include_developmental_and_placental=include_developmental_and_placental,
+            has_extra_tumor_observations=has_extra_tumors,
+            config=config,
+        )
     )
-    eff_gdna = base_any if include_tumor_gdna_qc is None else bool(include_tumor_gdna_qc)
-    eff_repro_f = (
-        base_any
-        if include_reproductive_age_female is None
-        else bool(include_reproductive_age_female)
+    include_home_panels = rp.include_home_panels
+    include_adjudications = rp.include_adjudications
+    include_737_cohorts = rp.include_737_cohorts
+    include_multiplex_bleed_qc = rp.include_multiplex_bleed_qc
+    eff_gdna = rp.include_tumor_gdna_qc
+    eff_repro_f = rp.include_reproductive_age_female
+    eff_chemo = rp.include_chemosensory_gpcr_guard
+    eff_ca_niche = rp.include_ca_only_niche_adjudications
+    eff_dev_pl = rp.include_developmental_and_placental
+    spec = human_screening_spec(resolved_policy=rp)
+    ts = (
+        baseline_frame.copy()
+        if baseline_frame is not None
+        else target_selection._baseline_2026_11_20_frame()
     )
-    eff_chemo = (
-        base_any
-        if include_chemosensory_gpcr_guard is None
-        else bool(include_chemosensory_gpcr_guard)
-    )
-    eff_ca_niche = (
-        base_any
-        if include_ca_only_niche_adjudications is None
-        else bool(include_ca_only_niche_adjudications)
-    )
-    eff_dev_pl = (
-        base_any
-        if include_developmental_and_placental is None
-        else bool(include_developmental_and_placental)
-    )
-    spec = human_screening_spec(
-        policy_id=policy_id,
-        include_home_panels=include_home_panels,
-        include_737_cohorts=include_737_cohorts or extra_tumor_observations is not None,
-        include_multiplex_bleed_qc=include_multiplex_bleed_qc,
-        include_nuclear_spillover_qc=include_nuclear_spillover_qc,
-        include_clinical_clearances=include_clinical_clearances,
-        include_repeat_family_equivalence=include_repeat_family_equivalence,
-        include_assay_boundary_fixes=include_assay_boundary_fixes,
-        include_tumor_gdna_qc=eff_gdna,
-        include_reproductive_age_female=eff_repro_f,
-        include_chemosensory_gpcr_guard=eff_chemo,
-        include_ca_only_niche_adjudications=eff_ca_niche,
-        include_developmental_and_placental=eff_dev_pl,
-    )
-    ts = target_selection._baseline_2026_11_20_frame()
-    exposures = (
-        species_target_selection.packaged_species_host_exposure("human")
-        if include_multiplex_bleed_qc
-        else target_selection._baseline_2026_11_20_host_exposures()
-    )
+    if host_exposures is not None:
+        exposures = host_exposures
+    else:
+        exposures = (
+            species_target_selection.packaged_species_host_exposure("human")
+            if rp.include_multiplex_bleed_qc
+            else target_selection._baseline_2026_11_20_host_exposures()
+        )
 
-    cleared_rare_eids: set[str] = set()
-    cleared_obs_map: dict[str, dict] = {}
+    (
+        clearances_by_eid,
+        cleared_obs_map,
+        _nuc_disp_map,
+        _nuc_caution_map,
+        _clin_disp_map,
+        _rf_disp_map,
+        _nuc_cleared_rare,
+        germline_tf_eids,
+    ) = _resolve_scoped_clearances(rp)
+
     admixture_non_tgct_map: dict[str, tuple[float, str, str]] = {}
-    germline_tf_eids: set[str] = set()
-    if include_nuclear_spillover_qc:
-        nuc_cleared = rare_cell_compartment_qc.nuclear_spillover_adjudications(only_cleared=True)
-        cleared_rare_eids = set(
-            nuc_cleared.loc[
-                nuc_cleared["disposition"].eq("nuclear_spillover_cleared"), "entity_id"
-            ].astype(str)
-        )
-        cleared_obs_map = dict(
-            rare_cell_compartment_qc.cleared_candidate_comparison_observations()["candidates"]
-        )
-    if include_clinical_clearances:
-        coc_doc = clinical_organ_clearance.ledger()
-        ctag2_attr = coc_doc.get("locus_attributions", {}).get("CTAG2")
-        if ctag2_attr and any(
-            e["entity_id"] == ctag2_attr["entity_id"]
-            and e["status"] == "cleared"
-            and "lung" in e.get("cleared_organs", [])
-            for e in coc_doc["entries"]
-        ):
-            cleared_rare_eids.add(str(ctag2_attr["entity_id"]))
-    if include_repeat_family_equivalence:
-        rf_cleared = repeat_family_equivalence.repeat_family_adjudications(only_cleared=True)
-        rf_obs = repeat_family_equivalence.repeat_family_comparison_observations()["candidates"]
-        nuc_by_eid = (
-            rare_cell_compartment_qc.nuclear_spillover_adjudications()
-            .set_index("entity_id")
-            .to_dict("index")
-            if include_nuclear_spillover_qc
-            else {}
-        )
-        for rf_row in rf_cleared.itertuples(index=False):
-            rf_eid = str(rf_row.entity_id)
-            rc_status = str(rf_row.baseline_rare_cell_status or "below_screen")
-            can_clear = False
-            if rc_status in {"below_screen", "dismissed"}:
-                can_clear = True
-            elif include_nuclear_spillover_qc and rf_eid in nuc_by_eid:
-                nr = nuc_by_eid[rf_eid]
-                re_eval = rare_cell_compartment_qc.evaluate_nuclear_rare_cell_disposition(
-                    baseline_rare_cell_status=str(nr["baseline_rare_cell_status"]),
-                    nucleus_only_signal=bool(nr["nucleus_only_signal"]),
-                    finding_bulk_tpm=float(nr["finding_bulk_tpm"]),
-                    somatic_ihc_positive=bool(nr["somatic_ihc_positive"]),
-                    literature_effect=str(nr["literature_effect"]),
-                    other_unsafe_gates=bool(nr["other_unsafe_gates"]),
-                    transcriptional_spillover_risk=bool(nr["transcriptional_spillover_risk"]),
-                    paralog_ambiguous=bool(nr["paralog_ambiguous"]),
-                    host_overlapped=bool(nr["host_overlapped"]),
-                    closed_repeat_family_cleared=True,
-                )
-                can_clear = bool(re_eval["cleared"])
-            if can_clear:
-                cleared_rare_eids.add(rf_eid)
-                if rf_eid in rf_obs:
-                    cleared_obs_map[rf_eid] = rf_obs[rf_eid]
-    if include_assay_boundary_fixes:
-        ab_df = assay_boundary_adjudications.assay_boundary_adjudications()
-        ab_obs = assay_boundary_adjudications.assay_boundary_comparison_observations()["candidates"]
-        for ab_row in ab_df.itertuples(index=False):
-            ab_eid = str(ab_row.entity_id)
-            disp = str(ab_row.disposition)
-            if disp in {
-                "ihc_rna_zero_cleared",
-                "adult_cornea_sparse_umi_cleared",
-                "sc_soup_and_cis_spillover_cleared",
-            }:
-                cleared_rare_eids.add(ab_eid)
-                if ab_eid in ab_obs:
-                    cleared_obs_map[ab_eid] = ab_obs[ab_eid]
-            elif disp == "germline_tf_protamine_diluted_qualified":
-                germline_tf_eids.add(ab_eid)
+    if rp.include_assay_boundary_fixes:
         tgct_restr = tgct_localization.tgct_admixture_restricted_entity_ids(
             include_multi_r_tgct=True
         )
@@ -398,7 +673,8 @@ def build_human_screening_inputs(
 
     readthrough = ts["readthrough_locus"].fillna(False).astype(bool)
     overlap_ge95 = (
-        pd.to_numeric(ts["unsafe_sequence_overlap_pct"], errors="coerce").fillna(0.0) >= 95.0
+        pd.to_numeric(ts["unsafe_sequence_overlap_pct"], errors="coerce").fillna(0.0)
+        >= rp.config.sequence_overlap_unsafe_pct
     )
     seq_pass = ts["sequence_pass"].astype(bool)
     nested_unqualified = ~seq_pass & ~readthrough & ~overlap_ge95
@@ -411,26 +687,41 @@ def build_human_screening_inputs(
     )
     home_unmeasured = baseline_unmeasured_home.copy()
 
+    # Apply reviewed clearances strictly to the specific finding(s) they adjudicate (#855).
+    # Unrelated baseline findings on the same entity survive clearance intact.
     gate_rows: list[dict] = []
     for r in ts.itertuples(index=False):
-        if r.entity_id in cleared_rare_eids:
-            continue
+        eid_r = str(r.entity_id)
+        entity_clearances = clearances_by_eid.get(eid_r, [])
+        cleared_finding_set = {f for c in entity_clearances for f in c.cleared_findings}
+        clears_rc_hold = any(c.clears_rare_cell_hold for c in entity_clearances)
         if r.category == "Unsafe":
-            gate_rows.append(
-                {
-                    "entity_id": r.entity_id,
-                    "layer": "baseline_normal_safety",
-                    "unsafe": True,
-                    "hold": False,
-                    "reason": str(r.Unsafe_reasons)
-                    if pd.notna(r.Unsafe_reasons) and str(r.Unsafe_reasons)
-                    else "Normal-tissue exclusion",
-                }
+            raw_reason = (
+                str(r.Unsafe_reasons)
+                if pd.notna(r.Unsafe_reasons) and str(r.Unsafe_reasons).strip()
+                else "Normal-tissue exclusion"
             )
+            individual_findings = [
+                part.strip() for part in raw_reason.split(" | ") if part.strip()
+            ] or ["Normal-tissue exclusion"]
+            surviving_findings = [f for f in individual_findings if f not in cleared_finding_set]
+            for finding in surviving_findings:
+                gate_rows.append(
+                    {
+                        "entity_id": eid_r,
+                        "layer": "baseline_normal_safety",
+                        "unsafe": True,
+                        "hold": False,
+                        "reason": finding,
+                    }
+                )
         elif not bool(r.normal_screen_pass):
+            rc_st = str(getattr(r, "rare_cell_status", "") or "")
+            if clears_rc_hold and rc_st in {"unresolved", "established"}:
+                continue
             gate_rows.append(
                 {
-                    "entity_id": r.entity_id,
+                    "entity_id": eid_r,
                     "layer": "baseline_normal_hold",
                     "unsafe": False,
                     "hold": True,
@@ -511,7 +802,13 @@ def build_human_screening_inputs(
                 home_unmeasured.iat[idx] = True
 
     home_tissue_series = ts["home_tissue"].fillna("").astype(str).copy()
-    if eff_ca_niche and files("oncoref").joinpath("data/ca-only-functional-review.csv").is_file():
+    if eff_ca_niche:
+        ca_csv = files("oncoref").joinpath("data/ca-only-functional-review.csv")
+        if not ca_csv.is_file():
+            raise FileNotFoundError(
+                "include_ca_only_niche_adjudications=True requires packaged "
+                "oncoref/data/ca-only-functional-review.csv"
+            )
         ca_adj_df = ca_only_review.ca_only_niche_adjudications()
         for r_ca in ca_adj_df.itertuples(index=False):
             ca_eid = str(r_ca.entity_id)
@@ -565,6 +862,15 @@ def build_human_screening_inputs(
             "home_tissue": home_tissue_series,
             "home_tissue_unmeasured": home_unmeasured,
             "published_nomination": ts["published_nomination"].fillna(False).astype(bool),
+            "rare_cell_status": ts["rare_cell_status"].fillna("unassessed").astype(str)
+            if "rare_cell_status" in ts.columns
+            else "unassessed",
+            "rare_cell_action": ts["rare_cell_action"].fillna("none").astype(str)
+            if "rare_cell_action" in ts.columns
+            else "none",
+            "rare_cell_basis": ts["rare_cell_basis"].fillna("").astype(str)
+            if "rare_cell_basis" in ts.columns
+            else "",
         }
     )
     if cleared_obs_map:
@@ -1300,8 +1606,10 @@ def build_human_screening_inputs(
                 trow = best_trow_by_eid.get(weid)
                 if trow is None:
                     continue
-                eff_thr = 10.0 * max(
-                    norm_max_by_eid.get(weid, 0.0), disp_max_by_eid.get(weid, 0.0), 1.0
+                eff_thr = rp.config.effective_cancer_fold * max(
+                    norm_max_by_eid.get(weid, 0.0),
+                    disp_max_by_eid.get(weid, 0.0),
+                    rp.config.detection_floor,
                 )
                 if abs(eff_thr - float(wrec.get("threshold_tpm") or 0.0)) < 1e-4:
                     trow["witness_samples_at_tenfold"] = int(wrec.get("samples_at_tenfold") or 0)
@@ -1331,6 +1639,10 @@ def build_human_screening_inputs(
             )
             dval = float(dr["max_value"])
             dwin = str(dr.get("developmental_window") or "")
+            dctx = str(dr.get("top_context") or dcomp)
+            ddet = float(dr["detection_pct"])
+            dreps = int(dr["n_embryos_at_10x"])
+            dqual = bool(dr.get("qualifies_10x_replicated", False))
             if dunit == "TPM":
                 if dcomp in {"placenta", "testis", "ovary", "epididymis"}:
                     repro_rows.append(
@@ -1338,13 +1650,16 @@ def build_human_screening_inputs(
                             "entity_id": deid,
                             "source_id": dsrc,
                             "sample_id": f"{dsrc}:{dcomp}",
-                            "participant_id": f"{dsrc}:replicated",
+                            "participant_id": "",
                             "scope": "reproductive",
                             "compartment": dcomp,
-                            "source_context": dcomp,
+                            "source_context": dctx,
+                            "top_context": dctx,
                             "developmental_stage": dwin or dcomp,
-                            "cells": 0,
-                            "positive_cells": 0,
+                            "pregraded_summary": True,
+                            "detection_pct": ddet,
+                            "n_replicates_at_10x": dreps,
+                            "qualifies_replicated": dqual,
                             "value": dval,
                             "host_max_tpm": dval,
                             "compartment_qualifying_value": dval,
@@ -1363,13 +1678,16 @@ def build_human_screening_inputs(
                             "entity_id": deid,
                             "source_id": dsrc,
                             "sample_id": f"{dsrc}:embryo",
-                            "participant_id": f"{dsrc}:replicated",
+                            "participant_id": "",
                             "scope": "developmental",
                             "compartment": "embryo",
-                            "source_context": "embryo_lineage",
+                            "source_context": dctx,
+                            "top_context": dctx,
                             "developmental_stage": dwin or "preimplantation",
-                            "cells": 25,
-                            "positive_cells": 10,
+                            "pregraded_summary": True,
+                            "detection_pct": ddet,
+                            "n_replicates_at_10x": dreps,
+                            "qualifies_replicated": dqual,
                             "value": dval,
                             "host_max_tpm": dval,
                             "compartment_qualifying_value": dval,
@@ -1382,17 +1700,20 @@ def build_human_screening_inputs(
                             "identity_resolved": True,
                         }
                     )
-            elif dunit in {"CPM", "UMI-CPM"} and float(dr["detection_pct"]) >= 10.0:
+            elif dunit in {"CPM", "UMI-CPM"}:
                 dev_umi_rows.append(
                     {
                         "entity_id": deid,
                         "source_id": dsrc,
                         "compartment": dcomp,
+                        "anatomical_compartment": raw_comp or dcomp,
                         "unit": "UMI-CPM",
                         "value": dval,
-                        "detection_pct": float(dr["detection_pct"]),
-                        "n_replicates_at_10x": int(dr["n_embryos_at_10x"]),
-                        "qualifies_cell_supported": True,
+                        "detection_pct": ddet,
+                        "n_replicates_at_10x": dreps,
+                        "qualifies_cell_supported": bool(dqual and ddet >= 10.0),
+                        "top_context": dctx,
+                        "developmental_window": dwin,
                     }
                 )
 
@@ -1426,9 +1747,14 @@ def evaluate_human_catalog(
     include_developmental_and_placental: bool | None = None,
     extra_tumor_observations: pd.DataFrame | None = None,
     policy_id: str | None = None,
+    config: ScreeningConfig | None = None,
+    baseline_frame: pd.DataFrame | None = None,
+    host_exposures: dict[str, dict] | None = None,
 ) -> SpeciesScreeningResult:
     """Evaluate the 19,893-protein human catalog through ``evaluate_species_catalog``."""
-    inputs = build_human_screening_inputs(
+    has_extra_tumors = extra_tumor_observations is not None and not extra_tumor_observations.empty
+    rp = resolve_human_policy(
+        policy_id=policy_id,
         include_home_panels=include_home_panels,
         include_adjudications=include_adjudications,
         include_737_cohorts=include_737_cohorts,
@@ -1442,46 +1768,36 @@ def evaluate_human_catalog(
         include_chemosensory_gpcr_guard=include_chemosensory_gpcr_guard,
         include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
         include_developmental_and_placental=include_developmental_and_placental,
+        has_extra_tumor_observations=has_extra_tumors,
+        config=config,
+    )
+    inputs = build_human_screening_inputs(
+        resolved_policy=rp,
         extra_tumor_observations=extra_tumor_observations,
-        policy_id=policy_id,
+        baseline_frame=baseline_frame,
+        host_exposures=host_exposures,
     )
     spec = inputs.pop("spec")
     result = evaluate_species_catalog(spec, **inputs)
 
-    base_any_eval = (
-        include_home_panels
-        or include_737_cohorts
-        or include_multiplex_bleed_qc
-        or include_nuclear_spillover_qc
-        or include_clinical_clearances
-        or include_repeat_family_equivalence
-        or include_assay_boundary_fixes
-        or extra_tumor_observations is not None
-    )
-    eff_gdna_eval = base_any_eval if include_tumor_gdna_qc is None else bool(include_tumor_gdna_qc)
-    eff_repro_f_eval = (
-        base_any_eval
-        if include_reproductive_age_female is None
-        else bool(include_reproductive_age_female)
-    )
-    eff_chemo_eval = (
-        base_any_eval
-        if include_chemosensory_gpcr_guard is None
-        else bool(include_chemosensory_gpcr_guard)
-    )
-    eff_ca_niche_eval = (
-        base_any_eval
-        if include_ca_only_niche_adjudications is None
-        else bool(include_ca_only_niche_adjudications)
-    )
-    is_integrated = (
-        base_any_eval or eff_gdna_eval or eff_repro_f_eval or eff_chemo_eval or eff_ca_niche_eval
-    )
+    is_integrated = rp.mode != "historical_baseline"
+    # Reuse the single scoped clearance resolver for provenance columns (#855)
+    (
+        _clearances_by_eid,
+        _cleared_obs_map,
+        nuc_disp_map,
+        nuc_caution_map,
+        clin_disp_map,
+        rf_disp_map,
+        nuc_cleared_rare,
+        _germline_tf_eids,
+    ) = _resolve_scoped_clearances(rp)
+
     # Attach clinical-clearance, closed-homolog, near-self 9-mer, and CA-only review provenance columns
     cat = clinical_organ_clearance.annotate_catalog(result.catalog, enabled=True)
     cat = repeat_family_equivalence.annotate_catalog(cat, enabled=True)
     cat = assay_boundary_adjudications.annotate_catalog(cat, enabled=True, integrated=is_integrated)
-    cat = ca_only_review.annotate_catalog(cat, enabled=eff_ca_niche_eval)
+    cat = ca_only_review.annotate_catalog(cat, enabled=rp.include_ca_only_niche_adjudications)
     object.__setattr__(result, "catalog", cat)
     rc_map = (
         normal_adjudications.rare_cell_candidate_adjudications()
@@ -1501,70 +1817,12 @@ def evaluate_human_catalog(
     )
     bleed_set = (
         set(normal_library_qc.multiplex_bleed_gene_deltas(only_applied=True)["entity_id"])
-        if include_multiplex_bleed_qc
+        if rp.include_multiplex_bleed_qc
         else set()
     )
-    rf_disp_map: dict[str, str] = {}
-    rf_cleared_set: set[str] = set()
-    if include_repeat_family_equivalence:
-        rf_df = repeat_family_equivalence.repeat_family_adjudications()
-        for rr in rf_df.itertuples(index=False):
-            eid_str = str(rr.entity_id)
-            rf_disp_map[eid_str] = str(rr.disposition)
-            if bool(rr.closed_repeat_family_cleared):
-                rf_cleared_set.add(eid_str)
-
-    nuc_disp_map: dict[str, str] = {}
-    nuc_caution_map: dict[str, str] = {}
-    nuc_cleared_rare: set[str] = set()
-    if include_nuclear_spillover_qc:
-        nuc_df = rare_cell_compartment_qc.nuclear_spillover_adjudications()
-        for nr in nuc_df.itertuples(index=False):
-            eid_str = str(nr.entity_id)
-            disp_str = str(nr.disposition)
-            caut_str = (
-                str(nr.nuclear_rna_caution)
-                if pd.notna(nr.nuclear_rna_caution) and str(nr.nuclear_rna_caution)
-                else ""
-            )
-            is_clr = bool(nr.nuclear_spillover_cleared) and disp_str == "nuclear_spillover_cleared"
-            if not is_clr and eid_str in rf_cleared_set:
-                re_eval = rare_cell_compartment_qc.evaluate_nuclear_rare_cell_disposition(
-                    baseline_rare_cell_status=str(nr.baseline_rare_cell_status),
-                    nucleus_only_signal=bool(nr.nucleus_only_signal),
-                    finding_bulk_tpm=_to_float(nr.finding_bulk_tpm),
-                    somatic_ihc_positive=bool(nr.somatic_ihc_positive),
-                    literature_effect=str(nr.literature_effect),
-                    other_unsafe_gates=bool(nr.other_unsafe_gates),
-                    transcriptional_spillover_risk=bool(nr.transcriptional_spillover_risk),
-                    paralog_ambiguous=bool(nr.paralog_ambiguous),
-                    host_overlapped=bool(nr.host_overlapped),
-                    closed_repeat_family_cleared=True,
-                )
-                if bool(re_eval["cleared"]):
-                    disp_str = str(re_eval["disposition"])
-                    caut_str = str(re_eval["nuclear_rna_caution"])
-                    is_clr = True
-            nuc_disp_map[eid_str] = disp_str
-            if caut_str:
-                nuc_caution_map[eid_str] = caut_str
-            if is_clr:
-                nuc_cleared_rare.add(eid_str)
-
-    clin_disp_map: dict[str, str] = {}
-    if include_clinical_clearances:
-        coc_doc = clinical_organ_clearance.ledger()
-        ctag2_attr = coc_doc.get("locus_attributions", {}).get("CTAG2")
-        if ctag2_attr and any(
-            e["entity_id"] == ctag2_attr["entity_id"]
-            and e["status"] == "cleared"
-            and "lung" in e.get("cleared_organs", [])
-            for e in coc_doc["entries"]
-        ):
-            clin_disp_map[str(ctag2_attr["entity_id"])] = "clinical_organ_and_xq28_cleared"
 
     ab_disp_map: dict[str, str] = {}
-    if include_assay_boundary_fixes:
+    if rp.include_assay_boundary_fixes:
         ab_df = assay_boundary_adjudications.assay_boundary_adjudications()
         tgct_restr_eval = tgct_localization.tgct_admixture_restricted_entity_ids(
             include_multi_r_tgct=True
@@ -1588,7 +1846,8 @@ def evaluate_human_catalog(
                 dyn_ev = assay_boundary_adjudications.evaluate_non_admixed_tumor_witness(
                     entity_id=aeid,
                     max_non_tgct_tpm=t_v,
-                    single_tumor_threshold_tpm=10.0 * max(n_v, d_v, 1.0),
+                    single_tumor_threshold_tpm=rp.config.effective_cancer_fold
+                    * max(n_v, d_v, rp.config.detection_floor),
                     admixture_restricted_ids=tgct_restr_eval,
                 )
                 ab_disp_map[aeid] = str(dyn_ev["disposition"])
@@ -1614,6 +1873,13 @@ def evaluate_human_catalog(
         mask_nuc = cat["entity_id"].isin(nuc_cleared_rare)
         cat.loc[mask_nuc, "rare_cell_status"] = "nuclear_only"
         cat.loc[mask_nuc, "rare_cell_action"] = "caution"
+    result.summary["resolved_policy"] = rp.to_dict()
+    result.summary["supplied_inputs"] = {
+        "custom_baseline_frame": baseline_frame is not None,
+        "custom_host_exposures": host_exposures is not None,
+        "extra_tumor_observations": has_extra_tumors,
+        "has_developmental_umi_cpm": "comparison_developmental_umi_cpm" in inputs,
+    }
     return result
 
 

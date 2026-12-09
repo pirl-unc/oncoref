@@ -1439,7 +1439,10 @@ def build(*, reuse_tumor_cache=False, normal_stat="p95"):
         "legacy_exclusion_reasons",
     ]
     compact = decisions[compact_columns]
-    write_csv(compact, ROOT / "oncoref/data/target-selection.csv.gz")
+    # Historical baseline replay writes to OUT by default; active packaged files are owned
+    # exclusively by scripts/promote_integrated_human_catalog.py via `oncoref.curation build` (#859).
+    baseline_csv = OUT / "baseline-target-selection.csv.gz"
+    write_csv(compact, baseline_csv)
     gene_decisions = compact.assign(gene_id=compact.member_gene_ids.map(json.loads)).explode(
         "gene_id"
     )
@@ -1454,6 +1457,8 @@ def build(*, reuse_tumor_cache=False, normal_stat="p95"):
     metadata = {
         "schema": "oncoref.target-selection",
         "version": 1,
+        "policy_id": target_selection.BASELINE_2026_11_20_POLICY_ID,
+        "role": "historical_baseline_replay",
         "release_ready": False,
         "release_ready_meaning": "Scientific review completion, not software publication status. False while any listed research adjudication remains open; unresolved evidence stays excluded from positive sets.",
         "open_reviews": [
@@ -1463,10 +1468,10 @@ def build(*, reuse_tumor_cache=False, normal_stat="p95"):
         ],
         "summary": summary,
         "comparison": comparison,
-        "data_sha256": sha256(ROOT / "oncoref/data/target-selection.csv.gz"),
+        "data_sha256": sha256(baseline_csv),
         "report_url": "https://pirl-unc.github.io/oncoref/audits/target-selection-20261110/rebuild/report.html",
     }
-    (ROOT / "oncoref/data/target-selection.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    (OUT / "baseline-target-selection.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(json.dumps(summary, indent=2), flush=True)
 
 

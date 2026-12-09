@@ -49,18 +49,25 @@
         "--regrade-pinned"
       ]
     },
+    "developmental_evidence": {
+      "needs": [],
+      "argv": [
+        "scripts/build_developmental_evidence.py"
+      ]
+    },
     "catalog": {
       "needs": [
         "rare_cell",
-        "tissue_gates"
+        "tissue_gates",
+        "developmental_evidence"
       ],
       "argv": [
-        "scripts/rebuild_target_catalog.py"
+        "scripts/promote_integrated_human_catalog.py"
       ]
     },
     "plots": {
       "needs": [
-        "host_exposure",
+        "catalog",
         "normal_library_qc"
       ],
       "argv": [
@@ -89,14 +96,6 @@
       ],
       "argv": [
         "scripts/build_target_filter_web_report.py"
-      ]
-    },
-    "host_exposure": {
-      "needs": [
-        "catalog"
-      ],
-      "argv": [
-        "scripts/build_host_exposure.py"
       ]
     },
     "literature_audit": {
@@ -158,7 +157,6 @@
     "explorer": {
       "needs": [
         "catalog",
-        "host_exposure",
         "nomination_reviews"
       ],
       "argv": [
@@ -190,7 +188,7 @@
     "clinical_clearance_replay": {
       "needs": [
         "nomination_reviews",
-        "host_exposure"
+        "catalog"
       ],
       "argv": [
         "scripts/audit_clinical_clearance_dependence.py"
@@ -207,7 +205,7 @@
     "ctag2_decision_replay": {
       "needs": [
         "nomination_reviews",
-        "host_exposure"
+        "catalog"
       ],
       "argv": [
         "scripts/audit_ctag2_decision.py"

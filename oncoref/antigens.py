@@ -31,10 +31,17 @@ from .antigen_annotations import (
     sensory_niche_cautions,
 )
 from .host_context import SEX_RESTRICTION_CODES
+from .screening_config import (
+    DEFAULT_SCREENING_CONFIG,
+    ScreeningConfig,
+    default_screening_config,
+)
 from .species import available_species, resolve_species
 from .species_target_selection import (
+    SpeciesScreeningResult,
     packaged_species_host_exposure,
     packaged_species_results,
+    re_evaluate_packaged_species,
 )
 
 _AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWY*")
@@ -682,16 +689,73 @@ def subtract(
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
+def screen(
+    species: str = "human",
+    *,
+    config: ScreeningConfig | None = None,
+    **overrides: Any,
+) -> SpeciesScreeningResult:
+    """Evaluate any species with default or user-customized safety and specificity heuristics.
+
+    Parameters
+    ----------
+    species
+        ``"human"`` (9606), ``"dog"`` / ``"canine"`` (9615), or ``"mouse"`` (10090).
+    config
+        Optional :class:`ScreeningConfig` specifying custom safety ceilings,
+        enrichment folds (symmetric or cancer/reproductive-specific), witness counts,
+        rare-cell thresholds, or developmental/germline admission rules. Defaults to
+        :func:`default_screening_config`.
+    **overrides
+        For ``species="human"``, optional layer switches forwarded to
+        :func:`oncoref.human_screening_inputs.evaluate_human_catalog` (such as
+        ``include_developmental_and_placental=False`` or
+        ``include_ca_only_niche_adjudications=False``). Any ``ScreeningConfig`` field
+        name passed as a keyword argument (e.g. ``enrichment_fold=20.0``,
+        ``min_tumor_witnesses=2``, ``normal_max_tpm_cap=1.0``) is also applied cleanly
+        onto ``config``.
+
+    Returns
+    -------
+    SpeciesScreeningResult
+        Evaluated catalog with ``.catalog``, ``.host_exposure``, ``.summary``, and
+        ``.select(...)``, stamped with an unambiguous policy ID distinguishing custom
+        or ablated runs from the released catalog.
+    """
+    resolved = resolve_species(species)
+    cfg = DEFAULT_SCREENING_CONFIG if config is None else config
+    cfg_fields = set(ScreeningConfig.__dataclass_fields__)
+    cfg_overrides = {k: overrides.pop(k) for k in list(overrides) if k in cfg_fields}
+    if cfg_overrides:
+        cfg = cfg.with_overrides(**cfg_overrides)
+
+    if resolved.taxon_id == 9606:
+        from . import human_screening_inputs
+
+        return human_screening_inputs.evaluate_human_catalog(config=cfg, **overrides)
+
+    if overrides:
+        raise TypeError(
+            f"Unsupported layer overrides for {resolved.name!r}: {sorted(overrides)}. "
+            f"Pass ScreeningConfig fields ({sorted(cfg_fields)}) to customize non-human screening."
+        )
+    return re_evaluate_packaged_species(resolved, config=cfg)
+
+
 __all__ = [
     "CTA_ORIGIN_CODES",
+    "DEFAULT_SCREENING_CONFIG",
     "SEX_RESTRICTION_CODES",
+    "ScreeningConfig",
     "annotate_antigens",
     "antigen_annotations",
+    "default_screening_config",
     "explain",
     "funnel",
     "gene_ids",
     "origin_summary",
     "pediatric_cautions",
+    "screen",
     "sensory_niche_cautions",
     "sequences",
     "subtract",
