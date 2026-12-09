@@ -20,6 +20,10 @@ Catalog `$policy_id`: $categories.
 3. **Patient-specific filtering:** Which reproductive or physiological compartments must be
    protected for a given patient scenario, and is coverage sufficient to assess them?
 
+![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
+
+*Species-agnostic architecture ([SVG](images/oncoref-data-decision-tree.svg) · [PDF](images/oncoref-data-decision-tree.pdf)): how OncoRef's seven SHA-256-pinned data pillars feed each gate of the screening decision tree and downstream clinical layers.*
+
 ![Catalog and host selection](audits/target-selection-20261110/rebuild/summary/source-to-tiers-architecture.png)
 
 ## One threshold, two compartments

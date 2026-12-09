@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import io
 import json
 import os
 import re
@@ -63,7 +64,7 @@ from filelock import FileLock
 from . import _downloads, reference_data, species_assets
 from .species import resolve_species
 
-DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.4"
+DEVELOPMENTAL_EVIDENCE_POLICY_ID = "oncoref.developmental-evidence.2026-12-08.6"
 
 DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "yan_GSE36552",
@@ -73,12 +74,147 @@ DEVELOPMENTAL_SOURCE_ORDER: tuple[str, ...] = (
     "cao_GSE156793",
     "gse247382_human_placenta",
     "gse89497_human_trophoblast",
+    "gse106487_human_spermatogenesis",
+    "gse86146_human_fetal_pgc",
+    "gse142585_human_testis_scrna",
     "gse200470_dog_oocyte",
     "gse256514_dog_oocyte",
     "gse347336_dog_prenatal_brain",
+    "gse92283_dog_embryonic_gonad",
+    "gse126031_dog_placenta",
     "gse200470_mouse_oocyte",
     "gse152248_mouse_placenta_snrna",
+    "gse109033_mouse_testis_scrna",
+    "gse66582_mouse_preimplantation",
+    "emtab6967_mouse_gastrulation",
 )
+
+#: Clinically healthy pedigree: Control canine embryonic gonad libraries in GSE92283 (d34-d44).
+#: Strictly excludes all 35 C-pedigree XX Disorder-of-Sex-Development (DSD) libraries.
+GSE92283_HEALTHY_CONTROL_GROUPS: dict[str, tuple[str, ...]] = {
+    "d34_XX_pool6": ("d34_female_gonad",),
+    "d34_XY_pool7": ("d34_male_gonad",),
+    "d37_XX": ("A1097", "A1098", "A1101"),
+    "d37_XY": ("A1096", "A1099", "A1100"),
+    "d39_XX": ("A1086", "A1088", "A1089"),
+    "d39_XY": ("A1091", "A1094", "A1095"),
+    "d44_XX": ("A1104", "A1107", "A1110"),
+    "d44_XY": ("A1106", "A1108", "A1109"),
+}
+
+#: Clinically healthy natural-gestation canine placenta samples in GSE126031 (excludes group3 antigestagen).
+GSE126031_HEALTHY_PLACENTA_SAMPLES: dict[str, tuple[str, str]] = {
+    "GSM3589422_Nescafe_onlyPL.txt.gz": ("mid_gestation", "Nescafe"),
+    "GSM3589423_Gold_onlyPL.txt.gz": ("mid_gestation", "Gold"),
+    "GSM3589424_Kurtulus_onlyPL.txt.gz": ("mid_gestation", "Kurtulus"),
+    "GSM3589425_Amy_onlyPL.txt.gz": ("prepartum", "Amy"),
+    "GSM3589426_Kimba_onlyPL.txt.gz": ("prepartum", "Kimba"),
+    "GSM3589427_Senta_onlyPL.txt.gz": ("prepartum", "Senta"),
+}
+
+#: Embryonic hematopoietic/vascular lineages excluded from E-MTAB-6967 gastrulation RA promotion.
+EMTAB6967_EXCLUDED_HAEM_VASCULAR_CELLTYPES: frozenset[str] = frozenset(
+    {
+        "Blood progenitors 1",
+        "Blood progenitors 2",
+        "Endothelium",
+        "Erythroid1",
+        "Erythroid2",
+        "Erythroid3",
+    }
+)
+
+#: Canonical sensory hair-cell markers used to enrich GSE213796 human inner-ear hair-cell pseudobulks.
+INNER_EAR_HAIR_CELL_MARKERS: tuple[str, ...] = (
+    "MYO7A",
+    "ATOH1",
+    "POU4F3",
+    "OTOF",
+    "ESPN",
+    "OCM",
+)
+
+#: Canonical marker signatures for deterministic Z-scored spermatogenic/FGC stage assignment.
+HUMAN_SPERMATOGENESIS_STAGE_MARKERS: dict[str, tuple[str, ...]] = {
+    "Immune": ("PTPRC", "CD163", "C1QA"),
+    "Endothelial": ("PECAM1", "VWF", "CLDN5"),
+    "Sertoli": ("SOX9", "WT1", "FATE1"),
+    "Leydig": ("INSL3", "STAR", "DLK1"),
+    "Myoid": ("ACTA2", "MYH11"),
+    "SSC_UndiffSPG": ("GFRA1", "UTF1", "ID4", "PIWIL4", "FGFR3"),
+    "DiffSPG": ("KIT", "STRA8", "DMRT1", "SOHLH1"),
+    "Leptotene_Zygotene": ("SPO11", "DMC1", "MEIOB", "HORMAD1"),
+    "Pachytene_Diplotene": ("SYCP1", "PIWIL1", "NME8", "SPATA16"),
+    "RoundSpermatid": ("ACRV1", "SPACA1", "SUN5"),
+    "ElongatingSpermatid": ("PRM1", "PRM2", "TNP1", "TNP2"),
+}
+
+HUMAN_FETAL_PGC_STAGE_MARKERS: dict[str, tuple[str, ...]] = {
+    "Immune": ("PTPRC", "CD163", "C1QA"),
+    "Endothelial": ("PECAM1", "VWF", "CLDN5"),
+    "Gonadal_Somatic": ("FOXL2", "AMH", "SOX9", "STAR"),
+    "FGC_Mitotic": ("POU5F1", "NANOG", "DPPA3", "KIT"),
+    "FGC_RA_Leptotene": ("STRA8", "SPO11", "DMC1"),
+    "FGC_Meiotic": ("SYCP3", "SYCP1", "DDX4", "DAZL"),
+    "FGC_Oogenic": ("ZP3", "NOBOX", "FIGLA"),
+}
+
+MOUSE_SPERMATOGENESIS_STAGE_MARKERS: dict[str, tuple[str, ...]] = {
+    "Immune": ("Ptprc", "Cd68", "C1qa"),
+    "Endothelial": ("Pecam1", "Cldn5", "Vwf"),
+    "Somatic_Sertoli_Leydig": ("Sox9", "Wt1", "Insl3", "Star", "Acta2"),
+    "Spermatogonia": ("Gfra1", "Zbtb16", "Uchl1", "Sall4", "Kit", "Stra8"),
+    "Spermatocyte": ("Sycp1", "Sycp3", "Dmc1", "Piwil1", "Spo11"),
+    "RoundSpermatid": ("Acrv1", "Tex29", "Spaca1", "Sun5"),
+    "ElongatingSpermatid": ("Prm1", "Prm2", "Tnp1", "Tnp2"),
+}
+
+
+def _assign_zscore_marker_stages(
+    marker_values: dict[str, np.ndarray],
+    signature_map: dict[str, tuple[str, ...]],
+    n_cells: int,
+) -> np.ndarray:
+    """Assign each cell to its dominant canonical marker signature via column Z-scoring."""
+    zero = np.zeros(n_cells, dtype=np.float64)
+    names = list(signature_map.keys())
+    scores = np.empty((n_cells, len(names)), dtype=np.float64)
+    for j, stage in enumerate(names):
+        genes = signature_map[stage]
+        vals = np.mean(
+            [np.log1p(np.maximum(marker_values.get(g, zero), 0.0)) for g in genes],
+            axis=0,
+        )
+        std = float(np.std(vals, ddof=0))
+        scores[:, j] = (vals - float(np.mean(vals))) / std if std > 0 else 0.0
+    best_idx = np.argmax(scores, axis=1)
+    return np.array([names[int(i)] for i in best_idx], dtype=object)
+
+
+def _gse106487_donor_id(plate_title: str) -> str:
+    """Map a healthy GSE106487 plate title to its GEO donor identifier (9 adult donors)."""
+    if plate_title.startswith("N2_"):
+        return "D_N2_30y"
+    if plate_title.startswith("N3_"):
+        return "D_N3_60y"
+    if plate_title.startswith(("4_1N", "4_4N", "Gv_2n_4", "4_GV_2N")):
+        return "D_4_27y"
+    if plate_title.startswith(("5_4N", "1N_5", "5_1N")):
+        return "D_5_34y"
+    if plate_title.startswith("X10_"):
+        return "D_X10_29y"
+    if plate_title.startswith(("1N_6", "4N_6", "6_1N", "6_4N")):
+        return "D_6_44y"
+    if plate_title.startswith(("4N_7", "7_1N", "7_4N")):
+        return "D_7_41y"
+    if plate_title.startswith(("1_S", "1JC", "1JJ")):
+        return "D_1_39y"
+    if plate_title.startswith(("2JJ", "2JY")):
+        return "D_2_43y"
+    if plate_title in ("V_2n_45", "45_V_2N"):
+        return "D_45_pool"
+    return f"D_other_{plate_title}"
+
 
 _SPECIES_GTF_ASSET_ID: dict[str, str] = {
     "human": "ensembl115-gtf",
@@ -708,10 +844,430 @@ def _load_raw_source_matrix(
         out = pd.DataFrame(cols_dict, index=gids)
         return out.groupby(level=0).sum()
 
+    if source_id == "gse106487_human_spermatogenesis":
+        dfs: list[pd.DataFrame] = []
+        with tarfile.open(paths["gse106487_human_spermatogenesis_raw"], "r") as tf:
+            for member in tf.getmembers():
+                if not member.name.endswith(".txt.gz") or "Testis_N4" in member.name:
+                    continue
+                extracted = tf.extractfile(member)
+                if extracted is None:
+                    continue
+                with gzip.open(extracted, "rt", encoding="utf-8", errors="ignore") as fh:
+                    dfs.append(pd.read_csv(fh, sep="\t", index_col=0))
+        mat = pd.concat(dfs, axis=1).fillna(0.0)
+        mat = mat.loc[:, mat.sum(axis=0) > 0]
+        marker_syms = {s for syms in HUMAN_SPERMATOGENESIS_STAGE_MARKERS.values() for s in syms}
+        marker_vals = {
+            s: mat.loc[s].to_numpy(dtype=np.float64) for s in marker_syms if s in mat.index
+        }
+        stages = _assign_zscore_marker_stages(
+            marker_vals, HUMAN_SPERMATOGENESIS_STAGE_MARKERS, mat.shape[1]
+        )
+        out = pd.DataFrame(
+            {
+                st: mat.loc[:, stages == st].mean(axis=1)
+                for st in HUMAN_SPERMATOGENESIS_STAGE_MARKERS
+                if int((stages == st).sum()) > 0
+            },
+            index=mat.index,
+        )
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse86146_human_fetal_pgc":
+        dfs = []
+        with tarfile.open(paths["gse86146_human_fetal_pgc_raw"], "r") as tf:
+            for member in tf.getmembers():
+                if not member.name.endswith(".txt.gz"):
+                    continue
+                extracted = tf.extractfile(member)
+                if extracted is None:
+                    continue
+                with gzip.open(extracted, "rt", encoding="utf-8", errors="ignore") as fh:
+                    dfs.append(pd.read_csv(fh, sep="\t", index_col=0))
+        mat = pd.concat(dfs, axis=1).fillna(0.0)
+        mat = mat.loc[:, mat.sum(axis=0) > 0]
+        marker_syms = {s for syms in HUMAN_FETAL_PGC_STAGE_MARKERS.values() for s in syms}
+        marker_vals = {
+            s: mat.loc[s].to_numpy(dtype=np.float64) for s in marker_syms if s in mat.index
+        }
+        stages = _assign_zscore_marker_stages(
+            marker_vals, HUMAN_FETAL_PGC_STAGE_MARKERS, mat.shape[1]
+        )
+        out = pd.DataFrame(
+            {
+                st: mat.loc[:, stages == st].mean(axis=1)
+                for st in HUMAN_FETAL_PGC_STAGE_MARKERS
+                if int((stages == st).sum()) > 0
+            },
+            index=mat.index,
+        )
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse142585_human_testis_scrna":
+        meta_df = pd.read_csv(paths["gse142585_human_testis_meta"], sep="\t")
+        umi_totals = meta_df["nUMI"].to_numpy(dtype=np.float64)
+        ct_arr = meta_df["CellType"].astype(str).to_numpy()
+        cts = sorted(set(ct_arr))
+        ct_masks = {ct: (ct_arr == ct) for ct in cts}
+        ct_umi_sums = {ct: float(umi_totals[m].sum()) for ct, m in ct_masks.items()}
+        row_genes: list[str] = []
+        row_vals: list[list[float]] = []
+        with gzip.open(
+            paths["gse142585_human_testis_dge"], "rt", encoding="utf-8", errors="ignore"
+        ) as fh:
+            _hdr = fh.readline()
+            for line in fh:
+                tab = line.find("\t")
+                if tab <= 0:
+                    continue
+                gname = line[:tab].strip('"')
+                vals = np.fromstring(line[tab + 1 :], sep="\t", dtype=np.float64)
+                row_genes.append(gname)
+                row_vals.append(
+                    [
+                        float(vals[ct_masks[ct]].sum()) * (1e6 / ct_umi_sums[ct])
+                        if ct_umi_sums[ct] > 0
+                        else 0.0
+                        for ct in cts
+                    ]
+                )
+        out = pd.DataFrame(row_vals, index=row_genes, columns=cts)
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse109033_mouse_testis_scrna":
+        from scipy.io import mmread
+
+        with gzip.open(
+            paths["gse109033_mouse_testis_barcodes"], "rt", encoding="utf-8", errors="ignore"
+        ) as fh:
+            bcs = [line.strip() for line in fh if line.strip()]
+        with gzip.open(
+            paths["gse109033_mouse_testis_genes"], "rt", encoding="utf-8", errors="ignore"
+        ) as fh:
+            g_pairs = [line.strip().split("\t") for line in fh if line.strip()]
+        g_ids = [p[0].split(".", 1)[0] for p in g_pairs]
+        g_syms = [p[1] if len(p) > 1 else p[0] for p in g_pairs]
+        mtx = mmread(paths["gse109033_mouse_testis_matrix"]).tocsr()
+        cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+        sym_to_idx: dict[str, list[int]] = {}
+        for i, s in enumerate(g_syms):
+            sym_to_idx.setdefault(s, []).append(i)
+        marker_syms = {s for syms in MOUSE_SPERMATOGENESIS_STAGE_MARKERS.values() for s in syms}
+        marker_vals = {}
+        for s in marker_syms:
+            idxs = sym_to_idx.get(s, [])
+            if idxs:
+                c = np.asarray(mtx[idxs, :].sum(axis=0)).ravel().astype(np.float64)
+                marker_vals[s] = c / np.maximum(cell_umi, 1.0) * 1e4
+        stages = _assign_zscore_marker_stages(
+            marker_vals, MOUSE_SPERMATOGENESIS_STAGE_MARKERS, len(bcs)
+        )
+        cols_dict = {}
+        for st in MOUSE_SPERMATOGENESIS_STAGE_MARKERS:
+            cmask = stages == st
+            tot_umi = float(cell_umi[cmask].sum())
+            if tot_umi <= 0:
+                continue
+            counts_sum = np.asarray(mtx[:, cmask].sum(axis=1)).ravel().astype(np.float64)
+            cols_dict[st] = counts_sum * (1e6 / tot_umi)
+        out = pd.DataFrame(cols_dict, index=g_ids)
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse66582_mouse_preimplantation":
+        df = pd.read_csv(paths["gse66582_mouse_preimplantation_fpkm"], sep="\t")
+        stage_cols = [c for c in df.columns[1:] if "esc" not in str(c).lower()]
+        num = (
+            df.set_index(df.columns[0])[stage_cols]
+            .apply(pd.to_numeric, errors="coerce")
+            .fillna(0.0)
+        )
+        col_sums = num.sum(axis=0).replace(0.0, np.nan)
+        tpm = num.div(col_sums, axis=1).fillna(0.0) * 1e6
+        return tpm.groupby(level=0).sum()
+
+    if source_id == "emtab6967_mouse_gastrulation":
+        pb = _load_emtab6967_pseudobulk(paths["emtab6967_mouse_gastrulation_atlas"])
+        ct_umi = np.asarray(pb["ct_umi"], dtype=np.float64)
+        ct_tot = np.maximum(ct_umi.sum(axis=0), 1.0)
+        ct_cpm = (ct_umi / ct_tot[None, :]) * 1e6
+        gids = [str(x).split(".", 1)[0] for x in pb["ensembl_gene_id"].tolist()]
+        cts = [str(x) for x in pb["celltypes"].tolist()]
+        out = pd.DataFrame(ct_cpm, index=gids, columns=cts)
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse92283_dog_embryonic_gonad":
+        df = pd.read_csv(paths["gse92283_dog_embryonic_gonad_fpkm"], sep="\t")
+        id_col = str(df.columns[0])
+        ctrl_cols = [c for cols in GSE92283_HEALTHY_CONTROL_GROUPS.values() for c in cols]
+        num = df.set_index(id_col)[ctrl_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+        num.index = num.index.astype(str).str.split(".").str[0]
+        col_sums = num.sum(axis=0).replace(0.0, np.nan)
+        tpm = num.div(col_sums, axis=1).fillna(0.0) * 1e6
+        grouped = pd.DataFrame(
+            {
+                grp: tpm[list(cols)].mean(axis=1)
+                for grp, cols in GSE92283_HEALTHY_CONTROL_GROUPS.items()
+            },
+            index=tpm.index,
+        )
+        return grouped.groupby(level=0).sum()
+
+    if source_id == "gse126031_dog_placenta":
+        cols_map: dict[str, pd.Series] = {}
+        with tarfile.open(paths["gse126031_dog_placenta_raw"], "r") as tf:
+            for member_name, (stage, dog_name) in GSE126031_HEALTHY_PLACENTA_SAMPLES.items():
+                extracted = tf.extractfile(member_name)
+                if extracted is None:
+                    continue
+                with gzip.open(extracted, "rt", encoding="utf-8", errors="ignore") as fh:
+                    sub = pd.read_csv(fh, sep="\t")
+                sub["gid"] = sub.iloc[:, 0].astype(str).str.split(".").str[0]
+                sub = sub.drop_duplicates("gid").set_index("gid")
+                cols_map[f"{stage}:{dog_name}"] = pd.to_numeric(
+                    sub.iloc[:, 1], errors="coerce"
+                ).fillna(0.0)
+        cnt = pd.DataFrame(cols_map).fillna(0.0)
+        tpm = counts_to_exonic_union_tpm(cnt, species="dog", download=download)
+        return tpm.groupby(level=0).sum()
+
+    if source_id == "gse213796_human_inner_ear":
+        from scipy.io import mmread
+
+        cols_out: dict[str, pd.Series] = {}
+        with tarfile.open(paths["gse213796_human_inner_ear_raw"], "r") as tf:
+            for prefix, label in (
+                ("GSM6594421_Fetal_75", "Fetal_W7.5"),
+                ("GSM6594422_Fetal_92", "Fetal_W9.2"),
+                ("GSM6594423_Adult", "Adult_Vestibular"),
+            ):
+                ef_feat = tf.extractfile(f"{prefix}_features.tsv.gz")
+                ef_mtx = tf.extractfile(f"{prefix}_matrix.mtx.gz")
+                if ef_feat is None or ef_mtx is None:
+                    continue
+                with gzip.open(ef_feat, "rt", encoding="utf-8", errors="ignore") as fh:
+                    feats = [line.strip().split("\t") for line in fh if line.strip()]
+                gids = [f[0].split(".", 1)[0] for f in feats]
+                syms = [f[1] if len(f) > 1 else f[0] for f in feats]
+                with gzip.open(ef_mtx, "rb") as fh:
+                    mtx = mmread(io.BytesIO(fh.read())).tocsr()
+                cell_umi = np.asarray(mtx.sum(axis=0)).ravel().astype(np.float64)
+                keep = cell_umi >= 500.0
+                mtx = mtx[:, keep]
+                cell_umi = cell_umi[keep]
+                tot_umi = float(cell_umi.sum())
+                if tot_umi > 0:
+                    all_counts = np.asarray(mtx.sum(axis=1)).ravel().astype(np.float64)
+                    cols_out[f"{label}_all"] = pd.Series(all_counts * (1e6 / tot_umi), index=gids)
+                sym2i = {s: i for i, s in enumerate(syms)}
+                hc_score = np.zeros(mtx.shape[1], dtype=np.float64)
+                for mk in INNER_EAR_HAIR_CELL_MARKERS:
+                    if mk in sym2i:
+                        hc_score += np.asarray(mtx[sym2i[mk], :].todense()).ravel()
+                hc_mask = hc_score >= 3.0
+                if int(hc_mask.sum()) >= 10:
+                    hc_umi = float(cell_umi[hc_mask].sum())
+                    if hc_umi > 0:
+                        hc_counts = (
+                            np.asarray(mtx[:, hc_mask].sum(axis=1)).ravel().astype(np.float64)
+                        )
+                        cols_out[f"{label}_hair_cells"] = pd.Series(
+                            hc_counts * (1e6 / hc_umi), index=gids
+                        )
+        out = pd.DataFrame(cols_out).fillna(0.0)
+        return out.groupby(level=0).sum()
+
+    if source_id == "gse142653_human_fetal_pituitary":
+        info = pd.read_csv(paths["gse142653_human_pituitary_cellinfo"]).rename(
+            columns={"Unnamed: 0": "cell"}
+        )
+        cnt = pd.read_csv(paths["gse142653_human_pituitary_counts"], index_col=0)
+        info = info[info["cell"].isin(cnt.columns)].reset_index(drop=True)
+        mat = cnt[info["cell"].tolist()].to_numpy(dtype=np.float64)
+        cell_umi = mat.sum(axis=0)
+        ct_arr = info["cell_type"].astype(str).to_numpy()
+        cols_dict = {}
+        for ct in sorted(set(ct_arr.tolist())):
+            m = ct_arr == ct
+            tot = float(cell_umi[m].sum())
+            if tot > 0:
+                cols_dict[ct] = mat[:, m].sum(axis=1) * (1e6 / tot)
+        out = pd.DataFrame(cols_dict, index=cnt.index.astype(str))
+        return out.groupby(level=0).sum()
+
     raise NotImplementedError(
         f"Direct full-matrix loading is not implemented for {source_id!r} "
         "(use developmental_evidence(source=...) or materialize raw sparse files via ensure_source())."
     )
+
+
+def _load_emtab6967_pseudobulk(tar_path: Path) -> dict[str, np.ndarray]:
+    """Stream-aggregate E-MTAB-6967 (Pijuan-Sala 2019) counts once and cache SHA-256-keyed npz."""
+    digest16 = _load_source_manifest()["artifacts"]["emtab6967_mouse_gastrulation_atlas"]["sha256"][
+        :16
+    ]
+    derived_dir = reference_data.cache_dir().parent / "derived"
+    derived_dir.mkdir(parents=True, exist_ok=True)
+    cache_path = derived_dir / f"emtab6967_mouse_gastrulation_{digest16}.npz"
+    if cache_path.is_file():
+        with np.load(cache_path, allow_pickle=False) as npz:
+            return {k: npz[k] for k in npz.files}
+
+    lock_path = cache_path.with_suffix(".npz.lock")
+    with FileLock(str(lock_path)):
+        if cache_path.is_file():
+            with np.load(cache_path, allow_pickle=False) as npz:
+                return {k: npz[k] for k in npz.files}
+
+        genes_df: pd.DataFrame | None = None
+        meta_df: pd.DataFrame | None = None
+        celltypes: list[str] = []
+        pair_keys: list[tuple[int, str]] = []
+        ct_cell_counts = np.zeros(0, dtype=np.int64)
+        ct_umi_mat = np.zeros((0, 0), dtype=np.float64)
+        ct_pos_mat = np.zeros((0, 0), dtype=np.int32)
+        pair_umi_mat = np.zeros((0, 0), dtype=np.float32)
+        pair_tot_umi = np.zeros(0, dtype=np.float64)
+
+        with tarfile.open(tar_path, "r:gz") as tf:
+            for member in tf:
+                if member.name == "atlas/genes.tsv":
+                    ef = tf.extractfile(member)
+                    if ef is not None:
+                        genes_df = pd.read_csv(
+                            ef, sep="\t", header=None, names=["ensembl_gene_id", "symbol"]
+                        )
+                elif member.name == "atlas/meta.tab":
+                    ef = tf.extractfile(member)
+                    if ef is not None:
+                        meta_df = pd.read_csv(ef, sep="\t", low_memory=False)
+                elif member.name == "atlas/raw_counts.mtx":
+                    if genes_df is None or meta_df is None:
+                        raise ValueError("E-MTAB-6967 archive missing genes.tsv or meta.tab")
+                    n_genes = len(genes_df)
+                    n_cells = len(meta_df)
+                    clean_mask = (
+                        meta_df["doublet"].eq(False)
+                        & meta_df["stripped"].eq(False)
+                        & meta_df["celltype"].notna()
+                    ).to_numpy()
+                    celltypes = sorted(
+                        meta_df.loc[clean_mask, "celltype"].astype(str).unique().tolist()
+                    )
+                    ct_to_idx = {ct: i for i, ct in enumerate(celltypes)}
+                    ct_arr = np.full(n_cells + 1, -1, dtype=np.int32)
+                    pair_to_idx: dict[tuple[int, str], int] = {}
+                    pair_arr = np.full(n_cells + 1, -1, dtype=np.int32)
+                    for c_idx, (ok, ct, smp) in enumerate(
+                        zip(
+                            clean_mask,
+                            meta_df["celltype"].astype(str),
+                            meta_df["sample"].astype(str),
+                        ),
+                        start=1,
+                    ):
+                        if ok:
+                            cti = ct_to_idx[ct]
+                            ct_arr[c_idx] = cti
+                            pk = (cti, smp)
+                            pi = pair_to_idx.get(pk)
+                            if pi is None:
+                                pi = len(pair_keys)
+                                pair_to_idx[pk] = pi
+                                pair_keys.append(pk)
+                            pair_arr[c_idx] = pi
+
+                    n_ct = len(celltypes)
+                    n_pairs = len(pair_keys)
+                    ct_cell_counts = np.bincount(ct_arr[ct_arr >= 0], minlength=n_ct)
+                    ct_umi_flat = np.zeros(n_genes * n_ct, dtype=np.float64)
+                    ct_pos_flat = np.zeros(n_genes * n_ct, dtype=np.int64)
+                    pair_umi_flat = np.zeros(n_genes * n_pairs, dtype=np.float64)
+                    pair_tot_umi = np.zeros(n_pairs, dtype=np.float64)
+
+                    fh = tf.extractfile(member)
+                    if fh is None:
+                        raise ValueError("Unable to read atlas/raw_counts.mtx")
+                    line = fh.readline()
+                    while line.startswith(b"%"):
+                        line = fh.readline()
+                    buf_tail = b""
+                    while True:
+                        chunk = fh.read(32 * 1024 * 1024)
+                        if not chunk:
+                            if buf_tail:
+                                data = buf_tail
+                                buf_tail = b""
+                            else:
+                                break
+                        else:
+                            nl = chunk.rfind(b"\n")
+                            if nl == -1:
+                                buf_tail += chunk
+                                continue
+                            data = buf_tail + chunk[: nl + 1]
+                            buf_tail = chunk[nl + 1 :]
+                        df_c = pd.read_csv(
+                            io.BytesIO(data),
+                            sep=" ",
+                            header=None,
+                            dtype={0: np.int32, 1: np.int32, 2: np.int32},
+                            engine="c",
+                        )
+                        g = df_c[0].to_numpy() - 1
+                        c = df_c[1].to_numpy()
+                        v = df_c[2].to_numpy()
+                        cti_v = ct_arr[c]
+                        keep = cti_v >= 0
+                        if keep.any():
+                            gk = g[keep].astype(np.int64)
+                            ctk = cti_v[keep].astype(np.int64)
+                            vk = v[keep].astype(np.float64)
+                            pk_v = pair_arr[c[keep]].astype(np.int64)
+                            idx_ct = gk * n_ct + ctk
+                            ct_umi_flat += np.bincount(idx_ct, weights=vk, minlength=n_genes * n_ct)
+                            ct_pos_flat += np.bincount(idx_ct, minlength=n_genes * n_ct)
+                            idx_p = gk * n_pairs + pk_v
+                            pair_umi_flat += np.bincount(
+                                idx_p, weights=vk, minlength=n_genes * n_pairs
+                            )
+                            pair_tot_umi += np.bincount(pk_v, weights=vk, minlength=n_pairs)
+                    ct_umi_mat = ct_umi_flat.reshape(n_genes, n_ct)
+                    ct_pos_mat = ct_pos_flat.reshape(n_genes, n_ct).astype(np.int32)
+                    pair_umi_mat = pair_umi_flat.reshape(n_genes, n_pairs).astype(np.float32)
+                    break
+
+        if genes_df is None or ct_umi_mat.size == 0:
+            raise ValueError("Failed to aggregate E-MTAB-6967 raw_counts.mtx")
+        payload = {
+            "ensembl_gene_id": genes_df["ensembl_gene_id"].to_numpy(dtype=str),
+            "symbol": genes_df["symbol"].to_numpy(dtype=str),
+            "celltypes": np.array(celltypes, dtype=str),
+            "ct_cell_counts": ct_cell_counts,
+            "ct_umi": ct_umi_mat,
+            "ct_pos": ct_pos_mat,
+            "pair_ct": np.array([pk[0] for pk in pair_keys], dtype=np.int32),
+            "pair_sample": np.array([pk[1] for pk in pair_keys], dtype=str),
+            "pair_umi": pair_umi_mat,
+            "pair_tot_umi": pair_tot_umi,
+        }
+        tmp_path = cache_path.with_suffix(".tmp.npz")
+        np.savez_compressed(
+            tmp_path,
+            allow_pickle=False,
+            ensembl_gene_id=payload["ensembl_gene_id"],
+            symbol=payload["symbol"],
+            celltypes=payload["celltypes"],
+            ct_cell_counts=payload["ct_cell_counts"],
+            ct_umi=payload["ct_umi"],
+            ct_pos=payload["ct_pos"],
+            pair_ct=payload["pair_ct"],
+            pair_sample=payload["pair_sample"],
+            pair_umi=payload["pair_umi"],
+            pair_tot_umi=payload["pair_tot_umi"],
+        )
+        os.replace(tmp_path, cache_path)
+        return payload
 
 
 def rollup_to_protein_groups(
@@ -1006,9 +1562,48 @@ def placental_evidence(
     return df[df["anatomical_compartment"].eq("placenta")].reset_index(drop=True)
 
 
+def germline_sources(*, species: str | None = None) -> pd.DataFrame:
+    """Return structured provenance metadata for managed spermatogenic, oocyte, and embryonic-gonad/PGC sources."""
+    df = developmental_sources(species=species)
+    mask = df["anatomical_compartment"].isin(["testis", "ovary"]) | df[
+        "developmental_window"
+    ].str.contains("pgc|spermatogenesis|oocyte|gonad", case=False, na=False)
+    return df[mask].reset_index(drop=True)
+
+
+def germline_evidence(
+    protein: str | None = None,
+    *,
+    species: str | None = "human",
+    category: str | None = None,
+    qualifying_only: bool = False,
+) -> pd.DataFrame:
+    """Return SHA-256-verified spermatogenic, oocyte, and embryonic-gonad/PGC expression evidence."""
+    df = developmental_evidence(
+        protein=protein, species=species, category=category, qualifying_only=qualifying_only
+    )
+    mask = df["anatomical_compartment"].isin(["testis", "ovary"]) | df[
+        "developmental_window"
+    ].str.contains("pgc|spermatogenesis|oocyte|gonad", case=False, na=False)
+    return df[mask].reset_index(drop=True)
+
+
+def safety_niche_sources(*, species: str | None = None) -> pd.DataFrame:
+    """Return structured provenance metadata for managed protected safety-niche atlases."""
+    df = developmental_sources(species=species)
+    return df[df["status"].eq("managed_safety_niche")].reset_index(drop=True)
+
+
 __all__ = [
     "DEVELOPMENTAL_EVIDENCE_POLICY_ID",
     "DEVELOPMENTAL_SOURCE_ORDER",
+    "EMTAB6967_EXCLUDED_HAEM_VASCULAR_CELLTYPES",
+    "GSE92283_HEALTHY_CONTROL_GROUPS",
+    "GSE126031_HEALTHY_PLACENTA_SAMPLES",
+    "HUMAN_FETAL_PGC_STAGE_MARKERS",
+    "HUMAN_SPERMATOGENESIS_STAGE_MARKERS",
+    "INNER_EAR_HAIR_CELL_MARKERS",
+    "MOUSE_SPERMATOGENESIS_STAGE_MARKERS",
     "counts_to_exonic_union_tpm",
     "developmental_evidence",
     "developmental_evidence_metadata",
@@ -1018,10 +1613,13 @@ __all__ = [
     "ensure_yan_2013_cells",
     "exonic_union_gene_lengths_bp",
     "gene_index",
+    "germline_evidence",
+    "germline_sources",
     "load_source_expression",
     "placental_evidence",
     "placental_sources",
     "resolve_gene_queries",
     "rollup_to_protein_groups",
+    "safety_niche_sources",
     "source_metadata",
 ]

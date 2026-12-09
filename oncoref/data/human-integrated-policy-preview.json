@@ -1,7 +1,7 @@
 {
   "schema": "oncoref.human-integrated-policy-preview.v1",
   "baseline_policy_id": "oncoref.target-selection.2026-11-20.2",
-  "preview_policy_id": "oncoref.target-selection.2026-12-08.1",
+  "preview_policy_id": "oncoref.target-selection.2026-12-08.2",
   "total_proteins": 19893,
   "baseline_categories": {
     "Unsafe": 18249,
@@ -12,10 +12,10 @@
   },
   "integrated_categories": {
     "Unsafe": 18256,
-    "Other": 1098,
-    "CTA": 331,
-    "Reproductive Antigen only": 164,
-    "Cancer Antigen only": 44
+    "Other": 1088,
+    "CTA": 335,
+    "Reproductive Antigen only": 174,
+    "Cancer Antigen only": 40
   },
   "baseline_classifications": {
     "Unsafe": 18249,
@@ -30,29 +30,29 @@
   "integrated_classifications": {
     "Unsafe": 18256,
     "Other:Review": 737,
-    "CTA": 331,
-    "Other:Expression": 267,
-    "Reproductive Antigen only": 164,
+    "CTA": 335,
+    "Other:Expression": 257,
+    "Reproductive Antigen only": 174,
     "Other:Sequence": 48,
     "Other:Unscreened tissue": 46,
-    "Cancer Antigen only": 44
+    "Cancer Antigen only": 40
   },
   "integrated_sex_restriction_codes": {
-    "CTA-M": 224,
-    "RA-M-only": 125,
-    "CTA-P": 55,
+    "CTA-M": 229,
+    "RA-M-only": 135,
+    "CTA-P": 54,
     "CTA-MF": 40,
     "RA-P-only": 24,
     "CTA-F": 12,
     "RA-MF-only": 9,
     "RA-F-only": 6
   },
-  "changed_proteins": 125,
+  "changed_proteins": 139,
   "transition_counts": {
     "Other:Unscreened tissue -> Other:Expression": 31,
+    "Other:Expression -> Reproductive Antigen only": 25,
     "CTA -> Reproductive Antigen only": 21,
-    "Other:Expression -> Reproductive Antigen only": 15,
-    "Cancer Antigen only -> CTA": 13,
+    "Cancer Antigen only -> CTA": 17,
     "Cancer Antigen only -> Unsafe": 7,
     "Cancer Antigen only -> Other:Review": 6,
     "Other:Unscreened tissue -> Unsafe": 5,
@@ -68,5 +68,5 @@
     "Other:Review -> Unsafe": 1,
     "Unsafe -> Other:Review": 1
   },
-  "sha256": "816b799695601a7d50889844d1f6c0cc1c051419f97a5902b010a39f56f3d021"
+  "sha256": "6f1ef0d2f353d9ada68a6e8b29d9c597bacfdc1d566d225da19e0406ce61396b"
 }

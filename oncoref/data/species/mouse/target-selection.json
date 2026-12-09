@@ -28,10 +28,10 @@
     },
     "reference_id": "openvax:reference:v1:sha256:07ee3be86d747bf6156402b5417204e8274ffda6e2279cfdf841a2941950e31b"
   },
-  "data_sha256": "677db97e633188a919a737afa5c4e5a61500ee2f11bf221839f4610c6467e5d0",
-  "data_bytes": 3135765,
-  "host_exposure_sha256": "b10add8df08cc3758c3f0e260ea1c71b13c3aabb604b904210bf8975c0edde51",
-  "host_exposure_bytes": 2458170,
+  "data_sha256": "c37952e2648fc967f3972da8fb4bf101ca2d2682141e5c7aa888da5ad34f859e",
+  "data_bytes": 3139960,
+  "host_exposure_sha256": "750101d8fb5fe6059938ce7bc815204f05f75aa3bc94da1be7ce2f40253247c6",
+  "host_exposure_bytes": 2466721,
   "sequences_sha256": "294a9b0ca2b7b89efa829ad2ea2bd4337ac3cb193b51d47a70598920c4d72fe7",
   "sequences_bytes": 11560752,
   "required_normal_contexts": [
@@ -128,40 +128,40 @@
     "loci": 21760,
     "sequences": 66037,
     "categories": {
-      "CTA": 180,
-      "Cancer Antigen only": 105,
-      "Reproductive Antigen only": 960,
-      "Other": 2378,
+      "CTA": 194,
+      "Cancer Antigen only": 91,
+      "Reproductive Antigen only": 991,
+      "Other": 2347,
       "Unsafe": 17810
     },
     "classifications": {
-      "CTA": 180,
-      "Cancer Antigen only": 105,
-      "Other:Expression": 1321,
+      "CTA": 194,
+      "Cancer Antigen only": 91,
+      "Other:Expression": 1290,
       "Other:Review": 990,
       "Other:Sequence": 49,
       "Other:Unscreened tissue": 18,
-      "Reproductive Antigen only": 960,
+      "Reproductive Antigen only": 991,
       "Unsafe": 17810
     },
     "sex_restriction_codes": {
       "CTA-F": 18,
-      "CTA-M": 109,
+      "CTA-M": 121,
       "CTA-MF": 26,
-      "CTA-P": 27,
-      "RA-F-only": 90,
-      "RA-M-only": 602,
-      "RA-MF-only": 150,
-      "RA-P-only": 118
+      "CTA-P": 29,
+      "RA-F-only": 93,
+      "RA-M-only": 622,
+      "RA-MF-only": 153,
+      "RA-P-only": 123
     },
     "sex_restriction_classes": {
-      "Female-restricted": 108,
-      "Male-restricted": 711,
-      "Pregnancy / peripartum-only": 145,
-      "Shared male & female": 176
+      "Female-restricted": 111,
+      "Male-restricted": 743,
+      "Pregnancy / peripartum-only": 152,
+      "Shared male & female": 179
     },
     "cta_activation_modes": {
-      "ectopic": 154,
+      "ectopic": 168,
       "ectopic_and_lineage_retained": 6,
       "lineage_retained": 20
     }

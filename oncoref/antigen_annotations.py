@@ -211,6 +211,28 @@ def pediatric_cautions(*, species: str = "human") -> pd.DataFrame:
     return pd.DataFrame(entries)
 
 
+def sensory_niche_cautions(*, species: str = "human") -> pd.DataFrame:
+    """Return the packaged registry of protected adult/developing sensory & CNS micro-niche cautions."""
+    resolved = resolve_species(species)
+    doc = json.loads(
+        files("oncoref").joinpath("data/sensory-niche-cautions.json").read_text(encoding="utf-8")
+    )
+    entries = [e for e in doc.get("entries", []) if int(e.get("taxon_id", 0)) == resolved.taxon_id]
+    if not entries:
+        return pd.DataFrame(
+            columns=[
+                "taxon_id",
+                "protein_group_label",
+                "entity_id",
+                "niche_compartment",
+                "severity_tier",
+                "evidence_source",
+                "reason",
+            ]
+        )
+    return pd.DataFrame(entries)
+
+
 def _format_within_20pct(
     values: dict[str, float], *, unit: str = "TPM", threshold_fraction: float = WITHIN_MAX_FRACTION
 ) -> str:
@@ -427,14 +449,22 @@ def annotate_antigens(
             "pediatric_caution",
             "pediatric_caution_niche",
             "pediatric_caution_reason",
+            "niche_caution",
+            "niche_caution_compartment",
+            "niche_caution_reason",
         ):
-            out[col] = pd.Series(dtype=bool if col == "pediatric_caution" else object)
+            out[col] = pd.Series(
+                dtype=bool if col in {"pediatric_caution", "niche_caution"} else object
+            )
         return out
 
     host_exp = packaged_species_host_exposure(resolved)
     ped_df = pediatric_cautions(species=resolved.name)
-    ped_by_id = {str(r.entity_id): r for r in ped_df.itertuples(index=False)}
-    ped_by_lbl = {str(r.protein_group_label): r for r in ped_df.itertuples(index=False)}
+    ped_by_id = {str(r["entity_id"]): r for r in ped_df.to_dict("records")}
+    ped_by_lbl = {str(r["protein_group_label"]): r for r in ped_df.to_dict("records")}
+    niche_df = sensory_niche_cautions(species=resolved.name)
+    niche_by_id = {str(r["entity_id"]): r for r in niche_df.to_dict("records")}
+    niche_by_lbl = {str(r["protein_group_label"]): r for r in niche_df.to_dict("records")}
 
     local_norm: dict[str, dict[str, float]] = {}
     if include_local_normal_atlases and resolved.taxon_id == 9606 and "protein_group_label" in out:
@@ -463,6 +493,9 @@ def annotate_antigens(
     ped_flags: list[bool] = []
     ped_niches: list[str] = []
     ped_reasons: list[str] = []
+    niche_flags: list[bool] = []
+    niche_comps: list[str] = []
+    niche_reasons: list[str] = []
     dev_hits: list[str] = []
 
     for r in out.itertuples(index=False):
@@ -492,12 +525,22 @@ def annotate_antigens(
         ped_rec = ped_by_id.get(eid) or ped_by_lbl.get(lbl)
         if ped_rec is not None:
             ped_flags.append(True)
-            ped_niches.append(str(ped_rec.pediatric_niche))
-            ped_reasons.append(f"{ped_rec.age_window}: {ped_rec.reason}")
+            ped_niches.append(str(ped_rec["pediatric_niche"]))
+            ped_reasons.append(f"{ped_rec['age_window']}: {ped_rec['reason']}")
         else:
             ped_flags.append(False)
             ped_niches.append("")
             ped_reasons.append("")
+
+        niche_rec = niche_by_id.get(eid) or niche_by_lbl.get(lbl)
+        if niche_rec is not None:
+            niche_flags.append(True)
+            niche_comps.append(str(niche_rec["niche_compartment"]))
+            niche_reasons.append(f"{niche_rec['severity_tier']}: {niche_rec['reason']}")
+        else:
+            niche_flags.append(False)
+            niche_comps.append("")
+            niche_reasons.append("")
 
         if include_extended_developmental:
             dev_hits.append(dev_lookup.get(eid, ""))
@@ -512,6 +555,9 @@ def annotate_antigens(
     out["pediatric_caution"] = ped_flags
     out["pediatric_caution_niche"] = ped_niches
     out["pediatric_caution_reason"] = ped_reasons
+    out["niche_caution"] = niche_flags
+    out["niche_caution_compartment"] = niche_comps
+    out["niche_caution_reason"] = niche_reasons
     if include_extended_developmental:
         out["extended_developmental_hits"] = dev_hits
     return out
@@ -570,4 +616,5 @@ __all__ = [
     "origin_summary",
     "pediatric_cautions",
     "resolve_origin_component",
+    "sensory_niche_cautions",
 ]

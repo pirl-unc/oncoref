@@ -4022,29 +4022,26 @@ def build_all(
         flush=True,
     )
 
-    # Fold managed Phase 1 oocyte TPM and Phase 2 placental trophoblast UMI-CPM evidence
+    # Fold managed Phase 1 oocyte TPM, Phase 2 placental trophoblast UMI-CPM, and Phase 3 spermatogenesis UMI-CPM evidence
     mouse_dev_ev = developmental.developmental_evidence(species="mouse", qualifying_only=True)
     mouse_dev_tpm_rows: list[dict] = []
     mouse_dev_umi_rows: list[dict] = []
-    for dr in mouse_dev_ev.itertuples(index=False):
-        dsrc = str(dr.source_id)
-        dunit = str(dr.unit)
-        dcomp = (
-            "ovary"
-            if str(dr.anatomical_compartment) == "ovary"
-            else ("placenta" if str(dr.anatomical_compartment) == "placenta" else "embryo")
-        )
+    for dr in mouse_dev_ev.to_dict("records"):
+        dsrc = str(dr["source_id"])
+        dunit = str(dr["unit"])
+        raw_comp = str(dr["anatomical_compartment"])
+        dcomp = raw_comp if raw_comp in {"ovary", "placenta", "testis"} else "embryo"
         if dunit == "TPM":
-            dscope = "reproductive" if dcomp in {"ovary", "placenta"} else "developmental"
+            dscope = "reproductive" if dcomp in {"ovary", "placenta", "testis"} else "developmental"
             rec_m: dict[str, object] = {
-                "entity_id": str(dr.entity_id),
+                "entity_id": str(dr["entity_id"]),
                 "source_id": dsrc,
                 "sample_id": f"{dsrc}:{dcomp}",
                 "participant_id": f"{dsrc}:replicated",
                 "scope": dscope,
                 "compartment": dcomp,
                 "tissue": dcomp,
-                "value": float(dr.max_value),
+                "value": float(dr["max_value"]),
                 "comparison_id": COMPARISON_ID,
                 "unit": "TPM",
                 "qc_pass": True,
@@ -4053,26 +4050,32 @@ def build_all(
             if dscope == "developmental":
                 rec_m["cells"] = 100
                 rec_m["positive_cells"] = 100
-                rec_m["developmental_stage"] = str(dr.developmental_window or "embryonic")
+                rec_m["developmental_stage"] = str(dr.get("developmental_window") or "embryonic")
                 rec_m["source_context"] = "embryo"
             mouse_dev_tpm_rows.append(rec_m)
-        elif dunit in {"CPM", "UMI-CPM"} and float(dr.detection_pct) >= 10.0:
+        elif dunit in {"CPM", "UMI-CPM"} and float(dr["detection_pct"]) >= 10.0:
             mouse_dev_umi_rows.append(
                 {
-                    "entity_id": str(dr.entity_id),
+                    "entity_id": str(dr["entity_id"]),
                     "source_id": dsrc,
                     "compartment": dcomp,
                     "unit": "UMI-CPM",
-                    "value": float(dr.max_value),
-                    "detection_pct": float(dr.detection_pct),
-                    "n_replicates_at_10x": int(dr.n_embryos_at_10x),
+                    "value": float(dr["max_value"]),
+                    "detection_pct": float(dr["detection_pct"]),
+                    "n_replicates_at_10x": int(dr["n_embryos_at_10x"]),
                     "qualifies_cell_supported": True,
                 }
             )
     if mouse_dev_tpm_rows:
         comp_repro = pd.concat([comp_repro, pd.DataFrame(mouse_dev_tpm_rows)], ignore_index=True)
     comp_dev_umi = pd.DataFrame(mouse_dev_umi_rows) if mouse_dev_umi_rows else None
-    for msrc_id in ("gse200470_mouse_oocyte", "gse152248_mouse_placenta_snrna"):
+    for msrc_id in (
+        "gse200470_mouse_oocyte",
+        "gse152248_mouse_placenta_snrna",
+        "gse109033_mouse_testis_scrna",
+        "gse66582_mouse_preimplantation",
+        "emtab6967_mouse_gastrulation",
+    ):
         smeta = developmental.source_metadata(msrc_id)
         art_key = str(smeta["artifacts"][0])
         art_spec = reference_data.REFERENCE_SOURCES[art_key]

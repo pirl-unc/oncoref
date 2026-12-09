@@ -37,9 +37,13 @@ def test_ca_only_adjudications_match_active_human_catalog():
 
     dev_promoted_to_cta = {
         "AMELX",
+        "DCAF8L1",
         "FAM90A7",
         "HOXB1",
+        "LIPJ",
         "PGAM4",
+        "PKDREJ",
+        "PRDM9",
         "PRR20A/B/C/D/E",
         "PRR23C",
         "RBMY1B",

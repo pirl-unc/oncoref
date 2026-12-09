@@ -40,11 +40,33 @@ downloaded and cached through `datacache` (via `oncoref._downloads.fetch_file` /
 | Human | `cao_GSE156793` | `GSE156793` | Mid-gestation fetal (72–129d, 15 organs) | `fetal_multi_organ` | `CPM` (`UMI-CPM`) | Active in policy |
 | Human | `gse247382_human_placenta` | `GSE247382` | 1st-tri CVS (`n=124`) + 3rd-tri placenta (`n=43`) | `placenta` | `TPM` | Active in policy |
 | Human | `gse89497_human_trophoblast` | `GSE89497` | W8/W24 `CTB`/`STB`/`EVT` Smart-seq2 (`1,374` QC-clean cells) | `placenta` | `TPM` | Active in policy |
+| Human | `gse106487_human_spermatogenesis` | `GSE106487` | Adult spermatogenic stages (`3,059` fertile cells, 9 donors; NOA excluded) | `testis` | `TPM` | Active in policy |
+| Human | `gse86146_human_fetal_pgc` | `GSE86146` | Fetal primordial germ cells W4–W26 (`2,621` cells, 29 embryos) | `embryo` | `TPM` | Active in policy |
+| Human | `gse142585_human_testis_scrna` | `GSE142585` | Adult testis Drop-seq (`13,837` cells, 4 donors) | `testis` | `UMI-CPM` | Active in policy |
 | Dog | `gse200470_dog_oocyte` | `GSE200470` | Isolated mature oocytes (`n=4`) | `ovary` | `TPM` | Active in policy |
 | Dog | `gse256514_dog_oocyte` | `GSE256514` | Isolated mature oocytes (`n=3`) | `ovary` | `TPM` | Active in policy |
 | Dog | `gse347336_dog_prenatal_brain` | `GSE347336` | Prenatal brain E40–E60 (`21` samples, 7 embryos) | `fetal_brain` | `TPM` (exonic-union) | Active in policy |
+| Dog | `gse92283_dog_embryonic_gonad` | `GSE92283` | Healthy control embryonic gonads d34–d44 (`20` controls; DSD excluded) | `embryo` | `TPM` | Active in policy |
+| Dog | `gse126031_dog_placenta` | `GSE126031` | Healthy mid-gestation & prepartum placenta (`6` placentas; abortion excluded) | `placenta` | `TPM` (exonic-union) | Active in policy |
 | Mouse | `gse200470_mouse_oocyte` | `GSE200470` | Isolated mature oocytes (`n=5`) | `ovary` | `TPM` | Active in policy |
 | Mouse | `gse152248_mouse_placenta_snrna` | `GSE152248` | E9.5–E14.5 trophoblast nuclei (`16,836` nuclei, 13 lineages) | `placenta` | `UMI-CPM` | Active in policy |
+| Mouse | `gse109033_mouse_testis_scrna` | `GSE109033` | Adult mouse spermatogenesis 10x (`4,651` cells, 3 replicates) | `testis` | `UMI-CPM` | Active in policy |
+| Mouse | `gse66582_mouse_preimplantation` | `GSE66582` | Preimplantation MII oocyte → ICM (`7` in vivo stages; mESC excluded) | `embryo` | `TPM` | Active in policy |
+| Mouse | `emtab6967_mouse_gastrulation` | `E-MTAB-6967` | Gastrulation E6.5–E8.5 10x (`116,312` QC-passed cells, 37 lineages, 36 samples) | `embryo` | `UMI-CPM` | Active in policy |
+| Human | `gse213796_human_inner_ear` | `GSE213796` | Primary fetal W7.5/W9.2 + adult vestibular inner ear (`23,792` QC cells, 3 specimens) | `inner_ear` | `UMI-CPM` | Protected safety-niche screen only |
+| Human | `gse142653_human_fetal_pituitary` | `GSE142653` | Primary developing pituitary W7–W25 (`4,113` QC cells, 21 embryos, 14 lineages) | `pituitary` | `UMI-CPM` | Protected safety-niche screen only |
+
+> **Protected safety-niche screens & pediatric cautions:** `gse213796_human_inner_ear` and
+> `gse142653_human_fetal_pituitary` are registered strictly as `status="managed_safety_niche"`
+> (never promoting protected sensory/neuroendocrine niches into `RA`). Empirically confirmed
+> inner-ear hair-cell hits (`CCDC195`, `C1orf232`, `CTXND2`, `ADAD1`, `CIMIP4`), brainstem
+> pre-Bötzinger respiratory neurons (`DBX1`), and canine cochlear `TECTA` are surfaced via
+> `antigen_annotations.sensory_niche_cautions()` (`niche_caution`), while postnatal
+> developmental-window cautions (`AMELX`, `AMELY`, canine `LIN28A`/`LIN28B`/`IGF2BP1`) are
+> surfaced via `antigen_annotations.pediatric_cautions()` (`pediatric_caution`). See also
+> [ncorf-targets.md](ncorf-targets.md) for empirically translated uORFs/ncORFs via `orfdata`.
+
+![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
 
 ### Reusable general-purpose API (gene mapping, exonic-union TPM, & full-gene loading)
 
@@ -54,7 +76,8 @@ from oncoref import antigens, developmental
 # 1. Inspect full provenance metadata (PMID, DOI, license, unit, caveats)
 sources = developmental.developmental_sources(species="all")
 pl_sources = developmental.placental_sources(species="all")
-meta = developmental.source_metadata("gse247382_human_placenta")
+germ_sources = developmental.germline_sources(species="all")
+meta = developmental.source_metadata("gse106487_human_spermatogenesis")
 
 # 2. Map arbitrary gene IDs, symbols, synonyms, or entity_ids in/out
 mapped = developmental.resolve_gene_queries(["PRAME", "ENSG00000164458", "PRR20A"], species="human")

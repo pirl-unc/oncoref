@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "policy_id": "oncoref.pediatric-cautions.2026-12-08.1",
-  "description": "Informational pediatric-window safety cautions for targets that pass adult normal-tissue screening but remain active in normal developing tissues during infancy, childhood, or adolescence.",
+  "policy_id": "oncoref.pediatric-cautions.2026-12-08.2",
+  "description": "Informational pediatric-window safety cautions for targets that pass adult normal-tissue screening but remain active in normal developing tissues during infancy, childhood, adolescence, or juvenile veterinary growth.",
   "entries": [
     {
       "taxon_id": 9606,
@@ -15,6 +15,62 @@
       "citations": [
         "Salido et al. 1992 Am J Hum Genet (PMID:1734713)",
         "Alghadeer et al. 2023 Dev Cell (GSE184749; doi:10.1016/j.devcel.2023.07.013)"
+      ]
+    },
+    {
+      "taxon_id": 9606,
+      "protein_group_label": "AMELY",
+      "entity_id": "PEG:90fd94e49593855ed245",
+      "pediatric_niche": "developing_tooth_enamel",
+      "age_window": "<16 years in males (permanent tooth crown mineralization)",
+      "severity_tier": "non_lethal_manageable",
+      "adult_status": "adult_silent (ameloblasts apoptose upon tooth eruption; GTEx/HPA adult bulk <=2.0 TPM)",
+      "reason": "Y-chromosome amelogenin paralog of AMELX active in male secretory ameloblasts during permanent tooth enamel mineralization (Alghadeer 2023 GSE184749: 8,718.9 CPM, 4,391.8x H0 in fetal SAM ameloblasts); targeting in male pediatric patients risks non-lethal dental enamel hypoplasia.",
+      "citations": [
+        "Salido et al. 1992 Am J Hum Genet (PMID:1734713)",
+        "Alghadeer et al. 2023 Dev Cell (GSE184749; doi:10.1016/j.devcel.2023.07.013)"
+      ]
+    },
+    {
+      "taxon_id": 9615,
+      "protein_group_label": "LIN28A",
+      "entity_id": "PEG:861a03e796c97e007338",
+      "pediatric_niche": "juvenile_developing_tissues",
+      "age_window": "puppy / juvenile growth phase (<12 months)",
+      "severity_tier": "developmental_growth_caution",
+      "adult_status": "adult_dog_silent (normal_reference_tpm=0.74 TPM; Unsafe in human due to adult somatic detection)",
+      "reason": "Oncofetal RNA-binding pluripotency regulator passing adult canine bulk screening but conserved across mammalian juvenile tissue maturation, stem/progenitor self-renewal, and growth timing; exercise caution in skeletally immature dogs.",
+      "citations": [
+        "Zhu et al. 2010 Nat Genet (PMID:20639880)",
+        "Shyh-Chang & Daley 2013 Cell Stem Cell (PMID:23561442)"
+      ]
+    },
+    {
+      "taxon_id": 9615,
+      "protein_group_label": "LIN28B",
+      "entity_id": "PEG:6f472881964d0735b915",
+      "pediatric_niche": "juvenile_developing_tissues",
+      "age_window": "puppy / juvenile growth phase (<12 months)",
+      "severity_tier": "developmental_growth_caution",
+      "adult_status": "adult_dog_low (normal_reference_tpm=3.26 TPM; Unsafe in human)",
+      "reason": "Paralog of LIN28A active in mammalian fetal/neonatal hematopoiesis, neurogenesis, and postnatal growth timing; exercise caution in immature dogs and verify adult somatic micro-niches.",
+      "citations": [
+        "Yuan et al. 2012 Science (PMID:22345399)",
+        "Shyh-Chang & Daley 2013 Cell Stem Cell (PMID:23561442)"
+      ]
+    },
+    {
+      "taxon_id": 9615,
+      "protein_group_label": "IGF2BP1",
+      "entity_id": "PEG:b0ebca3ce321fc57932d",
+      "pediatric_niche": "juvenile_developing_tissues",
+      "age_window": "puppy / juvenile growth phase (<12 months)",
+      "severity_tier": "developmental_growth_caution",
+      "adult_status": "adult_dog_silent (normal_reference_tpm=0.73 TPM; Unsafe in human due to adult somatic detection)",
+      "reason": "Oncofetal mRNA-binding protein highly active across developing mammalian organs and postnatal tissue maturation before silencing in mature adult organs; exercise caution in skeletally immature dogs.",
+      "citations": [
+        "Hansen et al. 2004 Mol Cell Biol (PMID:15121863)",
+        "Bell et al. 2013 Cell Mol Life Sci (PMID:23064701)"
       ]
     }
   ]

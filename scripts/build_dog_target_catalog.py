@@ -3099,25 +3099,26 @@ def build_all(
         flush=True,
     )
 
-    # Fold managed Phase 1 canine developmental & oocyte TPM evidence into comp_repro
+    # Fold managed Phase 1/4 canine developmental, embryonic gonad, oocyte, and placental TPM evidence
     dog_dev_ev = developmental.developmental_evidence(species="dog", qualifying_only=True)
     dog_dev_rows: list[dict] = []
-    for dr in dog_dev_ev.itertuples(index=False):
-        if str(dr.unit) != "TPM":
+    for dr in dog_dev_ev.to_dict("records"):
+        if str(dr["unit"]) != "TPM":
             continue
-        dsrc = str(dr.source_id)
-        dcomp = "ovary" if str(dr.anatomical_compartment) == "ovary" else "embryo"
-        dscope = "reproductive" if dcomp == "ovary" else "developmental"
+        dsrc = str(dr["source_id"])
+        raw_comp = str(dr["anatomical_compartment"])
+        dcomp = raw_comp if raw_comp in {"ovary", "placenta", "testis"} else "embryo"
+        dscope = "reproductive" if dcomp in {"ovary", "placenta", "testis"} else "developmental"
         rec_d: dict[str, object] = {
-            "entity_id": str(dr.entity_id),
+            "entity_id": str(dr["entity_id"]),
             "source_id": dsrc,
             "sample_id": f"{dsrc}:{dcomp}",
             "participant_id": f"{dsrc}:replicated",
             "scope": dscope,
             "compartment": dcomp,
             "tissue": dcomp,
-            "value": float(dr.max_value),
-            "host_max_tpm": float(dr.max_value),
+            "value": float(dr["max_value"]),
+            "host_max_tpm": float(dr["max_value"]),
             "comparison_id": COMPARISON_ID,
             "unit": "TPM",
             "qc_pass": True,
@@ -3126,7 +3127,7 @@ def build_all(
         if dscope == "developmental":
             rec_d["cells"] = 100
             rec_d["positive_cells"] = 100
-            rec_d["developmental_stage"] = str(dr.developmental_window or "embryonic")
+            rec_d["developmental_stage"] = str(dr.get("developmental_window") or "embryonic")
             rec_d["source_context"] = "embryo"
         dog_dev_rows.append(rec_d)
     if dog_dev_rows:
@@ -3135,6 +3136,8 @@ def build_all(
         "gse200470_dog_oocyte",
         "gse256514_dog_oocyte",
         "gse347336_dog_prenatal_brain",
+        "gse92283_dog_embryonic_gonad",
+        "gse126031_dog_placenta",
     ):
         smeta = developmental.source_metadata(dsrc_id)
         art_key = str(smeta["artifacts"][0])
