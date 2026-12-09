@@ -1701,7 +1701,9 @@ def build_preprint_texts(
     h_pub_ra_only = int(h_pub_df["category"].eq("Reproductive Antigen only").sum())
     h_pub_cand = h_pub_cta + h_pub_ca_only + h_pub_ra_only
     h_novel_cta = h_cta_n - h_pub_cta
-    h_surf_cta_n = int(surf_all["category"].eq("CTA").sum()) if "category" in surf_all.columns else 23
+    h_surf_cta_n = (
+        int(surf_all["category"].eq("CTA").sum()) if "category" in surf_all.columns else 23
+    )
     h_surf_ca_only_n = len(surf_all) - h_surf_cta_n
     active_policy_id = target_selection.POLICY_ID
     h_cta_wit2 = int(h_cta_df["patient_or_sample_witnesses_at_tenfold"].fillna(0).ge(2).sum())
@@ -2240,7 +2242,7 @@ def build_preprint_texts(
         "",
         "*\\*Witnesses count qualifying tumor samples/patients at `≥10 × H₀`; parenthetical `Pts*` values show linked patient IDs when a cohort (`MENINGIOMA`, `NEC_MERKEL`) uses anonymous sample IDs. `CRIPTO3` shares `71.1%` exact 9-mers (`0` safe `≥2-mm` 9-mers) with `Unsafe` `CRIPTO`/`TDGF1`.*",
         "",
-        f"`TCR-T` and `ImmTAC` therapies can reach proteins anywhere inside the cell, but each receptor works only for patients carrying a specific `HLA` type (`~40–48%` carry `HLA-A*02:01` in European-ancestry groups and `15–25%` in African/Asian groups), and tumors can escape by losing `HLA` presentation. By contrast, **`CAR-T` cells, antibody–drug conjugates (`ADCs`), radioligand therapies (`RLTs`), and antibody-based T-cell engagers (`TCEs`)** work in any patient regardless of `HLA` type—but only if the protein sticks out of the cell membrane. We mapped UniProtKB membrane regions, signal peptides, `GPI`-anchors, and exposed outer domains onto Ensembl 115 sequences for all **{h_cta_n + h_ca_only_n + h_ra_only_n}** human candidates and **24** clinical surface benchmarks (`tables/candidate-surface-topology.csv`):",
+        f"`TCR-T` and `ImmTAC` therapies can reach proteins anywhere inside the cell, but each receptor works only for patients carrying a specific `HLA` type (`~40–48%` carry `HLA-A*02:01` in European-ancestry groups and `15–25%` in African/Asian groups), and tumors can escape by losing `HLA` presentation. By contrast, **`CAR-T` cells, antibody–drug conjugates (`ADCs`), radioligand therapies (`RLTs`), and antibody-based T-cell engagers (`TCEs`)** work in any patient regardless of `HLA` type—but only if the protein sticks out of the cell membrane. We mapped UniProtKB membrane regions, signal peptides, `GPI`-anchors, and exposed outer domains onto Ensembl 115 sequences for all **{h_union_n}** human candidates and **24** clinical surface benchmarks (`tables/candidate-surface-topology.csv`):",
         "",
         "### 6.1 Why `84.0%` of Human Cancer Antigens Require T-Cell Receptors",
         "",
