@@ -260,12 +260,18 @@ def current_attestations(
         from . import protein_groups
 
         matched_eids = set(protein_groups.resolve_with_provenance(gene, species="human").entity_ids)
-        mask = catalog.protein_group_label.eq(gene) | catalog.member_gene_ids.map(
-            lambda ids: gene in json.loads(str(ids))
+        eid_mask = (
+            catalog.entity_id.isin(matched_eids)
+            if matched_eids and "entity_id" in catalog.columns
+            else None
         )
-        if matched_eids and "entity_id" in catalog.columns:
-            mask = mask | catalog.entity_id.isin(matched_eids)
-        catalog = catalog[mask]
+        if eid_mask is not None and bool(eid_mask.any()):
+            catalog = catalog[eid_mask]
+        else:
+            mask = catalog.protein_group_label.eq(gene) | catalog.member_gene_ids.map(
+                lambda ids: gene in json.loads(str(ids))
+            )
+            catalog = catalog[mask]
     by_gene = {
         member: (getattr(row, "entity_id", ""), getattr(row, "protein_group_label", ""))
         for row in catalog.itertuples()

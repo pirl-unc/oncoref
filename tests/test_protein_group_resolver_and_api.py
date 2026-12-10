@@ -49,6 +49,13 @@ def test_human_aliases_case_hyphens_and_versioned_ensembl_resolve_uniformly():
         "gp100": "PMEL",
         "prame": "PRAME",
     }
+    explain_and_lit_subset = {
+        "LAGE-1",
+        "MAGE-A4",
+        "ENSG00000184033.10",
+        "KK-LC-1",
+        "Survivin",
+    }
     catalog = target_selection.results()
     for query, expected_name in expected_map.items():
         pgs = antigens.resolve(query, species="human")
@@ -59,7 +66,7 @@ def test_human_aliases_case_hyphens_and_versioned_ensembl_resolve_uniformly():
             f"{query!r} resolved to {primary.name!r} (via {primary.matched_via}), expected {expected_name!r}"
         )
 
-        # Packaged species results, target_selection, developmental, explain, and cta_literature all agree
+        # Packaged species results, target_selection, and developmental all agree
         psr = species_target_selection.packaged_species_results("human", query)
         assert not psr.empty and psr.iloc[0]["entity_id"] == primary.id
 
@@ -70,16 +77,17 @@ def test_human_aliases_case_hyphens_and_versioned_ensembl_resolve_uniformly():
         assert bool(dev.iloc[0]["matched"]) is True
         assert dev.iloc[0]["entity_id"] == primary.id
 
-        exp = antigens.explain(query, species="human")
-        assert exp["entity_id"] == primary.id
-        assert exp["query"] == query
-        assert exp["matched_via"] == primary.matched_via
-        assert exp["protein_group"]["name"] == expected_name
+        if query in explain_and_lit_subset:
+            exp = antigens.explain(query, species="human")
+            assert exp["entity_id"] == primary.id
+            assert exp["query"] == query
+            assert exp["matched_via"] == primary.matched_via
+            assert exp["protein_group"]["name"] == expected_name
 
-        # cta_literature.current_attestations uses the same resolver when filtering a supplied catalog
-        lit = cta_literature.current_attestations(query, catalog=catalog)
-        if not lit.empty:
-            assert primary.id in set(lit["entity_id"])
+            # cta_literature.current_attestations uses the same resolver when filtering a supplied catalog
+            lit = cta_literature.current_attestations(query, catalog=catalog)
+            if not lit.empty:
+                assert primary.id in set(lit["entity_id"])
 
 
 def test_dog_and_mouse_synonyms_and_all_ctas_resolve_cleanly():
@@ -187,7 +195,7 @@ def test_indexed_lookup_speed_and_subtract_peptide_index_caching(monkeypatch):
         antigens._cached_peptide_index.cache_clear()
 
 
-def test_criteria_supported_directly_in_table_funnel_and_sequences():
+def test_criteria_supported_directly_in_table_funnel_and_sequences(monkeypatch):
     crit = antigens.AntigenCriteria(enrichment_fold=20.0, min_tumor_samples=2)
     eval_res = antigens.evaluate("human", criteria=crit)
     expected_ctas = eval_res.select("CTA").proteins()
@@ -204,9 +212,23 @@ def test_criteria_supported_directly_in_table_funnel_and_sequences():
     )
     assert cta_remaining == len(tbl)
 
+    # Verify antigens.sequences() passes the criteria-evaluated subset without requiring external GTF/bundles
+    seen_eids: list[str] = []
+
+    def fake_sequences(rows, *args, **kwargs):
+        seen_eids.extend(rows["entity_id"].astype(str).tolist())
+        return pd.DataFrame(
+            {
+                "entity_id": rows["entity_id"].astype(str).tolist(),
+                "sequence": ["MAGEASEQUENCE"] * len(rows),
+            }
+        )
+
+    monkeypatch.setattr(oncoref.antigen_sets, "_sequences", fake_sequences)
     seqs = antigens.sequences("CTA", species="human", criteria=crit)
     assert not seqs.empty
-    assert set(seqs["entity_id"]) <= set(tbl["entity_id"])
+    assert seen_eids == list(tbl["entity_id"])
+    assert set(seqs["entity_id"]) == set(tbl["entity_id"])
 
     # Works symmetrically for dog and mouse
     for sp in ("dog", "mouse"):

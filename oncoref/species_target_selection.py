@@ -30,6 +30,7 @@ import json
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -38,6 +39,7 @@ import pandas as pd
 from . import cta_selection_policy, cta_sequence_overlap, normal_tissues, target_selection
 from .antigen_criteria import DEFAULT_CRITERIA, AntigenCriteria, normalize_tissue_name
 from .expression_contract import ExpressionContract
+from .load_dataset import _register_derived_cache
 from .reference_identity import ReferenceIdentity
 from .species import Species, resolve_species
 
@@ -3248,15 +3250,24 @@ def re_evaluate_packaged_species(
     )
 
 
-def packaged_species_metadata(species: Species | str | int = "human") -> dict | None:
-    """Return packaged target-selection metadata for an evaluated species, or None if unassessed."""
+@lru_cache(maxsize=8)
+def _load_packaged_species_metadata_cached(species_name: str) -> dict | None:
     from importlib.resources import files
 
-    resolved = resolve_species(species)
-    meta_path = files("oncoref").joinpath(f"data/species/{resolved.name}/target-selection.json")
+    meta_path = files("oncoref").joinpath(f"data/species/{species_name}/target-selection.json")
     if not meta_path.is_file():
         return None
     return json.loads(meta_path.read_text(encoding="utf-8"))
+
+
+_register_derived_cache(_load_packaged_species_metadata_cached.cache_clear)
+
+
+def packaged_species_metadata(species: Species | str | int = "human") -> dict | None:
+    """Return packaged target-selection metadata for an evaluated species, or None if unassessed."""
+    resolved = resolve_species(species)
+    cached = _load_packaged_species_metadata_cached(resolved.name)
+    return dict(cached) if cached is not None else None
 
 
 def _resolve_packaged_species_asset(
@@ -3738,15 +3749,14 @@ def packaged_species_results(
         raise ValueError(
             f"Unknown category {category!r}; expected one of {target_selection.CATEGORIES}"
         )
-    cached = _SPECIES_CATALOG_CACHE.get(resolved.name)
-    if cached is None:
-        meta = packaged_species_metadata(resolved)
-        if meta is not None:
+    meta = packaged_species_metadata(resolved)
+    if meta is not None:
+        cached = _SPECIES_CATALOG_CACHE.get(resolved.name)
+        if cached is None:
             cached = _load_packaged_species_catalog_cached(
                 resolved.name, allow_download=allow_download
             )
             _SPECIES_CATALOG_CACHE[resolved.name] = cached
-    if cached is not None:
         if gene is not None:
             from . import protein_groups
 
