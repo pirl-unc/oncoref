@@ -30,7 +30,7 @@ import json
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -2720,7 +2720,7 @@ def re_evaluate_packaged_species(
     species: str | int | Species,
     *,
     criteria: AntigenCriteria | None = None,
-    _packaged_cache: dict[str, object] | None = None,
+    _packaged_cache: dict[str, Any] | None = None,
 ) -> SpeciesScreeningResult:
     """Re-evaluate any packaged species catalog (dog, mouse, or human) under custom ``AntigenCriteria``.
 
@@ -2737,10 +2737,10 @@ def re_evaluate_packaged_species(
     resolved = resolve_species(species)
     crit = DEFAULT_CRITERIA if criteria is None else criteria
     pol = species_policy(resolved)
-    cache = _packaged_cache if _packaged_cache is not None else {}
+    cache: dict[str, Any] = _packaged_cache if _packaged_cache is not None else {}
     if "meta" not in cache:
         cache["meta"] = packaged_species_metadata(resolved) or {}
-    meta: dict = cache["meta"]  # type: ignore[assignment]
+    meta: dict[str, Any] = cache["meta"]
     ref = (
         ReferenceIdentity.from_dict(meta["reference"])
         if "reference" in meta
@@ -2764,8 +2764,8 @@ def re_evaluate_packaged_species(
         cache["pkg"] = packaged_species_results(resolved)
     if "he" not in cache:
         cache["he"] = packaged_species_host_exposure(resolved)
-    pkg: pd.DataFrame = cache["pkg"].copy()  # type: ignore[union-attr]
-    he: dict = cache["he"]  # type: ignore[assignment]
+    pkg: pd.DataFrame = cache["pkg"].copy()
+    he: dict[str, dict[str, dict]] = cache["he"]
     if crit.is_default():
         summary = {
             "taxon_id": resolved.taxon_id,
@@ -2831,8 +2831,8 @@ def re_evaluate_packaged_species(
                     t_map = dict(iter(dev_t.groupby("entity_id")))
             cache["dev_umi_by_eid"] = u_map
             cache["dev_tpm_by_eid"] = t_map
-        dev_umi_by_eid = cache["dev_umi_by_eid"]  # type: ignore[assignment]
-        dev_tpm_by_eid = cache["dev_tpm_by_eid"]  # type: ignore[assignment]
+        dev_umi_by_eid = cache["dev_umi_by_eid"]
+        dev_tpm_by_eid = cache["dev_tpm_by_eid"]
 
     d = pkg.copy()
     ca_fold = crit.effective_cancer_fold
@@ -3051,9 +3051,15 @@ def re_evaluate_packaged_species(
     t_fold_new = t_max / denom
     r_fold_new = r_supp / denom
 
-    samples_col = pd.to_numeric(d.get("samples_at_tenfold"), errors="coerce").fillna(0)
-    patients_col = pd.to_numeric(d.get("independent_patients_at_tenfold"), errors="coerce").fillna(
-        0
+    samples_col: pd.Series = (
+        pd.to_numeric(d["samples_at_tenfold"], errors="coerce").fillna(0.0)
+        if "samples_at_tenfold" in d.columns
+        else pd.Series(0.0, index=d.index, dtype=float)
+    )
+    patients_col: pd.Series = (
+        pd.to_numeric(d["independent_patients_at_tenfold"], errors="coerce").fillna(0.0)
+        if "independent_patients_at_tenfold" in d.columns
+        else pd.Series(0.0, index=d.index, dtype=float)
     )
     eff_thr_arr = (ca_fold * denom).to_numpy(dtype=float)
     base_thr_arr = (target_selection.ENRICHMENT_FOLD * base_denom).to_numpy(dtype=float)
@@ -3084,15 +3090,15 @@ def re_evaluate_packaged_species(
                     eff_samples[idx] = 1 if tm >= et else 0
             else:
                 eff_samples[idx] = max(eff_samples[idx], 1 if tm >= et else 0)
-        samples_col = pd.Series(eff_samples, index=d.index)
-        patients_col = pd.Series(eff_patients, index=d.index)
+        samples_col = pd.Series(eff_samples, index=d.index, dtype=float)
+        patients_col = pd.Series(eff_patients, index=d.index, dtype=float)
 
     ca_qual = (
         eligible_pre
         & t_max.notna()
         & t_max.ge(ca_fold * denom)
-        & samples_col.ge(crit.min_tumor_samples)
-        & patients_col.ge(crit.min_tumor_patients)
+        & (samples_col >= float(crit.min_tumor_samples))
+        & (patients_col >= float(crit.min_tumor_patients))
     )
 
     ra_native = eligible_pre & r_supp.notna() & r_supp.ge(ra_fold * denom)
