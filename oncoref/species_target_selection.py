@@ -30,15 +30,15 @@ import json
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 
 from . import cta_selection_policy, cta_sequence_overlap, normal_tissues, target_selection
+from .antigen_criteria import DEFAULT_CRITERIA, AntigenCriteria, normalize_tissue_name
 from .expression_contract import ExpressionContract
 from .reference_identity import ReferenceIdentity
-from .screening_config import DEFAULT_SCREENING_CONFIG, ScreeningConfig
 from .species import Species, resolve_species
 
 if TYPE_CHECKING:
@@ -1354,6 +1354,114 @@ def peripartum_antigen_ids(
     return frozenset(matched)
 
 
+def _check_tissue_safety_violations(
+    criteria: AntigenCriteria,
+    *,
+    normal_df: pd.DataFrame | None = None,
+    host_exp: dict[str, dict] | None = None,
+    dev_umi_df: pd.DataFrame | None = None,
+    normal_contexts_json: str | None = None,
+    unit: str = "TPM",
+) -> list[str]:
+    """Return tissue-level safety violations triggered by ``protected_tissues`` or ``tissue_max_tpm``."""
+    if not criteria.protected_tissues and not criteria.tissue_limits:
+        return []
+    violations: list[str] = []
+    limits = criteria.tissue_limits
+    protected = criteria.protected_tissues
+    floor = float(criteria.detection_floor)
+
+    def _check_val(tok: str, val: float, val_unit: str) -> None:
+        if tok in limits and val > limits[tok]:
+            violations.append(
+                f"Tissue {tok} ({val:.2f} {val_unit}) exceeds tissue_max_tpm ({limits[tok]:g})"
+            )
+        elif tok in protected:
+            lim = limits.get(tok, floor)
+            if val >= lim:
+                violations.append(f"Expressed in protected tissue: {tok}")
+
+    if normal_df is not None and not normal_df.empty:
+        valid_n = normal_df[
+            normal_df["qc_pass"].astype(bool)
+            & normal_df["identity_resolved"].astype(bool)
+            & pd.to_numeric(normal_df["value"], errors="coerce").notna()
+        ]
+        for row in valid_n.itertuples(index=False):
+            val = float(row.value)
+            toks = {
+                normalize_tissue_name(str(x))
+                for x in (getattr(row, "context_id", ""), getattr(row, "tissue", ""))
+                if x and str(x).strip()
+            }
+            for tok in sorted(toks):
+                _check_val(tok, val, unit)
+
+    if host_exp:
+        for comp, item in sorted(host_exp.items()):
+            if not isinstance(item, dict):
+                continue
+            toks = {normalize_tissue_name(comp)}
+            raw_anat = item.get("anatomical_compartment")
+            if raw_anat and str(raw_anat).strip():
+                toks.add(normalize_tissue_name(str(raw_anat)))
+            for a in item.get("anatomical_compartments") or ():
+                if a and str(a).strip():
+                    toks.add(normalize_tissue_name(str(a)))
+            toks.discard("")
+            max_tpm = item.get("max_tpm")
+            max_umi = item.get("max_umi_cpm")
+            max_ntpm = item.get("max_ntpm")
+            prot_pos = item.get("protein_status") == "positive"
+            for tok in sorted(toks):
+                if max_tpm is not None and pd.notna(max_tpm):
+                    _check_val(tok, float(max_tpm), unit)
+                if max_umi is not None and pd.notna(max_umi):
+                    _check_val(tok, float(max_umi), "UMI-CPM")
+                if max_ntpm is not None and pd.notna(max_ntpm):
+                    _check_val(tok, float(max_ntpm), "nTPM")
+                if prot_pos and tok in protected:
+                    violations.append(f"Expressed in protected tissue: {tok}")
+
+    if dev_umi_df is not None and not dev_umi_df.empty:
+        for row in dev_umi_df.itertuples(index=False):
+            uval = pd.to_numeric(getattr(row, "value", np.nan), errors="coerce")
+            if pd.isna(uval):
+                continue
+            toks = {
+                normalize_tissue_name(str(x))
+                for x in (
+                    getattr(row, "compartment", ""),
+                    getattr(row, "anatomical_compartment", ""),
+                )
+                if x and str(x).strip()
+            }
+            for tok in sorted(toks):
+                _check_val(tok, float(uval), "UMI-CPM")
+
+    if normal_contexts_json and str(normal_contexts_json).strip() not in ("", "[]"):
+        try:
+            recs = json.loads(str(normal_contexts_json))
+        except (TypeError, ValueError):
+            recs = []
+        if isinstance(recs, list):
+            for rec in recs:
+                if not isinstance(rec, dict):
+                    continue
+                val = pd.to_numeric(rec.get("value"), errors="coerce")
+                if pd.isna(val):
+                    continue
+                toks = {
+                    normalize_tissue_name(str(x))
+                    for x in (rec.get("tissue", ""), rec.get("context_id", ""))
+                    if x and str(x).strip()
+                }
+                for tok in sorted(toks):
+                    _check_val(tok, float(val), unit)
+
+    return list(dict.fromkeys(violations))
+
+
 @dataclass(frozen=True)
 class SpeciesScreeningSpec:
     """Complete, source-pluggable specification for running target selection in a species."""
@@ -1370,7 +1478,7 @@ class SpeciesScreeningSpec:
     disposable_cap: float = target_selection.DISPOSABLE_CAP
     enrichment_fold: float = target_selection.ENRICHMENT_FOLD
     detection_floor: float = target_selection.DETECTION_FLOOR
-    config: ScreeningConfig | None = None
+    criteria: AntigenCriteria | None = None
     notes: tuple[str, ...] = field(default_factory=tuple)
 
     def __post_init__(self):
@@ -1390,20 +1498,20 @@ class SpeciesScreeningSpec:
             object.__setattr__(
                 self, "rare_cell_provenance_resolver", _default_nonhuman_rare_cell_provenance
             )
-        if self.config is None:
-            cfg = ScreeningConfig(
+        if self.criteria is None:
+            crit = AntigenCriteria(
                 enrichment_fold=float(self.enrichment_fold),
                 detection_floor=float(self.detection_floor),
-                disposable_cap=float(self.disposable_cap),
+                disposable_max_tpm=float(self.disposable_cap),
             )
-            object.__setattr__(self, "config", cfg)
+            object.__setattr__(self, "criteria", crit)
         else:
-            cfg = self.config
-            object.__setattr__(self, "enrichment_fold", float(cfg.enrichment_fold))
-            object.__setattr__(self, "detection_floor", float(cfg.detection_floor))
-            object.__setattr__(self, "disposable_cap", float(cfg.disposable_cap))
-        if not cfg.is_default() and self.policy_id == target_selection.POLICY_ID:
-            object.__setattr__(self, "policy_id", cfg.policy_id_for(self.policy_id))
+            crit = self.criteria
+            object.__setattr__(self, "enrichment_fold", float(crit.enrichment_fold))
+            object.__setattr__(self, "detection_floor", float(crit.detection_floor))
+            object.__setattr__(self, "disposable_cap", float(crit.disposable_max_tpm))
+        if not crit.is_default() and self.policy_id == target_selection.POLICY_ID:
+            object.__setattr__(self, "policy_id", crit.policy_id_for(self.policy_id))
 
 
 @dataclass(frozen=True)
@@ -1496,6 +1604,7 @@ def evaluate_species_catalog(
             )
         )
 
+    criteria = spec.criteria if spec.criteria is not None else DEFAULT_CRITERIA
     gate_unsafe = pd.Series(False, index=d.index)
     gate_hold = pd.Series(False, index=d.index)
     unsafe_reasons_by_entity: dict[str, list[str]] = {eid: [] for eid in d.entity_id}
@@ -1504,10 +1613,19 @@ def evaluate_species_catalog(
         need_gate = {"entity_id", "layer", "unsafe", "hold"}
         if missing := need_gate - set(normal_gates):
             raise ValueError(f"normal_gates missing columns: {sorted(missing)}")
+        has_gate_tissue = "tissue" in normal_gates.columns or "organ" in normal_gates.columns
         for row in normal_gates.itertuples(index=False):
             eid_str = str(row.entity_id)
             if eid_str not in unsafe_reasons_by_entity:
                 continue
+            if criteria.exempt_tissues and has_gate_tissue:
+                g_toks = {
+                    normalize_tissue_name(str(x))
+                    for x in (getattr(row, "tissue", ""), getattr(row, "organ", ""))
+                    if x and str(x).strip()
+                }
+                if g_toks and g_toks <= criteria.exempt_tissues:
+                    continue
             label = str(getattr(row, "reason", "") or row.layer)
             if bool(row.unsafe):
                 unsafe_reasons_by_entity[eid_str].append(label)
@@ -1516,7 +1634,6 @@ def evaluate_species_catalog(
         gate_unsafe = d.entity_id.map(lambda e: bool(unsafe_reasons_by_entity[e]))
         gate_hold = d.entity_id.map(lambda e: bool(hold_reasons_by_entity[e]))
 
-    cfg = spec.config if spec.config is not None else DEFAULT_SCREENING_CONFIG
     rare_graded_live = rare_cell_counts is not None and not rare_cell_counts.empty
     if "rare_cell_status" in d.columns and not rare_graded_live:
         rare_status = d["rare_cell_status"].fillna("unassessed").astype(str)
@@ -1560,12 +1677,12 @@ def evaluate_species_catalog(
                     confirmed_tissues=confirmed_map.get(row.entity_id, set()),
                     literature_tissues=lit_map.get(row.entity_id, set()),
                     provenance_resolver=resolver,
-                    detection_pct=cfg.rare_cell_detection_pct,
-                    min_cells=cfg.rare_cell_min_cells,
-                    replicate_studies=cfg.rare_cell_replicate_studies,
-                    replicate_donors=cfg.rare_cell_replicate_donors,
-                    single_study_pct=cfg.rare_cell_single_study_pct,
-                    protected_factor=cfg.rare_cell_protected_factor,
+                    detection_pct=criteria.rare_cell_detection_pct,
+                    min_cells=criteria.rare_cell_min_cells,
+                    replicate_studies=criteria.rare_cell_replicate_studies,
+                    replicate_donors=criteria.rare_cell_replicate_donors,
+                    single_study_pct=criteria.rare_cell_single_study_pct,
+                    protected_factor=criteria.rare_cell_protected_factor,
                     policy_id=spec.policy_id,
                 )
                 if rec["status"] == "unassessed":
@@ -1641,7 +1758,7 @@ def evaluate_species_catalog(
     nested = d["nested_unqualified"].astype(bool) if "nested_unqualified" in d else False
     readthrough = d["readthrough_locus"].astype(bool) if "readthrough_locus" in d else False
     contained = (
-        d["unsafe_sequence_overlap_pct"].fillna(0.0).ge(cfg.sequence_overlap_unsafe_pct)
+        d["unsafe_sequence_overlap_pct"].fillna(0.0).ge(criteria.sequence_overlap_unsafe_pct)
         & ~d["unsafe"]
     )
     d["sequence_pass"] = ~(nested | readthrough | contained)
@@ -1659,15 +1776,52 @@ def evaluate_species_catalog(
                 f"missing {missing_umi_cols}"
             )
 
+    effective_required_contexts = set(spec.required_normal_contexts)
+    norm_panel = comparison_normals.copy() if comparison_normals is not None else None
+    if criteria.exempt_tissues:
+        effective_required_contexts = {
+            c
+            for c in effective_required_contexts
+            if normalize_tissue_name(c) not in criteria.exempt_tissues
+        }
+        if norm_panel is not None and not norm_panel.empty:
+            ctx_norm = norm_panel["context_id"].map(normalize_tissue_name)
+            tis_norm = (
+                norm_panel["tissue"].map(normalize_tissue_name)
+                if "tissue" in norm_panel.columns
+                else pd.Series("", index=norm_panel.index)
+            )
+            is_summary_ctx = norm_panel["context_id"].eq("peripheral_normal_reference")
+            keep_mask = ~(
+                ctx_norm.isin(criteria.exempt_tissues)
+                | (~is_summary_ctx & tis_norm.isin(criteria.exempt_tissues))
+            )
+            norm_panel = norm_panel[keep_mask].copy()
+    if criteria.disposable_tissues is not None and norm_panel is not None and not norm_panel.empty:
+        ctx_norm = norm_panel["context_id"].map(normalize_tissue_name)
+        tis_norm = (
+            norm_panel["tissue"].map(normalize_tissue_name)
+            if "tissue" in norm_panel.columns
+            else pd.Series("", index=norm_panel.index)
+        )
+        is_disp = ctx_norm.isin(criteria.disposable_tissues) | tis_norm.isin(
+            criteria.disposable_tissues
+        )
+        re_scopeable = norm_panel["scope"].isin(["normal", "disposable"])
+        norm_panel.loc[re_scopeable & is_disp, "scope"] = "disposable"
+        norm_panel.loc[re_scopeable & ~is_disp, "scope"] = "normal"
+        disp_contexts = set(norm_panel.loc[norm_panel["scope"].eq("disposable"), "context_id"])
+        effective_required_contexts = effective_required_contexts - disp_contexts
+
     has_panel = (
-        bool(spec.required_normal_contexts)
+        bool(effective_required_contexts)
         and bool(spec.comparison_id.strip())
-        and comparison_normals is not None
-        and not comparison_normals.empty
+        and norm_panel is not None
+        and not norm_panel.empty
     )
     norm_by_entity = (
-        dict(iter(comparison_normals.groupby("entity_id")))
-        if comparison_normals is not None and not comparison_normals.empty
+        dict(iter(norm_panel.groupby("entity_id")))
+        if norm_panel is not None and not norm_panel.empty
         else {}
     )
     tum_by_entity = (
@@ -1724,15 +1878,15 @@ def evaluate_species_catalog(
     rep_max, rep_supp, rep_fold, rep_qual_comps = [], [], [], []
     rep_unit, rep_umi_cpm = [], []
     rep_qual_route, rep_qual_source, rep_supp_ctx = [], [], []
-    custom_normal_cap_unsafe: list[bool] = []
-    custom_normal_cap_reason: list[str] = []
+    custom_safety_unsafe: list[bool] = []
+    custom_safety_reason: list[str] = []
     bounds_pass = []
     host_exposure: dict[str, dict[str, dict]] = {}
 
-    ca_fold = cfg.effective_cancer_fold
-    ra_fold = cfg.effective_reproductive_fold
-    det_floor = cfg.detection_floor
-    disp_cap = cfg.disposable_cap
+    ca_fold = criteria.effective_cancer_fold
+    ra_fold = criteria.effective_reproductive_fold
+    det_floor = criteria.detection_floor
+    disp_cap = criteria.disposable_max_tpm
 
     for row in d.itertuples(index=False):
         eid = row.entity_id
@@ -1781,8 +1935,8 @@ def evaluate_species_catalog(
             rep_qual_route.append("")
             rep_qual_source.append("")
             rep_supp_ctx.append("")
-            custom_normal_cap_unsafe.append(False)
-            custom_normal_cap_reason.append("")
+            custom_safety_unsafe.append(False)
+            custom_safety_reason.append("")
             bounds_pass.append(True)
             continue
 
@@ -1790,7 +1944,7 @@ def evaluate_species_catalog(
             n_df.scope.eq("normal") & n_df.qc_pass & n_df.identity_resolved & n_df.value.notna()
         ]
         covered = set(valid_norm.context_id)
-        panel_complete = set(spec.required_normal_contexts) <= covered
+        panel_complete = effective_required_contexts <= covered
         req_cov.append(panel_complete)
         if not panel_complete or not eligible_for_comparison:
             ca_status.append("unassessed")
@@ -1816,8 +1970,8 @@ def evaluate_species_catalog(
             rep_qual_route.append("")
             rep_qual_source.append("")
             rep_supp_ctx.append("")
-            custom_normal_cap_unsafe.append(False)
-            custom_normal_cap_reason.append("")
+            custom_safety_unsafe.append(False)
+            custom_safety_reason.append("")
             bounds_pass.append(True)
             continue
 
@@ -1841,17 +1995,34 @@ def evaluate_species_catalog(
         ca_rec = target_selection.assess_cancer_rna(
             t_df,
             n_df,
-            required_normal_contexts=set(spec.required_normal_contexts),
+            required_normal_contexts=effective_required_contexts,
             comparison_id=spec.comparison_id,
             comparability_reference=spec.comparability_reference or spec.comparison_id,
             unit=spec.comparison_unit,
             enrichment_fold=ca_fold,
             detection_floor=det_floor,
-            min_witnesses=cfg.min_tumor_witnesses,
+            min_samples=1,
+            min_patients=0,
             policy_id=spec.policy_id,
         )
         r_df = rep_by_entity.get(eid, empty_repro)
-        if r_df.empty:
+        if not r_df.empty and criteria.reproductive_tissues is not None:
+            if "anatomical_compartment" in r_df.columns:
+                r_target_names = [
+                    (str(a).strip() if pd.notna(a) and str(a).strip() else str(c).strip())
+                    for a, c in zip(r_df["anatomical_compartment"], r_df.get("compartment", ""))
+                ]
+            elif "compartment" in r_df.columns:
+                r_target_names = [
+                    str(c).strip() if pd.notna(c) else "" for c in r_df["compartment"]
+                ]
+            else:
+                r_target_names = [""] * len(r_df)
+            r_allow_mask = [criteria.allows_reproductive_tissue(t) for t in r_target_names]
+            r_allowed = r_df.loc[r_allow_mask]
+        else:
+            r_allowed = r_df
+        if r_allowed.empty:
             r_eval = pd.DataFrame(
                 [
                     {
@@ -1869,11 +2040,11 @@ def evaluate_species_catalog(
                 ]
             )
         else:
-            r_eval = r_df
+            r_eval = r_allowed
         ra_rec = target_selection.assess_reproductive_rna(
             r_eval,
             n_df,
-            required_normal_contexts=set(spec.required_normal_contexts),
+            required_normal_contexts=effective_required_contexts,
             comparison_id=spec.comparison_id,
             comparability_reference=spec.comparability_reference or spec.comparison_id,
             unit=spec.comparison_unit,
@@ -1885,49 +2056,6 @@ def evaluate_species_catalog(
         n_max = float(ca_rec["normal_maximum"])
         d_max = float(ca_rec["disposable_maximum"])
         denom = max(n_max, d_max, det_floor)
-        if cfg.normal_max_tpm_cap is not None and n_max > float(cfg.normal_max_tpm_cap):
-            ca_status.append("unassessed")
-            ra_status.append("unassessed")
-            norm_ref.append(n_max)
-            disp_max.append(d_max)
-            norm_contexts_json.append(
-                json.dumps(
-                    [
-                        {
-                            "tissue": r.get("tissue", r["context_id"]),
-                            "context_id": r["context_id"],
-                            "value": r["value"],
-                        }
-                        for r in ca_rec["normal_maximum_observations"]
-                    ]
-                )
-            )
-            tum_max.append(np.nan)
-            tum_top_code.append("")
-            tum_fold.append(np.nan)
-            samples_10x.append(0)
-            patients_10x.append(0)
-            patient_folds_json.append("[]")
-            cl_max_tpm.append(np.nan)
-            cl_top_model.append("")
-            cl_qual_models.append("")
-            rep_max.append(np.nan)
-            rep_supp.append(np.nan)
-            rep_fold.append(np.nan)
-            rep_qual_comps.append("")
-            rep_unit.append("")
-            rep_umi_cpm.append(np.nan)
-            rep_qual_route.append("")
-            rep_qual_source.append("")
-            rep_supp_ctx.append("")
-            custom_normal_cap_unsafe.append(True)
-            custom_normal_cap_reason.append(
-                f"Normal bulk {n_max:.2f} {spec.comparison_unit} exceeds custom normal_max_tpm_cap ({cfg.normal_max_tpm_cap:g})"
-            )
-            bounds_pass.append(True)
-            continue
-        custom_normal_cap_unsafe.append(False)
-        custom_normal_cap_reason.append("")
 
         valid_t = t_df[t_df.qc_pass & t_df.identity_resolved & t_df.value.notna()]
         t_peak = float(valid_t.value.max()) if not valid_t.empty else np.nan
@@ -1940,6 +2068,28 @@ def evaluate_species_catalog(
         )
         t_ratio = t_peak / denom if pd.notna(t_peak) else np.nan
         t_threshold = ca_fold * denom
+        s_10x_val = int(ca_rec["samples_at_tenfold"])
+        p_10x_val = int(ca_rec["independent_participants_at_tenfold"])
+        if not valid_t.empty:
+            passing_t = valid_t[valid_t["value"] >= t_threshold]
+            if not passing_t.empty:
+                if "witness_samples_at_tenfold" in passing_t.columns:
+                    ws = pd.to_numeric(
+                        passing_t["witness_samples_at_tenfold"], errors="coerce"
+                    ).dropna()
+                    if not ws.empty:
+                        s_10x_val = max(s_10x_val, int(ws.max()))
+                if "witness_patients_at_tenfold" in passing_t.columns:
+                    wp = pd.to_numeric(
+                        passing_t["witness_patients_at_tenfold"], errors="coerce"
+                    ).dropna()
+                    if not wp.empty:
+                        p_10x_val = max(p_10x_val, int(wp.max()))
+        ca_qual = (
+            ca_rec["status"] == "qualifies"
+            and s_10x_val >= criteria.min_tumor_samples
+            and p_10x_val >= criteria.min_tumor_patients
+        )
         if not valid_t.empty and "cancer_code" in valid_t.columns:
             qual_codes_eid: set[str] = set()
             for raw_cc in valid_t.loc[valid_t["value"] >= t_threshold, "cancer_code"]:
@@ -1957,6 +2107,9 @@ def evaluate_species_catalog(
                                 qual_codes_eid.add(part.strip())
             tum_qual_codes_by_eid[eid] = qual_codes_eid
 
+        cl_peak = np.nan
+        cl_top = ""
+        cl_quals_str = ""
         cl_df = cl_by_entity.get(eid)
         if cl_df is not None and not cl_df.empty:
             valid_cl = cl_df[cl_df.qc_pass & cl_df.identity_resolved & cl_df.value.notna()]
@@ -1978,22 +2131,17 @@ def evaluate_species_catalog(
                     if m_col in valid_cl.columns
                     else []
                 )
-                cl_max_tpm.append(cl_peak)
-                cl_top_model.append(cl_top)
-                cl_qual_models.append(" | ".join(qual_cls))
-            else:
-                cl_max_tpm.append(np.nan)
-                cl_top_model.append("")
-                cl_qual_models.append("")
-        else:
-            cl_max_tpm.append(np.nan)
-            cl_top_model.append("")
-            cl_qual_models.append("")
+                cl_quals_str = " | ".join(qual_cls)
 
-        valid_r = (
+        valid_r_all = (
             r_df[r_df.qc_pass & r_df.identity_resolved & r_df.value.notna()]
             if not r_df.empty
             else r_df
+        )
+        valid_r = (
+            r_allowed[r_allowed.qc_pass & r_allowed.identity_resolved & r_allowed.value.notna()]
+            if not r_allowed.empty
+            else r_allowed
         )
         r_peak = float(valid_r.value.max()) if not valid_r.empty else np.nan
         r_supp = ra_rec["supported_maximum"]
@@ -2001,8 +2149,8 @@ def evaluate_species_catalog(
 
         qual_comps: list[str] = []
         r_threshold = ra_fold * denom
-        if not valid_r.empty and "compartment" in valid_r:
-            for comp, cgroup in valid_r.groupby("compartment", sort=True):
+        if not valid_r_all.empty and "compartment" in valid_r_all:
+            for comp, cgroup in valid_r_all.groupby("compartment", sort=True):
                 if not str(comp).strip():
                     continue
                 cmax = float(cgroup.value.max())
@@ -2055,12 +2203,15 @@ def evaluate_species_catalog(
                         if not s_vals.empty:
                             he_entry[sex_key] = float(s_vals.max())
                 host_exposure[eid][str(comp)] = he_entry
-                if qual_val >= r_threshold or (
-                    cfg.allow_protamine_diluted_germline_tf
-                    and "germline_protamine_diluted_qualified" in cgroup.columns
-                    and bool(cgroup["germline_protamine_diluted_qualified"].fillna(False).any())
-                    and n_max <= cfg.protamine_diluted_max_normal_tpm
-                    and cmax >= cfg.protamine_diluted_min_reproductive_tpm
+                if criteria.allows_reproductive_tissue(str(comp)) and (
+                    qual_val >= r_threshold
+                    or (
+                        criteria.allow_protamine_diluted_germline_tf
+                        and "germline_protamine_diluted_qualified" in cgroup.columns
+                        and bool(cgroup["germline_protamine_diluted_qualified"].fillna(False).any())
+                        and n_max <= criteria.protamine_diluted_max_normal_tpm
+                        and cmax >= criteria.protamine_diluted_min_reproductive_tpm
+                    )
                 ):
                     qual_comps.append(str(comp))
 
@@ -2074,18 +2225,19 @@ def evaluate_species_catalog(
         )
         germ_peak = float(germ_vals.max()) if not germ_vals.empty else np.nan
         germline_diluted_ok = (
-            cfg.allow_protamine_diluted_germline_tf
+            criteria.allow_protamine_diluted_germline_tf
             and not germ_vals.empty
-            and n_max <= cfg.protamine_diluted_max_normal_tpm
+            and n_max <= criteria.protamine_diluted_max_normal_tpm
             and pd.notna(germ_peak)
-            and germ_peak >= cfg.protamine_diluted_min_reproductive_tpm
+            and germ_peak >= criteria.protamine_diluted_min_reproductive_tpm
         )
         if germline_diluted_ok and (r_supp is None or pd.isna(r_supp) or float(r_supp) < germ_peak):
             r_supp = germ_peak
             r_ratio = float(r_supp) / denom
 
         # Separate cell-supported 3'-UMI developmental/placental track (never mixed into TPM columns)
-        dev_umi_df = dev_umi_by_entity.get(eid) if cfg.allow_developmental_umi_cpm else None
+        raw_dev_umi_df = dev_umi_by_entity.get(eid)
+        dev_umi_df = raw_dev_umi_df if criteria.allow_developmental_umi_cpm else None
         dev_umi_cpm_ok = False
         dev_umi_peak = np.nan
         dev_umi_best_row: dict[str, object] | None = None
@@ -2102,14 +2254,32 @@ def evaluate_species_catalog(
             )
             u_src = dev_umi_df["source_id"].map(lambda v: isinstance(v, str) and bool(v.strip()))
             u_comp = dev_umi_df["compartment"].map(lambda v: isinstance(v, str) and bool(v.strip()))
+            if criteria.reproductive_tissues is not None:
+                u_anats = (
+                    dev_umi_df["anatomical_compartment"]
+                    if "anatomical_compartment" in dev_umi_df.columns
+                    else dev_umi_df["compartment"]
+                )
+                u_tissue_ok = pd.Series(
+                    [
+                        criteria.allows_reproductive_tissue(
+                            str(a).strip() if pd.notna(a) and str(a).strip() else str(c).strip()
+                        )
+                        for a, c in zip(u_anats, dev_umi_df["compartment"])
+                    ],
+                    index=dev_umi_df.index,
+                )
+            else:
+                u_tissue_ok = pd.Series(True, index=dev_umi_df.index)
             u_pass = dev_umi_df[
                 u_supp
                 & u_unit
                 & u_src
                 & u_comp
+                & u_tissue_ok
                 & u_vals.ge(u_thr)
-                & u_det.ge(cfg.dev_umi_min_detection_pct)
-                & u_reps.ge(cfg.dev_umi_min_replicates)
+                & u_det.ge(criteria.dev_umi_min_detection_pct)
+                & u_reps.ge(criteria.dev_umi_min_replicates)
             ]
             if not u_pass.empty:
                 dev_umi_cpm_ok = True
@@ -2138,6 +2308,64 @@ def evaluate_species_catalog(
                         if prev_umi is None or uval > float(prev_umi):
                             host_exposure[eid][ucomp]["max_umi_cpm"] = round(uval, 3)
 
+        # Evaluate user-configured global bulk ceiling, protected_tissues, and tissue_max_tpm
+        safety_violations: list[str] = []
+        if criteria.normal_max_tpm is not None and n_max > float(criteria.normal_max_tpm):
+            safety_violations.append(
+                f"Normal bulk {n_max:.2f} {spec.comparison_unit} exceeds normal_max_tpm ({criteria.normal_max_tpm:g})"
+            )
+        if criteria.protected_tissues or criteria.tissue_limits:
+            safety_violations.extend(
+                _check_tissue_safety_violations(
+                    criteria,
+                    normal_df=n_df,
+                    host_exp=host_exposure[eid],
+                    dev_umi_df=raw_dev_umi_df,
+                    unit=spec.comparison_unit,
+                )
+            )
+        if safety_violations:
+            ca_status.append("unassessed")
+            ra_status.append("unassessed")
+            norm_ref.append(n_max)
+            disp_max.append(d_max)
+            norm_contexts_json.append(
+                json.dumps(
+                    [
+                        {
+                            "tissue": r.get("tissue", r["context_id"]),
+                            "context_id": r["context_id"],
+                            "value": r["value"],
+                        }
+                        for r in ca_rec["normal_maximum_observations"]
+                    ]
+                )
+            )
+            tum_max.append(np.nan)
+            tum_top_code.append("")
+            tum_fold.append(np.nan)
+            samples_10x.append(0)
+            patients_10x.append(0)
+            patient_folds_json.append("[]")
+            cl_max_tpm.append(np.nan)
+            cl_top_model.append("")
+            cl_qual_models.append("")
+            rep_max.append(np.nan)
+            rep_supp.append(np.nan)
+            rep_fold.append(np.nan)
+            rep_qual_comps.append("")
+            rep_unit.append("")
+            rep_umi_cpm.append(np.nan)
+            rep_qual_route.append("")
+            rep_qual_source.append("")
+            rep_supp_ctx.append("")
+            custom_safety_unsafe.append(True)
+            custom_safety_reason.append(" | ".join(dict.fromkeys(safety_violations)))
+            bounds_pass.append(True)
+            continue
+        custom_safety_unsafe.append(False)
+        custom_safety_reason.append("")
+
         dev_mean = getattr(row, "developmental_mean_tpm", np.nan)
         peaks = [
             v
@@ -2154,7 +2382,7 @@ def evaluate_species_catalog(
             d_max <= disp_cap
             and ntpm_ok
             and (
-                (ca_rec["status"] != "qualifies" and not ra_qual)
+                (not ca_qual and not ra_qual)
                 or (target_peak >= det_floor and target_peak > max(n_max, d_max))
             )
         )
@@ -2219,7 +2447,7 @@ def evaluate_species_catalog(
 
         ca_status.append(
             "qualifies"
-            if ca_rec["status"] == "qualifies"
+            if ca_qual
             else (
                 "unassessed" if valid_t.empty and comparison_tumors is None else "does_not_qualify"
             )
@@ -2250,26 +2478,12 @@ def evaluate_species_catalog(
         tum_max.append(t_peak)
         tum_top_code.append(t_code)
         tum_fold.append(t_ratio)
-        s_10x_val = int(ca_rec["samples_at_tenfold"])
-        p_10x_val = int(ca_rec["independent_participants_at_tenfold"])
-        if not valid_t.empty:
-            passing_t = valid_t[valid_t["value"] >= t_threshold]
-            if not passing_t.empty:
-                if "witness_samples_at_tenfold" in passing_t.columns:
-                    ws = pd.to_numeric(
-                        passing_t["witness_samples_at_tenfold"], errors="coerce"
-                    ).dropna()
-                    if not ws.empty:
-                        s_10x_val = max(s_10x_val, int(ws.max()))
-                if "witness_patients_at_tenfold" in passing_t.columns:
-                    wp = pd.to_numeric(
-                        passing_t["witness_patients_at_tenfold"], errors="coerce"
-                    ).dropna()
-                    if not wp.empty:
-                        p_10x_val = max(p_10x_val, int(wp.max()))
         samples_10x.append(s_10x_val)
         patients_10x.append(p_10x_val)
         patient_folds_json.append(json.dumps(ca_rec["independent_participant_folds"]))
+        cl_max_tpm.append(cl_peak)
+        cl_top_model.append(cl_top)
+        cl_qual_models.append(cl_quals_str)
         rep_max.append(r_peak)
         rep_supp.append(r_supp if r_supp is not None else np.nan)
         rep_fold.append(r_ratio)
@@ -2286,13 +2500,13 @@ def evaluate_species_catalog(
         rep_supp_ctx.append(q_ctx)
         bounds_pass.append(bool(b_ok))
 
-    if any(custom_normal_cap_unsafe):
-        cap_mask = pd.Series(custom_normal_cap_unsafe, index=d.index)
+    if any(custom_safety_unsafe):
+        cap_mask = pd.Series(custom_safety_unsafe, index=d.index)
         d["unsafe"] = d["unsafe"] | cap_mask
         d["normal_screen_pass"] = d["normal_screen_pass"] & ~cap_mask
         d["Unsafe_reasons"] = [
             " | ".join(filter(None, [prev, add]))
-            for prev, add in zip(d["Unsafe_reasons"], custom_normal_cap_reason)
+            for prev, add in zip(d["Unsafe_reasons"], custom_safety_reason)
         ]
 
     d["required_coverage_complete"] = req_cov
@@ -2479,8 +2693,8 @@ def evaluate_species_catalog(
         "policy_id": spec.policy_id,
         "comparison_id": spec.comparison_id,
         "comparison_unit": spec.comparison_unit,
-        "screening_config": cfg.to_dict(),
-        "custom_config_overrides": cfg.diff_from_default(),
+        "antigen_criteria": criteria.to_dict(),
+        "custom_criteria_overrides": criteria.diff_from_default(),
         "proteins": len(classified),
         "categories": classified.category.value_counts().to_dict(),
         "classifications": classified.classification.value_counts().to_dict(),
@@ -2505,32 +2719,38 @@ def evaluate_species_catalog(
 def re_evaluate_packaged_species(
     species: str | int | Species,
     *,
-    config: ScreeningConfig | None = None,
+    criteria: AntigenCriteria | None = None,
+    _packaged_cache: dict[str, Any] | None = None,
 ) -> SpeciesScreeningResult:
-    """Re-evaluate any packaged species catalog (dog, mouse, or human) under custom ``ScreeningConfig``.
+    """Re-evaluate any packaged species catalog (dog, mouse, or human) under custom ``AntigenCriteria``.
 
     Re-applies configured fold-enrichment thresholds (``enrichment_fold``,
     ``cancer_enrichment_fold``, ``reproductive_enrichment_fold``), denominator
-    ``detection_floor``, ``disposable_cap``, ``min_tumor_witnesses``,
-    ``normal_max_tpm_cap``, ``sequence_overlap_unsafe_pct``, and alternate-route flags
-    directly over the packaged measurements without requiring raw bulk downloads.
+    ``detection_floor``, ``disposable_max_tpm``, ``min_tumor_samples``,
+    ``min_tumor_patients``, ``normal_max_tpm``, ``sequence_overlap_unsafe_pct``,
+    tissue sets (``reproductive_tissues``, ``protected_tissues``, ``tissue_max_tpm``),
+    and alternate-route flags directly over the packaged measurements without
+    requiring raw bulk downloads.
     """
     from .species_policies import species_policy
 
     resolved = resolve_species(species)
-    cfg = DEFAULT_SCREENING_CONFIG if config is None else config
+    crit = DEFAULT_CRITERIA if criteria is None else criteria
     pol = species_policy(resolved)
-    meta = packaged_species_metadata(resolved) or {}
+    cache: dict[str, Any] = _packaged_cache if _packaged_cache is not None else {}
+    if "meta" not in cache:
+        cache["meta"] = packaged_species_metadata(resolved) or {}
+    meta: dict[str, Any] = cache["meta"]
     ref = (
         ReferenceIdentity.from_dict(meta["reference"])
         if "reference" in meta
         else pol.primary_reference
     )
     base_pid = str(meta.get("policy_id") or target_selection.POLICY_ID)
-    eff_pid = cfg.policy_id_for(base_pid)
+    eff_pid = crit.policy_id_for(base_pid)
     comp_id = str(meta.get("comparison_id") or "")
-    if not cfg.is_default() and comp_id:
-        comp_id = f"{comp_id}+custom.{cfg.fingerprint()}"
+    if not crit.is_default() and comp_id:
+        comp_id = f"{comp_id}+custom.{crit.fingerprint()}"
     spec = SpeciesScreeningSpec(
         species=resolved,
         reference=ref,
@@ -2538,11 +2758,15 @@ def re_evaluate_packaged_species(
         comparison_id=comp_id,
         comparison_unit=str(meta.get("comparison_unit") or "TPM"),
         anatomy=pol.anatomy,
-        config=cfg,
+        criteria=crit,
     )
-    pkg = packaged_species_results(resolved).copy()
-    he = packaged_species_host_exposure(resolved)
-    if cfg.is_default():
+    if "pkg" not in cache:
+        cache["pkg"] = packaged_species_results(resolved)
+    if "he" not in cache:
+        cache["he"] = packaged_species_host_exposure(resolved)
+    pkg: pd.DataFrame = cache["pkg"].copy()
+    he: dict[str, dict[str, dict]] = cache["he"]
+    if crit.is_default():
         summary = {
             "taxon_id": resolved.taxon_id,
             "species": resolved.name,
@@ -2550,8 +2774,8 @@ def re_evaluate_packaged_species(
             "policy_id": spec.policy_id,
             "comparison_id": spec.comparison_id,
             "comparison_unit": spec.comparison_unit,
-            "screening_config": cfg.to_dict(),
-            "custom_config_overrides": {},
+            "antigen_criteria": crit.to_dict(),
+            "custom_criteria_overrides": {},
             "proteins": len(pkg),
             "categories": pkg["category"].value_counts().to_dict(),
             "classifications": pkg["classification"].value_counts().to_dict(),
@@ -2564,11 +2788,57 @@ def re_evaluate_packaged_species(
             summary=summary,
         )
 
+    dev_umi_by_eid: dict[str, pd.DataFrame] = {}
+    dev_tpm_by_eid: dict[str, pd.DataFrame] = {}
+    need_dev_ev = (
+        crit.reproductive_tissues is not None
+        or bool(crit.protected_tissues)
+        or bool(crit.tissue_limits)
+        or crit.dev_umi_min_detection_pct != DEFAULT_CRITERIA.dev_umi_min_detection_pct
+        or crit.dev_umi_min_replicates != DEFAULT_CRITERIA.dev_umi_min_replicates
+    )
+    if need_dev_ev:
+        if "dev_umi_by_eid" not in cache or "dev_tpm_by_eid" not in cache:
+            from . import developmental
+
+            dev_ev = developmental.developmental_evidence(
+                species=resolved.name, qualifying_only=True
+            )
+            u_map: dict[str, pd.DataFrame] = {}
+            t_map: dict[str, pd.DataFrame] = {}
+            if not dev_ev.empty:
+                dev_u = dev_ev[dev_ev["unit"].isin(["UMI-CPM", "CPM"])].copy()
+                if not dev_u.empty:
+                    dev_u = dev_u.rename(
+                        columns={
+                            "max_value": "value",
+                            "n_embryos_at_10x": "n_replicates_at_10x",
+                        }
+                    )
+                    dev_u["compartment"] = dev_u["anatomical_compartment"].map(
+                        lambda c: (
+                            c if c in {"placenta", "testis", "ovary", "epididymis"} else "embryo"
+                        )
+                    )
+                    u_map = dict(iter(dev_u.groupby("entity_id")))
+                dev_t = dev_ev[dev_ev["unit"].eq("TPM")].copy()
+                if not dev_t.empty:
+                    dev_t["compartment"] = dev_t["anatomical_compartment"].map(
+                        lambda c: (
+                            c if c in {"placenta", "testis", "ovary", "epididymis"} else "embryo"
+                        )
+                    )
+                    t_map = dict(iter(dev_t.groupby("entity_id")))
+            cache["dev_umi_by_eid"] = u_map
+            cache["dev_tpm_by_eid"] = t_map
+        dev_umi_by_eid = cache["dev_umi_by_eid"]
+        dev_tpm_by_eid = cache["dev_tpm_by_eid"]
+
     d = pkg.copy()
-    ca_fold = cfg.effective_cancer_fold
-    ra_fold = cfg.effective_reproductive_fold
-    det_floor = cfg.detection_floor
-    disp_cap = cfg.disposable_cap
+    ca_fold = crit.effective_cancer_fold
+    ra_fold = crit.effective_reproductive_fold
+    det_floor = crit.detection_floor
+    disp_cap = crit.disposable_max_tpm
 
     n_ref = pd.to_numeric(d.get("normal_reference_tpm"), errors="coerce")
     d_max = pd.to_numeric(d.get("disposable_max_tpm"), errors="coerce").fillna(0.0)
@@ -2580,23 +2850,22 @@ def re_evaluate_packaged_species(
     denom = pd.concat([n_ref.fillna(0.0), d_max, pd.Series(det_floor, index=d.index)], axis=1).max(
         axis=1
     )
+    base_denom = pd.concat(
+        [n_ref.fillna(0.0), d_max, pd.Series(target_selection.DETECTION_FLOOR, index=d.index)],
+        axis=1,
+    ).max(axis=1)
 
     unsafe = d["category"].eq("Unsafe").copy()
     normal_pass = d["normal_screen_pass"].fillna(False).astype(bool).copy()
-    if cfg.normal_max_tpm_cap is not None:
-        cap_hit = n_ref.notna() & n_ref.gt(float(cfg.normal_max_tpm_cap))
-        unsafe = unsafe | cap_hit
-        normal_pass = normal_pass & ~cap_hit
-
     overlap = (
         pd.to_numeric(d["unsafe_sequence_overlap_pct"], errors="coerce").fillna(0.0)
         if "unsafe_sequence_overlap_pct" in d.columns
         else pd.Series(0.0, index=d.index)
     )
     seq_pass = d["sequence_pass"].fillna(True).astype(bool).copy()
-    seq_pass = seq_pass & ~(overlap.ge(cfg.sequence_overlap_unsafe_pct) & ~unsafe)
+    seq_pass = seq_pass & ~(overlap.ge(crit.sequence_overlap_unsafe_pct) & ~unsafe)
 
-    eligible_pre = (
+    eligible_base = (
         ~unsafe
         & normal_pass
         & d["required_coverage_complete"].fillna(False).astype(bool)
@@ -2605,17 +2874,231 @@ def re_evaluate_packaged_species(
         & seq_pass
     )
 
+    extra_unsafe_reasons = [""] * len(d)
+    if crit.normal_max_tpm is not None:
+        cap_hit = eligible_base & n_ref.notna() & n_ref.gt(float(crit.normal_max_tpm))
+        unsafe = unsafe | cap_hit
+        normal_pass = normal_pass & ~cap_hit
+        for idx in np.flatnonzero(cap_hit.to_numpy()):
+            extra_unsafe_reasons[idx] = (
+                f"Normal bulk {float(n_ref.iloc[idx]):.2f} {spec.comparison_unit} "
+                f"exceeds normal_max_tpm ({crit.normal_max_tpm:g})"
+            )
+
+    if crit.protected_tissues or crit.tissue_limits:
+        norm_ctx_col = (
+            d["normal_reference_contexts"].fillna("[]").astype(str)
+            if "normal_reference_contexts" in d.columns
+            else pd.Series("[]", index=d.index)
+        )
+        tissue_hit = np.zeros(len(d), dtype=bool)
+        elig_arr = eligible_base.to_numpy(dtype=bool)
+        for idx in np.flatnonzero(elig_arr):
+            eid_s = str(d["entity_id"].iloc[idx])
+            nctx_v = str(norm_ctx_col.iloc[idx])
+            viols = _check_tissue_safety_violations(
+                crit,
+                host_exp=he.get(eid_s),
+                dev_umi_df=dev_umi_by_eid.get(eid_s),
+                normal_contexts_json=nctx_v,
+                unit=spec.comparison_unit,
+            )
+            if viols:
+                tissue_hit[idx] = True
+                extra_unsafe_reasons[idx] = " | ".join(
+                    filter(None, [extra_unsafe_reasons[idx], *viols])
+                )
+        if tissue_hit.any():
+            hit_series = pd.Series(tissue_hit, index=d.index)
+            unsafe = unsafe | hit_series
+            normal_pass = normal_pass & ~hit_series
+
+    if any(extra_unsafe_reasons):
+        prev_ur = (
+            d["Unsafe_reasons"].fillna("").astype(str)
+            if "Unsafe_reasons" in d.columns
+            else pd.Series("", index=d.index)
+        )
+        d["Unsafe_reasons"] = [
+            " | ".join(filter(None, [p, a])) for p, a in zip(prev_ur, extra_unsafe_reasons)
+        ]
+
+    eligible_pre = eligible_base & ~unsafe & normal_pass
+
     t_max = pd.to_numeric(d.get("tumor_max_tpm"), errors="coerce")
     r_supp = pd.to_numeric(d.get("reproductive_supported_tpm"), errors="coerce")
+    r_umi = (
+        pd.to_numeric(d["reproductive_umi_cpm"], errors="coerce")
+        if "reproductive_umi_cpm" in d.columns
+        else pd.Series(np.nan, index=d.index)
+    )
+
+    if need_dev_ev and dev_umi_by_eid:
+        r_umi_adj = r_umi.to_numpy(dtype=float, copy=True)
+        for idx, eid_v in enumerate(d["entity_id"]):
+            du = dev_umi_by_eid.get(str(eid_v))
+            if du is None or du.empty:
+                continue
+            ok = pd.to_numeric(du["detection_pct"], errors="coerce").ge(
+                crit.dev_umi_min_detection_pct
+            ) & pd.to_numeric(du["n_replicates_at_10x"], errors="coerce").ge(
+                crit.dev_umi_min_replicates
+            )
+            if crit.reproductive_tissues is not None:
+                ok = ok & pd.Series(
+                    [
+                        crit.allows_reproductive_tissue(
+                            str(a).strip() if pd.notna(a) and str(a).strip() else str(c).strip()
+                        )
+                        for a, c in zip(du["anatomical_compartment"], du["compartment"])
+                    ],
+                    index=du.index,
+                )
+            sub_u = pd.to_numeric(du.loc[ok, "value"], errors="coerce").dropna()
+            r_umi_adj[idx] = float(sub_u.max()) if not sub_u.empty else np.nan
+        r_umi = pd.Series(r_umi_adj, index=d.index)
+
+    if crit.reproductive_tissues is not None:
+        r_supp_filtered = np.full(len(d), np.nan, dtype=float)
+        r_umi_filtered = r_umi.to_numpy(dtype=float, copy=True)
+        filtered_comps: list[str] = []
+        r_thr_arr = (ra_fold * denom).to_numpy(dtype=float)
+        orig_qcomps_col = (
+            d["reproductive_qualifying_compartments"].fillna("").astype(str)
+            if "reproductive_qualifying_compartments" in d.columns
+            else pd.Series("", index=d.index)
+        )
+        orig_qroute_col = (
+            d["reproductive_qualifying_route"].fillna("").astype(str)
+            if "reproductive_qualifying_route" in d.columns
+            else pd.Series("", index=d.index)
+        )
+        for idx, eid_v in enumerate(d["entity_id"]):
+            eid_s = str(eid_v)
+            he_e = he.get(eid_s, {})
+            orig_s = r_supp.iloc[idx]
+            orig_qcomps = [
+                c.strip() for c in str(orig_qcomps_col.iloc[idx]).split("|") if c.strip()
+            ]
+            all_orig_allowed = (
+                bool(orig_qcomps)
+                and str(orig_qroute_col.iloc[idx]) != "developmental_umi_cpm"
+                and all(crit.allows_reproductive_tissue(c) for c in orig_qcomps)
+            )
+            allowed_tpms: list[float] = []
+            allowed_umis: list[float] = []
+            qual_c: list[str] = []
+            for comp, item in he_e.items():
+                if not isinstance(item, dict):
+                    continue
+                anat = str(item.get("anatomical_compartment") or "").strip()
+                if not crit.allows_reproductive_tissue(anat or str(comp)):
+                    continue
+                mtpm = item.get("max_tpm")
+                mumi = item.get("max_umi_cpm")
+                if mtpm is not None and pd.notna(mtpm):
+                    v = float(mtpm)
+                    allowed_tpms.append(v)
+                    if v >= r_thr_arr[idx]:
+                        qual_c.append(str(comp))
+                if mumi is not None and pd.notna(mumi) and eid_s not in dev_umi_by_eid:
+                    v = float(mumi)
+                    allowed_umis.append(v)
+                    if v >= r_thr_arr[idx] and str(comp) not in qual_c:
+                        qual_c.append(str(comp))
+            dt_df = dev_tpm_by_eid.get(eid_s)
+            if dt_df is not None and not dt_df.empty:
+                for dt_row in dt_df.itertuples(index=False):
+                    dt_anat = str(getattr(dt_row, "anatomical_compartment", "") or "").strip()
+                    dt_comp = str(getattr(dt_row, "compartment", "") or "").strip()
+                    if not crit.allows_reproductive_tissue(dt_anat or dt_comp):
+                        continue
+                    dt_val = pd.to_numeric(getattr(dt_row, "max_value", np.nan), errors="coerce")
+                    if pd.notna(dt_val):
+                        v = float(dt_val)
+                        allowed_tpms.append(v)
+                        if v >= r_thr_arr[idx] and dt_comp and dt_comp not in qual_c:
+                            qual_c.append(dt_comp)
+            if all_orig_allowed and pd.notna(orig_s):
+                r_supp_filtered[idx] = float(orig_s)
+                if float(orig_s) >= r_thr_arr[idx]:
+                    for oc in orig_qcomps:
+                        if oc not in qual_c:
+                            qual_c.append(oc)
+            elif allowed_tpms:
+                mx_t = max(allowed_tpms)
+                r_supp_filtered[idx] = min(float(orig_s), mx_t) if pd.notna(orig_s) else mx_t
+            if eid_s not in dev_umi_by_eid:
+                orig_u = r_umi.iloc[idx]
+                if allowed_umis:
+                    mx_u = max(allowed_umis)
+                    r_umi_filtered[idx] = min(float(orig_u), mx_u) if pd.notna(orig_u) else mx_u
+                else:
+                    r_umi_filtered[idx] = np.nan
+            elif pd.notna(r_umi_filtered[idx]) and r_umi_filtered[idx] >= r_thr_arr[idx]:
+                for ucomp in dev_umi_by_eid[eid_s]["compartment"].dropna().unique():
+                    if str(ucomp) not in qual_c:
+                        qual_c.append(str(ucomp))
+            filtered_comps.append(
+                " | ".join(c for c in pol.anatomy.reproductive_compartments if c in qual_c)
+                or " | ".join(sorted(set(qual_c)))
+            )
+        r_supp = pd.Series(r_supp_filtered, index=d.index)
+        r_umi = pd.Series(r_umi_filtered, index=d.index)
+        d["reproductive_supported_tpm"] = r_supp
+        d["reproductive_qualifying_compartments"] = filtered_comps
+
     t_fold_new = t_max / denom
     r_fold_new = r_supp / denom
 
-    if "patient_or_sample_witnesses_at_tenfold" in d.columns:
-        wit = pd.to_numeric(d["patient_or_sample_witnesses_at_tenfold"], errors="coerce").fillna(0)
-    else:
-        wit = pd.to_numeric(d.get("samples_at_tenfold"), errors="coerce").fillna(0)
+    samples_col: pd.Series = (
+        pd.to_numeric(d["samples_at_tenfold"], errors="coerce").fillna(0.0)
+        if "samples_at_tenfold" in d.columns
+        else pd.Series(0.0, index=d.index, dtype=float)
+    )
+    patients_col: pd.Series = (
+        pd.to_numeric(d["independent_patients_at_tenfold"], errors="coerce").fillna(0.0)
+        if "independent_patients_at_tenfold" in d.columns
+        else pd.Series(0.0, index=d.index, dtype=float)
+    )
+    eff_thr_arr = (ca_fold * denom).to_numpy(dtype=float)
+    base_thr_arr = (target_selection.ENRICHMENT_FOLD * base_denom).to_numpy(dtype=float)
+    if (
+        ca_fold != target_selection.ENRICHMENT_FOLD or det_floor != target_selection.DETECTION_FLOOR
+    ) and "independent_patient_tumor_folds" in d.columns:
+        eff_samples = samples_col.to_numpy(dtype=float, copy=True)
+        eff_patients = patients_col.to_numpy(dtype=float, copy=True)
+        folds_col = d["independent_patient_tumor_folds"].fillna("[]").astype(str)
+        b_denom_arr = base_denom.to_numpy(dtype=float)
+        t_max_arr = t_max.fillna(-1.0).to_numpy(dtype=float)
+        for idx, (f_str, et, bt, bd, tm) in enumerate(
+            zip(folds_col, eff_thr_arr, base_thr_arr, b_denom_arr, t_max_arr)
+        ):
+            if abs(et - bt) < 1e-6:
+                continue
+            if et > bt:
+                if f_str.strip() not in ("", "[]"):
+                    try:
+                        f_vals = json.loads(f_str)
+                    except (TypeError, ValueError):
+                        f_vals = []
+                    n_pat = sum(1 for fv in f_vals if float(fv) * bd >= et)
+                    eff_patients[idx] = n_pat
+                    eff_samples[idx] = max(n_pat, 1 if tm >= et else 0)
+                else:
+                    eff_patients[idx] = 0
+                    eff_samples[idx] = 1 if tm >= et else 0
+            else:
+                eff_samples[idx] = max(eff_samples[idx], 1 if tm >= et else 0)
+        samples_col = pd.Series(eff_samples, index=d.index, dtype=float)
+        patients_col = pd.Series(eff_patients, index=d.index, dtype=float)
+
     ca_qual = (
-        eligible_pre & t_max.notna() & t_max.ge(ca_fold * denom) & wit.ge(cfg.min_tumor_witnesses)
+        eligible_pre
+        & t_max.notna()
+        & t_max.ge(ca_fold * denom)
+        & (samples_col >= float(crit.min_tumor_samples))
+        & (patients_col >= float(crit.min_tumor_patients))
     )
 
     ra_native = eligible_pre & r_supp.notna() & r_supp.ge(ra_fold * denom)
@@ -2624,21 +3107,23 @@ def re_evaluate_packaged_species(
         if "assay_boundary_768_disposition" in d.columns
         else pd.Series(False, index=d.index)
     )
+    r_max_sample = (
+        pd.to_numeric(d["reproductive_max_sample_tpm"], errors="coerce")
+        if "reproductive_max_sample_tpm" in d.columns
+        else pd.Series(np.nan, index=d.index)
+    )
+    r_prot_val = pd.concat([r_supp.fillna(0.0), r_max_sample.fillna(0.0)], axis=1).max(axis=1)
     ra_prot = (
         eligible_pre
-        & bool(cfg.allow_protamine_diluted_germline_tf)
+        & bool(crit.allow_protamine_diluted_germline_tf)
         & is_prot_tf
-        & n_ref.fillna(0.0).le(cfg.protamine_diluted_max_normal_tpm)
-        & r_supp.fillna(0.0).ge(cfg.protamine_diluted_min_reproductive_tpm)
-    )
-    r_umi = (
-        pd.to_numeric(d["reproductive_umi_cpm"], errors="coerce")
-        if "reproductive_umi_cpm" in d.columns
-        else pd.Series(np.nan, index=d.index)
+        & (crit.allows_reproductive_tissue("testis"))
+        & n_ref.fillna(0.0).le(crit.protamine_diluted_max_normal_tpm)
+        & r_prot_val.ge(crit.protamine_diluted_min_reproductive_tpm)
     )
     ra_umi = (
         eligible_pre
-        & bool(cfg.allow_developmental_umi_cpm)
+        & bool(crit.allow_developmental_umi_cpm)
         & r_umi.notna()
         & r_umi.ge(ra_fold * denom)
     )
@@ -2675,11 +3160,46 @@ def re_evaluate_packaged_species(
     d["tumor_fold"] = t_fold_new
     d["reproductive_fold"] = r_fold_new
     if "home_tissue_unmeasured" not in d.columns:
-        d["home_tissue_unmeasured"] = d["classification"].eq("Other:Unscreened tissue")
+        d["home_tissue_unmeasured"] = pkg["classification"].eq("Other:Unscreened tissue") | (
+            pkg["classification"].eq("Reproductive Antigen only")
+            & pkg["cancer_evidence"].eq("qualifies")
+        )
 
     classified = target_selection.classify(d)
     classified["policy"] = spec.policy_id
     classified["target_policy_id"] = spec.policy_id
+    ca_lbl = f"{ca_fold:g}x"
+    ra_lbl = f"{ra_fold:g}x"
+    prev_reasons = classified.get("decision_reason", pd.Series("", index=classified.index))
+    prev_cats = pkg["category"].astype(str)
+    refreshed_reasons: list[str] = []
+    for cat_v, prev_cat, prev_r, add_u in zip(
+        classified["category"], prev_cats, prev_reasons, extra_unsafe_reasons
+    ):
+        if cat_v == "Unsafe" and add_u:
+            refreshed_reasons.append(add_u)
+        elif cat_v != prev_cat:
+            if cat_v == "Cancer Antigen only":
+                refreshed_reasons.append(
+                    f"Qualifies cancer {ca_lbl} route; reproductive below {ra_lbl}"
+                )
+            elif cat_v == "Reproductive Antigen only":
+                refreshed_reasons.append(
+                    f"Qualifies reproductive/developmental {ra_lbl} route; cancer below {ca_lbl}"
+                )
+            elif cat_v == "CTA":
+                refreshed_reasons.append(
+                    f"Qualifies both cancer {ca_lbl} and reproductive/developmental {ra_lbl} routes"
+                )
+            elif cat_v == "Other":
+                refreshed_reasons.append(
+                    f"Safe in normal tissues; tumor and reproductive expression below {ca_lbl}/{ra_lbl}"
+                )
+            else:
+                refreshed_reasons.append(str(prev_r))
+        else:
+            refreshed_reasons.append(str(prev_r))
+    classified["decision_reason"] = refreshed_reasons
     classified.attrs.update(
         taxon_id=resolved.taxon_id,
         species=resolved.name,
@@ -2708,8 +3228,8 @@ def re_evaluate_packaged_species(
         "policy_id": spec.policy_id,
         "comparison_id": spec.comparison_id,
         "comparison_unit": spec.comparison_unit,
-        "screening_config": cfg.to_dict(),
-        "custom_config_overrides": cfg.diff_from_default(),
+        "antigen_criteria": crit.to_dict(),
+        "custom_criteria_overrides": crit.diff_from_default(),
         "proteins": len(classified),
         "categories": classified["category"].value_counts().to_dict(),
         "classifications": classified["classification"].value_counts().to_dict(),

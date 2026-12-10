@@ -58,152 +58,301 @@ def _save(fig: plt.Figure, fig_dir: Path, stem: str) -> None:
     plt.close(fig)
 
 
-def plot_threshold_sensitivity(fig_dir: Path, h_ts: pd.DataFrame) -> None:
-    """Fig. S1: Smooth symmetric enrichment cutoff sweep (2x to 50x H0) across 806 human PEGs."""
+def plot_threshold_sensitivity(
+    fig_dir: Path,
+    h_ts: pd.DataFrame | None = None,
+    *,
+    csv_out: Path | None = None,
+) -> pd.DataFrame:
+    """Fig. S1: Configurable 4-panel sensitivity analysis driven 100% by ``antigens.sweep()``.
+
+    Panel A: Human symmetric fold-enrichment sweep (2x-50x H0, pure native-TPM + released 10x star).
+    Panel B: Tri-species fold-enrichment robustness (Human, Mouse, Dog) from 2x to 50x H0.
+    Panel C: Human tumor replication depth (``min_tumor_samples`` vs. ``min_tumor_patients``, 1-20).
+    Panel D: Tissue-set, normal-ceiling, and alternate-route sensitivity via ``AntigenCriteria``.
+    """
     _apply_style()
-    elig = h_ts[
-        h_ts["category"].isin(["CTA", "Cancer Antigen only", "Reproductive Antigen only"])
-        | h_ts["classification"].eq("Other:Expression")
-    ].copy()
-    # Derive membership strictly from raw evidence (never carrying forward released labels)
-    unmeas_home = elig["home_tissue"].fillna("").eq("olfactory epithelium")
-    protamine_tf = (
-        elig["assay_boundary_768_disposition"]
-        .fillna("")
-        .eq("germline_tf_protamine_diluted_qualified")
-    )
-    dev_umi_ra = elig["reproductive_unit"].fillna("").eq("UMI-CPM") & elig[
-        "is_reproductive_antigen"
-    ].fillna(False).astype(bool)
-
     mults = [2.0, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 20.0, 30.0, 50.0]
-    cta_n, ca_n, ra_n, oth_n = [], [], [], []
-    for m in mults:
-        ca_m = (elig["tumor_fold"].fillna(0) >= m) & (~unmeas_home)
-        ra_m = elig["reproductive_fold"].fillna(0) >= m
-        cta_m = ca_m & ra_m
-        cta_n.append(int(cta_m.sum()))
-        ca_n.append(int((ca_m & ~ra_m).sum()))
-        ra_n.append(int((~ca_m & ra_m).sum()))
-        oth_n.append(int((~ca_m & ~ra_m).sum()))
 
-    ca_10 = (elig["tumor_fold"].fillna(0) >= 10.0) & (~unmeas_home)
-    ra_10_rel = (elig["reproductive_fold"].fillna(0) >= 10.0) | protamine_tf | dev_umi_ra
-    released_cta_10 = int((ca_10 & ra_10_rel).sum())
-    n_protamine = int((ca_10 & protamine_tf).sum())
-    n_dev_umi = int(
-        (ca_10 & dev_umi_ra & ~protamine_tf & (elig["reproductive_fold"].fillna(0) < 10.0)).sum()
+    # Panel A: Human direct native-TPM symmetric sweep + exact released 10x policy
+    direct_base = antigens.AntigenCriteria(
+        allow_developmental_umi_cpm=False,
+        allow_protamine_diluted_germline_tf=False,
     )
+    sw_direct = antigens.sweep("human", base=direct_base, enrichment_fold=mults)
+    sw_rel_human = antigens.sweep("human", enrichment_fold=mults)
+    sw_rel_mouse = antigens.sweep("mouse", enrichment_fold=mults)
+    sw_rel_dog = antigens.sweep("dog", enrichment_fold=mults)
 
-    fig, ax = plt.subplots(figsize=(8.8, 4.9))
-    ax.set_xscale("log")
-    series = [
-        ("CTA (direct CA ∩ RA ≥ m·H₀)", cta_n, CTA_COLOR, "o", 2.5),
-        ("Other:Expression (< cutoff)", oth_n, SLATE_COLOR, "s", 2.0),
-        ("RA only", ra_n, RA_COLOR, "^", 2.0),
-        ("CA only", ca_n, PROTECTED_COLOR, "D", 2.0),
-    ]
-    for label, ys, col, mk, lw in series:
-        ax.plot(mults, ys, color=col, marker=mk, lw=lw, ms=5.5, label=label, zorder=4)
+    # Exact decomposition at 10x directly from AntigenCriteria evaluations
+    rel_10 = int(sw_rel_human.loc[sw_rel_human["enrichment_fold"].eq(10.0), "n_cta"].iloc[0])
+    dir_10 = int(sw_direct.loc[sw_direct["enrichment_fold"].eq(10.0), "n_cta"].iloc[0])
+    no_umi_10 = int(
+        antigens.evaluate("human", allow_developmental_umi_cpm=False).catalog["is_cta"].sum()
+    )
+    no_tf_10 = int(
+        antigens.evaluate("human", allow_protamine_diluted_germline_tf=False)
+        .catalog["is_cta"]
+        .sum()
+    )
+    n_dev_umi = rel_10 - no_umi_10
+    n_protamine = rel_10 - no_tf_10
 
+    # Panel C: Tumor sample vs. identified-patient replication sweeps
+    rep_grid = [1, 2, 3, 5, 10, 20]
+    sw_samples = antigens.sweep("human", min_tumor_samples=rep_grid)
+    sw_patients = antigens.sweep("human", min_tumor_patients=rep_grid)
+
+    # Panel D: Policy, ceiling, and tissue-set sensitivity scenarios
+    scenario_map = {
+        "Released policy (10× H₀)": {},
+        "Protect fetal tooth": {"protected_tissues": {"fetal_tooth"}},
+        "No fetal UMI-CPM route": {"allow_developmental_umi_cpm": False},
+        "No germline-TF exception": {"allow_protamine_diluted_germline_tf": False},
+        "Adrenal ≤ 5 TPM": {"tissue_max_tpm": {"adrenal gland": 5.0}},
+        "Core germline / embryo / placenta": {
+            "reproductive_tissues": {"testis", "ovary", "embryo", "placenta"}
+        },
+        "Disposable ≤ 10 TPM": {"disposable_max_tpm": 10.0},
+        "Protect placenta": {"protected_tissues": {"placenta"}},
+        "≥ 2 tumor samples": {"min_tumor_samples": 2},
+        "≥ 2 tumor patients": {"min_tumor_patients": 2},
+        "Normal bulk ≤ 1 TPM": {"normal_max_tpm": 1.0},
+    }
+    sw_scenarios = antigens.sweep("human", scenarios=scenario_map)
+
+    if csv_out is None:
+        csv_out = ROOT / "docs/antigen-whitepaper/criteria-sensitivity-sweep.csv"
+    combined = pd.concat(
+        [
+            sw_direct.assign(panel="A_human_direct_fold"),
+            sw_rel_human.assign(panel="B_human_fold"),
+            sw_rel_mouse.assign(panel="B_mouse_fold"),
+            sw_rel_dog.assign(panel="B_dog_fold"),
+            sw_samples.assign(panel="C_human_min_tumor_samples"),
+            sw_patients.assign(panel="C_human_min_tumor_patients"),
+            sw_scenarios.assign(panel="D_human_policy_and_tissue_sets"),
+        ],
+        ignore_index=True,
+    )
+    csv_out.parent.mkdir(parents=True, exist_ok=True)
+    combined.to_csv(csv_out, index=False)
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 9.6))
+    ax_a, ax_b, ax_c, ax_d = axes[0, 0], axes[0, 1], axes[1, 0], axes[1, 1]
+
+    # --- Panel A: Human symmetric enrichment sweep (direct native-TPM + released 10x star) ---
+    ax_a.set_xscale("log")
+    cta_n = sw_direct["n_cta"].tolist()
+    oth_n = sw_direct["n_other_expression"].tolist()
+    ra_n = sw_direct["n_ra_only"].tolist()
+    ca_n = sw_direct["n_ca_only"].tolist()
+    for label, ys, col, mk, lw in (
+        ("CTA (direct CA ∩ RA ≥ m·H₀)", cta_n, CTA_COLOR, "o", 2.4),
+        ("Other:Expression (< cutoff)", oth_n, SLATE_COLOR, "s", 1.9),
+        ("RA only", ra_n, RA_COLOR, "^", 1.9),
+        ("CA only", ca_n, PROTECTED_COLOR, "D", 1.9),
+    ):
+        ax_a.plot(mults, ys, color=col, marker=mk, lw=lw, ms=5.0, label=label, zorder=4)
     idx10 = mults.index(10.0)
-    ax.scatter(
+    ax_a.scatter(
         [10.0],
-        [released_cta_10],
+        [rel_10],
         color="#042f2e",
         marker="*",
-        s=115,
+        s=125,
         zorder=6,
-        label=(
-            f"Released 10× policy ({released_cta_10} = {cta_n[idx10]} "
-            f"+ {n_protamine} germline-TF + {n_dev_umi} fetal UMI)"
-        ),
+        label=f"Released 10× ({rel_10} = {dir_10} + {n_protamine} TF + {n_dev_umi} UMI)",
     )
-
-    ax.axvspan(8.5, 11.8, color="#ccfbf1", alpha=0.45, zorder=1)
-    ax.axvline(10.0, color=CTA_COLOR, ls="--", lw=1.35, zorder=2)
-    ax.text(
-        10.0,
-        max(max(cta_n), max(oth_n)) * 1.07,
-        "Released policy: 10× H₀",
-        color=CTA_COLOR,
-        fontsize=9.0,
-        fontweight="bold",
-        ha="center",
-        va="bottom",
-        bbox={
-            "boxstyle": "round,pad=0.2",
-            "facecolor": "white",
-            "edgecolor": "none",
-            "alpha": 0.85,
-        },
-    )
-
-    ax.annotate(
-        f"{cta_n[idx10]} direct\n(+{n_protamine}+{n_dev_umi} = {released_cta_10} released)",
-        (10.0, released_cta_10),
-        xytext=(16, 44),
+    ax_a.axvspan(8.5, 11.8, color="#ccfbf1", alpha=0.45, zorder=1)
+    ax_a.axvline(10.0, color=CTA_COLOR, ls="--", lw=1.25, zorder=2)
+    ax_a.annotate(
+        f"{rel_10} released\n({dir_10} direct)",
+        (10.0, rel_10),
+        xytext=(14, 34),
         textcoords="offset points",
-        fontsize=8.3,
+        fontsize=8.0,
         fontweight="bold",
         color=CTA_COLOR,
-        va="center",
-        ha="left",
-        arrowprops={"arrowstyle": "-", "lw": 0.7, "color": CTA_COLOR, "alpha": 0.75},
+        arrowprops={"arrowstyle": "-", "lw": 0.7, "color": CTA_COLOR},
     )
-    offsets_10 = {
-        "Other": (14, -14, SLATE_COLOR, oth_n[idx10]),
-        "RA": (14, 8, RA_COLOR, ra_n[idx10]),
-        "CA": (14, -12, PROTECTED_COLOR, ca_n[idx10]),
-    }
-    for _name, (dx, dy, col, val) in offsets_10.items():
-        ax.annotate(
-            f"{val}",
-            (10.0, val),
-            xytext=(dx, dy),
-            textcoords="offset points",
-            fontsize=8.8,
-            fontweight="bold",
-            color=col,
-            va="center",
-            arrowprops={"arrowstyle": "-", "lw": 0.6, "color": col, "alpha": 0.6},
-        )
-    for m_pt, dy in ((5.0, 11), (20.0, 11)):
+    for m_pt, dy in ((5.0, 10), (20.0, 10)):
         idx = mults.index(m_pt)
-        ax.annotate(
+        ax_a.annotate(
             f"{cta_n[idx]}",
             (m_pt, cta_n[idx]),
             xytext=(0, dy),
             textcoords="offset points",
             ha="center",
-            fontsize=8.3,
+            fontsize=8.0,
             fontweight="bold",
             color=CTA_COLOR,
         )
-
-    ax.set_xticks(mults, [f"{int(m)}×" for m in mults])
-    ax.minorticks_off()
-    ax.set_xlim(1.75, 58)
-    ax.set_ylim(0, max(max(cta_n), max(oth_n)) * 1.18)
-    ax.set_xlabel("Symmetric enrichment cutoff relative to healthy baseline H₀ = max(N, D, 1 TPM)")
-    ax.set_ylabel(f"Human protein groups (n = {len(elig):,} expression-compared)")
-    ax.set_title(
-        "Pure Evidence-Based Symmetric Threshold Sweep Across 806 Human PEGs",
-        loc="left",
-        pad=34,
-    )
-    ax.grid(axis="y", color="#e2e8f0", lw=0.7, zorder=0)
-    ax.legend(
+    ax_a.set_xticks(mults, [f"{int(m)}×" for m in mults])
+    ax_a.minorticks_off()
+    ax_a.set_xlim(1.75, 58)
+    ax_a.set_ylim(0, max(max(cta_n), max(oth_n)) * 1.18)
+    ax_a.set_xlabel("Symmetric enrichment cutoff relative to H₀ = max(N, D, 1 TPM)")
+    ax_a.set_ylabel("Human protein groups (PEGs)")
+    ax_a.set_title("A. Human Symmetric Enrichment Cutoff Sweep", loc="left", pad=44)
+    ax_a.grid(axis="y", color="#e2e8f0", lw=0.7, zorder=0)
+    ax_a.legend(
         frameon=False,
         loc="lower left",
         bbox_to_anchor=(0.0, 1.01),
-        fontsize=8.0,
-        ncol=3,
-        columnspacing=1.2,
-        handletextpad=0.5,
+        fontsize=7.3,
+        ncol=2,
+        columnspacing=1.0,
     )
-    fig.tight_layout()
+
+    # --- Panel B: Cross-species fold-enrichment robustness ---
+    ax_b.set_xscale("log")
+    for sp_lbl, sw_df, col, mk in (
+        ("Human (GRCh38, 135 cohorts)", sw_rel_human, CTA_COLOR, "o"),
+        ("Mouse (GRCm39, 32 cohorts)", sw_rel_mouse, RA_COLOR, "s"),
+        ("Dog (CanFam3.1, 14 cohorts)", sw_rel_dog, PROTECTED_COLOR, "^"),
+    ):
+        ys = sw_df["n_cta"].tolist()
+        ax_b.plot(mults, ys, color=col, marker=mk, lw=2.3, ms=5.0, label=sp_lbl, zorder=4)
+        v10 = ys[idx10]
+        ax_b.annotate(
+            f"{v10}",
+            (10.0, v10),
+            xytext=(8, 7),
+            textcoords="offset points",
+            fontsize=8.2,
+            fontweight="bold",
+            color=col,
+        )
+    ax_b.axvspan(8.5, 11.8, color="#ccfbf1", alpha=0.40, zorder=1)
+    ax_b.axvline(10.0, color=CTA_COLOR, ls="--", lw=1.25, zorder=2)
+    ax_b.set_xticks(mults, [f"{int(m)}×" for m in mults])
+    ax_b.minorticks_off()
+    ax_b.set_xlim(1.75, 58)
+    y_max_b = max(sw_rel_human["n_cta"].max(), sw_rel_mouse["n_cta"].max()) * 1.14
+    ax_b.set_ylim(0, y_max_b)
+    ax_b.set_xlabel("Symmetric enrichment cutoff relative to species H₀")
+    ax_b.set_ylabel("Qualifying CTAs (PEGs)")
+    ax_b.set_title("B. Tri-Species Fold-Enrichment Robustness", loc="left", pad=12)
+    ax_b.grid(axis="y", color="#e2e8f0", lw=0.7, zorder=0)
+    ax_b.legend(
+        frameon=True,
+        facecolor="white",
+        edgecolor="#e2e8f0",
+        loc="upper right",
+        fontsize=7.8,
+        ncol=1,
+    )
+
+    # --- Panel C: Human tumor sample vs. identified-patient replication depth ---
+    xs_c = np.arange(len(rep_grid))
+    s_vals = sw_samples["n_cta"].tolist()
+    p_vals = sw_patients["n_cta"].tolist()
+    ax_c.plot(
+        xs_c,
+        s_vals,
+        color=CTA_COLOR,
+        marker="o",
+        lw=2.3,
+        ms=5.5,
+        label="min_tumor_samples (all QC-passing samples)",
+        zorder=4,
+    )
+    ax_c.plot(
+        xs_c,
+        p_vals,
+        color=PURPLE,
+        marker="s",
+        lw=2.2,
+        ms=5.2,
+        ls="--",
+        label="min_tumor_patients (distinct identified patients)",
+        zorder=4,
+    )
+    for i, (sv, pv) in enumerate(zip(s_vals, p_vals)):
+        ax_c.annotate(
+            f"{sv}",
+            (xs_c[i], sv),
+            xytext=(0, 8),
+            textcoords="offset points",
+            ha="center",
+            fontsize=7.9,
+            fontweight="bold",
+            color=CTA_COLOR,
+        )
+        ax_c.annotate(
+            f"{pv}",
+            (xs_c[i], pv),
+            xytext=(0, -14),
+            textcoords="offset points",
+            ha="center",
+            fontsize=7.9,
+            fontweight="bold",
+            color=PURPLE,
+        )
+    ax_c.set_xticks(xs_c, [f"≥ {k}" for k in rep_grid])
+    ax_c.set_ylim(0, max(s_vals) * 1.22)
+    ax_c.set_xlabel("Minimum qualifying tumor replication threshold (at 10× H₀)")
+    ax_c.set_ylabel("Human CTAs (PEGs)")
+    ax_c.set_title("C. Tumor Sample vs. Patient Replication Depth", loc="left", pad=12)
+    ax_c.grid(axis="y", color="#e2e8f0", lw=0.7, zorder=0)
+    ax_c.legend(
+        frameon=True,
+        facecolor="white",
+        edgecolor="#e2e8f0",
+        loc="upper right",
+        fontsize=7.7,
+        ncol=1,
+    )
+
+    # --- Panel D: Policy, tissue-set & ceiling ablations ---
+    sc_plot = sw_scenarios.iloc[::-1].reset_index(drop=True)
+    y_pos = np.arange(len(sc_plot))
+    bar_colors = [
+        NAVY
+        if s == "Released policy (10× H₀)"
+        else (
+            VITAL_COLOR
+            if "Normal bulk" in s or "Protect" in s or "Adrenal" in s
+            else (PURPLE if "tumor" in s else CTA_COLOR)
+        )
+        for s in sc_plot["scenario"]
+    ]
+    ax_d.barh(y_pos, sc_plot["n_cta"], color=bar_colors, height=0.66, alpha=0.90, zorder=3)
+    ax_d.axvline(rel_10, color=NAVY, ls=":", lw=1.0, zorder=2)
+    for idx_r, row_r in sc_plot.iterrows():
+        n_v = int(row_r["n_cta"])
+        delta = n_v - rel_10
+        is_rel = row_r["scenario"] == "Released policy (10× H₀)"
+        lbl_txt = f"{n_v}" if is_rel else (f"{n_v} (±0)" if delta == 0 else f"{n_v} ({delta:+d})")
+        ax_d.text(
+            n_v + 4,
+            idx_r,
+            lbl_txt,
+            va="center",
+            ha="left",
+            fontsize=7.9,
+            fontweight="bold" if is_rel else "normal",
+            color=NAVY,
+        )
+    ax_d.set_yticks(y_pos, sc_plot["scenario"], fontsize=8.0)
+    ax_d.set_xlim(0, rel_10 * 1.26)
+    ax_d.set_xlabel("Human CTAs (PEGs)")
+    ax_d.set_title(
+        "D. Tissue-Set, Ceiling & Route Sensitivity (AntigenCriteria)", loc="left", pad=12
+    )
+    ax_d.grid(axis="x", color="#e2e8f0", lw=0.7, zorder=0)
+
+    fig.suptitle(
+        "OncoRef Parameterizable Criteria Sensitivity Analysis (Generated Directly via antigens.sweep)",
+        fontsize=12.2,
+        fontweight="bold",
+        color=NAVY,
+        y=0.992,
+    )
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.962), h_pad=2.2, w_pad=2.4)
     _save(fig, fig_dir, "figS1-threshold-sensitivity")
+    return combined
 
 
 def _load_normal_tables() -> dict[str, pd.DataFrame]:

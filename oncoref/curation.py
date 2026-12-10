@@ -149,7 +149,7 @@ def write_receipt(root):
         "scripts/render_comparative_species_figures.py",
         "oncoref/human_screening_inputs.py",
         "oncoref/human_cell_lines.py",
-        "oncoref/screening_config.py",
+        "oncoref/antigen_criteria.py",
         "oncoref/repeat_family_equivalence.py",
         "scripts/promote_integrated_human_catalog.py",
         "oncoref/tcr_trials.py",
