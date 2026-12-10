@@ -663,6 +663,10 @@ def _assess_enrichment_rna(
     comparability_reference: str,
     unit: str,
     compartment: str,
+    enrichment_fold: float = ENRICHMENT_FOLD,
+    detection_floor: float = DETECTION_FLOOR,
+    min_witnesses: int = 1,
+    policy_id: str = POLICY_ID,
 ) -> dict:
     """Evaluate one protein in one reviewed tumor/normal comparison panel.
 
@@ -738,12 +742,21 @@ def _assess_enrichment_rna(
     normal_maximum = None if reference.empty else float(reference.value.max())
     disposable = n[n.scope.eq("disposable") & n.qc_pass & n.identity_resolved & n.value.notna()]
     disposable_maximum = float(disposable.value.max()) if not disposable.empty else 0.0
+    if enrichment_fold <= 0:
+        raise ValueError(f"enrichment_fold must be > 0, got {enrichment_fold!r}")
+    if detection_floor <= 0:
+        raise ValueError(f"detection_floor must be > 0, got {detection_floor!r}")
+    if min_witnesses < 1:
+        raise ValueError(f"min_witnesses must be >= 1, got {min_witnesses!r}")
     receipt = {
-        "policy_id": POLICY_ID,
+        "policy_id": policy_id,
         "entity_id": next(iter(entity_ids)),
         "comparison_id": comparison_id,
         "comparability_reference": comparability_reference,
         "unit": unit,
+        "enrichment_fold": float(enrichment_fold),
+        "detection_floor": float(detection_floor),
+        "min_witnesses": int(min_witnesses),
         "positive_compartment": compartment,
         "required_normal_contexts": sorted(required_normal_contexts),
         "missing_normal_contexts": missing,
@@ -770,22 +783,30 @@ def _assess_enrichment_rna(
     if missing or normal_maximum is None:
         receipt["reason"] = "Required normal comparison is incomplete"
         return receipt
-    threshold = ENRICHMENT_FOLD * max(normal_maximum, disposable_maximum, DETECTION_FLOOR)
+    denom = max(normal_maximum, disposable_maximum, float(detection_floor))
+    threshold = float(enrichment_fold) * denom
     receipt["single_sample_threshold"] = threshold
     valid_tumor = t.qc_pass & t.identity_resolved & t.value.notna()
     t = t[valid_tumor].drop_duplicates(["source_id", "sample_id"]).copy()
     if t.empty:
         receipt["reason"] = f"No qualified {compartment} observations"
         return receipt
-    t["above_normal"] = t.value.ge(DETECTION_FLOOR) & t.value.gt(normal_maximum)
+    t["above_normal"] = t.value.ge(float(detection_floor)) & t.value.gt(normal_maximum)
     # A replicated developmental observation is limited by the required donor's
     # expression, not the strongest cell pool from one embryo.
     support = t.support_ceiling if compartment == "reproductive" else t.value
     t["single_sample_pass"] = t.value.ge(threshold) & support.ge(threshold)
     receipt["supported_maximum"] = float(support.max()) if support.notna().any() else None
-    receipt["supported_maximum_observations"] = t[support.eq(receipt["supported_maximum"])].to_dict(
-        "records"
-    )
+    if receipt["supported_maximum"] is not None:
+        close_mask = np.isclose(
+            support.fillna(-1.0).to_numpy(dtype=float),
+            float(receipt["supported_maximum"]),
+            rtol=1e-9,
+            atol=1e-9,
+        )
+        receipt["supported_maximum_observations"] = t[close_mask].to_dict("records")
+    else:
+        receipt["supported_maximum_observations"] = []
     known_participant = t.participant_id.map(lambda v: isinstance(v, str) and bool(v.strip()))
     participants = t.loc[t.above_normal & known_participant, "participant_id"].nunique()
     unresolved = int((t.above_normal & ~known_participant).sum())
@@ -794,10 +815,7 @@ def _assess_enrichment_rna(
     receipt["unresolved_participant_samples_above_normal"] = unresolved
     qualifying = t.single_sample_pass
     receipt["independent_participant_folds"] = (
-        (
-            t.loc[qualifying & known_participant].groupby("participant_id").value.max()
-            / (threshold / ENRICHMENT_FOLD)
-        )
+        (t.loc[qualifying & known_participant].groupby("participant_id").value.max() / denom)
         .sort_values(ascending=False)
         .tolist()
     )
@@ -810,13 +828,21 @@ def _assess_enrichment_rna(
         receipt["independent_participants_at_tenfold"] + receipt["anonymous_samples_at_tenfold"]
     )
     receipt["supporting_tumors"] = t[t.above_normal | t.single_sample_pass].to_dict("records")
-    if t.single_sample_pass.any():
-        receipt["routes"].append(f"{compartment}_tenfold_above_nonreproductive_normal")
+    fold_label = f"{enrichment_fold:g}"
+    if t.single_sample_pass.any() and receipt["participant_or_sample_witnesses_at_tenfold"] >= int(
+        min_witnesses
+    ):
+        route_tag = (
+            f"{compartment}_tenfold_above_nonreproductive_normal"
+            if float(enrichment_fold) == ENRICHMENT_FOLD
+            else f"{compartment}_{fold_label}x_above_nonreproductive_normal"
+        )
+        receipt["routes"].append(route_tag)
     receipt["status"] = "qualifies" if receipt["routes"] else "does_not_qualify"
     receipt["reason"] = (
-        f"A {compartment} sample is at least 10 x every non-reproductive normal value"
+        f"A {compartment} sample is at least {fold_label} x every non-reproductive normal value"
         if receipt["routes"]
-        else f"No {compartment} sample reaches 10 x the non-reproductive normal maximum"
+        else f"No {compartment} sample reaches {fold_label} x the non-reproductive normal maximum"
     )
     return deepcopy(receipt)
 
@@ -869,9 +895,14 @@ def assess_reproductive_rna(
     )
     developmental = reproductive.scope.eq("developmental")
     if developmental.any():
-        _require_columns(
-            reproductive, {"source_context", "developmental_stage", "cells", "positive_cells"}
+        pregraded = (
+            reproductive["pregraded_summary"].fillna(False).astype(bool)
+            if "pregraded_summary" in reproductive.columns
+            else pd.Series(False, index=reproductive.index)
         )
+        dev_pregraded = developmental & pregraded
+        dev_raw = developmental & ~pregraded
+        _require_columns(reproductive, {"source_context", "developmental_stage"})
         for field in ("source_context", "developmental_stage"):
             if (
                 not reproductive.loc[developmental, field]
@@ -881,30 +912,48 @@ def assess_reproductive_rna(
                 raise ValueError(
                     "Developmental observations require a known stage and lineage context"
                 )
-        required = pd.Series(0, index=reproductive.index)
-        required.loc[developmental] = pd.Series(
-            [
-                developmental_donor_requirement(row.cells, row.positive_cells)
-                for row in reproductive[developmental].itertuples()
-            ],
-            index=reproductive.index[developmental],
-            dtype=int,
-        )
-        supported = reproductive.participant_id.map(
-            lambda v: isinstance(v, str) and bool(v.strip())
-        )
-        supported &= required.gt(0)
-        reproductive.loc[developmental & ~supported, "support_ceiling"] = np.nan
-        for _, group in reproductive[developmental].groupby(
-            ["source_id", "developmental_stage", "source_context"]
-        ):
-            known = group.participant_id.map(lambda v: isinstance(v, str) and bool(v.strip()))
-            donors = group[known].groupby("participant_id").support_ceiling.max().dropna()
-            ceiling = donors.nlargest(2).iloc[-1] if len(donors) >= 2 else np.nan
-            small = group[required.loc[group.index].eq(2)]
-            reproductive.loc[small.index, "support_ceiling"] = (
-                small.support_ceiling.clip(upper=ceiling) if pd.notna(ceiling) else np.nan
+        if dev_pregraded.any():
+            _require_columns(
+                reproductive,
+                {"detection_pct", "n_replicates_at_10x", "qualifies_replicated"},
             )
+            p_det = pd.to_numeric(
+                reproductive.loc[dev_pregraded, "detection_pct"], errors="coerce"
+            ).fillna(0.0)
+            p_rep = pd.to_numeric(
+                reproductive.loc[dev_pregraded, "n_replicates_at_10x"], errors="coerce"
+            ).fillna(0)
+            p_ok = (
+                reproductive.loc[dev_pregraded, "qualifies_replicated"].fillna(False).astype(bool)
+            )
+            p_supported = p_ok & p_det.ge(10.0) & p_rep.ge(1)
+            reproductive.loc[p_supported.index[~p_supported], "support_ceiling"] = np.nan
+        if dev_raw.any():
+            _require_columns(reproductive, {"cells", "positive_cells"})
+            required = pd.Series(0, index=reproductive.index)
+            required.loc[dev_raw] = pd.Series(
+                [
+                    developmental_donor_requirement(row.cells, row.positive_cells)
+                    for row in reproductive[dev_raw].itertuples()
+                ],
+                index=reproductive.index[dev_raw],
+                dtype=int,
+            )
+            supported = reproductive.participant_id.map(
+                lambda v: isinstance(v, str) and bool(v.strip())
+            )
+            supported &= required.gt(0)
+            reproductive.loc[dev_raw & ~supported, "support_ceiling"] = np.nan
+            for _, group in reproductive[dev_raw].groupby(
+                ["source_id", "developmental_stage", "source_context"]
+            ):
+                known = group.participant_id.map(lambda v: isinstance(v, str) and bool(v.strip()))
+                donors = group[known].groupby("participant_id").support_ceiling.max().dropna()
+                ceiling = donors.nlargest(2).iloc[-1] if len(donors) >= 2 else np.nan
+                small = group[required.loc[group.index].eq(2)]
+                reproductive.loc[small.index, "support_ceiling"] = (
+                    small.support_ceiling.clip(upper=ceiling) if pd.notna(ceiling) else np.nan
+                )
     receipt = _assess_enrichment_rna(
         reproductive, normals, compartment="reproductive", **comparison
     )
@@ -1006,6 +1055,13 @@ def assess_rare_cell_rna(
     confirmed_tissues: set[str],
     literature_tissues: frozenset[str] | set[str] = frozenset(),
     provenance_resolver: Callable[[str, str], tuple[str, str]] | None = None,
+    detection_pct: float = RARE_CELL_DETECTION_PCT,
+    min_cells: int = RARE_CELL_MIN_CELLS,
+    replicate_studies: int = RARE_CELL_REPLICATE_STUDIES,
+    replicate_donors: int = RARE_CELL_REPLICATE_DONORS,
+    single_study_pct: float = RARE_CELL_SINGLE_STUDY_PCT,
+    protected_factor: float = RARE_CELL_PROTECTED_FACTOR,
+    policy_id: str = POLICY_ID,
 ) -> dict:
     """Grade sparse normal-cell RNA for one gene from donor-resolved molecule counts.
 
@@ -1066,7 +1122,7 @@ def assess_rare_cell_rna(
         raise ValueError("Counts must satisfy 0 <= n_multi <= n_positive <= n_cells")
     d[["n_cells", "n_positive", "n_multi"]] = counts
     receipt = {
-        "policy_id": POLICY_ID,
+        "policy_id": policy_id,
         "gene_id": d.gene_id.iloc[0] if len(d) else None,
         "status": "unassessed",
         "tier": "",
@@ -1077,20 +1133,18 @@ def assess_rare_cell_rna(
         "max_multi_molecule_pct": None,
         "findings": [],
     }
-    # A donor population too small to reach ten cells at 1% cannot be assessed.
-    floor = RARE_CELL_MIN_CELLS * 100 / RARE_CELL_DETECTION_PCT
+    # A donor population too small to reach min_cells at detection_pct cannot be assessed.
+    floor = float(min_cells) * 100.0 / float(detection_pct)
     d = d[d.n_cells.ge(floor)].copy()
     if d.empty:
         return receipt
     d["detection_pct"] = 100 * d.n_positive / d.n_cells
     d["multi_molecule_pct"] = 100 * d.n_multi / d.n_cells
-    d["detected"] = d.n_positive.ge(RARE_CELL_MIN_CELLS) & d.detection_pct.ge(
-        RARE_CELL_DETECTION_PCT
-    )
-    factor = d.tier.map({"vital": 1.0, "protected": RARE_CELL_PROTECTED_FACTOR})
-    enough = d.n_multi.ge(RARE_CELL_MIN_CELLS)
-    d["multi_molecule"] = enough & d.multi_molecule_pct.ge(RARE_CELL_DETECTION_PCT * factor)
-    d["frequent"] = enough & d.multi_molecule_pct.ge(RARE_CELL_SINGLE_STUDY_PCT * factor)
+    d["detected"] = d.n_positive.ge(min_cells) & d.detection_pct.ge(detection_pct)
+    factor = d.tier.map({"vital": 1.0, "protected": float(protected_factor)})
+    enough = d.n_multi.ge(min_cells)
+    d["multi_molecule"] = enough & d.multi_molecule_pct.ge(float(detection_pct) * factor)
+    d["frequent"] = enough & d.multi_molecule_pct.ge(float(single_study_pct) * factor)
     resolver = resolve_rare_cell_provenance if provenance_resolver is None else provenance_resolver
     resolved = [resolver(s, did) for s, did in zip(d.source_id, d.donor_id)]
     d["study_group"] = [r[0] for r in resolved]
@@ -1098,15 +1152,11 @@ def assess_rare_cell_rna(
     findings = []
     for (tier, tissue), group in d.groupby(["tier", "tissue"], sort=True):
         multi = group[group.multi_molecule]
-        two_studies = multi.study_group.nunique() >= RARE_CELL_REPLICATE_STUDIES
+        two_studies = multi.study_group.nunique() >= replicate_studies
         # Two lone donors in different cell types share only the organ label.
         concordance = multi.groupby("cell_type")[["study_group", "donor"]].nunique()
-        same_cell = concordance.study_group.ge(RARE_CELL_REPLICATE_STUDIES) & concordance.donor.ge(
-            2
-        )
-        replicated = two_studies and (
-            multi.donor.nunique() >= RARE_CELL_REPLICATE_DONORS or same_cell.any()
-        )
+        same_cell = concordance.study_group.ge(replicate_studies) & concordance.donor.ge(2)
+        replicated = two_studies and (multi.donor.nunique() >= replicate_donors or same_cell.any())
         published = tissue in literature_tissues and group.detected.any()
         if not two_studies and not group.frequent.any() and not published:
             continue

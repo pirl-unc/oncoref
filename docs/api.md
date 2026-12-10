@@ -639,9 +639,9 @@ comparison plots and the downstream migration contract.
 
 ## CTA Antigens
 
-The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-11-27.1`; see also the [Antigen preprint](preprint/index.md) and [Antigen whitepaper](antigen-whitepaper.md)) classifies **19,893** human Ensembl 115 protein-equivalence groups (**20,099** coding loci) into **322 CTA, 53 Cancer Antigen only, 146 Reproductive Antigen only, 1,116 Other and 18,256 Unsafe** (`521` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` PEGs, `118` CTAs) and murine (`21,433` `GRCm39` PEGs, `8` *in vivo* CTAs) catalogs.
+The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-12-08.2`; see also the [Preprint](preprint/index.md) and [Technical Report](antigen-technical-report.md)) classifies **19,893** human Ensembl 115 protein-equivalence groups (**20,099** coding loci) into **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and 18,256 Unsafe** (`549` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` PEGs, `98` CTAs) and murine (`21,433` `GRCm39` PEGs, `194` *in vivo* CTAs) catalogs.
 
-For everyday queries across human, dog, and mouse, start with `oncoref.antigens`:
+For everyday queries across human, dog, and mouse—including custom safety and specificity heuristics via `ScreeningConfig`—start with `oncoref.antigens`:
 
 ```python
 from oncoref import antigens
@@ -653,6 +653,17 @@ dog_ctas = antigens.table("CTA", species="dog", replicated_only=True)
 antigens.explain("PRAME", sex="female")
 antigens.funnel(species="human", sex="female")
 unique_9mers = antigens.subtract("MAGEA4", sex="female", max_mismatches=1, lengths=[9])
+
+# Parameterizable custom safety & tissue-specificity screening across human, dog, or mouse
+cfg = antigens.ScreeningConfig(
+    enrichment_fold=20.0,           # stricter 20x fold over H0 = max(N, D, floor)
+    min_tumor_witnesses=2,          # require >=2 independent tumor witnesses
+    normal_max_tpm_cap=1.0,         # optional hard bulk somatic normal TPM ceiling
+    allow_developmental_umi_cpm=False,
+)
+strict_res = antigens.screen("human", config=cfg)
+strict_res.spec.policy_id           # distinct non-released policy ID (+custom.<hash>)
+strict_res.select("CTA", sex="female")
 ```
 
 For lower-level catalog inspection, explicit `HostContext` organ-loss protection (`HostContext.for_host(sex=...)`), clinical `TCR-T` gold-standard calibration (`oncoref.tcr_trials`), the 66-protein `CA only` functional review (`oncoref.ca_only_review`), the 2,540-gene CTA nomination ledger (`oncoref.cta_nomination_ledger`), and provenance ledgers:
@@ -822,7 +833,7 @@ and the [459-gene primary-paper adjudication audit](audits/cta-nomination-adjudi
 
 ### Historical & compatibility CTA snapshots (`1.0`–`1.36.0`)
 
-> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and [Cell-Surface Versus Intracellular Targets](preprint/index.md#6-cell-surface-versus-intracellular-targets).
+> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and [Cell-Surface vs. Intracellular Modality Routing](preprint/index.md#6-cell-surface-vs-intracellular-modality-routing).
 
 The `1.31.0` localization table covers the frozen 602-protein snapshot. Its facets distinguish secretion,
 extracellular detection, cell-surface / integral plasma-membrane annotations, and

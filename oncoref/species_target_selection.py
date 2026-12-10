@@ -38,12 +38,24 @@ import pandas as pd
 from . import cta_selection_policy, cta_sequence_overlap, normal_tissues, target_selection
 from .expression_contract import ExpressionContract
 from .reference_identity import ReferenceIdentity
+from .screening_config import DEFAULT_SCREENING_CONFIG, ScreeningConfig
 from .species import Species, resolve_species
 
 if TYPE_CHECKING:
     from .species_expression import ExpressionDataset
 
 COMPARATIVE_COMPARISON_UNITS = ("TPM", "nTPM", "pTPM", "TMM-CPM")
+DEV_UMI_REQUIRED_COLUMNS = (
+    "entity_id",
+    "source_id",
+    "unit",
+    "compartment",
+    "value",
+    "detection_pct",
+    "n_replicates_at_10x",
+    "qualifies_cell_supported",
+)
+DEV_UMI_ALLOWED_UNITS = frozenset({"UMI-CPM", "CPM"})
 
 SEX_RESTRICTION_CLASSES = (
     "Male-restricted",
@@ -1358,6 +1370,7 @@ class SpeciesScreeningSpec:
     disposable_cap: float = target_selection.DISPOSABLE_CAP
     enrichment_fold: float = target_selection.ENRICHMENT_FOLD
     detection_floor: float = target_selection.DETECTION_FLOOR
+    config: ScreeningConfig | None = None
     notes: tuple[str, ...] = field(default_factory=tuple)
 
     def __post_init__(self):
@@ -1377,6 +1390,20 @@ class SpeciesScreeningSpec:
             object.__setattr__(
                 self, "rare_cell_provenance_resolver", _default_nonhuman_rare_cell_provenance
             )
+        if self.config is None:
+            cfg = ScreeningConfig(
+                enrichment_fold=float(self.enrichment_fold),
+                detection_floor=float(self.detection_floor),
+                disposable_cap=float(self.disposable_cap),
+            )
+            object.__setattr__(self, "config", cfg)
+        else:
+            cfg = self.config
+            object.__setattr__(self, "enrichment_fold", float(cfg.enrichment_fold))
+            object.__setattr__(self, "detection_floor", float(cfg.detection_floor))
+            object.__setattr__(self, "disposable_cap", float(cfg.disposable_cap))
+        if not cfg.is_default() and self.policy_id == target_selection.POLICY_ID:
+            object.__setattr__(self, "policy_id", cfg.policy_id_for(self.policy_id))
 
 
 @dataclass(frozen=True)
@@ -1489,10 +1516,22 @@ def evaluate_species_catalog(
         gate_unsafe = d.entity_id.map(lambda e: bool(unsafe_reasons_by_entity[e]))
         gate_hold = d.entity_id.map(lambda e: bool(hold_reasons_by_entity[e]))
 
-    rare_status = pd.Series("unassessed", index=d.index)
-    rare_action = pd.Series("none", index=d.index)
-    rare_basis = pd.Series("", index=d.index)
-    if rare_cell_counts is not None and not rare_cell_counts.empty:
+    cfg = spec.config if spec.config is not None else DEFAULT_SCREENING_CONFIG
+    rare_graded_live = rare_cell_counts is not None and not rare_cell_counts.empty
+    if "rare_cell_status" in d.columns and not rare_graded_live:
+        rare_status = d["rare_cell_status"].fillna("unassessed").astype(str)
+    else:
+        rare_status = pd.Series("unassessed", index=d.index)
+    if "rare_cell_action" in d.columns and not rare_graded_live:
+        rare_action = d["rare_cell_action"].fillna("none").astype(str)
+    else:
+        rare_action = pd.Series("none", index=d.index)
+    if "rare_cell_basis" in d.columns and not rare_graded_live:
+        rare_basis = d["rare_cell_basis"].fillna("").astype(str)
+    else:
+        rare_basis = pd.Series("", index=d.index)
+    if rare_graded_live:
+        assert rare_cell_counts is not None
         by_gene = dict(iter(rare_cell_counts.groupby("gene_id")))
         risk_by_gene = (
             mapping_risk.set_index("gene_id")["mapping_risk"].astype(bool).to_dict()
@@ -1521,6 +1560,13 @@ def evaluate_species_catalog(
                     confirmed_tissues=confirmed_map.get(row.entity_id, set()),
                     literature_tissues=lit_map.get(row.entity_id, set()),
                     provenance_resolver=resolver,
+                    detection_pct=cfg.rare_cell_detection_pct,
+                    min_cells=cfg.rare_cell_min_cells,
+                    replicate_studies=cfg.rare_cell_replicate_studies,
+                    replicate_donors=cfg.rare_cell_replicate_donors,
+                    single_study_pct=cfg.rare_cell_single_study_pct,
+                    protected_factor=cfg.rare_cell_protected_factor,
+                    policy_id=spec.policy_id,
                 )
                 if rec["status"] == "unassessed":
                     rec["status"] = "below_screen"
@@ -1544,11 +1590,17 @@ def evaluate_species_catalog(
     d["rare_cell_status"] = rare_status
     d["rare_cell_action"] = rare_action
     d["rare_cell_basis"] = rare_basis
-    d["unsafe"] = gate_unsafe | rare_action.eq("unsafe")
+    live_rare_unsafe = (
+        rare_action.eq("unsafe") if rare_graded_live else pd.Series(False, index=d.index)
+    )
+    live_rare_review = (
+        rare_action.eq("review") if rare_graded_live else pd.Series(False, index=d.index)
+    )
+    d["unsafe"] = gate_unsafe | live_rare_unsafe
     d["Unsafe_reasons"] = d.entity_id.map(
         lambda e: " | ".join(dict.fromkeys(unsafe_reasons_by_entity[e]))
     )
-    d["normal_screen_pass"] = ~d["unsafe"] & ~gate_hold & ~rare_action.eq("review")
+    d["normal_screen_pass"] = ~d["unsafe"] & ~gate_hold & ~live_rare_review
 
     seq_df = (
         sequences.copy()
@@ -1588,11 +1640,24 @@ def evaluate_species_catalog(
 
     nested = d["nested_unqualified"].astype(bool) if "nested_unqualified" in d else False
     readthrough = d["readthrough_locus"].astype(bool) if "readthrough_locus" in d else False
-    contained = d["unsafe_sequence_overlap_pct"].fillna(0.0).ge(95.0) & ~d["unsafe"]
+    contained = (
+        d["unsafe_sequence_overlap_pct"].fillna(0.0).ge(cfg.sequence_overlap_unsafe_pct)
+        & ~d["unsafe"]
+    )
     d["sequence_pass"] = ~(nested | readthrough | contained)
     d["evidence_resolved"] = (
         ~d["unresolved_evidence"].astype(bool) if "unresolved_evidence" in d else True
     )
+
+    if comparison_developmental_umi_cpm is not None and not comparison_developmental_umi_cpm.empty:
+        missing_umi_cols = sorted(
+            set(DEV_UMI_REQUIRED_COLUMNS) - set(comparison_developmental_umi_cpm.columns)
+        )
+        if missing_umi_cols:
+            raise ValueError(
+                "comparison_developmental_umi_cpm requires explicit support columns: "
+                f"missing {missing_umi_cols}"
+            )
 
     has_panel = (
         bool(spec.required_normal_contexts)
@@ -1658,8 +1723,16 @@ def evaluate_species_catalog(
     cl_max_tpm, cl_top_model, cl_qual_models = [], [], []
     rep_max, rep_supp, rep_fold, rep_qual_comps = [], [], [], []
     rep_unit, rep_umi_cpm = [], []
+    rep_qual_route, rep_qual_source, rep_supp_ctx = [], [], []
+    custom_normal_cap_unsafe: list[bool] = []
+    custom_normal_cap_reason: list[str] = []
     bounds_pass = []
     host_exposure: dict[str, dict[str, dict]] = {}
+
+    ca_fold = cfg.effective_cancer_fold
+    ra_fold = cfg.effective_reproductive_fold
+    det_floor = cfg.detection_floor
+    disp_cap = cfg.disposable_cap
 
     for row in d.itertuples(index=False):
         eid = row.entity_id
@@ -1685,8 +1758,8 @@ def evaluate_species_catalog(
                 else False
             )
             req_cov.append(panel_complete)
-            ca_status.append("unassessed" if not panel_complete else "does_not_qualify")
-            ra_status.append("unassessed" if not panel_complete else "does_not_qualify")
+            ca_status.append("unassessed")
+            ra_status.append("unassessed")
             norm_ref.append(np.nan)
             disp_max.append(np.nan)
             norm_contexts_json.append("[]")
@@ -1705,6 +1778,11 @@ def evaluate_species_catalog(
             rep_qual_comps.append("")
             rep_unit.append("")
             rep_umi_cpm.append(np.nan)
+            rep_qual_route.append("")
+            rep_qual_source.append("")
+            rep_supp_ctx.append("")
+            custom_normal_cap_unsafe.append(False)
+            custom_normal_cap_reason.append("")
             bounds_pass.append(True)
             continue
 
@@ -1715,8 +1793,8 @@ def evaluate_species_catalog(
         panel_complete = set(spec.required_normal_contexts) <= covered
         req_cov.append(panel_complete)
         if not panel_complete or not eligible_for_comparison:
-            ca_status.append("unassessed" if not panel_complete else "does_not_qualify")
-            ra_status.append("unassessed" if not panel_complete else "does_not_qualify")
+            ca_status.append("unassessed")
+            ra_status.append("unassessed")
             norm_ref.append(np.nan)
             disp_max.append(np.nan)
             norm_contexts_json.append("[]")
@@ -1735,6 +1813,11 @@ def evaluate_species_catalog(
             rep_qual_comps.append("")
             rep_unit.append("")
             rep_umi_cpm.append(np.nan)
+            rep_qual_route.append("")
+            rep_qual_source.append("")
+            rep_supp_ctx.append("")
+            custom_normal_cap_unsafe.append(False)
+            custom_normal_cap_reason.append("")
             bounds_pass.append(True)
             continue
 
@@ -1762,6 +1845,10 @@ def evaluate_species_catalog(
             comparison_id=spec.comparison_id,
             comparability_reference=spec.comparability_reference or spec.comparison_id,
             unit=spec.comparison_unit,
+            enrichment_fold=ca_fold,
+            detection_floor=det_floor,
+            min_witnesses=cfg.min_tumor_witnesses,
+            policy_id=spec.policy_id,
         )
         r_df = rep_by_entity.get(eid, empty_repro)
         if r_df.empty:
@@ -1790,11 +1877,58 @@ def evaluate_species_catalog(
             comparison_id=spec.comparison_id,
             comparability_reference=spec.comparability_reference or spec.comparison_id,
             unit=spec.comparison_unit,
+            enrichment_fold=ra_fold,
+            detection_floor=det_floor,
+            policy_id=spec.policy_id,
         )
 
         n_max = float(ca_rec["normal_maximum"])
         d_max = float(ca_rec["disposable_maximum"])
-        denom = max(n_max, d_max, spec.detection_floor)
+        denom = max(n_max, d_max, det_floor)
+        if cfg.normal_max_tpm_cap is not None and n_max > float(cfg.normal_max_tpm_cap):
+            ca_status.append("unassessed")
+            ra_status.append("unassessed")
+            norm_ref.append(n_max)
+            disp_max.append(d_max)
+            norm_contexts_json.append(
+                json.dumps(
+                    [
+                        {
+                            "tissue": r.get("tissue", r["context_id"]),
+                            "context_id": r["context_id"],
+                            "value": r["value"],
+                        }
+                        for r in ca_rec["normal_maximum_observations"]
+                    ]
+                )
+            )
+            tum_max.append(np.nan)
+            tum_top_code.append("")
+            tum_fold.append(np.nan)
+            samples_10x.append(0)
+            patients_10x.append(0)
+            patient_folds_json.append("[]")
+            cl_max_tpm.append(np.nan)
+            cl_top_model.append("")
+            cl_qual_models.append("")
+            rep_max.append(np.nan)
+            rep_supp.append(np.nan)
+            rep_fold.append(np.nan)
+            rep_qual_comps.append("")
+            rep_unit.append("")
+            rep_umi_cpm.append(np.nan)
+            rep_qual_route.append("")
+            rep_qual_source.append("")
+            rep_supp_ctx.append("")
+            custom_normal_cap_unsafe.append(True)
+            custom_normal_cap_reason.append(
+                f"Normal bulk {n_max:.2f} {spec.comparison_unit} exceeds custom normal_max_tpm_cap ({cfg.normal_max_tpm_cap:g})"
+            )
+            bounds_pass.append(True)
+            continue
+        custom_normal_cap_unsafe.append(False)
+        custom_normal_cap_reason.append("")
+
         valid_t = t_df[t_df.qc_pass & t_df.identity_resolved & t_df.value.notna()]
         t_peak = float(valid_t.value.max()) if not valid_t.empty else np.nan
         t_code = (
@@ -1805,7 +1939,7 @@ def evaluate_species_catalog(
             else ""
         )
         t_ratio = t_peak / denom if pd.notna(t_peak) else np.nan
-        t_threshold = spec.enrichment_fold * denom
+        t_threshold = ca_fold * denom
         if not valid_t.empty and "cancer_code" in valid_t.columns:
             qual_codes_eid: set[str] = set()
             for raw_cc in valid_t.loc[valid_t["value"] >= t_threshold, "cancer_code"]:
@@ -1866,8 +2000,8 @@ def evaluate_species_catalog(
         r_ratio = float(r_supp) / denom if r_supp is not None and pd.notna(r_supp) else np.nan
 
         qual_comps: list[str] = []
+        r_threshold = ra_fold * denom
         if not valid_r.empty and "compartment" in valid_r:
-            threshold = spec.enrichment_fold * denom
             for comp, cgroup in valid_r.groupby("compartment", sort=True):
                 if not str(comp).strip():
                     continue
@@ -1921,11 +2055,12 @@ def evaluate_species_catalog(
                         if not s_vals.empty:
                             he_entry[sex_key] = float(s_vals.max())
                 host_exposure[eid][str(comp)] = he_entry
-                if qual_val >= threshold or (
-                    "germline_protamine_diluted_qualified" in cgroup.columns
+                if qual_val >= r_threshold or (
+                    cfg.allow_protamine_diluted_germline_tf
+                    and "germline_protamine_diluted_qualified" in cgroup.columns
                     and bool(cgroup["germline_protamine_diluted_qualified"].fillna(False).any())
-                    and n_max <= 0.10
-                    and cmax >= 5.0
+                    and n_max <= cfg.protamine_diluted_max_normal_tpm
+                    and cmax >= cfg.protamine_diluted_min_reproductive_tpm
                 ):
                     qual_comps.append(str(comp))
 
@@ -1939,38 +2074,55 @@ def evaluate_species_catalog(
         )
         germ_peak = float(germ_vals.max()) if not germ_vals.empty else np.nan
         germline_diluted_ok = (
-            not germ_vals.empty and n_max <= 0.10 and pd.notna(germ_peak) and germ_peak >= 5.0
+            cfg.allow_protamine_diluted_germline_tf
+            and not germ_vals.empty
+            and n_max <= cfg.protamine_diluted_max_normal_tpm
+            and pd.notna(germ_peak)
+            and germ_peak >= cfg.protamine_diluted_min_reproductive_tpm
         )
         if germline_diluted_ok and (r_supp is None or pd.isna(r_supp) or float(r_supp) < germ_peak):
             r_supp = germ_peak
             r_ratio = float(r_supp) / denom
 
         # Separate cell-supported 3'-UMI developmental/placental track (never mixed into TPM columns)
-        dev_umi_df = dev_umi_by_entity.get(eid)
+        dev_umi_df = dev_umi_by_entity.get(eid) if cfg.allow_developmental_umi_cpm else None
         dev_umi_cpm_ok = False
         dev_umi_peak = np.nan
+        dev_umi_best_row: dict[str, object] | None = None
         if dev_umi_df is not None and not dev_umi_df.empty:
-            u_thr = spec.enrichment_fold * denom
+            u_thr = r_threshold
             u_vals = pd.to_numeric(dev_umi_df["value"], errors="coerce")
-            u_det = (
-                pd.to_numeric(dev_umi_df["detection_pct"], errors="coerce").fillna(0.0)
-                if "detection_pct" in dev_umi_df.columns
-                else pd.Series(100.0, index=dev_umi_df.index)
+            u_det = pd.to_numeric(dev_umi_df["detection_pct"], errors="coerce")
+            u_reps = pd.to_numeric(dev_umi_df["n_replicates_at_10x"], errors="coerce")
+            u_supp = dev_umi_df["qualifies_cell_supported"].map(
+                lambda v: isinstance(v, (bool, np.bool_)) and bool(v)
             )
-            u_supp = (
-                dev_umi_df["qualifies_cell_supported"].fillna(False).astype(bool)
-                if "qualifies_cell_supported" in dev_umi_df.columns
-                else pd.Series(True, index=dev_umi_df.index)
+            u_unit = dev_umi_df["unit"].map(
+                lambda v: isinstance(v, str) and v.strip() in DEV_UMI_ALLOWED_UNITS
             )
-            u_pass = dev_umi_df[u_supp & u_vals.ge(u_thr) & u_det.ge(10.0)]
+            u_src = dev_umi_df["source_id"].map(lambda v: isinstance(v, str) and bool(v.strip()))
+            u_comp = dev_umi_df["compartment"].map(lambda v: isinstance(v, str) and bool(v.strip()))
+            u_pass = dev_umi_df[
+                u_supp
+                & u_unit
+                & u_src
+                & u_comp
+                & u_vals.ge(u_thr)
+                & u_det.ge(cfg.dev_umi_min_detection_pct)
+                & u_reps.ge(cfg.dev_umi_min_replicates)
+            ]
             if not u_pass.empty:
                 dev_umi_cpm_ok = True
-                dev_umi_peak = float(pd.to_numeric(u_pass["value"], errors="coerce").max())
+                u_pass_sorted = u_pass.assign(
+                    _uval=pd.to_numeric(u_pass["value"], errors="coerce")
+                ).sort_values("_uval", ascending=False)
+                dev_umi_best_row = u_pass_sorted.iloc[0].to_dict()
+                dev_umi_peak = float(u_pass_sorted["_uval"].iloc[0])
                 for ur in u_pass.itertuples(index=False):
-                    ucomp = str(getattr(ur, "compartment", "embryo") or "embryo").strip()
+                    ucomp = str(ur.compartment).strip()
                     if ucomp and ucomp not in qual_comps:
                         qual_comps.append(ucomp)
-                    uval = float(getattr(ur, "value", 0.0))
+                    uval = float(ur.value)
                     if ucomp and ucomp not in host_exposure[eid]:
                         host_exposure[eid][ucomp] = {
                             "coverage": "measured",
@@ -1994,17 +2146,76 @@ def evaluate_species_catalog(
         ]
         target_peak = max(peaks) if peaks else 0.0
         d_ntpm = getattr(row, "disposable_max_ntpm", np.nan)
-        ntpm_ok = pd.isna(d_ntpm) or float(d_ntpm) <= spec.disposable_cap
-        ra_tpm_qual = ra_rec["status"] == "qualifies" or germline_diluted_ok
+        ntpm_ok = pd.isna(d_ntpm) or float(d_ntpm) <= disp_cap
+        ra_native_ok = ra_rec["status"] == "qualifies"
+        ra_tpm_qual = ra_native_ok or germline_diluted_ok
         ra_qual = ra_tpm_qual or dev_umi_cpm_ok
         b_ok = (
-            d_max <= spec.disposable_cap
+            d_max <= disp_cap
             and ntpm_ok
             and (
                 (ca_rec["status"] != "qualifies" and not ra_qual)
-                or (target_peak >= spec.detection_floor and target_peak > max(n_max, d_max))
+                or (target_peak >= det_floor and target_peak > max(n_max, d_max))
             )
         )
+
+        # Determine exact qualifying route, source, and context directly from evaluated evidence
+        q_route = ""
+        q_source = ""
+        q_ctx = ""
+        if ra_native_ok:
+            q_route = "native_tpm_enrichment"
+            supp_obs = list(ra_rec.get("supported_maximum_observations") or [])
+            if supp_obs:
+                # Deterministic tie-breaking across Python/pandas versions: prefer specific
+                # named developmental/germline sources over generic panel summaries, then sort
+                # lexicographically by (source_id, sample_id).
+                supp_obs.sort(
+                    key=lambda o: (
+                        0 if bool(o.get("pregraded_summary")) else 1,
+                        str(o.get("source_id") or ""),
+                        str(o.get("sample_id") or ""),
+                    )
+                )
+                top_ro = supp_obs[0]
+                q_source = str(top_ro.get("source_id") or "")
+                top_ctx = str(
+                    top_ro.get("top_context")
+                    or top_ro.get("source_context")
+                    or top_ro.get("compartment")
+                    or ""
+                )
+                top_comp = str(top_ro.get("compartment") or "")
+                if top_ro.get("pregraded_summary") and q_source:
+                    q_ctx = (
+                        f"{top_comp}: {top_ctx} ({q_source})"
+                        if top_comp and top_ctx and top_ctx != top_comp
+                        else f"{top_ctx or top_comp} ({q_source})"
+                    )
+                else:
+                    q_ctx = top_ctx or top_comp
+        elif germline_diluted_ok:
+            q_route = "germline_tf_protamine_diluted"
+            germ_rows = valid_r[
+                valid_r["germline_protamine_diluted_qualified"].fillna(False).astype(bool)
+            ].sort_values("value", ascending=False)
+            if not germ_rows.empty:
+                g_top = germ_rows.iloc[0]
+                q_source = str(g_top.get("source_id") or "")
+                q_ctx = str(g_top.get("source_context") or g_top.get("compartment") or "testis")
+        elif dev_umi_cpm_ok and dev_umi_best_row is not None:
+            q_route = "developmental_umi_cpm"
+            q_source = str(dev_umi_best_row.get("source_id") or "")
+            u_comp_lbl = str(
+                dev_umi_best_row.get("anatomical_compartment")
+                or dev_umi_best_row.get("compartment")
+                or ""
+            )
+            u_top_ctx = str(dev_umi_best_row.get("top_context") or "")
+            if u_top_ctx:
+                q_ctx = f"{u_comp_lbl}: {u_top_ctx} ({q_source}, {dev_umi_peak:,.1f} UMI-CPM)"
+            else:
+                q_ctx = f"{u_comp_lbl} ({q_source}, {dev_umi_peak:,.1f} UMI-CPM)"
 
         ca_status.append(
             "qualifies"
@@ -2070,7 +2281,19 @@ def evaluate_species_catalog(
             spec.comparison_unit if ra_tpm_qual else ("UMI-CPM" if dev_umi_cpm_ok else "")
         )
         rep_umi_cpm.append(dev_umi_peak)
+        rep_qual_route.append(q_route)
+        rep_qual_source.append(q_source)
+        rep_supp_ctx.append(q_ctx)
         bounds_pass.append(bool(b_ok))
+
+    if any(custom_normal_cap_unsafe):
+        cap_mask = pd.Series(custom_normal_cap_unsafe, index=d.index)
+        d["unsafe"] = d["unsafe"] | cap_mask
+        d["normal_screen_pass"] = d["normal_screen_pass"] & ~cap_mask
+        d["Unsafe_reasons"] = [
+            " | ".join(filter(None, [prev, add]))
+            for prev, add in zip(d["Unsafe_reasons"], custom_normal_cap_reason)
+        ]
 
     d["required_coverage_complete"] = req_cov
     d["expression_bounds_pass"] = bounds_pass
@@ -2094,10 +2317,72 @@ def evaluate_species_catalog(
     d["reproductive_qualifying_compartments"] = rep_qual_comps
     d["reproductive_unit"] = rep_unit
     d["reproductive_umi_cpm"] = rep_umi_cpm
+    d["reproductive_qualifying_route"] = rep_qual_route
+    d["reproductive_qualifying_source"] = rep_qual_source
+    d["reproductive_supported_context"] = rep_supp_ctx
 
     classified = target_selection.classify(d)
     classified["policy"] = spec.policy_id
     classified["target_policy_id"] = spec.policy_id
+    # Synthesize clear, exact decision_reason directly from evaluated routes & safety gates
+    eval_reasons: list[str] = []
+    ca_lbl = f"{ca_fold:g}x"
+    ra_lbl = f"{ra_fold:g}x"
+    for r in classified.itertuples(index=False):
+        cat_v = str(r.category)
+        cls_v = str(r.classification)
+        q_rt = str(getattr(r, "reproductive_qualifying_route", "") or "")
+        q_ctx_v = str(getattr(r, "reproductive_supported_context", "") or "")
+        r_f = getattr(r, "reproductive_fold", np.nan)
+        if cat_v == "Unsafe":
+            ur = str(getattr(r, "Unsafe_reasons", "") or "")
+            eval_reasons.append(ur if ur else "Normal-tissue exclusion")
+        elif cat_v == "CTA":
+            if q_rt == "germline_tf_protamine_diluted":
+                f_str = f"{float(r_f):.2f}x" if pd.notna(r_f) else ""
+                eval_reasons.append(
+                    f"Qualifies cancer {ca_lbl} route; reproductive germline qualified via documented protamine-diluted testis TF exception ({f_str} whole-testis TPM)"
+                )
+            elif q_rt == "developmental_umi_cpm":
+                eval_reasons.append(
+                    f"Qualifies cancer {ca_lbl} route; developmental RA qualified via replicated fetal UMI-CPM ({q_ctx_v})"
+                )
+            elif q_rt == "native_tpm_enrichment" and "(" in q_ctx_v and ")" in q_ctx_v:
+                eval_reasons.append(
+                    f"Qualifies both cancer {ca_lbl} and native-TPM developmental/germline {ra_lbl} routes ({q_ctx_v})"
+                )
+            else:
+                eval_reasons.append(
+                    f"Qualifies both cancer {ca_lbl} and reproductive/developmental {ra_lbl} native-TPM routes"
+                )
+        elif cat_v == "Cancer Antigen only":
+            eval_reasons.append(f"Qualifies cancer {ca_lbl} route; reproductive below {ra_lbl}")
+        elif cat_v == "Reproductive Antigen only":
+            if q_rt == "germline_tf_protamine_diluted":
+                eval_reasons.append(
+                    "Reproductive germline qualified via documented protamine-diluted testis TF exception; cancer below threshold"
+                )
+            elif q_rt == "developmental_umi_cpm":
+                eval_reasons.append(
+                    f"Developmental RA qualified via replicated fetal UMI-CPM ({q_ctx_v}); cancer below threshold"
+                )
+            else:
+                eval_reasons.append(
+                    f"Qualifies reproductive/developmental {ra_lbl} route; cancer below {ca_lbl}"
+                )
+        elif cls_v == "Other:Unscreened tissue":
+            ht = str(getattr(r, "home_tissue", "") or "unscreened home tissue")
+            eval_reasons.append(f"Unmeasured normal home tissue ({ht})")
+        elif cls_v == "Other:Sequence":
+            eval_reasons.append("Excluded by sequence/isoform overlap gate")
+        elif cls_v == "Other:Review":
+            hr = hold_reasons_by_entity.get(str(r.entity_id), [])
+            eval_reasons.append(" | ".join(dict.fromkeys(hr)) if hr else "Held for manual review")
+        else:
+            eval_reasons.append(
+                f"Safe in normal tissues; tumor and reproductive expression below {ca_lbl}/{ra_lbl}"
+            )
+    classified["decision_reason"] = eval_reasons
     classified["tumor_activation_mode"] = [
         classify_tumor_activation_mode(
             is_cancer_antigen=bool(r.is_cancer_antigen),
@@ -2194,6 +2479,8 @@ def evaluate_species_catalog(
         "policy_id": spec.policy_id,
         "comparison_id": spec.comparison_id,
         "comparison_unit": spec.comparison_unit,
+        "screening_config": cfg.to_dict(),
+        "custom_config_overrides": cfg.diff_from_default(),
         "proteins": len(classified),
         "categories": classified.category.value_counts().to_dict(),
         "classifications": classified.classification.value_counts().to_dict(),
@@ -2211,6 +2498,227 @@ def evaluate_species_catalog(
         catalog=classified,
         host_exposure=deepcopy(host_exposure),
         sequences=seq_df,
+        summary=summary,
+    )
+
+
+def re_evaluate_packaged_species(
+    species: str | int | Species,
+    *,
+    config: ScreeningConfig | None = None,
+) -> SpeciesScreeningResult:
+    """Re-evaluate any packaged species catalog (dog, mouse, or human) under custom ``ScreeningConfig``.
+
+    Re-applies configured fold-enrichment thresholds (``enrichment_fold``,
+    ``cancer_enrichment_fold``, ``reproductive_enrichment_fold``), denominator
+    ``detection_floor``, ``disposable_cap``, ``min_tumor_witnesses``,
+    ``normal_max_tpm_cap``, ``sequence_overlap_unsafe_pct``, and alternate-route flags
+    directly over the packaged measurements without requiring raw bulk downloads.
+    """
+    from .species_policies import species_policy
+
+    resolved = resolve_species(species)
+    cfg = DEFAULT_SCREENING_CONFIG if config is None else config
+    pol = species_policy(resolved)
+    meta = packaged_species_metadata(resolved) or {}
+    ref = (
+        ReferenceIdentity.from_dict(meta["reference"])
+        if "reference" in meta
+        else pol.primary_reference
+    )
+    base_pid = str(meta.get("policy_id") or target_selection.POLICY_ID)
+    eff_pid = cfg.policy_id_for(base_pid)
+    comp_id = str(meta.get("comparison_id") or "")
+    if not cfg.is_default() and comp_id:
+        comp_id = f"{comp_id}+custom.{cfg.fingerprint()}"
+    spec = SpeciesScreeningSpec(
+        species=resolved,
+        reference=ref,
+        policy_id=eff_pid,
+        comparison_id=comp_id,
+        comparison_unit=str(meta.get("comparison_unit") or "TPM"),
+        anatomy=pol.anatomy,
+        config=cfg,
+    )
+    pkg = packaged_species_results(resolved).copy()
+    he = packaged_species_host_exposure(resolved)
+    if cfg.is_default():
+        summary = {
+            "taxon_id": resolved.taxon_id,
+            "species": resolved.name,
+            "reference_id": ref.reference_id,
+            "policy_id": spec.policy_id,
+            "comparison_id": spec.comparison_id,
+            "comparison_unit": spec.comparison_unit,
+            "screening_config": cfg.to_dict(),
+            "custom_config_overrides": {},
+            "proteins": len(pkg),
+            "categories": pkg["category"].value_counts().to_dict(),
+            "classifications": pkg["classification"].value_counts().to_dict(),
+        }
+        return SpeciesScreeningResult(
+            spec=spec,
+            catalog=pkg,
+            host_exposure=he,
+            sequences=pd.DataFrame(),
+            summary=summary,
+        )
+
+    d = pkg.copy()
+    ca_fold = cfg.effective_cancer_fold
+    ra_fold = cfg.effective_reproductive_fold
+    det_floor = cfg.detection_floor
+    disp_cap = cfg.disposable_cap
+
+    n_ref = pd.to_numeric(d.get("normal_reference_tpm"), errors="coerce")
+    d_max = pd.to_numeric(d.get("disposable_max_tpm"), errors="coerce").fillna(0.0)
+    d_ntpm = (
+        pd.to_numeric(d["disposable_max_ntpm"], errors="coerce")
+        if "disposable_max_ntpm" in d.columns
+        else pd.Series(np.nan, index=d.index)
+    )
+    denom = pd.concat([n_ref.fillna(0.0), d_max, pd.Series(det_floor, index=d.index)], axis=1).max(
+        axis=1
+    )
+
+    unsafe = d["category"].eq("Unsafe").copy()
+    normal_pass = d["normal_screen_pass"].fillna(False).astype(bool).copy()
+    if cfg.normal_max_tpm_cap is not None:
+        cap_hit = n_ref.notna() & n_ref.gt(float(cfg.normal_max_tpm_cap))
+        unsafe = unsafe | cap_hit
+        normal_pass = normal_pass & ~cap_hit
+
+    overlap = (
+        pd.to_numeric(d["unsafe_sequence_overlap_pct"], errors="coerce").fillna(0.0)
+        if "unsafe_sequence_overlap_pct" in d.columns
+        else pd.Series(0.0, index=d.index)
+    )
+    seq_pass = d["sequence_pass"].fillna(True).astype(bool).copy()
+    seq_pass = seq_pass & ~(overlap.ge(cfg.sequence_overlap_unsafe_pct) & ~unsafe)
+
+    eligible_pre = (
+        ~unsafe
+        & normal_pass
+        & d["required_coverage_complete"].fillna(False).astype(bool)
+        & d["identity_translation_pass"].fillna(False).astype(bool)
+        & d["evidence_resolved"].fillna(False).astype(bool)
+        & seq_pass
+    )
+
+    t_max = pd.to_numeric(d.get("tumor_max_tpm"), errors="coerce")
+    r_supp = pd.to_numeric(d.get("reproductive_supported_tpm"), errors="coerce")
+    t_fold_new = t_max / denom
+    r_fold_new = r_supp / denom
+
+    if "patient_or_sample_witnesses_at_tenfold" in d.columns:
+        wit = pd.to_numeric(d["patient_or_sample_witnesses_at_tenfold"], errors="coerce").fillna(0)
+    else:
+        wit = pd.to_numeric(d.get("samples_at_tenfold"), errors="coerce").fillna(0)
+    ca_qual = (
+        eligible_pre & t_max.notna() & t_max.ge(ca_fold * denom) & wit.ge(cfg.min_tumor_witnesses)
+    )
+
+    ra_native = eligible_pre & r_supp.notna() & r_supp.ge(ra_fold * denom)
+    is_prot_tf = (
+        d["assay_boundary_768_disposition"].fillna("").eq("germline_tf_protamine_diluted_qualified")
+        if "assay_boundary_768_disposition" in d.columns
+        else pd.Series(False, index=d.index)
+    )
+    ra_prot = (
+        eligible_pre
+        & bool(cfg.allow_protamine_diluted_germline_tf)
+        & is_prot_tf
+        & n_ref.fillna(0.0).le(cfg.protamine_diluted_max_normal_tpm)
+        & r_supp.fillna(0.0).ge(cfg.protamine_diluted_min_reproductive_tpm)
+    )
+    r_umi = (
+        pd.to_numeric(d["reproductive_umi_cpm"], errors="coerce")
+        if "reproductive_umi_cpm" in d.columns
+        else pd.Series(np.nan, index=d.index)
+    )
+    ra_umi = (
+        eligible_pre
+        & bool(cfg.allow_developmental_umi_cpm)
+        & r_umi.notna()
+        & r_umi.ge(ra_fold * denom)
+    )
+    ra_qual = ra_native | ra_prot | ra_umi
+
+    ca_ev = np.where(
+        ~eligible_pre, "unassessed", np.where(ca_qual, "qualifies", "does_not_qualify")
+    )
+    ra_ev = np.where(
+        ~eligible_pre, "unassessed", np.where(ra_qual, "qualifies", "does_not_qualify")
+    )
+    ntpm_ok = d_ntpm.isna() | d_ntpm.le(disp_cap)
+    peak = pd.concat(
+        [t_max.fillna(0.0), r_supp.fillna(0.0), r_umi.where(ra_umi, 0.0).fillna(0.0)], axis=1
+    ).max(axis=1)
+    bounds_ok = (
+        d_max.le(disp_cap)
+        & ntpm_ok
+        & (
+            (~ca_qual & ~ra_qual)
+            | (
+                peak.ge(det_floor)
+                & peak.gt(pd.concat([n_ref.fillna(0.0), d_max], axis=1).max(axis=1))
+            )
+        )
+    )
+
+    d["unsafe"] = unsafe
+    d["normal_screen_pass"] = normal_pass
+    d["sequence_pass"] = seq_pass
+    d["expression_bounds_pass"] = bounds_ok
+    d["cancer_evidence"] = ca_ev
+    d["reproductive_evidence"] = ra_ev
+    d["tumor_fold"] = t_fold_new
+    d["reproductive_fold"] = r_fold_new
+    if "home_tissue_unmeasured" not in d.columns:
+        d["home_tissue_unmeasured"] = d["classification"].eq("Other:Unscreened tissue")
+
+    classified = target_selection.classify(d)
+    classified["policy"] = spec.policy_id
+    classified["target_policy_id"] = spec.policy_id
+    classified.attrs.update(
+        taxon_id=resolved.taxon_id,
+        species=resolved.name,
+        reference_id=ref.reference_id,
+        policy_id=spec.policy_id,
+        comparison_id=spec.comparison_id,
+        comparison_unit=spec.comparison_unit,
+    )
+    sex_df = classify_sex_restriction(classified, species=resolved, host_evidence=he)
+    sex_class_by_eid = (
+        sex_df.set_index("entity_id")["sex_restriction_class"].to_dict() if not sex_df.empty else {}
+    )
+    sex_code_by_eid = (
+        sex_df.set_index("entity_id")["sex_restriction_code"].to_dict() if not sex_df.empty else {}
+    )
+    classified["sex_restriction_class"] = [
+        sex_class_by_eid.get(eid, "") for eid in classified["entity_id"]
+    ]
+    classified["sex_restriction_code"] = [
+        sex_code_by_eid.get(eid, "") for eid in classified["entity_id"]
+    ]
+    summary = {
+        "taxon_id": resolved.taxon_id,
+        "species": resolved.name,
+        "reference_id": ref.reference_id,
+        "policy_id": spec.policy_id,
+        "comparison_id": spec.comparison_id,
+        "comparison_unit": spec.comparison_unit,
+        "screening_config": cfg.to_dict(),
+        "custom_config_overrides": cfg.diff_from_default(),
+        "proteins": len(classified),
+        "categories": classified["category"].value_counts().to_dict(),
+        "classifications": classified["classification"].value_counts().to_dict(),
+    }
+    return SpeciesScreeningResult(
+        spec=spec,
+        catalog=classified,
+        host_exposure=he,
+        sequences=pd.DataFrame(),
         summary=summary,
     )
 

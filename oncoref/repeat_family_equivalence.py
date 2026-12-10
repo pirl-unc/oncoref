@@ -248,6 +248,27 @@ def annotate_catalog(frame: pd.DataFrame, *, enabled: bool = True) -> pd.DataFra
     return out
 
 
+def superseded_host_measurements() -> dict[tuple[str, str], str]:
+    """Return ``(entity_id, source_id) -> rationale`` for host-exposure measurements superseded by #767.
+
+    Closed repeat-family entries with cleared symmetric genome-aligned quantification
+    supersede transcript-only HPA single-cell Kallisto EM (which lacks unprocessed
+    pseudogene repeat decoys).
+    """
+    cleared = repeat_family_adjudications(only_cleared=True)
+    out: dict[tuple[str, str], str] = {}
+    for row in cleared.itertuples(index=False):
+        rc_status = str(getattr(row, "baseline_rare_cell_status", "") or "")
+        if rc_status == "unresolved":
+            eid = str(row.entity_id)
+            lbl = str(getattr(row, "protein_group_label", eid) or eid)
+            out[(eid, "hpa_single_cell_tissue")] = (
+                f"#767 supersedes transcript-only Kallisto EM on {lbl} with symmetric "
+                "genome-aligned repeat-family quantification"
+            )
+    return out
+
+
 __all__ = [
     "MAX_CLOSED_UNSAFE_OVERLAP_PCT",
     "MIN_SELF_AA_IDENTITY",

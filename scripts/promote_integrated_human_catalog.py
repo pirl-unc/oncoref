@@ -186,6 +186,7 @@ def _build_cleared_host_exposures(
         breast_milk.groupby("Cluster")["Gene"].nunique().loc[lambda s: s >= 3].index.astype(str)
     )
 
+    superseded_host = repeat_family_equivalence.superseded_host_measurements()
     for role in ("host_cell_rna", "host_protein"):
         source, version = references[role]["source"], references[role]["version"]
         if role == "host_cell_rna":
@@ -200,9 +201,7 @@ def _build_cleared_host_exposures(
         data["compartment"] = data["Tissue"].map(catalog_compartments)
         data = data.explode("compartment").dropna(subset=["compartment"])
         for (entity, compartment), rows in data.groupby(["entity_id", "compartment"], sort=True):
-            if source != "hpa_normal_tissue" and entity == "PEG:480888ecf4b591dc9c7f":
-                # #767 replaces transcript-only Kallisto EM (lacking unprocessed_pseudogene DUX4L*
-                # decoys) with symmetric genome-aligned D4Z4 quantification on DUX4.
+            if (str(entity), str(source)) in superseded_host:
                 continue
             item = out[entity][compartment]
             item.setdefault("orthogonal_sources", []).append(f"{source}:{version}")
@@ -305,8 +304,9 @@ def _clean_and_sex_stratify_host_exposures(
     sc_sub = sc_sub[sc_sub["entity_id"].isin(wanted_eids)]
     sc_sub["compartment"] = sc_sub["Tissue"].map(catalog_compartments)
     sc_sub = sc_sub.explode("compartment").dropna(subset=["compartment"])
+    superseded_host = repeat_family_equivalence.superseded_host_measurements()
     for (eid, comp), rows in sc_sub.groupby(["entity_id", "compartment"], sort=False):
-        if eid == "PEG:480888ecf4b591dc9c7f":
+        if (str(eid), "hpa_single_cell_tissue") in superseded_host:
             continue
         item = out[str(eid)].get(str(comp))
         if not item:
@@ -811,24 +811,6 @@ def main() -> None:
         {**base_he_dict, **extra_he}, base_df, cleared_obs_by_eid
     )
 
-    from copy import deepcopy
-
-    orig_pkg_he = species_target_selection.packaged_species_host_exposure
-    orig_pkg_he_ref = species_target_selection._packaged_species_host_exposure_ref
-
-    target_selection._baseline_2026_11_20_frame = lambda: base_df.copy()  # type: ignore[attr-defined]
-    target_selection._baseline_2026_11_20_host_exposures = lambda: deepcopy(base_he_dict)  # type: ignore[attr-defined]
-    species_target_selection.packaged_species_host_exposure = lambda species="human", **kw: (
-        deepcopy(merged_he)
-        if species_target_selection.resolve_species(species).taxon_id == 9606
-        else orig_pkg_he(species, **kw)
-    )  # type: ignore[assignment]
-    species_target_selection._packaged_species_host_exposure_ref = lambda species="human", **kw: (
-        merged_he
-        if species_target_selection.resolve_species(species).taxon_id == 9606
-        else orig_pkg_he_ref(species, **kw)
-    )  # type: ignore[assignment]
-
     # Index qualifying human developmental/germline/placental evidence by entity_id so promoted
     # rows record exact provenance contexts & explanations (never mislabeling fetal UMI-CPM
     # or protamine-diluted germline exceptions as native-TPM Testis 10x hits).
@@ -854,6 +836,7 @@ def main() -> None:
         if str(r.get("disposition", "")) == "germline_tf_protamine_diluted_qualified"
     }
 
+    # Pass baseline_frame and host_exposures explicitly (no module-global reader patching; #859)
     base_eval = human_screening_inputs.evaluate_human_catalog(
         include_home_panels=False,
         include_adjudications=False,
@@ -864,6 +847,8 @@ def main() -> None:
         include_repeat_family_equivalence=False,
         include_assay_boundary_fixes=False,
         policy_id="oncoref.target-selection.2026-11-20.2",
+        baseline_frame=base_df,
+        host_exposures=base_he_dict,
     )
     bc = base_eval.catalog.set_index("entity_id")
 
@@ -877,6 +862,8 @@ def main() -> None:
         include_repeat_family_equivalence=True,
         include_assay_boundary_fixes=True,
         policy_id=PROMOTED_POLICY_ID,
+        baseline_frame=base_df,
+        host_exposures=merged_he,
     )
     ic = integ_res.catalog.set_index("entity_id")
 
@@ -1016,6 +1003,18 @@ def main() -> None:
                     promoted[col] = promoted[col].astype(object)
                 promoted.at[idx, col] = iv
 
+    # Always synchronize evaluator assessment statuses & route provenance across ALL 19,893 rows (#856)
+    always_sync_cols = (
+        "cancer_evidence",
+        "reproductive_evidence",
+        "rare_cell_status",
+        "rare_cell_action",
+        "rare_cell_basis",
+    )
+    for col in always_sync_cols:
+        if col in ic_aligned.columns:
+            promoted[col] = ic_aligned[col].fillna("").astype(str).to_numpy()
+
     # Add provenance, sex-restriction, activation-mode, replication & sequence columns directly onto promoted table
     extra_cols = [
         "sex_restriction_class",
@@ -1044,6 +1043,8 @@ def main() -> None:
         "co_silenced_coding_sibling_ids",
         "closed_self_paralog_ids",
         "reproductive_unit",
+        "reproductive_qualifying_route",
+        "reproductive_qualifying_source",
     ]
     for col in extra_cols:
         if col in ic_aligned.columns:
