@@ -1767,6 +1767,40 @@ def load_mouse_immune_panels(
                     _replicated_p95(peg336_io[cs_iono]),
                 )
 
+        # 6. GSE261667 WT lymph-node CD8+ CTLs expanded in IL-2 or IL-15 (PMID:40359130; Pim1/2 dKO excluded)
+        p261_ctl = input_dir / "GSE261667_TPM.csv.gz"
+        if p261_ctl.is_file():
+            source_rows.append(
+                {
+                    "source_id": "gse261667-wt-il2-il15-ctl",
+                    "pillar": "normal_bulk_and_immune_safety",
+                    "filename": p261_ctl.name,
+                    "unit": "TPM (native ENSMUSG, WT IL-2/IL-15 CD8+ CTL)",
+                    "strain": "C57BL/6 WT lymph-node CD8+ CTL (IL-2 effector & IL-15 memory; PMID:40359130)",
+                    "bytes": p261_ctl.stat().st_size,
+                    "sha256": _sha256(p261_ctl),
+                }
+            )
+            df261 = pd.read_csv(p261_ctl)
+            df261["ensembl_gene_id"] = df261["ensembl_gene_id"].astype(str).str.split(".").str[0]
+            wt_ctl_groups = {
+                "WT_IL2_CTL": ["TPM_JMM01", "TPM_JMM02", "TPM_JMM03"],
+                "WT_IL15_CTL": ["TPM_JMM07", "TPM_JMM08", "TPM_JMM09"],
+            }
+            wt_ctl_cols = [c for cols in wt_ctl_groups.values() for c in cols if c in df261.columns]
+            if wt_ctl_cols:
+                mat261 = df261.groupby("ensembl_gene_id", sort=False)[wt_ctl_cols].sum()
+                mat261 = mat261.loc[mat261.index.isin(exonic_bp)]
+                mat261 = mat261.div(mat261.sum(axis=0).replace(0.0, np.nan), axis=1) * 1e6
+                peg261 = _project_peg_matrix(mat261, groups_df)
+                for grp_name, grp_cols in wt_ctl_groups.items():
+                    cs_ctl = [c for c in grp_cols if c in peg261.columns]
+                    if len(cs_ctl) >= 2:
+                        pop_summaries[f"GSE261667:{grp_name}"] = (
+                            "protected",
+                            _replicated_p95(peg261[cs_ctl]),
+                        )
+
         # Note: GSE302070 (IL-2-IC splenic subsets) is excluded because every column in its GEO count
         # table is a single-replicate (_a) library that never passes the >=2-replicate immune gate.
 
@@ -1927,35 +1961,10 @@ def load_mgi_gxd_protein_gates(
                 }
             )
 
-    # Preserve Sarma 1999 qualitative somatic RT-PCR counterevidence on Trap1a (P1A)
-    trap_eid = gene_to_eid.get("ENSMUSG00000051257")
-    if trap_eid is not None:
-        gate_rows.append(
-            {
-                "entity_id": trap_eid,
-                "layer": "Curated somatic RT-PCR counterevidence (sarma1999)",
-                "unsafe": False,
-                "hold": True,
-                "reason": "Sarma 1999 (PMID:10049945) BALB/c lung, spleen, liver endogenous RT-PCR/Southern positive",
-            }
-        )
-
-    # Exclude IL-2/IL-12/IL-18-inducible murine LAK & uterine/decidual NK cytolytic effector granzymes
-    # (Jenne et al. 1988/1989; Revell et al. 2005; verified 0-2 TPM in pure cancer lines & 1000x induced with Prf1/Gzmb in GSE334005)
-    lak_granzymes = {"Gzmd", "Gzme", "Gzmf", "Gzmg"}
-    for r_g in groups_df.itertuples(index=False):
-        lbl_parts = {p.strip() for p in str(r_g.protein_group_label).split("/") if p.strip()}
-        hit_gzm = sorted(lbl_parts & lak_granzymes)
-        if hit_gzm:
-            gate_rows.append(
-                {
-                    "entity_id": str(r_g.entity_id),
-                    "layer": "Curated murine activated NK/LAK cytolytic effector safety",
-                    "unsafe": True,
-                    "hold": False,
-                    "reason": f"Essential IL-2/IL-12/IL-18 LAK & NK cytolytic granzyme ({', '.join(hit_gzm)})",
-                }
-            )
+    # Qualitative single-paper RT-PCR notes (e.g. Sarma 1999 on Trap1a/P1A) are preserved as
+    # provenance annotations in oncoref/data/species/mouse/cta-evidence.json rather than hard
+    # classification overrides; IL-2/IL-15-inducible cytolytic effectors (including Gzmd/e/f/g)
+    # are gated holistically from measured WT activated CD8+ CTL TPM (GSE261667) above.
 
     return pd.DataFrame(
         gate_rows, columns=["entity_id", "layer", "unsafe", "hold", "reason"]

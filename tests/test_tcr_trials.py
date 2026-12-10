@@ -178,6 +178,20 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
 
     summary = tcr_trials.gold_standard_summary()
     assert summary["potency_proven_entries"] == 15
+    assert summary["clinically_active_entries"] == 14
+    assert summary["clinically_effective_entries"] >= 10
+    assert summary["clinically_safe_entries"] == 8
+
+    active_only = tcr_trials.gold_standard(clinically_active_only=True)
+    assert len(active_only) == 14
+    assert active_only["clinically_active"].all()
+    assert "ct83_kklc1_phase1" not in set(active_only["benchmark_id"])
+    assert "magea1_ima202" not in set(active_only["benchmark_id"])
+    assert "magea3_a1_titin" not in set(active_only["benchmark_id"])
+    assert set(ev.index[ev["no_grade4_5_specificity_toxicity"].eq(False)]) == {
+        "magea3_a2_neuro",
+        "magea3_a1_titin",
+    }
     assert summary["specificity_grade_band_counts"] == {
         "grade_1_2": 0,
         "grade_3_warning": 4,

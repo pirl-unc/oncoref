@@ -120,7 +120,9 @@ def test_p1a_trap1a_alias_resolution_and_legacy_cta_snapshot_continuity():
     row = by_alias.iloc[0]
     assert row.published_nomination
     assert not row.is_cta
-    assert row.classification in {"Unsafe", "Other:Review"}
+    # Holistically clears quantitative adult somatic safety (0.74 TPM bone, H0=1.0 TPM) and
+    # qualifies RA (1,023x placenta), while peaking at 6.26x in vivo (811 TPM in P815 cell line).
+    assert row.classification == "Reproductive Antigen only"
 
 
 def test_mouse_sixteen_compartment_host_context_and_sex_restricted_subsets():
@@ -287,8 +289,10 @@ def test_mouse_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-mouse-20261208" in prov["url"] or (
-            stem == "mouse-proteome-sequences" and "reference-mouse-20261206" in prov["url"]
+        assert (
+            "reference-mouse-20261210" in prov["url"]
+            or (stem == "mouse-host-exposure" and "reference-mouse-20261208" in prov["url"])
+            or (stem == "mouse-proteome-sequences" and "reference-mouse-20261206" in prov["url"])
         )
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():

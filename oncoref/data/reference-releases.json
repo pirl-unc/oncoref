@@ -1945,7 +1945,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-08-p4",
+      "default_version": "2026-12-10",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261122/mouse-target-selection.csv.gz",
@@ -2022,6 +2022,13 @@
           "sha256": "c37952e2648fc967f3972da8fb4bf101ca2d2682141e5c7aa888da5ad34f859e",
           "archive_sha256": "c37952e2648fc967f3972da8fb4bf101ca2d2682141e5c7aa888da5ad34f859e",
           "bytes": 3139960,
+          "taxon_id": 10090
+        },
+        "2026-12-10": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-mouse-20261210/mouse-target-selection.csv.gz",
+          "sha256": "eb410368a4e6a348d5b4d9398f2865c076e1a9e0ef8d4baf2ed98013d4952aa8",
+          "archive_sha256": "eb410368a4e6a348d5b4d9398f2865c076e1a9e0ef8d4baf2ed98013d4952aa8",
+          "bytes": 3432349,
           "taxon_id": 10090
         }
       }
@@ -2185,7 +2192,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-08-p5",
+      "default_version": "2026-12-10",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2242,6 +2249,13 @@
           "archive_sha256": "1eca0adc844be35c5b899e4f0abb1af19a4afb7d9796d168ea25c96f269ac98b",
           "bytes": 3788371,
           "taxon_id": 9615
+        },
+        "2026-12-10": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261210/dog-target-selection.csv.gz",
+          "sha256": "3db56f062c10b0684ed0846045ac32c5d8ba65af825303a56a19f564f60f6fbd",
+          "archive_sha256": "3db56f062c10b0684ed0846045ac32c5d8ba65af825303a56a19f564f60f6fbd",
+          "bytes": 4302209,
+          "taxon_id": 9615
         }
       }
     },
@@ -2251,7 +2265,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta-evidence",
-      "default_version": "2026-12-08-p4",
+      "default_version": "2026-12-10",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-host-exposure.csv.gz",
@@ -2300,6 +2314,13 @@
           "sha256": "e194d875b3295b04f2ba2fd0b77fbe61b92b8a57cc450790907d3fcaa5f3a8e5",
           "archive_sha256": "e194d875b3295b04f2ba2fd0b77fbe61b92b8a57cc450790907d3fcaa5f3a8e5",
           "bytes": 1969478,
+          "taxon_id": 9615
+        },
+        "2026-12-10": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261210/dog-host-exposure.csv.gz",
+          "sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
+          "archive_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
+          "bytes": 1969476,
           "taxon_id": 9615
         }
       }

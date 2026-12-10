@@ -737,7 +737,7 @@ $mouse_top_cta_table
 
 $mouse_nominations_table
 
-`P1A` (`Trap1a`, `ENSMUSG00000051257`, 224 aa) reaches high expression in pure `P815`, `EO771`, `Hepa1-6`, and `MOC22` cancer lines (`cell_line_max_tpm`), while endogenous somatic counterevidence in BALB/c lung, spleen, liver, and thymus (Sarma et al. 1999) plus quantitative multi-organ screening classify `Trap1a` as `$mouse_p1a_call` rather than admitting it to `CTA`.
+`P1A` (`Trap1a`, `ENSMUSG00000051257`, 224 aa) clears quantitative adult somatic safety across bulk and 5.09M-cell scRNA atlases, reaches strong reproductive (`1,023×` placenta, embryo, testis) and pure `P815` cell-line (`811 TPM`) expression, yet peaks at only `6.26×` across all 32 *in vivo* murine tumor cohorts—classifying `Trap1a` holistically as `$mouse_p1a_call` rather than admitting it to *in vivo* `CTA` (while preserving Sarma et al. 1999 as literature provenance).
 
 ## Appendix J. Human malignant cancer cell-line purity panel and cross-species CTA orthology
 

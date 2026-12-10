@@ -367,24 +367,6 @@ CURATED_NOMINATION_TO_ENSCAFG: dict[str, tuple[str, ...]] = {
     "SSX6": ("ENSCAFG00000015307",),
     "TPX2": ("ENSCAFG00000007075",),
 }
-CURATED_SOMATIC_COUNTEREVIDENCE_NOMS = frozenset(
-    {"AKR1E2", "CTCFL", "DDX53", "IGF2BP3", "NT5C1B", "SPECC1", "TPX2"}
-)
-# Essential canine activated-TIL checkpoints & effector cytokines (100% Unsafe in Human)
-CURATED_CANINE_ACTIVATED_IMMUNE_SYMBOLS = frozenset(
-    {
-        "PDCD1",
-        "TNFRSF4",
-        "TNFSF4",
-        "IFNG",
-        "IFNB1",
-        "IL17A",
-        "IL17F",
-        "CD70",
-        "TNFRSF8",
-        "SIGLEC15",
-    }
-)
 
 
 def _sha256(path: Path) -> str:
@@ -2083,48 +2065,149 @@ def load_pfizer_dog_proteomics_gates(
                     }
                 )
 
-    # Preserve curated somatic RT-PCR counterevidence holds from nemec2019 / hindriks2025
-    gene_to_eid = {
-        g: r.entity_id
-        for r in groups_df.itertuples(index=False)
-        for g in json.loads(r.member_gene_ids)
-    }
-    for nom_id in sorted(CURATED_SOMATIC_COUNTEREVIDENCE_NOMS):
-        for g in CURATED_NOMINATION_TO_ENSCAFG.get(nom_id, ()):
-            eid = gene_to_eid.get(g)
-            if eid:
-                gate_rows.append(
-                    {
-                        "entity_id": eid,
-                        "layer": "Curated canine somatic RT-PCR counterevidence",
-                        "unsafe": False,
-                        "hold": True,
-                        "reason": f"Published normal canine somatic RT-PCR detection ({nom_id})",
-                    }
-                )
-
-    # Exclude essential activated canine T/NK/Th17/myeloid checkpoint & cytokine effectors
-    for r_g in groups_df.itertuples(index=False):
-        lbl_parts = {
-            p.strip().upper() for p in str(r_g.protein_group_label).split("/") if p.strip()
-        }
-        hit_syms = sorted(lbl_parts & CURATED_CANINE_ACTIVATED_IMMUNE_SYMBOLS)
-        if hit_syms:
-            gate_rows.append(
-                {
-                    "entity_id": str(r_g.entity_id),
-                    "layer": "Curated canine activated T/NK/myeloid effector safety",
-                    "unsafe": True,
-                    "hold": False,
-                    "reason": f"Essential canine activated immune checkpoint/cytokine ({', '.join(hit_syms)})",
-                }
-            )
+    # Qualitative single-paper RT-PCR notes (nemec2019 / hindriks2025) are preserved as structured
+    # literature provenance in oncoref/data/species/dog/cta-evidence.json rather than hard overrides,
+    # and activated canine T/NK/PBMC/myeloid effectors are gated holistically via load_dog_immune_panels().
 
     return (
         pd.DataFrame(gate_rows, columns=["entity_id", "layer", "unsafe", "hold", "reason"]),
         repro_prot_status,
         source_rows,
     )
+
+
+def load_dog_immune_panels(
+    dog_in: Path,
+    groups_df: pd.DataFrame,
+    exonic_bp: dict[str, int],
+    symbol_by_gene: dict[str, str],
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Evaluate resting & stimulated healthy canine PBMC and activated T-cell RNA-seq panels.
+
+    Applies Protected <= 8 TPM via the replicated finite-sample P95 upper bound
+    ``min(quantile(0.95), second_highest_donor)`` across >= 2 healthy donor dogs:
+      - GSE226767: 4 healthy donor dogs (c1128, c1646, c1829, c1962), paired resting and
+        PHA-stimulated PBMCs (1M-normalized across native CanFam3.1 ENSCAFG IDs).
+      - GSE247355 (PMID:38554158): 3 healthy mixed-breed dogs (B_T_cell, E_T_cell, M_T_cell),
+        untransduced activated primary canine T cells (CAR-transduced arms excluded; exact 1M CPM
+        length-adjusted to linear TPM via CanFam3.1 exonic_bp).
+    """
+    exonic_series = pd.Series(exonic_bp, dtype=float)
+    sym_to_gid: dict[str, str] = {}
+    for gid, sym in symbol_by_gene.items():
+        if sym:
+            sym_to_gid.setdefault(sym.upper(), gid)
+
+    def _replicated_p95(mat_cols: pd.DataFrame) -> pd.Series:
+        arr = mat_cols.to_numpy(dtype=float)
+        has_obs = np.isfinite(arr).any(axis=1)
+        out = np.full(len(mat_cols), np.nan, dtype=float)
+        if not has_obs.any():
+            return pd.Series(out, index=mat_cols.index)
+        sub = arr[has_obs]
+        p95 = np.nanquantile(sub, 0.95, axis=1)
+        sorted_arr = np.sort(np.where(np.isnan(sub), -np.inf, sub), axis=1)
+        second_hi = sorted_arr[:, -2]
+        second_hi = np.where(np.isneginf(second_hi), np.nan, second_hi)
+        out[has_obs] = np.minimum(p95, second_hi)
+        return pd.Series(out, index=mat_cols.index)
+
+    def _project_peg(mat: pd.DataFrame) -> pd.DataFrame:
+        gid_to_eid = {
+            g: str(r.entity_id)
+            for r in groups_df.itertuples(index=False)
+            for g in json.loads(str(r.member_gene_ids))
+        }
+        eids = mat.index.map(gid_to_eid)
+        sub = mat.loc[eids.notna()].copy()
+        sub.index = eids[eids.notna()].to_numpy()
+        return sub.groupby(level=0, sort=False).sum()
+
+    source_rows: list[dict] = []
+    pop_summaries: dict[str, pd.Series] = {}
+
+    p226 = dog_in / "GSE226767_Partek_Canine_PBMC-_PHA_Normalized.txt.gz"
+    if p226.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse226767-canine-pbmc-pha",
+                "pillar": "normal_bulk_and_immune_safety",
+                "filename": p226.name,
+                "unit": "TPM (1M-normalized native ENSCAFG, resting & PHA-stimulated PBMC)",
+                "cohort": "4 healthy donor dogs (c1128, c1646, c1829, c1962), paired resting vs PHA",
+                "bytes": p226.stat().st_size,
+                "sha256": _sha256(p226),
+            }
+        )
+        df226 = pd.read_csv(p226, sep="\t")
+        gcol = "gene_id" if "gene_id" in df226.columns else "Ensembl ID"
+        df226["gid"] = df226[gcol].astype(str).str.split(".").str[0]
+        rest_cols = [c for c in ("c1128", "c1646", "c1829", "c1962") if c in df226.columns]
+        stim_cols = [
+            c
+            for c in ("c1128_STIM", "c1646_STIM", "c1829_STIM", "c1962_STIM")
+            if c in df226.columns
+        ]
+        all226 = rest_cols + stim_cols
+        if all226:
+            mat226 = df226.groupby("gid", sort=False)[all226].sum()
+            mat226 = mat226.loc[mat226.index.isin(exonic_bp)]
+            mat226 = mat226.div(mat226.sum(axis=0).replace(0.0, np.nan), axis=1) * 1e6
+            peg226 = _project_peg(mat226)
+            if len(rest_cols) >= 2:
+                pop_summaries["GSE226767:PBMC_resting"] = _replicated_p95(peg226[rest_cols])
+            if len(stim_cols) >= 2:
+                pop_summaries["GSE226767:PBMC_PHA_stim"] = _replicated_p95(peg226[stim_cols])
+
+    p247 = dog_in / "GSE247355_Car_T-Dual_vs_Single_Normalized_counts_CPM.txt.gz"
+    if p247.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse247355-canine-activated-tcell",
+                "pillar": "normal_bulk_and_immune_safety",
+                "filename": p247.name,
+                "unit": "TPM (length-adjusted from 1M CPM, untransduced activated canine T cells)",
+                "cohort": "3 healthy mixed-breed dogs (B/E/M untransduced activated T cells; PMID:38554158)",
+                "bytes": p247.stat().st_size,
+                "sha256": _sha256(p247),
+            }
+        )
+        df247 = pd.read_csv(p247, sep="\t")
+        ut_cols = [c for c in ("B_T_cell", "E_T_cell", "M_T_cell") if c in df247.columns]
+        if ut_cols:
+            gid247 = df247["Gene"].astype(str).str.upper().map(sym_to_gid)
+            sub247 = df247.loc[gid247.notna(), ut_cols].copy()
+            sub247.index = gid247[gid247.notna()].to_numpy()
+            sub247 = sub247.groupby(level=0, sort=False).sum()
+            lens = exonic_series.reindex(sub247.index).dropna()
+            lens = lens[lens > 0]
+            sub247 = sub247.loc[lens.index]
+            rpk = sub247.div(lens / 1000.0, axis=0)
+            tpm247 = rpk.div(rpk.sum(axis=0).replace(0.0, np.nan), axis=1) * 1e6
+            peg247 = _project_peg(tpm247)
+            if len(ut_cols) >= 2:
+                pop_summaries["GSE247355:Activated_T_cell"] = _replicated_p95(peg247[ut_cols])
+
+    gate_rows: list[dict] = []
+    if pop_summaries:
+        prot_df = pd.DataFrame(pop_summaries)
+        valid = prot_df.notna().any(axis=1)
+        p_sub = prot_df.loc[valid]
+        p_max = p_sub.max(axis=1)
+        p_top = p_sub.idxmax(axis=1)
+        for eid, val in p_max[p_max > 8.0].items():
+            gate_rows.append(
+                {
+                    "entity_id": str(eid),
+                    "layer": "Canine resting & stimulated immune RNA",
+                    "unsafe": True,
+                    "hold": False,
+                    "reason": f"{p_top.at[eid]} (protected immune): {float(val):.4g} TPM > 8",
+                }
+            )
+    return pd.DataFrame(
+        gate_rows, columns=["entity_id", "layer", "unsafe", "hold", "reason"]
+    ), source_rows
 
 
 def load_dog_tumor_cohorts(
@@ -3072,17 +3155,19 @@ def build_all(
     prot_gates, repro_prot_status, prot_sources = load_pfizer_dog_proteomics_gates(
         dog_in, groups_df, seq_df, confirmed_organs
     )
+    imm_gates, imm_sources = load_dog_immune_panels(dog_in, groups_df, exonic_bp, symbol_by_gene)
     pbmc_umi_df, pbmc_umi_sources = load_dog_healthy_pbmc_scrna_umi(eff_extra, set(symbol_by_gene))
     exp_umi_df, exp_umi_sources = load_dog_expanded_scrna_umi(eff_dog_sc, set(symbol_by_gene))
     umi_df = _merge_dog_rare_cell_umi([pbmc_umi_df, exp_umi_df])
-    umi_sources = pbmc_umi_sources + exp_umi_sources
+    umi_sources = pbmc_umi_sources + exp_umi_sources + imm_sources
     print(
-        f"    prot_gates={len(prot_gates):,}, repro_prot_positives={len(repro_prot_status):,}, "
+        f"    prot_gates={len(prot_gates):,}, imm_gates={len(imm_gates):,}, "
+        f"repro_prot_positives={len(repro_prot_status):,}, "
         f"pbmc_umi={len(pbmc_umi_df):,}, expanded_sc_umi={len(exp_umi_df):,}, merged_umi={len(umi_df):,}",
         flush=True,
     )
 
-    all_gates = pd.concat([rna_gates, prot_gates], ignore_index=True)
+    all_gates = pd.concat([rna_gates, prot_gates, imm_gates], ignore_index=True)
     unsafe_eids = set(all_gates.loc[all_gates["unsafe"].astype(bool), "entity_id"].astype(str))
 
     # Also mask single-exon intronless retrogenes sharing >=50% 9-mers with Unsafe proteins
