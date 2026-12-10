@@ -477,104 +477,67 @@ def gene_index(*, species: str = "human") -> pd.DataFrame:
     return _cached_gene_index(resolved.name).copy()
 
 
-@cache
-def _human_alias_map() -> dict[str, str]:
-    """Unambiguous uppercase alias -> official uppercase HGNC symbol from packaged NCBI table."""
-    from .load_dataset import get_data
-
-    syn_df = get_data("ncbi-symbol-synonyms")
-    officials = set(syn_df["official_symbol"].astype(str).str.strip().str.upper())
-    alias_sets: dict[str, set[str]] = {}
-    for a_raw, o_raw in zip(syn_df["alias"].tolist(), syn_df["official_symbol"].tolist()):
-        a = str(a_raw).strip().upper()
-        o = str(o_raw).strip().upper()
-        if a and o:
-            alias_sets.setdefault(a, set()).add(o)
-    return {
-        a: next(iter(offs))
-        for a, offs in alias_sets.items()
-        if len(offs) == 1 and a not in officials
-    }
-
-
 def resolve_gene_queries(genes: Iterable[str], *, species: str = "human") -> pd.DataFrame:
-    """Map arbitrary gene IDs, symbols, synonyms, or ``entity_id`` values to canonical IDs.
+    """Map arbitrary gene IDs, symbols, synonyms, or protein-group IDs via :mod:`oncoref.protein_groups`.
 
-    Supports Ensembl gene IDs (versioned or unversioned), official symbols, multi-copy
-    member symbols (e.g. ``PRR20A``), unambiguous NCBI / sequence-anchored synonyms, and
-    OncoRef ``PEG:...`` entity IDs. Unmatched queries are preserved with ``matched=False``
-    so callers never lose rows silently.
+    Delegates directly to OncoRef's centralized ``ProteinGroup`` resolver so Ensembl gene
+    IDs (versioned or unversioned), official symbols, multi-copy member symbols
+    (e.g. ``PRR20A``, ``CTAG1A``), HGNC/MGI/VGNC synonyms, curated CTA/immunology aliases
+    (e.g. ``LAGE-1``, ``MAGE-A4``, ``Survivin``, ``P1A``), and ``PEG:...`` IDs resolve
+    uniformly with zero drift. Unmatched queries are preserved with ``matched=False``.
     """
+    from . import protein_groups
+
     resolved = resolve_species(species)
     idx = _cached_gene_index(resolved.name)
 
     gid_map: dict[str, tuple[str, str, str]] = {}
     sym_map: dict[str, tuple[str, str, str]] = {}
-    lbl_map: dict[str, tuple[str, str, str]] = {}
     eid_map: dict[str, tuple[str, str, str]] = {}
-    for gid_raw, sym_raw, lbl_raw, eid_raw in zip(
+    for gid_raw, sym_raw, eid_raw in zip(
         idx["ensembl_gene_id"].tolist(),
         idx["symbol"].tolist(),
-        idx["protein_group_label"].tolist(),
         idx["entity_id"].tolist(),
     ):
         gid_s = str(gid_raw)
         sym_s = str(sym_raw)
-        lbl_s = str(lbl_raw)
         eid_s = str(eid_raw)
         val = (gid_s, sym_s, eid_s)
         gid_map.setdefault(gid_s.upper(), val)
         sym_map.setdefault(sym_s.upper(), val)
-        lbl_map.setdefault(lbl_s.upper(), val)
         eid_map.setdefault(eid_s, val)
 
     eid_to_lbl = dict(zip(idx["entity_id"], idx["protein_group_label"]))
-    human_aliases = _human_alias_map() if resolved.name == "human" else {}
-    sp_syn = None
-    if resolved.name in {"dog", "mouse"}:
-        from .species_synonyms import load_species_synonyms
-
-        sp_syn = load_species_synonyms(resolved.name)
+    pg_index = protein_groups.load_protein_group_index(resolved.name)
 
     out_rows: list[dict[str, Any]] = []
     for raw in genes:
         q = str(raw).strip()
         q_up = q.upper()
         q_base = q_up.split(".", 1)[0]
-        match_type = ""
-        hit: tuple[str, str, str] | None = None
-
-        if q in eid_map:
-            hit, match_type = eid_map[q], "entity_id"
-        elif q_base in gid_map:
-            hit, match_type = gid_map[q_base], "ensembl_gene_id"
-        elif q_up in sym_map:
-            hit, match_type = sym_map[q_up], "symbol"
-        elif q_up in lbl_map:
-            hit, match_type = lbl_map[q_up], "protein_group_label"
-        elif resolved.name == "human" and q_up in human_aliases:
-            canon_sym = human_aliases[q_up]
-            if canon_sym in sym_map:
-                hit, match_type = sym_map[canon_sym], "ncbi_synonym"
-            elif canon_sym in lbl_map:
-                hit, match_type = lbl_map[canon_sym], "ncbi_synonym"
-        elif sp_syn is not None:
-            canon_gid, canon_eid, tier = sp_syn.resolve_one(q)
-            if canon_gid is not None and canon_gid.upper() in gid_map:
-                hit, match_type = gid_map[canon_gid.upper()], tier
-            elif canon_eid is not None and canon_eid in eid_map:
-                hit, match_type = eid_map[canon_eid], tier
-
-        if hit is not None:
+        res = pg_index.resolve(q)
+        if res.primary is not None:
+            pg = res.primary
+            # Preserve exact member locus when the query named a specific member ENSG/symbol
+            if q_base in gid_map and gid_map[q_base][2] == pg.id:
+                hit_gid, hit_sym, hit_eid = gid_map[q_base]
+            elif q_up in sym_map and sym_map[q_up][2] == pg.id:
+                hit_gid, hit_sym, hit_eid = sym_map[q_up]
+            elif pg.id in eid_map:
+                hit_gid, hit_sym, hit_eid = eid_map[pg.id]
+            else:
+                hit_gid = pg.member_gene_ids[0] if pg.member_gene_ids else ""
+                hit_sym = pg.member_symbols[0] if pg.member_symbols else pg.name
+                hit_eid = pg.id
             out_rows.append(
                 {
                     "query": q,
                     "matched": True,
-                    "match_type": match_type,
-                    "ensembl_gene_id": hit[0],
-                    "symbol": hit[1],
-                    "protein_group_label": eid_to_lbl.get(hit[2], hit[1]),
-                    "entity_id": hit[2],
+                    "match_type": res.matched_via,
+                    "ensembl_gene_id": hit_gid,
+                    "symbol": hit_sym,
+                    "protein_group_label": eid_to_lbl.get(hit_eid, pg.name),
+                    "entity_id": hit_eid,
                 }
             )
         else:

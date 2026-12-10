@@ -475,9 +475,15 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
             readable_group_ids(base["protein_group_label"], base["member_gene_ids"]),
         )
     gene_index: dict[str, list[int]] = {}
-    for idx, (lbl, pgid, raw_ids) in enumerate(
-        zip(base["protein_group_label"], base["protein_group_id"], base["member_gene_ids"])
+    for idx, (eid, lbl, pgid, raw_ids) in enumerate(
+        zip(
+            base["entity_id"],
+            base["protein_group_label"],
+            base["protein_group_id"],
+            base["member_gene_ids"],
+        )
     ):
+        gene_index.setdefault(str(eid), []).append(idx)
         gene_index.setdefault(str(lbl), []).append(idx)
         if str(pgid) != str(lbl):
             gene_index.setdefault(str(pgid), []).append(idx)
@@ -583,7 +589,17 @@ def results(
         raise ValueError(f"Unknown category {category!r}; expected one of {CATEGORIES}")
     base, gene_index = _cached_results_bundle()
     if gene is not None:
-        idxs = gene_index.get(gene, [])
+        from . import protein_groups
+
+        res = protein_groups.resolve_with_provenance(gene, species="human")
+        if res.matched:
+            idxs: list[int] = []
+            for eid in res.entity_ids:
+                for i in gene_index.get(eid, ()):
+                    if i not in idxs:
+                        idxs.append(i)
+        else:
+            idxs = gene_index.get(gene, [])
         result = base.iloc[idxs].copy()
     else:
         result = base.copy()

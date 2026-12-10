@@ -152,6 +152,7 @@ def test_antigens_explain_and_funnel():
 
 
 def test_antigens_subtract_symbol_long_label_and_invalid_queries(monkeypatch):
+    antigens._cached_peptide_index.cache_clear()
     bg = pd.DataFrame({"gene_id": ["bg1"], "sequence": ["LLLLLLLLL"]})
     monkeypatch.setattr(oncoref.antigen_sets, "sequences", lambda *a, **kw: bg)
     monkeypatch.setattr(
@@ -164,14 +165,21 @@ def test_antigens_subtract_symbol_long_label_and_invalid_queries(monkeypatch):
             }
         ),
     )
-    # >=30-char catalog label resolves cleanly and preserves both isoforms
-    sub_ct47 = antigens.subtract("CT47A1/10/11/12/2/3/4/5/6/7/8/9", lengths=[9])
-    assert set(sub_ct47["query_id"]) == {"ENST_A", "ENST_B"}
+    try:
+        # >=30-char catalog label resolves cleanly and preserves both isoforms
+        sub_ct47 = antigens.subtract("CT47A1/10/11/12/2/3/4/5/6/7/8/9", lengths=[9])
+        assert set(sub_ct47["query_id"]) == {"ENST_A", "ENST_B"}
 
-    # Unresolved symbols/aliases or non-AA identifiers fail closed with ValueError
-    for bad_q in ("CTAG1A/B", "MAGE-A4", "PRAM", "METASTASIS_1"):
-        with pytest.raises(ValueError, match="neither a known gene"):
-            antigens.subtract(bad_q, lengths=[9])
+        # Hyphenated / immunology CTA aliases resolve cleanly via centralized ProteinGroup resolver
+        sub_mage = antigens.subtract("MAGE-A4", lengths=[9])
+        assert set(sub_mage["query_id"]) == {"ENST_A", "ENST_B"}
+
+        # Unresolved symbols or non-AA identifiers still fail closed with ValueError
+        for bad_q in ("CTAG1A/B", "PRAM", "METASTASIS_1"):
+            with pytest.raises(ValueError, match="neither a known gene"):
+                antigens.subtract(bad_q, lengths=[9])
+    finally:
+        antigens._cached_peptide_index.cache_clear()
 
 
 def test_antigens_cli_summary_sex_ectopic_and_replicated(capsys):

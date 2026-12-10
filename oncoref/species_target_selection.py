@@ -30,6 +30,7 @@ import json
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -38,6 +39,7 @@ import pandas as pd
 from . import cta_selection_policy, cta_sequence_overlap, normal_tissues, target_selection
 from .antigen_criteria import DEFAULT_CRITERIA, AntigenCriteria, normalize_tissue_name
 from .expression_contract import ExpressionContract
+from .load_dataset import _register_derived_cache
 from .reference_identity import ReferenceIdentity
 from .species import Species, resolve_species
 
@@ -1512,6 +1514,11 @@ class SpeciesScreeningSpec:
             object.__setattr__(self, "disposable_cap", float(crit.disposable_max_tpm))
         if not crit.is_default() and self.policy_id == target_selection.POLICY_ID:
             object.__setattr__(self, "policy_id", crit.policy_id_for(self.policy_id))
+
+    @property
+    def disposable_max_tpm(self) -> float:
+        """Preferred alias for the Disposable-tissue ceiling (``disposable_cap``)."""
+        return float(self.disposable_cap)
 
 
 @dataclass(frozen=True)
@@ -3243,15 +3250,24 @@ def re_evaluate_packaged_species(
     )
 
 
-def packaged_species_metadata(species: Species | str | int = "human") -> dict | None:
-    """Return packaged target-selection metadata for an evaluated species, or None if unassessed."""
+@lru_cache(maxsize=8)
+def _load_packaged_species_metadata_cached(species_name: str) -> dict | None:
     from importlib.resources import files
 
-    resolved = resolve_species(species)
-    meta_path = files("oncoref").joinpath(f"data/species/{resolved.name}/target-selection.json")
+    meta_path = files("oncoref").joinpath(f"data/species/{species_name}/target-selection.json")
     if not meta_path.is_file():
         return None
     return json.loads(meta_path.read_text(encoding="utf-8"))
+
+
+_register_derived_cache(_load_packaged_species_metadata_cached.cache_clear)
+
+
+def packaged_species_metadata(species: Species | str | int = "human") -> dict | None:
+    """Return packaged target-selection metadata for an evaluated species, or None if unassessed."""
+    resolved = resolve_species(species)
+    cached = _load_packaged_species_metadata_cached(resolved.name)
+    return dict(cached) if cached is not None else None
 
 
 def _resolve_packaged_species_asset(
@@ -3741,37 +3757,13 @@ def packaged_species_results(
                 resolved.name, allow_download=allow_download
             )
             _SPECIES_CATALOG_CACHE[resolved.name] = cached
-        evaluated = cached.copy()
-        evaluated.attrs.update(cached.attrs)
         if gene is not None:
-            alias_gene_ids: set[str] = set()
-            for cand in cta_snapshot(resolved).candidates():
-                if gene in {
-                    cand["id"],
-                    cand["label"],
-                    f"nomination:{resolved.taxon_id}:{cand['id']}",
-                }:
-                    alias_gene_ids.update(cand["gene_ids"])
-            if sym_ds := meta.get("symbol_index"):
-                alias_gene_ids.update(
-                    _symbol_index_for_species(resolved.name, sym_ds).get(gene, ())
-                )
-            target_tokens = {gene, *alias_gene_ids}
-            evaluated = evaluated[
-                evaluated.protein_group_label.isin(target_tokens)
-                | (
-                    evaluated.protein_group_id.isin(target_tokens)
-                    if "protein_group_id" in evaluated.columns
-                    else False
-                )
-                | evaluated.protein_group_label.str.split("/").map(
-                    lambda parts: bool({p for p in parts if len(p) >= 3} & target_tokens)
-                )
-                | evaluated.entity_id.isin(target_tokens)
-                | evaluated.member_gene_ids.map(
-                    lambda ids: bool(set(json.loads(ids)) & target_tokens)
-                )
-            ]
+            from . import protein_groups
+
+            row_idxs = protein_groups.resolve_row_indices(resolved.name, gene)
+            evaluated = cached.iloc[row_idxs].copy()
+        else:
+            evaluated = cached.copy()
         if category is not None:
             evaluated = evaluated[evaluated.category.eq(category)]
         out = evaluated.reset_index(drop=True)

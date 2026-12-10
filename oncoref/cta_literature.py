@@ -257,14 +257,25 @@ def current_attestations(
     if catalog is None:
         catalog = target_selection.results(gene)
     elif gene is not None:
-        catalog = catalog[
-            catalog.protein_group_label.eq(gene)
-            | catalog.member_gene_ids.map(lambda ids: gene in json.loads(str(ids)))
-        ]
+        from . import protein_groups
+
+        matched_eids = set(protein_groups.resolve_with_provenance(gene, species="human").entity_ids)
+        eid_mask = (
+            catalog.entity_id.isin(matched_eids)
+            if matched_eids and "entity_id" in catalog.columns
+            else None
+        )
+        if eid_mask is not None and bool(eid_mask.any()):
+            catalog = catalog[eid_mask]
+        else:
+            mask = catalog.protein_group_label.eq(gene) | catalog.member_gene_ids.map(
+                lambda ids: gene in json.loads(str(ids))
+            )
+            catalog = catalog[mask]
     by_gene = {
-        member: (row.entity_id, row.protein_group_label)
+        member: (getattr(row, "entity_id", ""), getattr(row, "protein_group_label", ""))
         for row in catalog.itertuples()
-        for member in json.loads(str(row.member_gene_ids))
+        for member in json.loads(str(getattr(row, "member_gene_ids", "[]")))
     }
     links = attestations()
     reviewed = {

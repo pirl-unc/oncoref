@@ -639,20 +639,33 @@ comparison plots and the downstream migration contract.
 
 ## CTA Antigens
 
-The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-12-08.2`; see also the [Preprint](preprint/index.md) and [Technical Report](antigen-technical-report.md)) classifies **19,893** human Ensembl 115 protein-equivalence groups (**20,099** coding loci) into **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and 18,256 Unsafe** (`549` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` PEGs, `98` CTAs) and murine (`21,433` `GRCm39` PEGs, `194` *in vivo* CTAs) catalogs.
+The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-12-08.2`; see also the [Preprint](preprint/index.md) and [Technical Report](antigen-technical-report.md)) classifies **19,893** human Ensembl 115 protein groups (**20,099** coding loci) into **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and 18,256 Unsafe** (`549` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` protein groups, `98` CTAs) and murine (`21,433` `GRCm39` protein groups, `194` *in vivo* CTAs) catalogs.
 
-For everyday queries across human, dog, and mouse—including custom safety, tissue-set, and specificity criteria via `AntigenCriteria`—start with `oncoref.antigens`:
+> **Mental model (`oncoref.antigens` vs. `<species>.antigens`, and `ProteinGroup`):**
+> - `oncoref.antigens` is a **Python module** — the single high-level, cross-species query front door (`resolve()`, `table()`, `explain()`, `funnel()`, `sequences()`, `subtract()`, `evaluate()`, `sweep()`, `summary()`).
+> - `oncoref.human.antigens`, `oncoref.dog.antigens`, and `oncoref.mouse.antigens` are **`SpeciesDataGroup` objects** hanging off each species module for lower-level species data and provenance tables (`tumor_cohorts()`, `cell_lines()`, `host_exposure()`, `cta_snapshot()`).
+> - Each catalog row represents a **`ProteinGroup`** (identical-protein coding loci collapsed into one target unit, e.g. `CTAG1A` + `CTAG1B` → `NY-ESO-1`). Its immutable wire ID on disk remains `PEG:<hash>` (`entity_id`), while everyday Python lookups return `antigens.ProteinGroup` objects via `antigens.resolve()` / `antigens.resolve_many()` backed by one centralized, cached resolver across human, dog, and mouse (handling `PEG:...` IDs, versioned/unversioned Ensembl IDs, Entrez IDs, member symbols, HGNC/MGI/VGNC synonyms, hyphenated CTA names like `MAGE-A4`/`LAGE-1`, and curated immunology aliases like `Survivin`, `Brachyury`, `KK-LC-1`, `P1A`).
+
+For everyday queries across human, dog, and mouse—including unified gene/alias resolution and custom safety, tissue-set, and specificity criteria via `AntigenCriteria`—start with `oncoref.antigens`:
 
 ```python
 from oncoref import antigens
 
 antigens.summary()  # Cross-species overview (human, dog, mouse)
+
+# Centralized ProteinGroup resolution (aliases, hyphen variants, versioned Ensembl IDs, multi-species)
+antigens.resolve("LAGE-1")                  # -> [ProteinGroup(name='CTAG2', category='CTA', ...)]
+antigens.resolve("MAGE-A4")                 # -> [ProteinGroup(name='MAGEA4', category='CTA', ...)]
+antigens.resolve("ENSG00000184033.10")      # -> [ProteinGroup(name='NY-ESO-1', category='CTA', ...)]
+antigens.resolve("P1A", species="mouse")    # -> [ProteinGroup(name='Trap1a', ...)]
+antigens.resolve_many(["LAGE-1", "Survivin", "KK-LC-1"])
+
 female_safe_ctas = antigens.table("CTA", sex="female", ectopic_only=True)
 male_safe_ctas = antigens.table("CTA", sex="male")
 dog_ctas = antigens.table("CTA", species="dog", replicated_only=True)
-antigens.explain("PRAME", sex="female")
+antigens.explain("PRAME", sex="female")     # Surfaces query, matched_via, ambiguous, other_matching_entity_ids
 antigens.funnel(species="human", sex="female")
-unique_9mers = antigens.subtract("MAGEA4", sex="female", max_mismatches=1, lengths=[9])
+unique_9mers = antigens.subtract("MAGE-A4", sex="female", max_mismatches=1, lengths=[9])
 
 # Parameterizable custom safety, tissue-set, and specificity criteria across human, dog, or mouse
 criteria = antigens.AntigenCriteria(
@@ -668,6 +681,11 @@ criteria = antigens.AntigenCriteria(
 strict_res = antigens.evaluate("human", criteria=criteria)
 strict_res.spec.policy_id                                      # distinct non-released policy ID (+custom.<hash>)
 strict_res.select("CTA", sex="female")
+
+# Or pass criteria= directly into table(), funnel(), and sequences()
+strict_ctas = antigens.table("CTA", sex="female", criteria=criteria)
+strict_funnel = antigens.funnel("human", sex="female", criteria=criteria)
+strict_seqs = antigens.sequences("CTA", sex="female", criteria=criteria)
 
 # Structured multi-scenario sensitivity sweeps (used directly for paper figures)
 fold_sweep = antigens.sweep("human", enrichment_fold=[2, 3, 5, 10, 20, 50])
