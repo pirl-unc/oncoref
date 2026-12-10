@@ -641,7 +641,7 @@ comparison plots and the downstream migration contract.
 
 The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-12-08.2`; see also the [Preprint](preprint/index.md) and [Technical Report](antigen-technical-report.md)) classifies **19,893** human Ensembl 115 protein-equivalence groups (**20,099** coding loci) into **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and 18,256 Unsafe** (`549` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` PEGs, `98` CTAs) and murine (`21,433` `GRCm39` PEGs, `194` *in vivo* CTAs) catalogs.
 
-For everyday queries across human, dog, and mouse—including custom safety and specificity heuristics via `ScreeningConfig`—start with `oncoref.antigens`:
+For everyday queries across human, dog, and mouse—including custom safety, tissue-set, and specificity criteria via `AntigenCriteria`—start with `oncoref.antigens`:
 
 ```python
 from oncoref import antigens
@@ -654,16 +654,34 @@ antigens.explain("PRAME", sex="female")
 antigens.funnel(species="human", sex="female")
 unique_9mers = antigens.subtract("MAGEA4", sex="female", max_mismatches=1, lengths=[9])
 
-# Parameterizable custom safety & tissue-specificity screening across human, dog, or mouse
-cfg = antigens.ScreeningConfig(
-    enrichment_fold=20.0,           # stricter 20x fold over H0 = max(N, D, floor)
-    min_tumor_witnesses=2,          # require >=2 independent tumor witnesses
-    normal_max_tpm_cap=1.0,         # optional hard bulk somatic normal TPM ceiling
+# Parameterizable custom safety, tissue-set, and specificity criteria across human, dog, or mouse
+criteria = antigens.AntigenCriteria(
+    enrichment_fold=20.0,                                      # stricter 20x fold over H0 = max(N, D, floor)
+    min_tumor_samples=2,                                       # require >=2 qualifying tumor samples
+    min_tumor_patients=2,                                      # require >=2 independent tumor patients
+    normal_max_tpm=1.0,                                        # optional global bulk somatic normal TPM ceiling
+    reproductive_tissues={"testis", "ovary", "embryo", "placenta"},  # germline/embryo/placenta only
+    protected_tissues={"fetal_tooth"},                         # extra strictly guarded tissues
+    tissue_max_tpm={"adrenal gland": 5.0},                     # per-tissue bulk TPM limits
     allow_developmental_umi_cpm=False,
 )
-strict_res = antigens.screen("human", config=cfg)
-strict_res.spec.policy_id           # distinct non-released policy ID (+custom.<hash>)
+strict_res = antigens.evaluate("human", criteria=criteria)
+strict_res.spec.policy_id                                      # distinct non-released policy ID (+custom.<hash>)
 strict_res.select("CTA", sex="female")
+
+# Structured multi-scenario sensitivity sweeps (used directly for paper figures)
+fold_sweep = antigens.sweep("human", enrichment_fold=[2, 3, 5, 10, 20, 50])
+policy_sweep = antigens.sweep(
+    "human",
+    scenarios={
+        "Released (10x)": {},
+        "Core germline/embryo/placenta": {
+            "reproductive_tissues": {"testis", "ovary", "embryo", "placenta"}
+        },
+        "Protect fetal tooth": {"protected_tissues": {"fetal_tooth"}},
+        "Normal <= 1 TPM": {"normal_max_tpm": 1.0},
+    },
+)
 ```
 
 For lower-level catalog inspection, explicit `HostContext` organ-loss protection (`HostContext.for_host(sex=...)`), clinical `TCR-T` gold-standard calibration (`oncoref.tcr_trials`), the 66-protein `CA only` functional review (`oncoref.ca_only_review`), the 2,540-gene CTA nomination ledger (`oncoref.cta_nomination_ledger`), and provenance ledgers:

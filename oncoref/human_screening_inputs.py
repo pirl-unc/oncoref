@@ -40,9 +40,9 @@ from . import (
     tgct_localization,
     unmeasured_home_panels,
 )
+from .antigen_criteria import DEFAULT_CRITERIA, AntigenCriteria
 from .load_dataset import get_data
 from .reference_identity import ReferenceIdentity
-from .screening_config import DEFAULT_SCREENING_CONFIG, ScreeningConfig
 from .species import resolve_species
 from .species_policies import species_policy
 from .species_target_selection import (
@@ -107,14 +107,14 @@ class ResolvedHumanPolicy:
     include_ca_only_niche_adjudications: bool
     include_developmental_and_placental: bool
     has_extra_tumor_observations: bool
-    config: ScreeningConfig
+    criteria: AntigenCriteria
     policy_id: str
     comparison_id: str
     mode: str
 
     def to_dict(self) -> dict[str, object]:
         payload = asdict(self)
-        payload["config"] = self.config.to_dict()
+        payload["criteria"] = self.criteria.to_dict()
         return payload
 
 
@@ -135,10 +135,10 @@ def resolve_human_policy(
     include_ca_only_niche_adjudications: bool | None = None,
     include_developmental_and_placental: bool | None = None,
     has_extra_tumor_observations: bool = False,
-    config: ScreeningConfig | None = None,
+    criteria: AntigenCriteria | None = None,
 ) -> ResolvedHumanPolicy:
     """Resolve all human policy switches once and assign an unambiguous policy identity."""
-    cfg = DEFAULT_SCREENING_CONFIG if config is None else config
+    crit = DEFAULT_CRITERIA if criteria is None else criteria
     base_any = (
         include_home_panels
         or include_737_cohorts
@@ -186,14 +186,16 @@ def resolve_human_policy(
     }
     all_layers = all(flags.values())
     any_layer = any(flags.values())
-    is_released = all_layers and not has_extra_tumor_observations and cfg.is_default()
-    is_historical_baseline = not any_layer and not has_extra_tumor_observations and cfg.is_default()
+    is_released = all_layers and not has_extra_tumor_observations and crit.is_default()
+    is_historical_baseline = (
+        not any_layer and not has_extra_tumor_observations and crit.is_default()
+    )
     ablation_sig = hashlib.sha256(
         json.dumps(
             {
                 "flags": flags,
                 "extra_tumor_observations": bool(has_extra_tumor_observations),
-                "config": cfg.diff_from_default(),
+                "criteria": crit.diff_from_default(),
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -213,7 +215,7 @@ def resolve_human_policy(
         base_comp = HUMAN_INTEGRATED_COMPARISON_ID if any_layer else HUMAN_BASELINE_COMPARISON_ID
         comp_id = f"{base_comp}+ablation.{ablation_sig}"
     if policy_id is not None:
-        effective_policy = cfg.policy_id_for(policy_id) if not cfg.is_default() else policy_id
+        effective_policy = crit.policy_id_for(policy_id) if not crit.is_default() else policy_id
     else:
         effective_policy = default_pid
     return ResolvedHumanPolicy(
@@ -231,7 +233,7 @@ def resolve_human_policy(
         include_ca_only_niche_adjudications=eff_ca_niche,
         include_developmental_and_placental=eff_dev_pl,
         has_extra_tumor_observations=bool(has_extra_tumor_observations),
-        config=cfg,
+        criteria=crit,
         policy_id=effective_policy,
         comparison_id=comp_id,
         mode=mode,
@@ -460,7 +462,7 @@ def human_screening_spec(
     include_ca_only_niche_adjudications: bool | None = None,
     include_developmental_and_placental: bool | None = None,
     has_extra_tumor_observations: bool = False,
-    config: ScreeningConfig | None = None,
+    criteria: AntigenCriteria | None = None,
     resolved_policy: ResolvedHumanPolicy | None = None,
 ) -> SpeciesScreeningSpec:
     """Construct the declarative ``SpeciesScreeningSpec`` for human Ensembl 115 GRCh38."""
@@ -490,7 +492,7 @@ def human_screening_spec(
             include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
             include_developmental_and_placental=include_developmental_and_placental,
             has_extra_tumor_observations=has_extra_tumor_observations,
-            config=config,
+            criteria=criteria,
         )
     )
     notes = [
@@ -550,10 +552,10 @@ def human_screening_spec(
         required_normal_contexts=frozenset({REQUIRED_PERIPHERAL_CONTEXT}),
         anatomy=pol.anatomy,
         rare_cell_provenance_resolver=target_selection.resolve_rare_cell_provenance,
-        disposable_cap=rp.config.disposable_cap,
-        enrichment_fold=rp.config.enrichment_fold,
-        detection_floor=rp.config.detection_floor,
-        config=rp.config,
+        disposable_cap=rp.criteria.disposable_max_tpm,
+        enrichment_fold=rp.criteria.enrichment_fold,
+        detection_floor=rp.criteria.detection_floor,
+        criteria=rp.criteria,
         notes=tuple(notes),
     )
 
@@ -590,7 +592,7 @@ def build_human_screening_inputs(
     include_developmental_and_placental: bool | None = None,
     extra_tumor_observations: pd.DataFrame | None = None,
     policy_id: str | None = None,
-    config: ScreeningConfig | None = None,
+    criteria: AntigenCriteria | None = None,
     resolved_policy: ResolvedHumanPolicy | None = None,
     baseline_frame: pd.DataFrame | None = None,
     host_exposures: dict[str, dict] | None = None,
@@ -616,7 +618,7 @@ def build_human_screening_inputs(
             include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
             include_developmental_and_placental=include_developmental_and_placental,
             has_extra_tumor_observations=has_extra_tumors,
-            config=config,
+            criteria=criteria,
         )
     )
     include_home_panels = rp.include_home_panels
@@ -674,7 +676,7 @@ def build_human_screening_inputs(
     readthrough = ts["readthrough_locus"].fillna(False).astype(bool)
     overlap_ge95 = (
         pd.to_numeric(ts["unsafe_sequence_overlap_pct"], errors="coerce").fillna(0.0)
-        >= rp.config.sequence_overlap_unsafe_pct
+        >= rp.criteria.sequence_overlap_unsafe_pct
     )
     seq_pass = ts["sequence_pass"].astype(bool)
     nested_unqualified = ~seq_pass & ~readthrough & ~overlap_ge95
@@ -1100,6 +1102,22 @@ def build_human_screening_inputs(
             else (_to_float(r.normal_reference_tpm) if pd.notna(r.normal_reference_tpm) else np.nan)
         )
         if pd.notna(norm_val):
+            top_norm_tissue = REQUIRED_PERIPHERAL_CONTEXT
+            if bleed_rec is None and hasattr(r, "normal_reference_contexts"):
+                raw_nctx = getattr(r, "normal_reference_contexts", "")
+                if pd.notna(raw_nctx) and str(raw_nctx).strip() not in ("", "[]"):
+                    try:
+                        parsed_nctx = json.loads(str(raw_nctx))
+                        if isinstance(parsed_nctx, list) and parsed_nctx:
+                            t_lbl = str(
+                                parsed_nctx[0].get("tissue")
+                                or parsed_nctx[0].get("context_id")
+                                or ""
+                            ).strip()
+                            if t_lbl:
+                                top_norm_tissue = t_lbl
+                    except (TypeError, ValueError):
+                        pass
             normal_rows.append(
                 {
                     "entity_id": eid,
@@ -1109,7 +1127,7 @@ def build_human_screening_inputs(
                         else "human_normal_reference_20261120"
                     ),
                     "context_id": REQUIRED_PERIPHERAL_CONTEXT,
-                    "tissue": REQUIRED_PERIPHERAL_CONTEXT,
+                    "tissue": top_norm_tissue,
                     "scope": "normal",
                     "value": norm_val,
                     "comparison_id": comp_id,
@@ -1404,8 +1422,13 @@ def build_human_screening_inputs(
                 )
             else:
                 raw_val = float(val)
+                all_qual_allowed = bool(qual_comps) and all(
+                    rp.criteria.allows_reproductive_tissue(c) for c in qual_comps
+                )
                 peak_val = (
-                    max(raw_val, supp_tpm) if (comp_qualifies and pd.notna(supp_tpm)) else raw_val
+                    max(raw_val, supp_tpm)
+                    if (comp_qualifies and pd.notna(supp_tpm) and all_qual_allowed)
+                    else raw_val
                 )
                 if (
                     eid in germline_tf_eids
@@ -1602,16 +1625,38 @@ def build_human_screening_inputs(
                     prev.get("value") or 0.0
                 ):
                     best_trow_by_eid[teid] = trow
+            folds_by_eid: dict[str, tuple[float, list[float]]] = {}
+            if "independent_patient_tumor_folds" in ts.columns:
+                for fr in ts.itertuples(index=False):
+                    raw_f = getattr(fr, "independent_patient_tumor_folds", "")
+                    if pd.notna(raw_f) and str(raw_f).strip() not in ("", "[]"):
+                        try:
+                            f_list = [float(x) for x in json.loads(str(raw_f))]
+                        except (TypeError, ValueError):
+                            f_list = []
+                        if f_list:
+                            b_n = (
+                                _to_float(fr.normal_reference_tpm)
+                                if pd.notna(fr.normal_reference_tpm)
+                                else 0.0
+                            )
+                            b_d = (
+                                _to_float(fr.disposable_max_tpm)
+                                if pd.notna(fr.disposable_max_tpm)
+                                else 0.0
+                            )
+                            folds_by_eid[str(fr.entity_id)] = (max(b_n, b_d, 1.0), f_list)
             for weid, wrec in ws_map.items():
                 trow = best_trow_by_eid.get(weid)
                 if trow is None:
                     continue
-                eff_thr = rp.config.effective_cancer_fold * max(
+                eff_thr = rp.criteria.effective_cancer_fold * max(
                     norm_max_by_eid.get(weid, 0.0),
                     disp_max_by_eid.get(weid, 0.0),
-                    rp.config.detection_floor,
+                    rp.criteria.detection_floor,
                 )
-                if abs(eff_thr - float(wrec.get("threshold_tpm") or 0.0)) < 1e-4:
+                base_thr = float(wrec.get("threshold_tpm") or 0.0)
+                if abs(eff_thr - base_thr) < 1e-4:
                     trow["witness_samples_at_tenfold"] = int(wrec.get("samples_at_tenfold") or 0)
                     trow["witness_patients_at_tenfold"] = int(
                         wrec.get("independent_patients_at_tenfold") or 0
@@ -1619,6 +1664,21 @@ def build_human_screening_inputs(
                     q_codes = list(wrec.get("qualifying_cancer_codes") or [])
                     if q_codes:
                         trow["qualifying_cancer_codes"] = "|".join(q_codes)
+                elif eff_thr > base_thr and weid in folds_by_eid:
+                    b_denom, f_list = folds_by_eid[weid]
+                    n_pat = sum(1 for f in f_list if f * b_denom >= eff_thr)
+                    trow["witness_patients_at_tenfold"] = n_pat
+                    trow["witness_samples_at_tenfold"] = max(
+                        n_pat, 1 if float(trow.get("value") or 0.0) >= eff_thr else 0
+                    )
+                elif eff_thr < base_thr:
+                    trow["witness_samples_at_tenfold"] = max(
+                        int(wrec.get("samples_at_tenfold") or 0),
+                        1 if float(trow.get("value") or 0.0) >= eff_thr else 0,
+                    )
+                    trow["witness_patients_at_tenfold"] = int(
+                        wrec.get("independent_patients_at_tenfold") or 0
+                    )
 
     if extra_tumor_observations is not None and not extra_tumor_observations.empty:
         extra = extra_tumor_observations.copy()
@@ -1747,7 +1807,7 @@ def evaluate_human_catalog(
     include_developmental_and_placental: bool | None = None,
     extra_tumor_observations: pd.DataFrame | None = None,
     policy_id: str | None = None,
-    config: ScreeningConfig | None = None,
+    criteria: AntigenCriteria | None = None,
     baseline_frame: pd.DataFrame | None = None,
     host_exposures: dict[str, dict] | None = None,
 ) -> SpeciesScreeningResult:
@@ -1769,7 +1829,7 @@ def evaluate_human_catalog(
         include_ca_only_niche_adjudications=include_ca_only_niche_adjudications,
         include_developmental_and_placental=include_developmental_and_placental,
         has_extra_tumor_observations=has_extra_tumors,
-        config=config,
+        criteria=criteria,
     )
     inputs = build_human_screening_inputs(
         resolved_policy=rp,
@@ -1846,8 +1906,8 @@ def evaluate_human_catalog(
                 dyn_ev = assay_boundary_adjudications.evaluate_non_admixed_tumor_witness(
                     entity_id=aeid,
                     max_non_tgct_tpm=t_v,
-                    single_tumor_threshold_tpm=rp.config.effective_cancer_fold
-                    * max(n_v, d_v, rp.config.detection_floor),
+                    single_tumor_threshold_tpm=rp.criteria.effective_cancer_fold
+                    * max(n_v, d_v, rp.criteria.detection_floor),
                     admixture_restricted_ids=tgct_restr_eval,
                 )
                 ab_disp_map[aeid] = str(dyn_ev["disposition"])

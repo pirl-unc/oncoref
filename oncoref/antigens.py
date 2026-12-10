@@ -11,8 +11,9 @@ subtraction—without needing to instantiate internal filter or host classes.
 
 from __future__ import annotations
 
+import itertools
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Any
 
@@ -30,12 +31,12 @@ from .antigen_annotations import (
     pediatric_cautions,
     sensory_niche_cautions,
 )
-from .host_context import SEX_RESTRICTION_CODES
-from .screening_config import (
-    DEFAULT_SCREENING_CONFIG,
-    ScreeningConfig,
-    default_screening_config,
+from .antigen_criteria import (
+    DEFAULT_CRITERIA,
+    AntigenCriteria,
+    default_criteria,
 )
+from .host_context import SEX_RESTRICTION_CODES
 from .species import available_species, resolve_species
 from .species_target_selection import (
     SpeciesScreeningResult,
@@ -689,31 +690,62 @@ def subtract(
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
-def screen(
+_RARE_CELL_CRITERIA_FIELDS = (
+    "rare_cell_detection_pct",
+    "rare_cell_min_cells",
+    "rare_cell_multi_molecules",
+    "rare_cell_replicate_studies",
+    "rare_cell_replicate_donors",
+    "rare_cell_single_study_pct",
+    "rare_cell_protected_factor",
+)
+
+
+def _needs_full_human_rebuild(criteria: AntigenCriteria) -> bool:
+    """Return True if ``criteria`` modifies upstream inputs not captured in the packaged summary."""
+    if criteria.exempt_tissues or criteria.disposable_tissues is not None:
+        return True
+    return any(
+        getattr(criteria, f) != getattr(DEFAULT_CRITERIA, f) for f in _RARE_CELL_CRITERIA_FIELDS
+    )
+
+
+def evaluate(
     species: str = "human",
     *,
-    config: ScreeningConfig | None = None,
+    criteria: AntigenCriteria | None = None,
+    full_rebuild: bool = False,
     **overrides: Any,
 ) -> SpeciesScreeningResult:
-    """Evaluate any species with default or user-customized safety and specificity heuristics.
+    """Evaluate any species with default or user-customized safety, tissue-set, and specificity criteria.
 
     Parameters
     ----------
     species
         ``"human"`` (9606), ``"dog"`` / ``"canine"`` (9615), or ``"mouse"`` (10090).
-    config
-        Optional :class:`ScreeningConfig` specifying custom safety ceilings,
-        enrichment folds (symmetric or cancer/reproductive-specific), witness counts,
-        rare-cell thresholds, or developmental/germline admission rules. Defaults to
-        :func:`default_screening_config`.
+    criteria
+        Optional :class:`AntigenCriteria` specifying custom safety ceilings
+        (``normal_max_tpm``, ``disposable_max_tpm``, ``tissue_max_tpm``), tissue sets
+        (``reproductive_tissues``, ``protected_tissues``, ``disposable_tissues``,
+        ``exempt_tissues``), enrichment folds, sample/patient counts
+        (``min_tumor_samples``, ``min_tumor_patients``), rare-cell thresholds, or
+        developmental/germline admission rules. Defaults to :func:`default_criteria`.
+    full_rebuild
+        If ``True`` (human only), re-runs the full upstream input builder
+        (:func:`oncoref.human_screening_inputs.evaluate_human_catalog`). By default
+        pure threshold, sample/patient, and tissue-set evaluations run via the fast
+        vectorized packaged evaluator (~0.08s/call), automatically falling back to the
+        full rebuild whenever layer-ablation kwargs or upstream panel overrides
+        (``exempt_tissues``, ``disposable_tissues``, ``rare_cell_*``) are supplied.
     **overrides
-        For ``species="human"``, optional layer switches forwarded to
-        :func:`oncoref.human_screening_inputs.evaluate_human_catalog` (such as
-        ``include_developmental_and_placental=False`` or
-        ``include_ca_only_niche_adjudications=False``). Any ``ScreeningConfig`` field
-        name passed as a keyword argument (e.g. ``enrichment_fold=20.0``,
-        ``min_tumor_witnesses=2``, ``normal_max_tpm_cap=1.0``) is also applied cleanly
-        onto ``config``.
+        Any :class:`AntigenCriteria` field name passed directly as a keyword argument
+        (e.g. ``enrichment_fold=20.0``, ``min_tumor_samples=2``,
+        ``min_tumor_patients=2``, ``normal_max_tpm=1.0``,
+        ``reproductive_tissues={"testis", "ovary", "embryo", "placenta"}``,
+        ``protected_tissues={"fetal_tooth"}``, ``tissue_max_tpm={"adrenal gland": 5.0}``)
+        is applied cleanly onto ``criteria``. For ``species="human"``, optional layer
+        switches forwarded to :func:`oncoref.human_screening_inputs.evaluate_human_catalog`
+        (such as ``include_developmental_and_placental=False``) are also accepted.
 
     Returns
     -------
@@ -723,42 +755,187 @@ def screen(
         or ablated runs from the released catalog.
     """
     resolved = resolve_species(species)
-    cfg = DEFAULT_SCREENING_CONFIG if config is None else config
-    cfg_fields = set(ScreeningConfig.__dataclass_fields__)
-    cfg_overrides = {k: overrides.pop(k) for k in list(overrides) if k in cfg_fields}
-    if cfg_overrides:
-        cfg = cfg.with_overrides(**cfg_overrides)
+    crit = DEFAULT_CRITERIA if criteria is None else criteria
+    crit_fields = set(AntigenCriteria.__dataclass_fields__)
+    crit_overrides = {k: overrides.pop(k) for k in list(overrides) if k in crit_fields}
+    if crit_overrides:
+        crit = crit.with_overrides(**crit_overrides)
 
     if resolved.taxon_id == 9606:
-        from . import human_screening_inputs
+        if full_rebuild or overrides or _needs_full_human_rebuild(crit):
+            from . import human_screening_inputs
 
-        return human_screening_inputs.evaluate_human_catalog(config=cfg, **overrides)
+            return human_screening_inputs.evaluate_human_catalog(criteria=crit, **overrides)
+        return re_evaluate_packaged_species(resolved, criteria=crit)
 
     if overrides:
         raise TypeError(
-            f"Unsupported layer overrides for {resolved.name!r}: {sorted(overrides)}. "
-            f"Pass ScreeningConfig fields ({sorted(cfg_fields)}) to customize non-human screening."
+            f"Unsupported overrides for {resolved.name!r}: {sorted(overrides)}. "
+            f"Pass AntigenCriteria fields ({sorted(crit_fields)}) to customize evaluation."
         )
-    return re_evaluate_packaged_species(resolved, config=cfg)
+    return re_evaluate_packaged_species(resolved, criteria=crit)
+
+
+def sweep(
+    species: str = "human",
+    scenarios: Mapping[str, AntigenCriteria | Mapping[str, Any]]
+    | Iterable[tuple[str, AntigenCriteria | Mapping[str, Any]]]
+    | None = None,
+    *,
+    base: AntigenCriteria | None = None,
+    full_rebuild: bool = False,
+    **axes: Any,
+) -> pd.DataFrame:
+    """Run a structured sensitivity sweep over :class:`AntigenCriteria` and return summary counts.
+
+    Supports two clean calling styles (which can be combined with ``base``):
+
+    1. **Parameter grid / 1-D sweep** via keyword axes::
+
+           df = antigens.sweep("human", enrichment_fold=[2, 3, 5, 10, 20, 50])
+           df = antigens.sweep("mouse", enrichment_fold=[5, 10, 20], min_tumor_samples=[1, 2])
+
+    2. **Named policy / tissue-set scenarios**::
+
+           df = antigens.sweep(
+               "human",
+               scenarios={
+                   "Released (10x)": {},
+                   "Core germline/embryo/placenta": {
+                       "reproductive_tissues": {"testis", "ovary", "embryo", "placenta"}
+                   },
+                   "Protect fetal tooth": {"protected_tissues": {"fetal_tooth"}},
+                   "Normal <= 1 TPM": {"normal_max_tpm": 1.0},
+               },
+           )
+
+    Returns a tidy :class:`pandas.DataFrame` with one row per scenario containing
+    category counts (``n_cta``, ``n_ca_only``, ``n_ra_only``, ``n_other_expression``,
+    ``n_unsafe``), sex-restriction partitions (``n_cta_m``, ``n_cta_f``, ``n_cta_p``,
+    ``n_cta_mf``), tumor replication breakdown, and the exact ``policy_id``.
+    """
+    if scenarios is not None and axes:
+        raise ValueError("Pass either 'scenarios' or keyword sweep axes, not both")
+    if scenarios is None and not axes:
+        raise ValueError("Provide 'scenarios' or at least one keyword sweep axis")
+
+    base_crit = DEFAULT_CRITERIA if base is None else base
+    crit_fields = set(AntigenCriteria.__dataclass_fields__)
+    resolved = resolve_species(species)
+
+    plan: list[tuple[str, AntigenCriteria, dict[str, Any]]] = []
+    if scenarios is not None:
+        items = scenarios.items() if isinstance(scenarios, Mapping) else list(scenarios)
+        for name, spec_obj in items:
+            if isinstance(spec_obj, AntigenCriteria):
+                crit = spec_obj
+                meta_cols: dict[str, Any] = {}
+            elif isinstance(spec_obj, Mapping):
+                bad = set(spec_obj) - crit_fields
+                if bad:
+                    raise TypeError(
+                        f"Unknown AntigenCriteria field(s) in scenario {name!r}: {sorted(bad)}"
+                    )
+                crit = base_crit.with_overrides(**dict(spec_obj)) if spec_obj else base_crit
+                meta_cols = {}
+            else:
+                raise TypeError(
+                    f"Scenario {name!r} must be an AntigenCriteria or dict of overrides, got {type(spec_obj).__name__}"
+                )
+            plan.append((str(name), crit, meta_cols))
+    else:
+        bad = set(axes) - crit_fields
+        if bad:
+            raise TypeError(f"Unknown AntigenCriteria sweep axis(es): {sorted(bad)}")
+        axis_names = list(axes)
+        axis_values: list[list[Any]] = []
+        for k in axis_names:
+            raw = axes[k]
+            if isinstance(raw, (str, bytes, Mapping)) or not isinstance(raw, Iterable):
+                axis_values.append([raw])
+            else:
+                axis_values.append(list(raw))
+        for combo in itertools.product(*axis_values):
+            ov = dict(zip(axis_names, combo))
+            crit = base_crit.with_overrides(**ov)
+            label = ", ".join(f"{k}={v}" for k, v in ov.items())
+            plan.append((label, crit, ov))
+
+    rows: list[dict[str, Any]] = []
+    packaged_cache: dict[str, Any] = {}
+    for label, crit, axis_meta in plan:
+        if resolved.taxon_id == 9606 and (full_rebuild or _needs_full_human_rebuild(crit)):
+            res = evaluate(resolved.name, criteria=crit, full_rebuild=full_rebuild)
+        else:
+            res = re_evaluate_packaged_species(
+                resolved, criteria=crit, _packaged_cache=packaged_cache
+            )
+        cat = res.catalog
+        is_cta = cat["is_cta"].fillna(False).astype(bool)
+        is_ca = cat["is_cancer_antigen"].fillna(False).astype(bool)
+        is_ra = cat["is_reproductive_antigen"].fillna(False).astype(bool)
+        cls_s = cat["classification"].fillna("").astype(str)
+        cat_s = cat["category"].fillna("").astype(str)
+        sex_s = (
+            cat["sex_restriction_code"].fillna("").astype(str)
+            if "sex_restriction_code" in cat.columns
+            else pd.Series("", index=cat.index)
+        )
+        samp_s = (
+            pd.to_numeric(cat["samples_at_tenfold"], errors="coerce").fillna(0)
+            if "samples_at_tenfold" in cat.columns
+            else pd.Series(0, index=cat.index)
+        )
+        pat_s = (
+            pd.to_numeric(cat["independent_patients_at_tenfold"], errors="coerce").fillna(0)
+            if "independent_patients_at_tenfold" in cat.columns
+            else pd.Series(0, index=cat.index)
+        )
+        replicated_cta = is_cta & (samp_s.ge(2) | pat_s.ge(2))
+        row: dict[str, Any] = {
+            "scenario": label,
+            "species": resolved.name,
+            "taxon_id": resolved.taxon_id,
+            "policy_id": res.spec.policy_id,
+            **axis_meta,
+            "n_proteins": len(cat),
+            "n_cta": int(is_cta.sum()),
+            "n_ca_only": int((is_ca & ~is_ra).sum()),
+            "n_ra_only": int((~is_ca & is_ra).sum()),
+            "n_ca_total": int(is_ca.sum()),
+            "n_ra_total": int(is_ra.sum()),
+            "n_other_expression": int(cls_s.eq("Other:Expression").sum()),
+            "n_other_total": int(cat_s.eq("Other").sum()),
+            "n_unsafe": int(cat_s.eq("Unsafe").sum()),
+            "n_cta_replicated": int(replicated_cta.sum()),
+            "n_cta_single_sample": int((is_cta & ~replicated_cta).sum()),
+            "n_cta_m": int(sex_s.eq("CTA-M").sum()),
+            "n_cta_f": int(sex_s.eq("CTA-F").sum()),
+            "n_cta_p": int(sex_s.eq("CTA-P").sum()),
+            "n_cta_mf": int(sex_s.eq("CTA-MF").sum()),
+        }
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 __all__ = [
     "CTA_ORIGIN_CODES",
-    "DEFAULT_SCREENING_CONFIG",
+    "DEFAULT_CRITERIA",
     "SEX_RESTRICTION_CODES",
-    "ScreeningConfig",
+    "AntigenCriteria",
     "annotate_antigens",
     "antigen_annotations",
-    "default_screening_config",
+    "default_criteria",
+    "evaluate",
     "explain",
     "funnel",
     "gene_ids",
     "origin_summary",
     "pediatric_cautions",
-    "screen",
     "sensory_niche_cautions",
     "sequences",
     "subtract",
     "summary",
+    "sweep",
     "table",
 ]

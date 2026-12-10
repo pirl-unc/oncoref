@@ -665,7 +665,8 @@ def _assess_enrichment_rna(
     compartment: str,
     enrichment_fold: float = ENRICHMENT_FOLD,
     detection_floor: float = DETECTION_FLOOR,
-    min_witnesses: int = 1,
+    min_samples: int = 1,
+    min_patients: int = 0,
     policy_id: str = POLICY_ID,
 ) -> dict:
     """Evaluate one protein in one reviewed tumor/normal comparison panel.
@@ -746,8 +747,10 @@ def _assess_enrichment_rna(
         raise ValueError(f"enrichment_fold must be > 0, got {enrichment_fold!r}")
     if detection_floor <= 0:
         raise ValueError(f"detection_floor must be > 0, got {detection_floor!r}")
-    if min_witnesses < 1:
-        raise ValueError(f"min_witnesses must be >= 1, got {min_witnesses!r}")
+    if min_samples < 1:
+        raise ValueError(f"min_samples must be >= 1, got {min_samples!r}")
+    if min_patients < 0:
+        raise ValueError(f"min_patients must be >= 0, got {min_patients!r}")
     receipt = {
         "policy_id": policy_id,
         "entity_id": next(iter(entity_ids)),
@@ -756,7 +759,8 @@ def _assess_enrichment_rna(
         "unit": unit,
         "enrichment_fold": float(enrichment_fold),
         "detection_floor": float(detection_floor),
-        "min_witnesses": int(min_witnesses),
+        "min_samples": int(min_samples),
+        "min_patients": int(min_patients),
         "positive_compartment": compartment,
         "required_normal_contexts": sorted(required_normal_contexts),
         "missing_normal_contexts": missing,
@@ -829,8 +833,10 @@ def _assess_enrichment_rna(
     )
     receipt["supporting_tumors"] = t[t.above_normal | t.single_sample_pass].to_dict("records")
     fold_label = f"{enrichment_fold:g}"
-    if t.single_sample_pass.any() and receipt["participant_or_sample_witnesses_at_tenfold"] >= int(
-        min_witnesses
+    if (
+        t.single_sample_pass.any()
+        and receipt["samples_at_tenfold"] >= int(min_samples)
+        and receipt["independent_participants_at_tenfold"] >= int(min_patients)
     ):
         route_tag = (
             f"{compartment}_tenfold_above_nonreproductive_normal"
