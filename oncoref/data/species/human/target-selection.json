@@ -29,8 +29,8 @@
     "reference_id": "openvax:reference:v1:sha256:ba6f6186a301a3ef9217ea0199ec3b851f9da2eb43558b7ba7e0d6fcd9cd85e9"
   },
   "data_path": "target-selection.csv.gz",
-  "data_sha256": "1c1418c03a7a38ea8478aab45008b8d5a3c5b36832502f1488bc24ab343c3fa9",
-  "data_bytes": 3956679,
+  "data_sha256": "962cdbf11964ae522d4998e95d0746d5c14f3d6546ce716e340bbd5f2f7f6d89",
+  "data_bytes": 3958515,
   "host_exposure_path": "host-exposure.csv.gz",
   "host_exposure_receipt_path": "host-exposure.json",
   "host_exposure_sha256": "c796c0fd1750353e45a9c0d74cfb6aff6b6d374cca299b07cffe979a21715f05",

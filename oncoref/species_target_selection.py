@@ -2165,8 +2165,18 @@ def evaluate_species_catalog(
         q_ctx = ""
         if ra_native_ok:
             q_route = "native_tpm_enrichment"
-            supp_obs = ra_rec.get("supported_maximum_observations") or []
+            supp_obs = list(ra_rec.get("supported_maximum_observations") or [])
             if supp_obs:
+                # Deterministic tie-breaking across Python/pandas versions: prefer specific
+                # named developmental/germline sources over generic panel summaries, then sort
+                # lexicographically by (source_id, sample_id).
+                supp_obs.sort(
+                    key=lambda o: (
+                        0 if bool(o.get("pregraded_summary")) else 1,
+                        str(o.get("source_id") or ""),
+                        str(o.get("sample_id") or ""),
+                    )
+                )
                 top_ro = supp_obs[0]
                 q_source = str(top_ro.get("source_id") or "")
                 top_ctx = str(

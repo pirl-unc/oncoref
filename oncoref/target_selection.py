@@ -797,9 +797,16 @@ def _assess_enrichment_rna(
     support = t.support_ceiling if compartment == "reproductive" else t.value
     t["single_sample_pass"] = t.value.ge(threshold) & support.ge(threshold)
     receipt["supported_maximum"] = float(support.max()) if support.notna().any() else None
-    receipt["supported_maximum_observations"] = t[support.eq(receipt["supported_maximum"])].to_dict(
-        "records"
-    )
+    if receipt["supported_maximum"] is not None:
+        close_mask = np.isclose(
+            support.fillna(-1.0).to_numpy(dtype=float),
+            float(receipt["supported_maximum"]),
+            rtol=1e-9,
+            atol=1e-9,
+        )
+        receipt["supported_maximum_observations"] = t[close_mask].to_dict("records")
+    else:
+        receipt["supported_maximum_observations"] = []
     known_participant = t.participant_id.map(lambda v: isinstance(v, str) and bool(v.strip()))
     participants = t.loc[t.above_normal & known_participant, "participant_id"].nunique()
     unresolved = int((t.above_normal & ~known_participant).sum())
