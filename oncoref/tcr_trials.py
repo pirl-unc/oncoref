@@ -9,6 +9,7 @@ events are not an exhaustive adverse-event table. Unreviewed is never negative.
 from __future__ import annotations
 
 import json
+import re
 from copy import deepcopy
 from importlib.resources import files
 
@@ -356,20 +357,27 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
                 )
 
 
-def gold_standard(*, potency_proven_only: bool = False) -> pd.DataFrame:
+def gold_standard(
+    *, potency_proven_only: bool = False, clinically_active_only: bool = False
+) -> pd.DataFrame:
     """Return curated endogenous-protein TCR-T / ImmTAC trials with response & toxicity outcomes.
 
-    Human clinical TCR trials with confirmed anti-tumor cytolytic potency (``ORR > 0%``,
-    documented post-HCT prophylactic relapse-free survival, or rapid *in vivo* target-cell
-    lysis) serve as the empirical toxicity gold standard against which OncoRef's healthy-tissue
-    RNA, single-cell, IHC, rare-cell UMI, and 1-mismatch sequence screens act as proxies.
-    ``severe_specificity_toxicity`` strictly denotes CTCAE Grade 4–5 life-threatening or fatal
-    specificity injury (``grade_4_5_intolerable``), whereas CTCAE Grade 3 on-target or
-    unresolved toxicities (e.g. ``CEACAM5`` colitis, ``MLANA``/``PMEL`` auditory/ocular events,
-    ``TBI-1301`` lung injury) are tracked separately via ``max_reported_specificity_grade == 3``
-    (``grade_3_warning``). Trials with ``0% ORR`` (e.g. ``IMA202``) or pending clinical
-    readouts (e.g. ``CT83``) remain visible with ``potency_proven == False`` and are excluded
-    when ``potency_proven_only=True``.
+    Human clinical TCR trials with demonstrated *in vivo* clinical or cytolytic activity
+    (``ORR > 0%``, documented post-HCT prophylactic relapse-free survival, or rapid *in vivo*
+    target-cell lysis) serve as the empirical toxicity benchmark against which OncoRef's
+    healthy-tissue RNA, single-cell, IHC, rare-cell UMI, and 1-mismatch sequence screens act
+    as proxies.
+
+    In addition to the legacy ``potency_proven`` and ``severe_specificity_toxicity`` fields,
+    each row exposes literature-grounded clinical outcome booleans:
+
+    - ``clinically_active``: ``ORR > 0%`` or demonstrated prophylactic RFS benefit.
+    - ``clinically_effective``: ``ORR >= 20%``, confirmed complete response (CR), FDA approval,
+      or prophylactic RFS benefit (standard Phase 1/2 solid-tumor clinical-efficacy benchmark).
+    - ``no_grade4_5_specificity_toxicity``: zero CTCAE Grade 4–5 life-threatening or fatal
+      on-target/off-target specificity injury.
+    - ``clinically_safe``: clinically evaluated trial with zero CTCAE Grade 3–5 severe or fatal
+      on-target/off-target solid-organ toxicity (``specificity_grade_band == "none_identified"``).
     """
     from io import StringIO
 
@@ -383,20 +391,53 @@ def gold_standard(*, potency_proven_only: bool = False) -> pd.DataFrame:
     )
     validate_gold_standard(df)
     df["specificity_grade_band"] = [
-        adverse_event_band(r.max_reported_specificity_grade)
-        if r.clinical_stratum in {"toxic_on_target", "toxic_cross_reactivity"}
+        adverse_event_band(getattr(r, "max_reported_specificity_grade", float("nan")))
+        if getattr(r, "clinical_stratum", "") in {"toxic_on_target", "toxic_cross_reactivity"}
         else "unassessed"
-        if not r.potency_proven
+        if not bool(getattr(r, "potency_proven", False))
         else "none_identified"
         for r in df.itertuples(index=False)
     ]
+
+    clin_active: list[bool] = []
+    clin_effective: list[bool] = []
+    no_gr45: list[bool] = []
+    clin_safe: list[bool] = []
+    for r in df.itertuples(index=False):
+        orr_raw = getattr(r, "orr_pct", float("nan"))
+        orr_val = float(orr_raw) if pd.notna(orr_raw) else float("nan")
+        resp_s = str(getattr(r, "response_summary", "") or "")
+        prod_s = str(getattr(r, "product_name", "") or "")
+        has_rfs = "relapse-free survival" in resp_s.lower()
+        has_cr = bool(re.search(r"\b\d+\s+CR\b", resp_s))
+        is_fda = "fda-approved" in prod_s.lower() or "fda-approved" in resp_s.lower()
+        active = (pd.notna(orr_val) and orr_val > 0.0) or has_rfs
+        effective = (pd.notna(orr_val) and orr_val >= 20.0) or has_cr or is_fda or has_rfs
+        sev = bool(getattr(r, "severe_specificity_toxicity", False))
+        band = str(getattr(r, "specificity_grade_band", ""))
+        clin_active.append(active)
+        clin_effective.append(effective)
+        no_gr45.append(not sev)
+        clin_safe.append(
+            bool(getattr(r, "potency_proven", False)) and (not sev) and band == "none_identified"
+        )
+
+    df["clinically_active"] = clin_active
+    df["clinically_effective"] = clin_effective
+    df["no_grade4_5_specificity_toxicity"] = no_gr45
+    df["clinically_safe"] = clin_safe
     if potency_proven_only:
         df = df[df["potency_proven"]].reset_index(drop=True)
+    if clinically_active_only:
+        df = df[df["clinically_active"]].reset_index(drop=True)
     return df
 
 
 def evaluate_against_gold_standard(
-    catalog_df: pd.DataFrame | None = None, *, potency_proven_only: bool = False
+    catalog_df: pd.DataFrame | None = None,
+    *,
+    potency_proven_only: bool = False,
+    clinically_active_only: bool = False,
 ) -> pd.DataFrame:
     """Evaluate OncoRef's protein-level safety proxies against the clinical TCR gold standard."""
     from . import target_selection
@@ -409,7 +450,10 @@ def evaluate_against_gold_standard(
         for gid in json.loads(str(rec["member_gene_ids"])):
             by_gid[gid] = s
 
-    gs = gold_standard(potency_proven_only=potency_proven_only).copy()
+    gs = gold_standard(
+        potency_proven_only=potency_proven_only,
+        clinically_active_only=clinically_active_only,
+    ).copy()
     cats, classes, normal_tpms, unsafe_reasons = [], [], [], []
     primary_unsafe_col, cross_cats, cross_unsafe_col, any_unsafe, alignments = [], [], [], [], []
 
@@ -510,6 +554,9 @@ def gold_standard_summary(catalog_df: pd.DataFrame | None = None) -> dict:
             )
         },
         "potency_proven_entries": len(potent),
+        "clinically_active_entries": int(ev["clinically_active"].sum()),
+        "clinically_effective_entries": int(ev["clinically_effective"].sum()),
+        "clinically_safe_entries": int(ev["clinically_safe"].sum()),
         "excluded_non_potent_or_pending_entries": len(excluded),
         "severe_specificity_toxic_entries": n_toxic,
         "severe_specificity_toxic_primary_unsafe": n_toxic_primary,

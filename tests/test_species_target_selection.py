@@ -888,7 +888,7 @@ def test_uniform_species_module_surface_cli_and_explicit_unassessed_nominations(
 
     mouse_rows = mouse.target_selection("ENSMUSG00000051257")
     assert len(mouse_rows) == 1
-    assert mouse_rows.iloc[0].classification in {"Other:Review", "Unsafe"}
+    assert mouse_rows.iloc[0].classification == "Reproductive Antigen only"
     assert not mouse_rows.iloc[0].is_cta
     assert not mouse.target_selection(category="CTA").empty
     for mouse_lak_gzm in ("Gzmg", "Gzmd", "Gzmf", "Gzme"):
@@ -908,7 +908,7 @@ def test_uniform_species_module_surface_cli_and_explicit_unassessed_nominations(
 
     assert cli.main(["antigens", "explain", "P1A", "--species", "mouse", "--format", "json"]) == 0
     exp = json.loads(capsys.readouterr().out)
-    assert len(exp) == 1 and exp[0]["classification"] in {"Other:Review", "Unsafe"}
+    assert len(exp) == 1 and exp[0]["classification"] == "Reproductive Antigen only"
 
     assert (
         cli.main(["antigens", "list", "--set", "CTA", "--species", "dog", "--format", "json"]) == 0

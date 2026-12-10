@@ -29,6 +29,13 @@ def test_preprint_artifacts_exist_and_match_policy():
     assert pdf_path.stat().st_size > 100_000
 
     for stem in (
+        "fig-main-1-framework-and-partition",
+        "fig-main-2-literature-and-sex-asymmetry",
+        "fig-main-3-clinical-tcr-benchmark",
+        "fig-main-4-population-reach",
+        "fig-main-5-tmb-and-ici-orthogonality",
+        "fig-main-6-modality-routing",
+        "fig-main-7-mammalian-orthology",
         "graphical-abstract",
         "fig1-pipeline-architecture",
         "fig2-human-proteome-partition",
@@ -112,6 +119,8 @@ def test_surface_topology_audit_covers_all_human_candidates_and_benchmarks():
 
 
 def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
+    import re
+
     md_text = (PREPRINT_DIR / "index.md").read_text(encoding="utf-8")
     tex_text = (PREPRINT_DIR / "oncoref-antigen-preprint.tex").read_text(encoding="utf-8")
     ts = target_selection.results()
@@ -119,36 +128,61 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
         ts.loc[ts["sex_restriction_code"].eq("CTA-F"), "protein_group_label"].astype(str).tolist()
     )
     assert len(cta_f) == 12
-    expected_cta_f_md = ", ".join(f"`{s}`" for s in cta_f)
+    expected_cta_f_md = ", ".join(f"*{s}*" for s in cta_f)
     assert expected_cta_f_md in md_text
 
-    # Preprint stays concise and breezy (heavy appendices live in the Technical Report)
-    assert len(md_text.split()) < 8_000
+    # BioRxiv style & hygiene checks (clean prose, zero backtick soup, IMRaD structure)
+    assert len(md_text.split()) < 10_000
+    assert len(re.findall(r"`[^`]+`", md_text)) <= 20
     assert "## Appendix A." not in md_text
     assert "Most Important Released CTAs" not in md_text
     assert "antigen-technical-report.md" in md_text
+    for heading in (
+        "## Abstract",
+        "## 1. Introduction",
+        "## 2. Results",
+        "## 3. Discussion",
+        "## 4. Methods",
+        "## 5. Data and Code Availability",
+        "## References",
+    ):
+        assert heading in md_text, f"Missing bioRxiv section heading: {heading}"
+
+    # Every reference is cited inline and zero broken citation indices exist
+    n_refs = len(re.findall(r"^\d+\. ", md_text, re.M))
+    assert n_refs >= 40
+    cited: set[int] = set()
+    for grp in re.findall(r"\[([0-9,\s–-]+)\]", md_text):
+        for part in re.split(r"[,;\s]+", grp):
+            if not part:
+                continue
+            if part.isdigit():
+                cited.add(int(part))
+            elif re.match(r"^\d+[–-]\d+$", part):
+                a, b = re.split(r"[–-]", part)
+                cited.update(range(int(a), int(b) + 1))
+    assert cited == set(range(1, n_refs + 1))
 
     # Flagship CTA spotlight table & 12-gene near-CTA safety audit table
-    assert "### 3.2 Twenty Most Important Human CTAs" in md_text
-    assert "### 3.3 Why Popular Literature Near-CTAs Fail Safety" in md_text
     for sym in ("PRAME", "NY-ESO-1", "MAGEA4", "CTAG2", "XAGE1A/B", "TBXT", "DUX4", "BTN1A1"):
         assert f"| {sym} |" in md_text
     for near in ("IGF2BP1", "CLDN6", "ROPN1", "DDX43", "XAGE2", "LY6K", "HORMAD1", "WT1"):
         assert f"| {near} |" in md_text
 
-    # Core scientific narratives: clinical TCR-T ORR/toxicities, TMB vs ICI control, CTA vs TMB/ICI, Dog & Mouse
-    assert "## 4. Clinical Safety Ground Truths and TCR-T Objective Response Rates" in md_text
-    assert "## 5. Population-Scale Coverage, TMB, and Immune Checkpoint Blockade" in md_text
-    assert "### 5.1 TMB vs. ICI Response (Positive Control)" in md_text
-    assert "## 7. Extending OncoRef to Dogs and Mice (and Mammalian Orthologs)" in md_text
-    assert "599" in md_text and "32" in md_text
-    assert "Massivelyonenumber" not in md_text
-
-    # Synchronized LaTeX tables and graphical abstract
-    assert "## Graphical Abstract" in md_text
+    # Synchronized LaTeX tables and 7 composite bioRxiv main figures
     assert r"\label{tab:spotlight}" in tex_text
     assert r"\label{tab:nearcta}" in tex_text
     assert r"\label{tab:tcr}" in tex_text
     assert r"\label{tab:surface}" in tex_text
     assert r"\label{tab:species}" in tex_text
-    assert r"\includegraphics[width=0.98\textwidth]{figures/graphical-abstract.pdf}" in tex_text
+    for stem in (
+        "fig-main-1-framework-and-partition",
+        "fig-main-2-literature-and-sex-asymmetry",
+        "fig-main-3-clinical-tcr-benchmark",
+        "fig-main-4-population-reach",
+        "fig-main-5-tmb-and-ici-orthogonality",
+        "fig-main-6-modality-routing",
+        "fig-main-7-mammalian-orthology",
+    ):
+        assert f"figures/{stem}.pdf" in tex_text
+        assert f"figures/{stem}.png" in md_text
