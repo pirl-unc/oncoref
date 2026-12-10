@@ -1513,6 +1513,11 @@ class SpeciesScreeningSpec:
         if not crit.is_default() and self.policy_id == target_selection.POLICY_ID:
             object.__setattr__(self, "policy_id", crit.policy_id_for(self.policy_id))
 
+    @property
+    def disposable_max_tpm(self) -> float:
+        """Preferred alias for the Disposable-tissue ceiling (``disposable_cap``)."""
+        return float(self.disposable_cap)
+
 
 @dataclass(frozen=True)
 class SpeciesScreeningResult:
@@ -3733,45 +3738,22 @@ def packaged_species_results(
         raise ValueError(
             f"Unknown category {category!r}; expected one of {target_selection.CATEGORIES}"
         )
-    meta = packaged_species_metadata(resolved)
-    if meta is not None:
-        cached = _SPECIES_CATALOG_CACHE.get(resolved.name)
-        if cached is None:
+    cached = _SPECIES_CATALOG_CACHE.get(resolved.name)
+    if cached is None:
+        meta = packaged_species_metadata(resolved)
+        if meta is not None:
             cached = _load_packaged_species_catalog_cached(
                 resolved.name, allow_download=allow_download
             )
             _SPECIES_CATALOG_CACHE[resolved.name] = cached
-        evaluated = cached.copy()
-        evaluated.attrs.update(cached.attrs)
+    if cached is not None:
         if gene is not None:
-            alias_gene_ids: set[str] = set()
-            for cand in cta_snapshot(resolved).candidates():
-                if gene in {
-                    cand["id"],
-                    cand["label"],
-                    f"nomination:{resolved.taxon_id}:{cand['id']}",
-                }:
-                    alias_gene_ids.update(cand["gene_ids"])
-            if sym_ds := meta.get("symbol_index"):
-                alias_gene_ids.update(
-                    _symbol_index_for_species(resolved.name, sym_ds).get(gene, ())
-                )
-            target_tokens = {gene, *alias_gene_ids}
-            evaluated = evaluated[
-                evaluated.protein_group_label.isin(target_tokens)
-                | (
-                    evaluated.protein_group_id.isin(target_tokens)
-                    if "protein_group_id" in evaluated.columns
-                    else False
-                )
-                | evaluated.protein_group_label.str.split("/").map(
-                    lambda parts: bool({p for p in parts if len(p) >= 3} & target_tokens)
-                )
-                | evaluated.entity_id.isin(target_tokens)
-                | evaluated.member_gene_ids.map(
-                    lambda ids: bool(set(json.loads(ids)) & target_tokens)
-                )
-            ]
+            from . import protein_groups
+
+            row_idxs = protein_groups.resolve_row_indices(resolved.name, gene)
+            evaluated = cached.iloc[row_idxs].copy()
+        else:
+            evaluated = cached.copy()
         if category is not None:
             evaluated = evaluated[evaluated.category.eq(category)]
         out = evaluated.reset_index(drop=True)

@@ -15,13 +15,14 @@ import itertools
 import json
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
+from functools import lru_cache
 from typing import Any
 
 import pandas as pd
 
 from oncoref.cta_nomination_ledger import REVIEW_FIELDS
 
-from . import antigen_annotations, antigen_sets, host_context, target_filters
+from . import antigen_sets, host_context, protein_groups, target_filters
 from .antigen_annotations import (
     CTA_ORIGIN_CODES,
     annotate_antigens,
@@ -37,6 +38,8 @@ from .antigen_criteria import (
     default_criteria,
 )
 from .host_context import SEX_RESTRICTION_CODES
+from .load_dataset import _register_derived_cache
+from .protein_groups import ProteinGroup, resolve, resolve_many
 from .species import available_species, resolve_species
 from .species_target_selection import (
     SpeciesScreeningResult,
@@ -97,6 +100,7 @@ def table(
     group: str = "CTA",
     *,
     species: str = "human",
+    criteria: AntigenCriteria | None = None,
     sex: str | None = None,
     pregnant: bool = False,
     lactating: bool = False,
@@ -162,6 +166,11 @@ def table(
         ``pediatric_caution`` columns without altering core ``CA ∩ RA`` membership.
     """
     resolved = resolve_species(species)
+    eval_res = (
+        evaluate(resolved.name, criteria=criteria)
+        if criteria is not None and not criteria.is_default()
+        else None
+    )
     host = _build_host_context(
         species=resolved.name,
         sex=sex,
@@ -184,7 +193,7 @@ def table(
             or mode != "all"
         ):
             raise ValueError("Candidate filters do not apply when group='all'")
-        df_all = packaged_species_results(resolved)
+        df_all = eval_res.catalog if eval_res is not None else packaged_species_results(resolved)
         return annotate_antigens(df_all, species=resolved.name) if include_annotations else df_all
 
     if group in antigen_sets.EXCLUSION_CATEGORIES:
@@ -199,7 +208,11 @@ def table(
             or mode != "all"
         ):
             raise ValueError("Candidate filters do not apply to Unsafe/Other backgrounds")
-        df_ex = antigen_sets.proteins(group, species=resolved.name)
+        if eval_res is not None:
+            cats = set(group.split("|"))
+            df_ex = eval_res.catalog[eval_res.catalog["category"].isin(cats)].reset_index(drop=True)
+        else:
+            df_ex = antigen_sets.proteins(group, species=resolved.name)
         return annotate_antigens(df_ex, species=resolved.name) if include_annotations else df_ex
 
     origin_group_filter: str | None = None
@@ -213,7 +226,16 @@ def table(
         overrides["min_tumor_fold"] = float(min_fold)
     if min_patients > 0:
         overrides["min_tumor_patients"] = int(min_patients)
-    sel = antigen_sets.select(base_group, mode=mode, host=host, species=resolved.name, **overrides)
+    sel_kwargs: dict[str, Any] = {
+        "mode": mode,
+        "host": host,
+        "species": resolved.name,
+        **overrides,
+    }
+    if eval_res is not None:
+        sel_kwargs["table"] = eval_res.catalog
+        sel_kwargs["host_evidence"] = eval_res.host_exposure
+    sel = antigen_sets.select(base_group, **sel_kwargs)
     out = _filter_candidate_flags(
         sel.proteins(), ectopic_only=ectopic_only, replicated_only=replicated_only
     )
@@ -252,12 +274,15 @@ def explain(
     absent: Iterable[str] = (),
     allow_incomplete_scope: bool = False,
 ) -> dict[str, object]:
-    """Return a plain-language, structured explanation for a gene symbol or Ensembl ID."""
+    """Return a plain-language, structured explanation for a gene ID, alias, or protein group."""
     resolved = resolve_species(species)
-    rows = packaged_species_results(resolved, gene)
-    if rows.empty:
+    res = protein_groups.resolve_with_provenance(gene, species=resolved.name)
+    if not res.matched:
         raise ValueError(f"Unknown gene or protein {gene!r} in species {resolved.name!r}")
+    rows = packaged_species_results(resolved).iloc[res.row_indices].reset_index(drop=True)
     r = rows.iloc[0]
+    primary_pg = res.matches[0]
+    other_pgs = res.matches[1:]
     host = _build_host_context(
         species=resolved.name,
         sex=sex,
@@ -309,9 +334,15 @@ def explain(
         include_extended_developmental=True,
     ).iloc[0]
     out: dict[str, object] = {
+        "query": str(gene),
+        "matched_via": res.matched_via,
+        "ambiguous": res.ambiguous,
         "gene": str(r["protein_group_label"]),
+        "protein_group": primary_pg.to_dict(),
         "protein_group_id": str(r.get("protein_group_id") or r["protein_group_label"]),
         "entity_id": str(r["entity_id"]),
+        "other_matching_entity_ids": [m.id for m in other_pgs],
+        "other_matching_protein_groups": [m.to_dict() for m in other_pgs],
         "member_gene_ids": json.loads(str(r["member_gene_ids"])),
         "species": resolved.name,
         "taxon_id": resolved.taxon_id,
@@ -467,6 +498,7 @@ def summary(species: str = "all") -> pd.DataFrame:
 def funnel(
     species: str = "human",
     *,
+    criteria: AntigenCriteria | None = None,
     mode: str = "all",
     sex: str | None = None,
     pregnant: bool = False,
@@ -480,7 +512,12 @@ def funnel(
 ) -> pd.DataFrame:
     """Return the sequential screening and filter attrition table for ``species``."""
     resolved = resolve_species(species)
-    cat = packaged_species_results(resolved)
+    eval_res = (
+        evaluate(resolved.name, criteria=criteria)
+        if criteria is not None and not criteria.is_default()
+        else None
+    )
+    cat = eval_res.catalog if eval_res is not None else packaged_species_results(resolved)
     host = _build_host_context(
         species=resolved.name,
         sex=sex,
@@ -496,7 +533,15 @@ def funnel(
         from dataclasses import replace
 
         filt = replace(filt, host=host)
-    ev = packaged_species_host_exposure(resolved) if host is not None else None
+    ev = (
+        (
+            eval_res.host_exposure
+            if eval_res is not None
+            else packaged_species_host_exposure(resolved)
+        )
+        if host is not None
+        else None
+    )
     steps = [
         {"stage": "All coding protein groups", "remaining": len(cat), "removed": 0},
         {
@@ -521,7 +566,11 @@ def funnel(
             ),
         },
         {
-            "stage": "Candidate antigens (CA ∪ RA >= 10x H0)",
+            "stage": (
+                f"Candidate antigens (CA ∪ RA >= {criteria.enrichment_fold:g}x H0)"
+                if criteria is not None and not criteria.is_default()
+                else "Candidate antigens (CA ∪ RA >= 10x H0)"
+            ),
             "remaining": int(cat["is_target_candidate"].sum()),
             "removed": int(cat["classification"].eq("Other:Expression").sum()),
         },
@@ -569,6 +618,7 @@ def sequences(
     group: str = "CTA",
     *,
     species: str = "human",
+    criteria: AntigenCriteria | None = None,
     sex: str | None = None,
     pregnant: bool = False,
     lactating: bool = False,
@@ -578,8 +628,13 @@ def sequences(
     allow_incomplete_scope: bool = False,
     sequence_source: str = "auto",
 ) -> pd.DataFrame:
-    """Return annotated protein sequences for ``group`` under the requested host constraints."""
+    """Return annotated protein sequences for ``group`` under the requested host & criteria constraints."""
     resolved = resolve_species(species)
+    eval_res = (
+        evaluate(resolved.name, criteria=criteria)
+        if criteria is not None and not criteria.is_default()
+        else None
+    )
     host = _build_host_context(
         species=resolved.name,
         sex=sex,
@@ -590,15 +645,81 @@ def sequences(
         absent=absent,
         allow_incomplete_scope=allow_incomplete_scope,
     )
+    sel_extra: dict[str, Any] = {}
+    if eval_res is not None:
+        sel_extra["table"] = eval_res.catalog
+        sel_extra["host_evidence"] = eval_res.host_exposure
     if group in antigen_sets.EXCLUSION_CATEGORIES:
-        if host is not None:
+        if host is not None or eval_res is not None:
             return antigen_sets.select(
-                "CA|RA", species=resolved.name, host=host, sequence_source=sequence_source
+                "CA|RA",
+                species=resolved.name,
+                host=host,
+                sequence_source=sequence_source,
+                **sel_extra,
             ).background_sequences(group)
         return antigen_sets.sequences(group, species=resolved.name, sequence_source=sequence_source)
     return antigen_sets.select(
-        group, species=resolved.name, host=host, sequence_source=sequence_source
+        group,
+        species=resolved.name,
+        host=host,
+        sequence_source=sequence_source,
+        **sel_extra,
     ).sequences()
+
+
+@lru_cache(maxsize=16)
+def _cached_peptide_index(
+    species_name: str,
+    background: str,
+    sex: str | None,
+    pregnant: bool,
+    lactating: bool,
+    protect: tuple[str, ...],
+    accept_loss: tuple[str, ...],
+    absent: tuple[str, ...],
+    allow_incomplete_scope: bool,
+    lengths: tuple[int, ...],
+    max_mismatches: float,
+    sequence_source: str,
+    include_somatic_ncorfs: bool,
+    ncorf_catalogs: tuple[str, ...] | None,
+):
+    from .peptide_subtraction import MatchPolicy, PeptideIndex
+
+    host = _build_host_context(
+        species=species_name,
+        sex=sex,
+        pregnant=pregnant,
+        lactating=lactating,
+        protect=protect,
+        accept_loss=accept_loss,
+        absent=absent,
+        allow_incomplete_scope=allow_incomplete_scope,
+    )
+    policy = MatchPolicy(max_distance=float(max_mismatches))
+    if host is not None:
+        bg_records = antigen_sets.select(
+            "CA|RA", species=species_name, host=host, sequence_source=sequence_source
+        ).background_sequences(background)
+    else:
+        bg_records = antigen_sets.sequences(
+            background, species=species_name, sequence_source=sequence_source
+        )
+    if bg_records.attrs.get("missing_gene_ids"):
+        raise ValueError(
+            "Background has missing gene translations; subtraction coverage incomplete"
+        )
+    idx = PeptideIndex(bg_records, policy=policy, lengths=list(lengths))
+    if include_somatic_ncorfs:
+        cats_arg: str | list[str] | None = (
+            list(ncorf_catalogs) if ncorf_catalogs is not None else None
+        )
+        idx = idx.with_somatic_ncorfs(species=species_name, catalogs=cats_arg)
+    return idx
+
+
+_register_derived_cache(_cached_peptide_index.cache_clear)
 
 
 def subtract(
@@ -624,8 +745,6 @@ def subtract(
     Pass ``include_somatic_ncorfs=True`` to also subtract empirically translated somatic
     ``Unsafe|Other`` uORFs/dORFs/ncORFs via :mod:`oncoref.ncorf` (requires optional ``orfdata``).
     """
-    from .peptide_subtraction import MatchPolicy, PeptideIndex
-
     resolved = resolve_species(species)
     lengths_list = list(lengths)
     if not lengths_list or min(lengths_list) < 1:
@@ -644,7 +763,7 @@ def subtract(
             seen_seqs: set[tuple[str, str]] = set()
             for srow in seq_df.itertuples(index=False):
                 tid = str(getattr(srow, "transcript_id", "") or q_str)
-                sval = str(srow.sequence).upper()
+                sval = str(getattr(srow, "sequence", "")).upper()
                 if (tid, sval) not in seen_seqs:
                     seen_seqs.add((tid, sval))
                     query_records.append((tid, sval))
@@ -658,32 +777,29 @@ def subtract(
             )
         query_records.append(("query", q_up))
 
-    host = _build_host_context(
-        species=resolved.name,
-        sex=sex,
-        pregnant=pregnant,
-        lactating=lactating,
-        protect=protect,
-        accept_loss=accept_loss,
-        absent=absent,
-        allow_incomplete_scope=allow_incomplete_scope,
-    )
-    policy = MatchPolicy(max_distance=float(max_mismatches))
-    if host is not None:
-        bg_records = antigen_sets.select(
-            "CA|RA", species=resolved.name, host=host, sequence_source=sequence_source
-        ).background_sequences(background)
+    if isinstance(ncorf_catalogs, str):
+        ncorf_key: tuple[str, ...] | None = (ncorf_catalogs,)
+    elif ncorf_catalogs is not None:
+        ncorf_key = tuple(str(c) for c in ncorf_catalogs)
     else:
-        bg_records = antigen_sets.sequences(
-            background, species=resolved.name, sequence_source=sequence_source
-        )
-    if bg_records.attrs.get("missing_gene_ids"):
-        raise ValueError(
-            "Background has missing gene translations; subtraction coverage incomplete"
-        )
-    idx = PeptideIndex(bg_records, policy=policy, lengths=lengths_list)
-    if include_somatic_ncorfs:
-        idx = idx.with_somatic_ncorfs(species=resolved.name, catalogs=ncorf_catalogs)
+        ncorf_key = None
+
+    idx = _cached_peptide_index(
+        resolved.name,
+        str(background),
+        sex,
+        bool(pregnant),
+        bool(lactating),
+        tuple(str(p) for p in protect),
+        tuple(str(a) for a in accept_loss),
+        tuple(str(a) for a in absent),
+        bool(allow_incomplete_scope),
+        tuple(lengths_list),
+        float(max_mismatches),
+        str(sequence_source),
+        bool(include_somatic_ncorfs),
+        ncorf_key,
+    )
     parts = [
         idx.subtract(seq, lengths=lengths_list).assign(query_id=qid) for qid, seq in query_records
     ]
@@ -923,8 +1039,8 @@ __all__ = [
     "DEFAULT_CRITERIA",
     "SEX_RESTRICTION_CODES",
     "AntigenCriteria",
+    "ProteinGroup",
     "annotate_antigens",
-    "antigen_annotations",
     "default_criteria",
     "evaluate",
     "explain",
@@ -932,6 +1048,8 @@ __all__ = [
     "gene_ids",
     "origin_summary",
     "pediatric_cautions",
+    "resolve",
+    "resolve_many",
     "sensory_niche_cautions",
     "sequences",
     "subtract",

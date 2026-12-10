@@ -126,6 +126,11 @@ class SpeciesThresholdConfig:
                 else 1.0,
             )
 
+    @property
+    def disposable_max_tpm(self) -> float:
+        """Preferred alias for the Disposable-tissue ceiling (``disposable_cap``)."""
+        return float(self.disposable_cap)
+
 
 @dataclass(frozen=True)
 class SpeciesDatasetBinding:

@@ -161,12 +161,162 @@ class SpeciesSynonymIndex:
         return None
 
 
+def _build_human_synonym_index() -> SpeciesSynonymIndex:
+    """Build a unified ``SpeciesSynonymIndex`` for human from ``gene_ids`` and the packaged catalog."""
+    from . import gene_ids, species_target_selection
+
+    selected = resolve_species("human")
+    meta = species_target_selection.packaged_species_metadata(selected) or {}
+    cat = species_target_selection.packaged_species_results(selected)
+
+    canonical_genes: set[str] = set()
+    gene_to_entity: dict[str, str] = {}
+    entity_records: dict[str, dict] = {}
+    seq_sha_map: dict[str, list[str]] = {}
+    rep_sha20_map: dict[str, list[str]] = {}
+    gene_id_map: dict[str, tuple[str, str]] = {}
+    entrez_map: dict[str, tuple[str, str]] = {}
+    symbol_exact_map: dict[str, tuple[str, str]] = {}
+    symbol_ci_map: dict[str, tuple[str, str]] = {}
+    symbol_ci_targets: dict[str, set[str]] = {}
+    or_gids: set[str] = set()
+
+    # Track canonical member genes & symbols
+    canon_sym_by_gid: dict[str, str] = {}
+    for row in cat.itertuples(index=False):
+        eid = str(getattr(row, "entity_id", ""))
+        lbl = str(getattr(row, "protein_group_label", ""))
+        members = [str(g) for g in json.loads(str(getattr(row, "member_gene_ids", "[]")))]
+        raw_shas = getattr(row, "representative_sequence_sha256s", "[]")
+        try:
+            rep_shas = tuple(str(s) for s in json.loads(str(raw_shas or "[]")) if s)
+        except (TypeError, ValueError):
+            rep_shas = ()
+        if not rep_shas and eid.startswith("PEG:") and len(eid) == 24:
+            rep_shas = (eid[4:],)
+
+        canon_syms: list[str] = []
+        for gid in members:
+            canonical_genes.add(gid)
+            gene_to_entity[gid] = eid
+            gene_id_map[gid] = (gid, "canonical_gene_id")
+            sym = gene_ids.canonical_gene_symbol(gid)
+            if sym:
+                canon_sym_by_gid[gid] = sym
+                canon_syms.append(sym)
+                if re.match(r"^OR\d+[A-Z]+\d+P?$", sym):
+                    or_gids.add(gid)
+                symbol_exact_map.setdefault(sym, (gid, "canonical_symbol"))
+                symbol_ci_targets.setdefault(sym.upper(), set()).add(eid)
+
+        for sha in rep_shas:
+            seq_sha_map.setdefault(sha, []).append(eid)
+            bucket = rep_sha20_map.setdefault(sha[:20], [])
+            if eid not in bucket:
+                bucket.append(eid)
+
+        entity_records[eid] = {
+            "entity_id": eid,
+            "protein_group_label": lbl,
+            "member_gene_ids": tuple(members),
+            "representative_sequence_sha256s": rep_shas,
+            "alternate_isoform_sha256_prefixes": (),
+            "canonical_symbols": tuple(sorted(set(canon_syms))),
+            "exact_sequence_symbols": (),
+            "exact_sequence_peg_paralog_symbols": (),
+            "registry_withdrawn_symbols": (),
+            "registry_synonyms": (),
+            "exact_sequence_gene_ids": (),
+            "exact_sequence_peg_paralog_gene_ids": (),
+            "entrez_gene_ids": (),
+        }
+
+    # Ambiguous canonical symbols across >1 distinct human PEG
+    ambiguous_ci: set[str] = {k for k, eids in symbol_ci_targets.items() if len(eids) > 1}
+    for gid, sym in canon_sym_by_gid.items():
+        up = sym.upper()
+        if up not in ambiguous_ci:
+            symbol_ci_map.setdefault(up, (gid, "canonical_symbol"))
+
+    # Ensembl alt-haplotype / cross-release aliases
+    for alt_gid, primary_gid in gene_ids.ensembl_id_aliases().items():
+        if primary_gid in canonical_genes:
+            gene_id_map.setdefault(alt_gid, (primary_gid, "ensembl_id_alias"))
+
+    # Entrez GeneIDs
+    entrez_by_eid: dict[str, list[str]] = {}
+    entrez_df = gene_ids.entrez_gene_mappings()
+    for ez_raw, gid_raw in zip(entrez_df["entrez_id"], entrez_df["canonical_ensembl_gene_id"]):
+        ez = str(ez_raw).strip()
+        gid = gene_ids.unversioned(str(gid_raw))
+        if ez.isdigit() and gid in canonical_genes:
+            entrez_map.setdefault(ez, (gid, "entrez_gene_id"))
+            entrez_by_eid.setdefault(gene_to_entity[gid], []).append(ez)
+
+    # Official NCBI / HGNC symbol synonyms (only unambiguous aliases not shadowing official symbols)
+    reg_syns_by_eid: dict[str, list[str]] = {}
+    for alias, official in gene_ids.symbol_synonyms().items():
+        up = alias.upper()
+        if up in symbol_ci_map or up in ambiguous_ci:
+            continue
+        hit = symbol_ci_map.get(official.upper())
+        if hit is not None:
+            gid = hit[0]
+            symbol_exact_map.setdefault(alias, (gid, "registry_synonym"))
+            symbol_ci_map.setdefault(up, (gid, "registry_synonym"))
+            reg_syns_by_eid.setdefault(gene_to_entity[gid], []).append(alias)
+
+    for eid, rec in entity_records.items():
+        if eid in entrez_by_eid:
+            rec["entrez_gene_ids"] = tuple(sorted(set(entrez_by_eid[eid])))
+        if eid in reg_syns_by_eid:
+            rec["registry_synonyms"] = tuple(sorted(set(reg_syns_by_eid[eid])))
+
+    ref_id = str((meta.get("reference") or {}).get("reference_id") or "GRCh38.ensembl115")
+    return SpeciesSynonymIndex(
+        species=selected.name,
+        taxon_id=selected.taxon_id,
+        canonical_reference_id=ref_id,
+        version=str(meta.get("policy_id") or "human-gene-ids"),
+        summary={
+            "canonical_pegs": len(entity_records),
+            "entities": len(entity_records),
+            "canonical_genes": len(canonical_genes),
+            "symbols_exact": len(symbol_exact_map),
+            "entrez_ids": len(entrez_map),
+            "or_gene_ids": len(or_gids),
+        },
+        source_releases=(
+            {"source": "canonical-gene-space"},
+            {"source": "ensembl-id-aliases"},
+            {"source": "ncbi-symbol-synonyms"},
+            {"source": "ncbi-entrez-gene-mappings"},
+        ),
+        or_gene_ids=frozenset(or_gids),
+        ambiguous_symbols_ci=frozenset(ambiguous_ci),
+        canonical_genes=frozenset(canonical_genes),
+        gene_to_entity=gene_to_entity,
+        entity_records=entity_records,
+        seq_sha_to_entities={k: tuple(v) for k, v in seq_sha_map.items()},
+        rep_sha20_to_entities={k: tuple(v) for k, v in rep_sha20_map.items()},
+        alt_isoform_sha20_to_entities={},
+        gene_id_map=gene_id_map,
+        entrez_map=entrez_map,
+        symbol_exact_map=symbol_exact_map,
+        symbol_ci_map=symbol_ci_map,
+        peg_paralog_gene_id_map={},
+        peg_paralog_symbol_ci_map={},
+    )
+
+
 @lru_cache(maxsize=4)
 def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
-    """Load the shipped sequence-anchored synonym index for ``mouse`` or ``dog``."""
+    """Load the unified sequence/registry synonym index for ``human``, ``dog``, or ``mouse``."""
     selected = resolve_species(species)
     path = _DATA_ROOT / selected.name / "sequence-synonyms.json.gz"
     if not path.is_file():
+        if selected.taxon_id == 9606:
+            return _build_human_synonym_index()
         raise FileNotFoundError(
             f"No shipped sequence-synonyms index for species {selected.name!r} at {path}"
         )
