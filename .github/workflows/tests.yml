@@ -291,7 +291,7 @@ jobs:
         run: >-
           pytest tests/ -v -n 2 --dist loadgroup
           --durations 20 --durations-min 0.5
-          --cov=oncoref --cov-report=xml
+          ${{ matrix.python-version == '3.14' && '--cov=oncoref --cov-report=xml' || '' }}
 
       - name: Check shared CTA APIs with deprecations as errors
         run: >-
