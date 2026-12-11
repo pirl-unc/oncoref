@@ -426,7 +426,7 @@ def gold_standard(
 
     df["clinically_active"] = clin_active
     df["clinically_effective"] = clin_effective
-    df["no_grade4_5_specificity_toxicity"] = pd.array(no_gr45, dtype="boolean")
+    df["no_grade4_5_specificity_toxicity"] = pd.Series(no_gr45, index=df.index, dtype="boolean")
     df["clinically_safe"] = clin_safe
     if potency_proven_only:
         df = df[df["potency_proven"]].reset_index(drop=True)

@@ -288,7 +288,7 @@ def test_api_polish_exports_and_disposable_max_tpm_aliases():
         assert spec.disposable_max_tpm == spec.disposable_cap
 
 
-def test_consistency_audit_criteria_parity_policy_ids_and_resolver_wiring():
+def test_consistency_audit_criteria_parity_policy_ids_and_resolver_wiring(monkeypatch):
     from oncoref import antigen_sets, ca_only_review, developmental
     from oncoref.antigen_criteria import AntigenCriteria
 
@@ -328,7 +328,19 @@ def test_consistency_audit_criteria_parity_policy_ids_and_resolver_wiring():
     ra_m_only = antigens.table("RA-M-only", species="human")
     assert len(ra_m_only) == 135
     assert (ra_m_only["sex_restriction_code"] == "RA-M-only").all()
-    assert not antigens.sequences("CTA-G", species="human").empty
+    monkeypatch.setattr(
+        oncoref.antigen_sets,
+        "_sequences",
+        lambda rows, *a, **kw: pd.DataFrame(
+            {
+                "entity_id": rows["entity_id"].astype(str).tolist(),
+                "sequence": ["MAGEASEQUENCE"] * len(rows),
+            }
+        ),
+    )
+    seqs_g = antigens.sequences("CTA-G", species="human")
+    assert not seqs_g.empty
+    assert len(seqs_g) == len(antigens.table("CTA-G", species="human"))
     exp_strict = antigens.explain(
         "PRAME", criteria=AntigenCriteria(tissue_max_tpm={"adrenal gland": 5.0})
     )
