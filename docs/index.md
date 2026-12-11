@@ -20,7 +20,7 @@ cancer-type ontology, RNA-seq cohorts, clean-TPM normalization, tumor mutational
 
 ![OncoRef Data Modalities & Screening Decision Architecture](images/oncoref-data-decision-tree.png)
 
-*Zoomed-out species-agnostic overview across human, domestic dog, and laboratory mouse ([SVG](images/oncoref-data-decision-tree.svg) · [PDF](images/oncoref-data-decision-tree.pdf)): seven SHA-256-pinned `datacache` data pillars feed normal-tissue safety (`Unsafe`), shared integrity (`Other`), symmetric `≥10× H₀` cancer (`CA`) and reproductive/developmental (`RA`) routes in strict native `TPM` vs `UMI-CPM` tracks, and downstream clinical layers (`Origin Sub-Categories`, `HostContext`, `Pediatric Cautions`, `TargetFilter`, and `PeptideIndex`).*
+*Zoomed-out species-agnostic overview across human, domestic dog, and laboratory mouse ([SVG](images/oncoref-data-decision-tree.svg) · [PDF](images/oncoref-data-decision-tree.pdf)): SHA-256-pinned `datacache` reference proteomes, healthy somatic/immune/single-cell/protein safety screens, tumor cohorts, developmental/reproductive atlases, and somatic ncORFs feed normal-tissue safety (`Unsafe`), shared integrity (`Other`), symmetric `≥10× H₀` cancer (`CA`) and reproductive/developmental (`RA`) routes in strict native `TPM` vs `UMI-CPM` tracks, and downstream clinical layers (`Origin Sub-Categories`, `HostContext`, `Pediatric Cautions`, `TargetFilter`, and `PeptideIndex`).*
 
 ## Antigen Classification
 
@@ -43,7 +43,7 @@ classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,0
    safely lose. Downstream patient protection (`antigens.table("CTA", sex="female" | "male")` or `--sex female|male`) marks reproductive compartments as
    <span class="cat cat-protect">Protect</span>, <span class="cat cat-loss">Accept loss</span>, or
    <span class="cat cat-absent">Absent</span>—partitioning all **335** human CTAs into four mutually exclusive host-physiology classes:
-   **229** `CTA-M` (`283` passing the non-pregnant, non-lactating female host-organ screen, `CTA-M + CTA-P`), **12** `CTA-F` (`66` passing the male host-organ screen, `CTA-F + CTA-P`),
+   **229** `CTA-M` (`283` lacking adult female target organs across `CTA-M + CTA-P`, with `271` also clearing the `≥10×` protected-organ margin in `antigens.table("CTA", sex="female")`), **12** `CTA-F` (`66` lacking adult male target organs across `CTA-F + CTA-P`, `62` at `≥10×` margin in `antigens.table("CTA", sex="male")`),
    **54** adult-absent pregnancy/peripartum `CTA-P`, and **40** shared `CTA-MF`
    ([cross-sex CTAs](antigen-technical-report.md#sex-restricted-reproductive-antigens-and-cross-sex-ctas),
    [multi-species appendices](antigen-technical-report.md#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger),

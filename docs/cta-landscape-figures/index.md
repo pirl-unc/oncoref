@@ -10,7 +10,9 @@ A full run generates **153 single-panel figures** (high-resolution `.png` + vect
 
 ---
 
-## Key Quantitative Takeaways (`source-v5.22.16`, `335` Released Human CTAs / `338` Features)
+## Key Quantitative Takeaways (`source-v5.22.16`, `335` Human CTAs / `371` Ensembl 115 Loci → `338` Measured Matrix Features)
+
+*(The 335 human CTA protein groups span 371 Ensembl 115 coding loci; after collapsing shared-cDNA loci and dropping loci absent from the `source-v5.22.16` pan-cancer expression matrices, 338 distinct measured features enter the pan-cancer landscape calculations.)*
 
 | Metric | Value | Headline Finding |
 | --- | --- | --- |
@@ -25,14 +27,14 @@ A full run generates **153 single-panel figures** (high-resolution `.png` + vect
 
 ## Six Figures Selected for the OncoRef Preprint
 
-Six high-signal figures from this suite are integrated directly into **Section 7** of the [OncoRef Antigen Preprint](../preprint/index.md):
+Six high-signal figures from this suite are composed directly into **Section 2.4 (Figures 4–5)** of the [OncoRef Antigen Preprint](../preprint/index.md) using the primary `≥p90` within-sample cutoff (with strict `≥p95` companion plots retained as Supplementary Figures S8–S11):
 
-1. **[Preprint Figure 13](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p95`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**27.6%**).
-2. **[Preprint Figure 14](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p95`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**31.1%**).
-3. **[Preprint Figure 15](../preprint/figures/fig15-cta-stacked-coverage-top20.png)** (`cta_stacked_coverage/p95_top20`): Per-cancer greedy co-occurrence-aware CTA composition across the top 20 cancer types.
-4. **[Preprint Figure 16](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png)** (`apd1_vs_tmb_ici/xlog_ylin_minn20`): Pan-cancer TMB vs broad ICI objective response recapitulation across `61` curated cancer types.
-5. **[Preprint Figure 17](../preprint/figures/fig17-cta-coverage-vs-tmb.png)** (`cta_coverage_vs_tmb/p95`): Per-cancer CTA patient coverage (`≥p95`) vs curated TMB, highlighting the `"antigen-rich / mutation-poor"` therapeutic quadrant.
-6. **[Preprint Figure 18](../preprint/figures/fig18-ici-causal-factor-contributions.png)** (`apd1_ici_factor_contributions`): Grouped Spearman ρ associations for antigen drivers (`TMB`, 6 CTA metrics, `viral status`) and `TGF-β`/`Wnt` immune suppressors against strict anti-PD-1 monotherapy vs broad ICI ORR.
+1. **[Preprint Figure 4a / panel `fig13`](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p90`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**37.0%** at `≥p90`; **27.6%** at `≥p95`).
+2. **[Preprint Figure 4b / panel `fig14`](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p90`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**41.2%** at `≥p90`; **31.1%** at `≥p95`).
+3. **[Preprint Figure 4c / panel `fig15`](../preprint/figures/fig15-cta-stacked-coverage-top20.png)** (`cta_stacked_coverage/p90_top20`): Per-cancer greedy co-occurrence-aware CTA composition across the top 20 cancer types (`≥p90`).
+4. **[Preprint Figure 5a / panel `fig16`](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png)** (`apd1_vs_tmb_ici/xlog_ylin_minn20`): Pan-cancer TMB vs broad ICI objective response recapitulation across `61` curated cancer types.
+5. **[Preprint Figure 5b / panel `fig17`](../preprint/figures/fig17-cta-coverage-vs-tmb.png)** (`cta_coverage_vs_tmb/p90`): Per-cancer CTA patient coverage (`≥p90`) vs curated TMB, highlighting the `"antigen-rich / mutation-poor"` therapeutic quadrant.
+6. **[Preprint Figure 5c / panel `fig18`](../preprint/figures/fig18-ici-causal-factor-contributions.png)** (`apd1_ici_factor_contributions`): Grouped Spearman ρ associations for antigen drivers (`TMB`, 6 CTA metrics, `viral status`) and `TGF-β`/`Wnt` immune suppressors against strict anti-PD-1 monotherapy vs broad ICI ORR.
 
 ---
 

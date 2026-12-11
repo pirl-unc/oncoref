@@ -11,13 +11,12 @@ Reproductive Antigen (`RA`), and Cancer–Testis Antigen (`CTA`) classification 
 behind a Python API and CLI.
 
 Across **19,893** human protein groups (**20,099** Ensembl 115 coding loci), the
-[antigen catalog](docs/antigen-whitepaper.md) classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and
-18,256 Unsafe**—alongside native genome-wide catalogs for **domestic dog** (**20,082** groups, **118** CTAs) and **laboratory mouse** (**21,433** groups, **8** *in vivo* CTAs). `CA` and `RA` share one multi-assay normal-tissue safety screen and independently require **≥10 × max(Normal N, Disposable D, 1 TPM)** (excluding thymus from both denominators) in *in vivo* tumor or reproductive/embryonic samples; `CTA = CA ∩ RA` (**311/322 = 96.6%** with ectopic activation outside homologous source organs). [Patient-specific filtering](docs/host-selection.md) (`antigens.table(..., sex="female" | "male")` or `oncoref antigens list --sex female`) protects relevant reproductive and mammary organs downstream without altering biological categories.
+[antigen catalog](docs/antigen-technical-report.md) classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and
+18,256 Unsafe**—alongside native genome-wide catalogs for **domestic dog** (**20,082** groups, **98** CTAs) and **laboratory mouse** (**21,433** groups, **194** *in vivo* CTAs). `CA` and `RA` share one multi-assay normal-tissue safety screen and independently require **≥10 × max(Normal N, Disposable D, 1 TPM)** (excluding thymus from both denominators) in *in vivo* tumor or reproductive/embryonic samples; `CTA = CA ∩ RA` (**323/335 = 96.4%** with ectopic activation outside homologous source organs). [Patient-specific filtering](docs/host-selection.md) (`antigens.table(..., sex="female" | "male")` or `oncoref antigens list --sex female`) protects relevant reproductive and mammary organs downstream without altering biological categories.
 
 [Interactive antigen explorer](https://pirl-unc.github.io/oncoref/antigen-explorer.html) ·
 [Antigen preprint (Markdown & PDF)](docs/preprint/index.md) ·
-[Antigen whitepaper](docs/antigen-whitepaper.md) ·
-[Multi-species whitepaper](docs/species-antigen-whitepaper.md) ·
+[Antigen technical report (full methods & appendices)](docs/antigen-technical-report.md) ·
 [Classification rules](docs/target-selection.md) ·
 [Patient profiles & filters](docs/target-filters.md) ·
 [Sequences & peptide subtraction](docs/antigen-sequences.md) ·
@@ -73,8 +72,8 @@ import oncoref
 oncoref.human.human_protein_atlas.rna_consensus()
 oncoref.dog.barkbase.source()  # native TMM-CPM and provenance (alias: oncoref.canine)
 oncoref.dog.references.registered_references()
-oncoref.dog.target_selection(category="CTA")    # 118 canine CTAs across 20,082 CanFam3.1 PEGs
-oncoref.mouse.target_selection(category="CTA")  # 8 murine in vivo CTAs across 21,433 GRCm39 PEGs
+oncoref.dog.target_selection(category="CTA")    # 98 canine CTAs across 20,082 CanFam3.1 protein groups
+oncoref.mouse.target_selection(category="CTA")  # 194 murine in vivo CTAs across 21,433 GRCm39 protein groups
 
 # Datasets also have direct top-level imports, with the same implementation.
 from oncoref import barkbase, human_protein_atlas
@@ -150,11 +149,11 @@ od.rna_protein_hpa_priors(gene="TP53")       # HPA normal-tissue RNA/IHC weak pr
 od.hpa_cancer_ihc_prevalence()               # scored-patient IHC counts, HPA 25.1
 od.hpa_cancer_rna_prevalence(cohort="TCGA")   # genome-wide native-pTPM RNA summaries
 
-# Cancer, Reproductive & Cancer-Testis Antigens (active multi-assay catalog; legacy od.cta_* retained):
-od.antigens.table("CTA", sex="female")       # 258 human CTAs pass the female host-organ screen (also species="dog"|"mouse")
-od.tcr_trials.gold_standard()                # 16 clinical TCR-T / ImmTAC calibration regimens
+# Cancer, Reproductive & Cancer-Testis Antigens (active multi-assay catalog; legacy od.cta_* deprecated for v2.0.0):
+od.antigens.table("CTA", sex="female")       # 271 human CTAs clear female host screen at ≥10× protected-organ margin (283 organ-ceiling CTA-M+P)
+od.tcr_trials.gold_standard()                # 17 clinical TCR-T / ImmTAC calibration regimens
 od.ca_only_review.ca_only_functional_review()  # 66-protein CA-only functional & micro-niche review
-od.cta_gene_names()                          # legacy v1 HPA-derived CTA compatibility set
+od.antigens.explain("PRAME")                 # unified alias/protein-group explanation & safety rationale
 
 # Per-cohort expression percentiles (downloads the data bundle on first use):
 od.cohort_gene_percentiles("PRAD")        # per-gene p0…p100 vector (within-cohort)
