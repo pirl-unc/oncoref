@@ -556,10 +556,10 @@ def render_figures(
             "#f1f5f9",
             "#334155",
             "Stage 0",
-            "Group PEGs & Clean",
+            "Group Proteins & Clean",
             [
                 "• Collapse identical proteins",
-                "  within each species (PEG)",
+                "  into ProteinGroups",
                 "• Keep all splice isoforms",
                 "• Deconvolve GTEx bleed,",
                 "  gDNA & snRNA spillover",
@@ -1647,6 +1647,209 @@ def render_figures(
     ax2.legend(frameon=False, fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2)
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig12-surface-ectodomain-map")
+
+    # --- Fig 19: Pure malignant cancer cell-line corroboration (1,037 DepMap/HPA lines) ---
+    fig, (ax_cl1, ax_cl2) = plt.subplots(
+        1, 2, figsize=(10.5, 4.1), gridspec_kw={"width_ratios": [1.0, 1.55]}
+    )
+    h_ctas = h_ts[h_ts["is_cta"].astype(bool)].copy()
+    cl_qual = (
+        h_ctas["qualifying_cell_lines"].fillna("").astype(str).str.strip().ne("")
+        if "qualifying_cell_lines" in h_ctas.columns
+        else pd.Series(False, index=h_ctas.index)
+    )
+    rep_m = h_ctas["tumor_support"].eq("replicated")
+    sgl_m = h_ctas["tumor_support"].eq("single_sample")
+    rep_n, rep_q = int(rep_m.sum()), int((rep_m & cl_qual).sum())
+    sgl_n, sgl_q = int(sgl_m.sum()), int((sgl_m & cl_qual).sum())
+    rep_pct = 100.0 * rep_q / max(rep_n, 1)
+    sgl_pct = 100.0 * sgl_q / max(sgl_n, 1)
+    purity_ratio = rep_pct / max(sgl_pct, 0.1)
+
+    bars_cl = ax_cl1.bar(
+        [f"Replicated CTAs\n(n={rep_n})", f"Single-sample CTAs\n(n={sgl_n})"],
+        [rep_pct, sgl_pct],
+        color=[PALETTE["cta"], "#94a3b8"],
+        width=0.52,
+        edgecolor="#0f172a",
+        linewidth=0.7,
+    )
+    for b, pct, num, den in zip(bars_cl, [rep_pct, sgl_pct], [rep_q, sgl_q], [rep_n, sgl_n]):
+        ax_cl1.text(
+            b.get_x() + b.get_width() / 2.0,
+            pct + 1.6,
+            f"{pct:.1f}%\n({num}/{den})",
+            ha="center",
+            va="bottom",
+            fontsize=8.6,
+            fontweight="bold",
+            color="#0f172a",
+        )
+    ax_cl1.set_ylim(0, 62)
+    ax_cl1.set_ylabel("CTAs reaching ≥10× H₀ in pure cell lines (%)")
+    ax_cl1.set_title(
+        f"Pure Malignant Cell-Line Purity ({purity_ratio:.1f}× Separation)",
+        loc="left",
+        pad=8,
+        fontsize=9.8,
+        fontweight="bold",
+    )
+    ax_cl1.spines[["top", "right"]].set_visible(False)
+
+    flagship_cl = [
+        "PRAME",
+        "XAGE1A/B",
+        "NY-ESO-1",
+        "MAGEA4",
+        "CTAG2",
+        "MAGEA6",
+        "MAGEA1",
+        "MAGEC2",
+        "SSX1",
+        "SSX2/B",
+        "CT83",
+        "PLAC1",
+        "TBXT",
+        "DUX4",
+    ]
+    h_idx = h_ts.set_index("protein_group_label")
+    cl_rows: list[tuple[str, float, str]] = []
+    for sym in flagship_cl:
+        if sym in h_idx.index:
+            rr = h_idx.loc[sym]
+            if isinstance(rr, pd.DataFrame):
+                rr = rr.iloc[0]
+            tpm_v = float(rr["cell_line_max_tpm"]) if pd.notna(rr.get("cell_line_max_tpm")) else 0.0
+            mdl = str(rr.get("cell_line_top_model", "") or "")
+            if tpm_v > 0:
+                cl_rows.append((sym, tpm_v, mdl))
+    cl_rows.sort(key=lambda x: x[1])
+    y_pos = np.arange(len(cl_rows))
+    ax_cl2.barh(
+        y_pos,
+        [r[1] for r in cl_rows],
+        color=PALETTE["cta_m"],
+        alpha=0.88,
+        edgecolor="#0f172a",
+        linewidth=0.5,
+        height=0.68,
+    )
+    ax_cl2.set_xscale("log")
+    ax_cl2.set_yticks(y_pos)
+    ax_cl2.set_yticklabels([r[0] for r in cl_rows], fontsize=8.3)
+    for yp, (_, val, mdl) in zip(y_pos, cl_rows):
+        ax_cl2.text(
+            val * 1.15,
+            yp,
+            f"{val:,.0f} ({mdl})",
+            va="center",
+            fontsize=7.3,
+            color="#334155",
+        )
+    ax_cl2.set_xlim(10, 45000)
+    ax_cl2.set_xlabel("Peak pure malignant cell-line expression (nTPM, 1,037 lines)")
+    ax_cl2.set_title(
+        "Prominent CTA Expression in Pure Cancer Cell Lines",
+        loc="left",
+        pad=8,
+        fontsize=9.8,
+        fontweight="bold",
+    )
+    ax_cl2.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    _save_fig(fig, fig_dir, "fig19-malignant-cell-line-purity")
+
+    # --- Fig 20: Paralog-aware peptide subtraction across all 335 human CTAs ---
+    fig, ax_p = plt.subplots(figsize=(10.4, 4.3))
+    ov = h_ctas["unsafe_sequence_overlap_pct"].fillna(0.0).astype(float)
+    s2 = h_ctas["safe_2mm_9mers"].fillna(0.0).astype(float)
+    sex_colors = {
+        "CTA-M": PALETTE["cta_m"],
+        "CTA-P": PALETTE["cta_p"],
+        "CTA-F": PALETTE["cta_f"],
+        "CTA-MF": PALETTE["cta_mf"],
+    }
+    for code, col in sex_colors.items():
+        m_c = h_ctas["sex_restriction_code"].eq(code)
+        ax_p.scatter(
+            ov[m_c],
+            s2[m_c] + 1.0,
+            s=36,
+            alpha=0.78,
+            color=col,
+            edgecolors="#0f172a",
+            linewidths=0.4,
+            label=f"{code} (n={int(m_c.sum())})",
+        )
+    ax_p.set_yscale("log")
+    ax_p.set_xlim(-2.5, 99.0)
+    ax_p.set_ylim(0.7, 4500)
+    ax_p.axvline(20.0, ls="--", lw=1.0, color="#d97706", alpha=0.8)
+    ax_p.axhline(21.0, ls=":", lw=1.0, color="#dc2626", alpha=0.8)
+    ax_p.text(
+        21.5,
+        2900,
+        f">20% Unsafe 9-mer overlap (n={int((ov > 20).sum())})",
+        fontsize=8.1,
+        color="#b45309",
+        fontweight="bold",
+    )
+    ax_p.text(
+        60.0,
+        1.25,
+        "High-homology families\n(0–16 safe 2-mm 9-mers)",
+        fontsize=8.0,
+        color="#991b1b",
+        fontweight="bold",
+    )
+    pep_labels = {
+        "ADAM2": (24, 16),
+        "PRAME": (38, 12),
+        "DUX4": (52, 4),
+        "BTN1A1": (68, -2),
+        "PLAC1": (44, -6),
+        "CTAG2": (22, -11),
+        "NY-ESO-1": (44, -18),
+        "XAGE1A/B": (14, -14),
+        "MAGEA4": (10, 12),
+        "TBXT": (10, 8),
+        "SSX1": (-28, -14),
+        "SSX2/B": (10, -14),
+        "MAGEA6": (-46, 10),
+        "GAGE1": (-40, 14),
+        "CT45A1": (-44, 24),
+        "POTEH": (-44, 6),
+    }
+    for r in h_ctas.itertuples(index=False):
+        lbl = str(getattr(r, "protein_group_label", ""))
+        if lbl in pep_labels:
+            ox, oy = pep_labels[lbl]
+            xv = float(getattr(r, "unsafe_sequence_overlap_pct", 0.0) or 0.0)
+            yv = float(getattr(r, "safe_2mm_9mers", 0.0) or 0.0) + 1.0
+            ax_p.annotate(
+                lbl,
+                (xv, yv),
+                xytext=(ox, oy),
+                textcoords="offset points",
+                fontsize=7.8,
+                fontweight="bold",
+                color="#0f172a",
+                arrowprops={"arrowstyle": "-", "lw": 0.5, "color": "#64748b"},
+            )
+    ax_p.set_xlabel("9-mer sequence overlap with Unsafe somatic proteome (%)")
+    ax_p.set_ylabel("2-mismatch-safe 9-mer peptides (+1, log scale)")
+    ax_p.set_title(
+        f"Paralog-Aware Peptide Subtraction Across All {len(h_ctas)} Safe Human CTAs "
+        f"(Median {int(s2.median())} Safe 2-mm 9-mers; {int((ov > 0).sum())} Share ≥1 Unsafe 9-mer)",
+        loc="left",
+        pad=8,
+        fontsize=9.8,
+        fontweight="bold",
+    )
+    ax_p.legend(frameon=False, fontsize=8.0, loc="upper right", ncol=2)
+    ax_p.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    _save_fig(fig, fig_dir, "fig20-peptide-subtraction-landscape")
 
     # --- Appendix Figures S1-S7 (threshold sensitivity sweep + 6 almost-CTA safety audits) ---
     plot_almost_cta_appendix.render_appendix_figures(fig_dir, h_ts)

@@ -734,14 +734,14 @@ ctag2 = target_selection.results("CTAG2")  # Exact protein label or member Ensem
 female_host = host_context.for_host(sex="female", absent=("ovary", "uterus"), species="human")
 dog_compartments = host_context.compartments("dog")
 
-# Disjoint 4-way physiological sex-restriction partition (222 CTA-M, 12 CTA-F, 40 CTA-MF, 48 CTA-P) & canine/murine catalogs
+# Disjoint 4-way physiological sex-restriction partition (229 CTA-M, 12 CTA-F, 40 CTA-MF, 54 CTA-P) & canine/murine catalogs
 cta_female_safe = antigen_sets.select("CTA-M").proteins()
 ra_female_only = antigen_sets.select("RA-F").proteins()
 pregnancy_only_ctas = antigen_sets.select("CTA-P").proteins()
 dog_ctas = dog.target_selection(category="CTA")
 mouse_ctas = mouse.target_selection(category="CTA")
 
-# Clinical TCR-T / ImmTAC gold-standard calibration (16 regimens), 66-protein CA-only functional review & 2,540-gene nomination ledger
+# Clinical TCR-T / ImmTAC gold-standard calibration (17 regimens), 66-protein CA-only functional review & 2,540-gene nomination ledger
 tcr_benchmark = tcr_trials.gold_standard()
 ca_only_lit = ca_only_review.ca_only_functional_review()
 nom_summary = cta_nomination_ledger.nomination_completeness_summary()
@@ -879,7 +879,7 @@ additions are preserved. These annotations do not establish localization of the
 selected sequence or accessibility of a tumor epitope.
 
 The [37-protein membrane table](audits/cta-literature-20261107/report.html#surface)
-adds UniProt 2026_04 feature coordinates on the `1.31.0` snapshot (for the current `521`-candidate / `24`-surface-`CA` topology map under `2026-11-27.1`, see `docs/preprint/tables/candidate-surface-topology.csv`). It reports total external residues and
+adds UniProt 2026_04 feature coordinates on the `1.31.0` snapshot (for the current `549`-candidate / `24`-surface-`CA` topology map under `2026-12-08.2`, see `docs/preprint/tables/candidate-surface-topology.csv`). It reports total external residues and
 the longest continuous external segment, with GPI processing and selected-sequence
 matches recorded separately. Unknown boundaries remain missing. The HPA 25.1 RNA
 tables retain measured-sample denominators, native pTPM cutoffs and separate TCGA
@@ -900,7 +900,7 @@ selection = cancer_only.audit()["definition"]
 ```
 
 That `1.35.0` zero-RNA subset had three Unsafe proteins,
-36 Other:Review and eight Other:Expression under accepted pending curation; see the [historical zero-RNA report](audits/cancer-only-20261109/report.html). (For the current `10 × H₀` catalog's **66-protein `CA only` functional & micro-niche review** resolving `7 → Unsafe`, `6 → Other:Review`, and `53` retained `CA only`, use `oncoref.ca_only_review.ca_only_functional_review()` and [66-protein `CA only` review](audits/ca-only-functional-review-20261127/index.md).)
+36 Other:Review and eight Other:Expression under accepted pending curation; see the [historical zero-RNA report](audits/cancer-only-20261109/report.html). (For the current `10 × H₀` catalog's **66-protein `CA only` functional & micro-niche review**—initially resolving `7 → Unsafe`, `6 → Other:Review`, and `53` `CA only`, with `13` subsequently promoted to `CTA` by expanded developmental/spermatogenic/placental atlases leaving `40` `CA only`—use `oncoref.ca_only_review.ca_only_functional_review()` and [66-protein `CA only` review](audits/ca-only-functional-review-20261127/index.md).)
 
 The `1.36.0` compatibility decision view (`oncoref.cta_selection`) uses three categories and three Other reasons:
 
@@ -929,7 +929,7 @@ mouse.cta_selection_coverage()
 human.cta_sources(category="normal_protein")
 ```
 
-That human `1.36.0` compatibility snapshot (`human.cta_selection()`) selects **607 proteins / 655 loci**, distinct from the active multi-species catalogs (`human.target_selection()` with **322 CTAs**, `canine.target_selection()` evaluated genome-wide across **20,082 Ensembl 98 CanFam3.1 protein groups** with **118 CTAs, 127 CA only, and 313 RA only**, and `mouse.target_selection()` evaluated genome-wide across **21,433 Ensembl 115 GRCm39 protein groups** with **8 CTAs, 30 CA only, and 303 RA only**; see [Multi-species whitepaper](species-antigen-whitepaper.md)). The
+That human `1.36.0` compatibility snapshot (`human.cta_selection()`, now deprecated and scheduled for removal in `oncoref 2.0.0`) selects **607 proteins / 655 loci**, distinct from the active multi-species catalogs (`human.target_selection()` with **335 CTAs, 40 CA only, and 174 RA only**, `canine.target_selection()` evaluated genome-wide across **20,082 Ensembl 98 CanFam3.1 protein groups** with **98 CTAs, 89 CA only, and 375 RA only**, and `mouse.target_selection()` evaluated genome-wide across **21,433 Ensembl 115 GRCm39 protein groups** with **194 CTAs, 91 CA only, and 989 RA only**; see [Technical Report Appendices H–J](antigen-technical-report.md#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger)). The
 [selection guide](cta-selection.md) documents common fields, native units,
 source categories, identity gaps and the independent sequence-background policy.
 The [four assessments](cta-evidence-axes.md) separate normal safety, one qualifying
@@ -2419,8 +2419,7 @@ The earlier `cta_research_policy` 215-gene selection and `target_sets` 213-gene
 expression classification retain their historical semantics. See the
 [complete rules, counts, controls and sensitivity analysis](audits/cta-membership-20261026/index.md).
 
-The newer [harmonized analysis APIs](cta-analysis-api.md) separate reference gene
+The historical [harmonized analysis APIs](cta-analysis-api.md) (from the October 2026 pre-`target_selection` milestone) separated reference gene
 matching, same-context protein-equivalence sums, external IHC adjudication and
-decision layers. The [current research funnel](audits/cta-source-walkthrough-20261028/index.md)
-reports both locus and group counts and follows every historical CTA through the
-new rules; the historical accessors above remain frozen comparisons.
+decision layers, and the [historical October 2026 research funnel](audits/cta-source-walkthrough-20261028/index.md)
+documented that transitional build; new code should use `oncoref.antigens` and `oncoref.target_selection`.

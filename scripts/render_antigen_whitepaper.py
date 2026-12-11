@@ -449,7 +449,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
                 "Species (taxon)",
                 "Pinned references",
                 "Comparison unit(s)",
-                "Evidence pillars",
+                "Evidence modalities",
                 "Packaged catalog status",
             ],
             summary_rows,
@@ -467,7 +467,7 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
         ),
         "eight_pillar_matrix": table(
             [
-                "Screening pillar",
+                "Screening modality",
                 "Human (9606)",
                 "Domestic dog (9615)",
                 "Laboratory mouse (10090)",
@@ -754,6 +754,11 @@ def build_species_sections() -> tuple[dict[str, str], dict[str, str]]:
             "dog_cta_p_n": f"{int(d_sex_cta.sex_restriction_class.eq('Pregnancy / peripartum-only').sum()):,}",
             "dog_ra_p_n": f"{int(d_sex.sex_restriction_class.eq('Pregnancy / peripartum-only').sum()):,}",
             "dog_prame_call": prame_dog.classification,
+            "dog_prame_sex": str(
+                d_cat.loc[d_cat["entity_id"].eq(prame_dog.entity_id), "sex_restriction_code"].iloc[
+                    0
+                ]
+            ),
             "dog_cohorts_n": f"{len(d_cohorts):,}",
             "dog_tumor_samples_n": f"{int(d_cohorts['n_samples'].sum()):,}",
             "dog_cell_lines_n": f"{len(d_cell_lines):,}",
@@ -1952,7 +1957,7 @@ def build():
         names = [
             n for n, included in zip(("Wang", "da Silva", "Bruggeman"), membership) if included
         ]
-        examples = (
+        region_examples = (
             study.loc[study.entity_id.isin(groups.entity_id)]
             .sort_values(["papers_cta", "protein_group_label"], ascending=[False, True])
             .head(2)
@@ -1961,7 +1966,8 @@ def build():
             [
                 " + ".join(names),
                 ", ".join(
-                    f"*{r.protein_group_label}* ({r.category})" for r in examples.itertuples()
+                    f"*{r.protein_group_label}* ({r.category})"
+                    for r in region_examples.itertuples()
                 ),
             ]
         )
@@ -2311,7 +2317,7 @@ def build():
             "CLDN6",
             "8.10x",
             "Normal bulk + HPA clusters",
-            "Pancreas single-cell clusters 64.8 / 39.9 / 15.3 nTPM (16x Vital ceiling); pancreas & basal ganglia bulk",
+            "Pancreas ductal single-cell clusters 64.8 / 39.9 / 15.3 nTPM (vs. 8 nTPM Protected ceiling = 8.10x); pancreas & basal ganglia bulk",
             "0 ex-vivo / 1 cell-line pep; 0 healthy MS",
             "TCR-T Unsafe; CAR-T / ADC / bispecific modality-distinct (intact normal tight junctions sterically shield IgG/CAR-T, whereas MHC-I presents intracellular CLDN6)",
         ),
@@ -2342,7 +2348,7 @@ def build():
         (
             "DDX43",
             "11.6x",
-            "5 pillars: HPA Enhanced IHC + clusters + Monaco + DICE + rare-cell RNA",
+            "HPA Enhanced IHC + clusters + Monaco + DICE + rare-cell RNA",
             "Medium Enhanced IHC in lung macrophages; kidney (8.0), liver (7.7/6.8), vascular (6.9 nTPM) clusters; sorted peripheral immune cells (Monaco & DICE); donor-replicated CELLxGENE UMI",
             "2 ex-vivo / 7 total cancer peps; 0 healthy MS",
             "TCR-T Unsafe (five independent Vital-organ and immune gates concur)",
@@ -2374,15 +2380,15 @@ def build():
         (
             "PRSS21",
             "8.25x",
-            "5 pillars: HPA Enhanced IHC + bulk + clusters + Monaco + DICE",
+            "HPA Enhanced IHC + bulk + clusters + Monaco + DICE",
             "Originally cloned from eosinophils (ESP-1): HPA eosinophils 33.0 / basophils 16.2 nTPM, Monaco HSPCs 10.0 TPM, salivary 15.9–20.1, lung/pancreas macrophages 32–33 nTPM, Medium Enhanced IHC in lung macrophages",
             "4 ex-vivo / 22 total cancer peps; 1 healthy pep (1 PMID)",
-            "TCR-T Unsafe (5-pillar myeloid/HSPC/salivary liability)",
+            "TCR-T Unsafe (myeloid, HSPC, salivary, and lung-macrophage liability across five assays)",
         ),
         (
             "BIRC5",
             "54.2x",
-            "5 pillars: 19 Enhanced IHC tissues + bulk + clusters + cornea + immune",
+            "19 Enhanced IHC tissues + bulk + clusters + cornea + immune",
             "Mitotic proliferation gene: tongue basal 221, erythroid progenitors 217, colon crypts 199 nTPM, marrow bulk 35.8 nTPM, cornea limbal progenitors 6.7%, 19 positive Enhanced IHC somatic organs",
             "7 ex-vivo / 12 total cancer peps; 12 healthy peps (2 PMIDs)",
             "TCR-T Unsafe (ubiquitous dividing adult stem-cell liability, corroborated directly by healthy MS)",
@@ -2390,18 +2396,18 @@ def build():
         (
             "WT1",
             "9.91x",
-            "Multiple bulk, cluster, IHC, and immune pillars",
-            "Vital kidney podocytes, pleura/mesothelium, spleen, and hematopoietic progenitors across bulk RNA, single-cell clusters, and Enhanced IHC",
+            "Normal bulk + HPA clusters + Enhanced IHC + immune",
+            "Mesothelial cells (79.3 nTPM vs. 8 Protected ceiling = 9.91x), Vital kidney podocytes (High IHC), spleen, and hematopoietic progenitors",
             "9 ex-vivo / 21 total cancer peps; 7 healthy peps (5 PMIDs)",
             "TCR-T Unsafe at gene level (tolerated clinical AML RFS relied on immunoproteasome-specific epitope processing rather than gene silence)",
         ),
         (
             "AFP",
             "98.3x",
-            "Bulk RNA + HPA clusters + IHC",
-            "Adult liver hepatocytes and GI epithelia well above Vital organ ceilings across bulk RNA, clusters, and protein",
+            "Normal bulk + HPA clusters + cornea + IHC",
+            "Kidney proximal tubular clusters (393.0 nTPM vs. 4 Vital ceiling = 98.25x), adult cornea (0.052 CP10K), and adult liver hepatocytes across bulk RNA and IHC",
             "1 ex-vivo / 20 total cancer peps; 3 healthy peps (3 PMIDs)",
-            "TCR-T Unsafe (confirmed adult hepatic baseline expression and healthy MHC-IP presentation)",
+            "TCR-T Unsafe (confirmed adult renal/hepatic baseline expression and healthy MHC-IP presentation)",
         ),
     ]
     by_lbl_near = data.set_index("protein_group_label")
@@ -2436,7 +2442,7 @@ def build():
     values["near_cta_audit_table"] = table(
         [
             "Gene (Call, Peak Breach)",
-            "Failing Pillars",
+            "Failing Safety Gates",
             "Exact Vital / Protected Somatic Liability",
             "hitlist Endogenous MS",
             "Modality & Verdict",
