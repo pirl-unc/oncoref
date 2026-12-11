@@ -15,11 +15,12 @@ sys.path.insert(0, str(ROOT))
 from cta_report_common import sha256, write_csv  # noqa: E402
 
 from oncoref import canine, human, mouse, tcr_trials  # noqa: E402
+from oncoref.audit_archive import audit_dir  # noqa: E402
 from oncoref.cta_selection import RESULT_COLUMNS  # noqa: E402
 from oncoref.expression_registry import expression_sources  # noqa: E402
 from oncoref.version import __version__  # noqa: E402
 
-AUDIT = ROOT / "docs/audits/cta-selection-20261028"
+AUDIT = audit_dir("cta-selection-20261028")
 DATA = ROOT / "oncoref/data"
 
 
@@ -477,20 +478,20 @@ def build(audit: Path = AUDIT) -> None:
     reference = human.cta_snapshot().as_dict()["references"][0]["identity"]
     rows = []
     flag_columns = [
-        "Antibody concern",
-        "external_review_flag",
-        "low_normal_protein_flag",
-        "limited_protein_review_flag",
-        "stem_progenitor_expression_flag",
-        "reproductive_protein_association",
-        "reproductive_cell_association",
-        "reproductive_cell_indirect_association",
-        "normal_induction_evidence",
-        "knowledge_normal_exclusion",
-        "knowledge_normal_hold",
-        "knowledge_reproductive_support",
-        "tumor_restricted_rna_support",
-        "reliable_tumor_protein",
+        ("Antibody concern", "antibody_concern"),
+        ("external_review_flag", "external_review_flag"),
+        ("low_normal_protein_flag", "low_normal_protein_flag"),
+        ("limited_protein_review_flag", "limited_protein_review_flag"),
+        ("stem_progenitor_expression_flag", "stem_progenitor_expression_flag"),
+        ("reproductive_protein_association", "reproductive_protein_association"),
+        ("reproductive_cell_association", "reproductive_cell_association"),
+        ("reproductive_cell_indirect_association", "reproductive_cell_indirect_association"),
+        ("normal_induction_evidence", "normal_induction_evidence"),
+        ("knowledge_normal_exclusion", "knowledge_normal_exclusion"),
+        ("knowledge_normal_hold", "knowledge_normal_hold"),
+        ("knowledge_reproductive_support", "knowledge_reproductive_support"),
+        ("tumor_restricted_rna_support", "tumor_restricted_rna_support"),
+        ("reliable_tumor_protein", "reliable_tumor_protein"),
     ]
     for row in decisions.to_dict("records"):
         identities = [
@@ -514,6 +515,33 @@ def build(audit: Path = AUDIT) -> None:
             }
             for member in json.loads(row["member_identities"])
         ]
+        raw_pids = row.get("clinical_product_ids")
+        clinical_pids = (
+            [p.strip() for p in str(raw_pids).split(";") if p.strip()]
+            if pd.notna(raw_pids) and str(raw_pids).strip()
+            else []
+        )
+        has_clinical_credit = bool(row.get("clinical_rna_credit", False))
+        baseline_reasons = str(row.get("baseline_exclusion_reasons") or "")
+        clinical_ceiling_needed = has_clinical_credit and (
+            row.get("baseline_category") == "Unsafe"
+            or any(
+                token in baseline_reasons
+                for token in ("Normal bulk", "HPA tissue clusters", "HPA immune", "Cornea")
+            )
+        )
+        ev_flags = [token for col, token in flag_columns if row.get(col, False)]
+        if has_clinical_credit:
+            ev_flags.append("clinical_safety_data_available")
+        if clinical_ceiling_needed:
+            ev_flags.append("clinical_safety_rna_ceiling_relaxed")
+        if row.get("adult_profile_status") == "unassessed":
+            ev_flags.append("adult_specificity_unassessed")
+        if (
+            row.get("developmental_association", False)
+            and row.get("adult_profile_status") != "concentrated"
+        ):
+            ev_flags.append("developmental_specificity_unassessed")
         rows.append(
             {
                 "taxon_id": 9606,
@@ -537,28 +565,8 @@ def build(audit: Path = AUDIT) -> None:
                     if pd.notna(row["exclusion_reasons"])
                     else []
                 ),
-                "evidence_flags": json.dumps(
-                    [column for column in flag_columns if row.get(column, False)]
-                    + (
-                        [
-                            "Clinical RNA credit: "
-                            + str(row.get("clinical_product_ids"))
-                            + "; tested epitope limits apply"
-                        ]
-                        if row.get("clinical_rna_credit", False)
-                        else []
-                    )
-                    + (
-                        ["Adult concentration unassessed"]
-                        if row.get("adult_profile_status") == "unassessed"
-                        else []
-                    )
-                    + (
-                        ["Developmental concentration unassessed"]
-                        if row.get("developmental_association", False)
-                        else []
-                    )
-                ),
+                "evidence_flags": json.dumps(ev_flags),
+                "clinical_product_ids": json.dumps(clinical_pids),
                 "source_snapshot_id": source_identity,
             }
         )
@@ -660,7 +668,7 @@ def build(audit: Path = AUDIT) -> None:
                     "Low normal protein is a tolerated flag; author descriptions and HPA categories retain different scales",
                     "Representative-protein equivalence is not exhaustive isoform identity",
                     "Reviewed TCR-T experience supplies at most one RNA ladder step; tested peptide/HLA/product limits apply and clinical or protein exclusions remain independent",
-                    "HPA diffuseness applies only to complete adult/placental profiles; developmental concentration is unassessed without a comparable panel",
+                    "HPA diffuseness applies only to complete adult/placental profiles; developmental tissue specificity is unassessed without a comparable panel",
                     "Other includes assessed noncandidates and held/incomplete cases. Subtype does not establish evidence completeness or sequence allowance.",
                     "Rare-cell screening uses the existing brain, spinal-cord, heart and selected lung CELLxGENE panels. At least 1% detection in a Vital population supplies exclusion evidence; Protected detection supplies a review hold. Detection frequency is not abundance. Unmeasured ages, organs and excluded lineages remain coverage limits, not allowances.",
                     "Indirect reproductive-cell association can reflect passenger or ambient RNA; it establishes sample-site association, not the producing cell. All normal and concentration gates still apply.",
@@ -682,9 +690,8 @@ def build(audit: Path = AUDIT) -> None:
             "mouse": mouse_selection_metadata(),
         },
         "inputs": {
-            str(source.relative_to(ROOT)): sha256(source),
-            str((AUDIT / "protein-group-classifications.csv.gz").relative_to(ROOT)): sha256(
-                AUDIT / "protein-group-classifications.csv.gz"
+            "docs/audits/cta-selection-20261028/protein-group-classifications.csv.gz": sha256(
+                source
             ),
             "report_manifest": sha256(audit / "manifest.json"),
             **{

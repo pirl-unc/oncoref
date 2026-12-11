@@ -102,9 +102,45 @@ RESULT_COLUMNS = (
     "policy_id",
     "reasons",
     "evidence_flags",
+    "clinical_product_ids",
     "source_snapshot_id",
 )
-JSON_COLUMNS = ("gene_ids", "gene_identities", "reasons", "evidence_flags")
+JSON_COLUMNS = ("gene_ids", "gene_identities", "reasons", "evidence_flags", "clinical_product_ids")
+EVIDENCE_FLAG_DESCRIPTIONS: dict[str, str] = {
+    "antibody_concern": "HPA normal-tissue IHC antibody validation or reliability concern flagged for review.",
+    "external_review_flag": "External normal-tissue protein or pathology review record exists for this protein group.",
+    "low_normal_protein_flag": "Low normal-tissue protein detection observed (tolerated flag rather than exclusion).",
+    "limited_protein_review_flag": "Normal-tissue protein coverage is partial or limited to selected organs.",
+    "stem_progenitor_expression_flag": "Expression detected in normal stem or progenitor populations.",
+    "reproductive_protein_association": "HPA reproductive-tissue protein support detected for member loci.",
+    "reproductive_cell_association": "Direct reproductive germline or trophoblast cell-type RNA association.",
+    "reproductive_cell_indirect_association": "Indirect sample-site reproductive-cell RNA association (does not override tissue-specificity gates).",
+    "normal_induction_evidence": "Counterevidence of inducible expression in stimulated normal somatic cells.",
+    "knowledge_normal_exclusion": "Reviewed literature normal-tissue production triggers safety exclusion.",
+    "knowledge_normal_hold": "Reviewed literature normal-tissue finding triggers a review hold.",
+    "knowledge_reproductive_support": "Reviewed literature reproductive-tissue support.",
+    "tumor_restricted_rna_support": "Replicated tumor-restricted RNA expression support.",
+    "reliable_tumor_protein": "Reliable tumor-tissue protein detection in HPA pathology.",
+    "clinical_safety_data_available": (
+        "Reviewed human TCR-T clinical safety experience exists (see clinical_product_ids). "
+        "Clinical safety evidence belongs to the tested peptide, HLA allele, receptor, and regimen; "
+        "tested-epitope limits apply and do not generalize automatically to untested epitopes or isoforms."
+    ),
+    "clinical_safety_rna_ceiling_relaxed": (
+        "Normal-tissue RNA safety ceiling was relaxed by one IHC step based on reviewed clinical "
+        "TCR-T safety data (see clinical_product_ids) and was needed to clear the unrelaxed baseline "
+        "ceiling; tested peptide, HLA, and receptor scope limits apply."
+    ),
+    "adult_specificity_unassessed": (
+        "Adult/placental tissue specificity (HPA diffuseness N/(N+R)) could not be computed "
+        "because the matched HPA reference value was zero or missing."
+    ),
+    "developmental_specificity_unassessed": (
+        "Protein group relied on embryonic/fetal developmental association without a concentrated "
+        "adult reproductive profile; developmental tissue specificity (N/(N+R)) is unassessed "
+        "because no matched-scale HPA developmental panel exists."
+    ),
+}
 
 
 def _metadata() -> dict:
@@ -180,6 +216,7 @@ def _native_nominations(species: Species) -> pd.DataFrame:
                     *candidate["evidence_coverage"]["missing"],
                 ),
                 "evidence_flags": (f"native_evidence_{candidate['evidence_status']}",),
+                "clinical_product_ids": (),
                 "source_snapshot_id": candidate["snapshot_id"],
             }
         )

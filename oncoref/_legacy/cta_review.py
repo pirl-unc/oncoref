@@ -642,6 +642,12 @@ def _review_notes(reviewed: pd.DataFrame, modality: str) -> pd.Series:
     return subset.groupby("Ensembl_Gene_ID")["finding"].agg(" | ".join)
 
 
+@lru_cache(maxsize=2)
+def _cached_atlas_synthesis(synth_fn) -> pd.DataFrame:
+    """Memoize HPA atlas synthesis independently of reviewed-evidence overlays."""
+    return synth_fn(_universe(), _atlas_tables())
+
+
 @lru_cache(maxsize=1)
 def _evidence_summary_frame() -> pd.DataFrame:
     """One comparable evidence summary per CTA, watchlist, or clinical candidate.
@@ -652,7 +658,7 @@ def _evidence_summary_frame() -> pd.DataFrame:
     No negative assay result automatically promotes a gene into a broader set.
     """
     universe = _universe()
-    atlas = _synthesize_atlas(universe, _atlas_tables())
+    atlas = _cached_atlas_synthesis(_synthesize_atlas)
     expected_ids = set(universe["Ensembl_Gene_ID"])
     actual_ids = set(atlas["Ensembl_Gene_ID"])
     if actual_ids != expected_ids:

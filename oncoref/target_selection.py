@@ -720,45 +720,105 @@ def _assess_enrichment_rna(
         not isinstance(c, str) or not c.strip() for c in required_normal_contexts
     ):
         raise ValueError("Declare the nonempty required nonexempt normal context panel")
-    entity_ids = set()
+    if len(tumors) == 0 and len(normals) == 0:
+        raise ValueError("Assess one resolved protein identity at a time")
+
+    def _is_nonempty_str(v: object) -> bool:
+        return isinstance(v, str) and bool(v.strip())
+
+    def _same_obs_val(a: object, b: object) -> bool:
+        if a is b:
+            return True
+        if pd.isna(a) and pd.isna(b):
+            return True
+        return bool(a == b)
+
+    def _parse_numeric_array(series: pd.Series) -> np.ndarray:
+        vals = pd.to_numeric(series, errors="raise").to_numpy(dtype=float, copy=False)
+        if np.any((vals < 0.0) | (~np.isfinite(vals) & ~np.isnan(vals))):
+            raise ValueError("Expression must be finite and nonnegative, or missing")
+        return vals
+
+    entity_ids: set[str] = set()
+    t_vals = _parse_numeric_array(tumors["value"])
+    n_vals = _parse_numeric_array(normals["value"])
     for frame in (tumors, normals):
         _require_booleans(frame, ["qc_pass", "identity_resolved"])
-        if not frame.unit.eq(unit).all() or not frame.comparison_id.eq(comparison_id).all():
-            raise ValueError("Do not combine different units or comparison panels")
-        for field in ("entity_id", "source_id"):
-            if not frame[field].map(lambda v: isinstance(v, str) and bool(v.strip())).all():
-                raise ValueError(f"Every observation requires {field}")
-        entity_ids.update(frame.entity_id)
-        values = pd.to_numeric(frame.value, errors="raise")
-        if ((values < 0) | (~np.isfinite(values) & values.notna())).any():
-            raise ValueError("Expression must be finite and nonnegative, or missing")
+        if len(frame):
+            u_arr = frame["unit"].to_numpy()
+            c_arr = frame["comparison_id"].to_numpy()
+            if not all(v == unit for v in u_arr) or not all(v == comparison_id for v in c_arr):
+                raise ValueError("Do not combine different units or comparison panels")
+            e_arr = frame["entity_id"].to_numpy()
+            s_arr = frame["source_id"].to_numpy()
+            if not all(_is_nonempty_str(v) for v in e_arr):
+                raise ValueError("Every observation requires entity_id")
+            if not all(_is_nonempty_str(v) for v in s_arr):
+                raise ValueError("Every observation requires source_id")
+            entity_ids.update(e_arr)
     if len(entity_ids) != 1:
         raise ValueError("Assess one resolved protein identity at a time")
-    if not normals.scope.isin(["normal", "disposable", "reproductive", "thymic"]).all():
-        raise ValueError("Unknown normal compartment scope")
-    if not normals.context_id.map(lambda v: isinstance(v, str) and bool(v.strip())).all():
-        raise ValueError("Every normal observation requires a context ID")
-    if normals.context_id.eq("thymus").ne(normals.scope.eq("thymic")).any():
-        raise ValueError("Thymus observations require a separate thymic scope")
+
+    n_scopes = normals["scope"].to_numpy()
+    n_ctxs = normals["context_id"].to_numpy()
+    n_qc = normals["qc_pass"].to_numpy()
+    n_idres = normals["identity_resolved"].to_numpy()
+    valid_scopes = {"normal", "disposable", "reproductive", "thymic"}
     if "thymus" in required_normal_contexts:
         raise ValueError("Thymus cannot be a required peripheral comparison context")
-    if normals.groupby("context_id").scope.nunique().gt(1).any():
-        raise ValueError("A normal context has conflicting compartment allowances")
-    if not tumors.sample_id.map(lambda v: isinstance(v, str) and bool(v.strip())).all():
-        raise ValueError("Every tumor observation requires a sample ID")
-    for field in ("participant_id", "value"):
-        if tumors.groupby(["source_id", "sample_id"])[field].nunique(dropna=False).gt(1).any():
-            raise ValueError(f"Conflicting {field} for the same tumor observation")
-    n = normals.copy()
-    t = tumors.copy()
-    n["value"] = pd.to_numeric(n.value)
-    t["value"] = pd.to_numeric(t.value)
-    valid_normal = n.scope.eq("normal") & n.qc_pass & n.identity_resolved & n.value.notna()
-    reference = n[valid_normal]
-    missing = sorted(required_normal_contexts - set(reference.context_id))
-    normal_maximum = None if reference.empty else float(reference.value.max())
-    disposable = n[n.scope.eq("disposable") & n.qc_pass & n.identity_resolved & n.value.notna()]
-    disposable_maximum = float(disposable.value.max()) if not disposable.empty else 0.0
+    ctx_scope_seen: dict[str, str] = {}
+    ref_indices: list[int] = []
+    ref_ctxs: set[str] = set()
+    normal_maximum: float | None = None
+    disposable_maximum = 0.0
+    for idx in range(len(n_scopes)):
+        sc = n_scopes[idx]
+        if sc not in valid_scopes:
+            raise ValueError("Unknown normal compartment scope")
+        ctx = n_ctxs[idx]
+        if not _is_nonempty_str(ctx):
+            raise ValueError("Every normal observation requires a context ID")
+        if (ctx == "thymus") != (sc == "thymic"):
+            raise ValueError("Thymus observations require a separate thymic scope")
+        prev_sc = ctx_scope_seen.get(ctx)
+        if prev_sc is None:
+            ctx_scope_seen[ctx] = sc
+        elif prev_sc != sc:
+            raise ValueError("A normal context has conflicting compartment allowances")
+        v = float(n_vals[idx])
+        if n_qc[idx] and n_idres[idx] and not np.isnan(v):
+            if sc == "normal":
+                ref_indices.append(idx)
+                ref_ctxs.add(ctx)
+                if normal_maximum is None or v > normal_maximum:
+                    normal_maximum = v
+            elif sc == "disposable":
+                if v > disposable_maximum:
+                    disposable_maximum = v
+
+    t_sources = tumors["source_id"].to_numpy()
+    t_samples = tumors["sample_id"].to_numpy()
+    t_parts = tumors["participant_id"].to_numpy()
+    t_qc = tumors["qc_pass"].to_numpy()
+    t_idres = tumors["identity_resolved"].to_numpy()
+    obs_seen: dict[tuple[str, str], tuple[object, float]] = {}
+    for idx in range(len(t_samples)):
+        sid = t_samples[idx]
+        if not _is_nonempty_str(sid):
+            raise ValueError("Every tumor observation requires a sample ID")
+        key = (t_sources[idx], sid)
+        p_val = t_parts[idx]
+        v_val = float(t_vals[idx])
+        prev = obs_seen.get(key)
+        if prev is None:
+            obs_seen[key] = (p_val, v_val)
+        else:
+            if not _same_obs_val(prev[0], p_val):
+                raise ValueError("Conflicting participant_id for the same tumor observation")
+            if not _same_obs_val(prev[1], v_val):
+                raise ValueError("Conflicting value for the same tumor observation")
+
+    missing = sorted(required_normal_contexts - ref_ctxs)
     if enrichment_fold <= 0:
         raise ValueError(f"enrichment_fold must be > 0, got {enrichment_fold!r}")
     if detection_floor <= 0:
@@ -767,6 +827,15 @@ def _assess_enrichment_rna(
         raise ValueError(f"min_samples must be >= 1, got {min_samples!r}")
     if min_patients < 0:
         raise ValueError(f"min_patients must be >= 0, got {min_patients!r}")
+
+    norm_max_obs: list[dict] = []
+    if normal_maximum is not None and ref_indices:
+        max_idx = [i for i in ref_indices if float(n_vals[i]) == normal_maximum]
+        if max_idx:
+            sub_n = normals.iloc[max_idx].copy()
+            sub_n["value"] = n_vals[max_idx]
+            norm_max_obs = sub_n.to_dict("records")
+
     receipt = {
         "policy_id": policy_id,
         "entity_id": next(iter(entity_ids)),
@@ -781,9 +850,7 @@ def _assess_enrichment_rna(
         "required_normal_contexts": sorted(required_normal_contexts),
         "missing_normal_contexts": missing,
         "normal_maximum": normal_maximum,
-        "normal_maximum_observations": reference[reference.value.eq(normal_maximum)].to_dict(
-            "records"
-        ),
+        "normal_maximum_observations": norm_max_obs,
         "disposable_maximum": disposable_maximum,
         "single_sample_threshold": None,
         "independent_participants_above_normal": 0,
@@ -806,53 +873,107 @@ def _assess_enrichment_rna(
     denom = max(normal_maximum, disposable_maximum, float(detection_floor))
     threshold = float(enrichment_fold) * denom
     receipt["single_sample_threshold"] = threshold
-    valid_tumor = t.qc_pass & t.identity_resolved & t.value.notna()
-    t = t[valid_tumor].drop_duplicates(["source_id", "sample_id"]).copy()
-    if t.empty:
+
+    dedup_indices: list[int] = []
+    seen_valid_keys: set[tuple[str, str]] = set()
+    for idx in range(len(t_samples)):
+        if t_qc[idx] and t_idres[idx] and not np.isnan(t_vals[idx]):
+            key = (t_sources[idx], t_samples[idx])
+            if key not in seen_valid_keys:
+                seen_valid_keys.add(key)
+                dedup_indices.append(idx)
+    if not dedup_indices:
         receipt["reason"] = f"No qualified {compartment} observations"
         return receipt
-    t["above_normal"] = t.value.ge(float(detection_floor)) & t.value.gt(normal_maximum)
-    # A replicated developmental observation is limited by the required donor's
-    # expression, not the strongest cell pool from one embryo.
-    support = t.support_ceiling if compartment == "reproductive" else t.value
-    t["single_sample_pass"] = t.value.ge(threshold) & support.ge(threshold)
-    receipt["supported_maximum"] = float(support.max()) if support.notna().any() else None
-    if receipt["supported_maximum"] is not None:
-        close_mask = np.isclose(
-            support.fillna(-1.0).to_numpy(dtype=float),
-            float(receipt["supported_maximum"]),
-            rtol=1e-9,
-            atol=1e-9,
-        )
-        receipt["supported_maximum_observations"] = t[close_mask].to_dict("records")
+
+    has_support_col = compartment == "reproductive"
+    supp_arr = (
+        pd.to_numeric(tumors["support_ceiling"], errors="coerce").to_numpy(dtype=float, copy=False)
+        if has_support_col
+        else t_vals
+    )
+    floor_f = float(detection_floor)
+    above_flags: list[bool] = []
+    pass_flags: list[bool] = []
+    supp_max: float | None = None
+    parts_above: set[str] = set()
+    samples_above = 0
+    unres_above = 0
+    parts_qual_max: dict[str, float] = {}
+    samples_qual = 0
+    anon_qual = 0
+    supporting_pos: list[int] = []
+
+    for pos, idx in enumerate(dedup_indices):
+        val = float(t_vals[idx])
+        sup = float(supp_arr[idx])
+        is_above = val >= floor_f and val > normal_maximum
+        is_pass = val >= threshold and (not np.isnan(sup)) and sup >= threshold
+        above_flags.append(is_above)
+        pass_flags.append(is_pass)
+        if not np.isnan(sup) and (supp_max is None or sup > supp_max):
+            supp_max = sup
+        part = t_parts[idx]
+        known_p = _is_nonempty_str(part)
+        if is_above:
+            samples_above += 1
+            if known_p:
+                parts_above.add(part)
+            else:
+                unres_above += 1
+        if is_pass:
+            samples_qual += 1
+            if known_p:
+                prev_m = parts_qual_max.get(part)
+                if prev_m is None or val > prev_m:
+                    parts_qual_max[part] = val
+            else:
+                anon_qual += 1
+        if is_above or is_pass:
+            supporting_pos.append(pos)
+
+    receipt["supported_maximum"] = supp_max
+    t_cols = list(tumors.columns)
+    t_col_arrays = {col: tumors[col].to_numpy() for col in t_cols}
+
+    def _build_tumor_records(positions: list[int]) -> list[dict]:
+        out_recs: list[dict] = []
+        for pos in positions:
+            idx = dedup_indices[pos]
+            rec = {col: t_col_arrays[col][idx] for col in t_cols}
+            rec["value"] = float(t_vals[idx])
+            rec["above_normal"] = above_flags[pos]
+            rec["single_sample_pass"] = pass_flags[pos]
+            out_recs.append(rec)
+        return out_recs
+
+    if supp_max is not None:
+        close_pos = [
+            pos
+            for pos, idx in enumerate(dedup_indices)
+            if not np.isnan(supp_arr[idx])
+            and np.isclose(float(supp_arr[idx]), supp_max, rtol=1e-9, atol=1e-9)
+        ]
+        receipt["supported_maximum_observations"] = _build_tumor_records(close_pos)
     else:
         receipt["supported_maximum_observations"] = []
-    known_participant = t.participant_id.map(lambda v: isinstance(v, str) and bool(v.strip()))
-    participants = t.loc[t.above_normal & known_participant, "participant_id"].nunique()
-    unresolved = int((t.above_normal & ~known_participant).sum())
-    receipt["independent_participants_above_normal"] = int(participants)
-    receipt["samples_above_normal"] = int(t.above_normal.sum())
-    receipt["unresolved_participant_samples_above_normal"] = unresolved
-    qualifying = t.single_sample_pass
-    receipt["independent_participant_folds"] = (
-        (t.loc[qualifying & known_participant].groupby("participant_id").value.max() / denom)
-        .sort_values(ascending=False)
-        .tolist()
+
+    receipt["independent_participants_above_normal"] = len(parts_above)
+    receipt["samples_above_normal"] = samples_above
+    receipt["unresolved_participant_samples_above_normal"] = unres_above
+    receipt["independent_participant_folds"] = sorted(
+        (v / denom for v in parts_qual_max.values()), reverse=True
     )
-    receipt["samples_at_tenfold"] = int(qualifying.sum())
-    receipt["independent_participants_at_tenfold"] = int(
-        t.loc[qualifying & known_participant, "participant_id"].nunique()
-    )
-    receipt["anonymous_samples_at_tenfold"] = int((qualifying & ~known_participant).sum())
-    receipt["participant_or_sample_witnesses_at_tenfold"] = (
-        receipt["independent_participants_at_tenfold"] + receipt["anonymous_samples_at_tenfold"]
-    )
-    receipt["supporting_tumors"] = t[t.above_normal | t.single_sample_pass].to_dict("records")
+    receipt["samples_at_tenfold"] = samples_qual
+    receipt["independent_participants_at_tenfold"] = len(parts_qual_max)
+    receipt["anonymous_samples_at_tenfold"] = anon_qual
+    receipt["participant_or_sample_witnesses_at_tenfold"] = len(parts_qual_max) + anon_qual
+    receipt["supporting_tumors"] = _build_tumor_records(supporting_pos)
     fold_label = f"{enrichment_fold:g}"
     if (
-        t.single_sample_pass.any()
-        and receipt["samples_at_tenfold"] >= int(min_samples)
-        and receipt["independent_participants_at_tenfold"] >= int(min_patients)
+        samples_qual > 0
+        and samples_qual >= int(min_samples)
+        and len(parts_qual_max) >= int(min_patients)
     ):
         route_tag = (
             f"{compartment}_tenfold_above_nonreproductive_normal"

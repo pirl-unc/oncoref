@@ -17,7 +17,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 
@@ -1790,6 +1792,28 @@ def build_human_screening_inputs(
     return out_inputs
 
 
+def _detach_screening_result(result: SpeciesScreeningResult) -> SpeciesScreeningResult:
+    """Return a detached copy so callers/tests cannot mutate cached evaluation state."""
+    return SpeciesScreeningResult(
+        spec=result.spec,
+        catalog=result.catalog.copy(),
+        host_exposure=deepcopy(result.host_exposure),
+        sequences=result.sequences.copy(),
+        summary=deepcopy(result.summary),
+    )
+
+
+@lru_cache(maxsize=16)
+def _evaluate_human_catalog_cached(rp: ResolvedHumanPolicy) -> SpeciesScreeningResult:
+    """Memoized default-input human catalog evaluation keyed on ResolvedHumanPolicy."""
+    return _evaluate_human_catalog_uncached(
+        rp,
+        extra_tumor_observations=None,
+        baseline_frame=None,
+        host_exposures=None,
+    )
+
+
 def evaluate_human_catalog(
     *,
     include_home_panels: bool = True,
@@ -1831,6 +1855,24 @@ def evaluate_human_catalog(
         has_extra_tumor_observations=has_extra_tumors,
         criteria=criteria,
     )
+    if not has_extra_tumors and baseline_frame is None and host_exposures is None:
+        return _detach_screening_result(_evaluate_human_catalog_cached(rp))
+    return _evaluate_human_catalog_uncached(
+        rp,
+        extra_tumor_observations=extra_tumor_observations,
+        baseline_frame=baseline_frame,
+        host_exposures=host_exposures,
+    )
+
+
+def _evaluate_human_catalog_uncached(
+    rp: ResolvedHumanPolicy,
+    *,
+    extra_tumor_observations: pd.DataFrame | None,
+    baseline_frame: pd.DataFrame | None,
+    host_exposures: dict[str, dict] | None,
+) -> SpeciesScreeningResult:
+    has_extra_tumors = extra_tumor_observations is not None and not extra_tumor_observations.empty
     inputs = build_human_screening_inputs(
         resolved_policy=rp,
         extra_tumor_observations=extra_tumor_observations,

@@ -117,6 +117,39 @@ def test_invalid_queries_fail_without_falling_back_to_human():
         canine.expression.cta_selection()
 
 
+def test_evidence_flags_are_uniform_snake_case_with_structured_clinical_products():
+    import re
+
+    frame = human.cta_selection().set_index("label")
+    all_flags = {flag for flags in frame["evidence_flags"] for flag in flags}
+    assert all(re.fullmatch(r"[a-z0-9_]+", flag) for flag in all_flags)
+    assert all_flags <= set(cta_selection.EVIDENCE_FLAG_DESCRIPTIONS)
+
+    # Classic adult testis-concentrated CTAs do not carry developmental_specificity_unassessed
+    for sym in ("PRAME", "MAGEA4", "CTAG2", "NY-ESO-1", "MAGEA10", "MAGEA1", "MAGEC2"):
+        assert "developmental_specificity_unassessed" not in frame.loc[sym, "evidence_flags"]
+    # Developmental-only CTAs without a concentrated adult profile do carry the flag
+    for sym in ("TBXT", "TRIM49", "PRDM14"):
+        assert "developmental_specificity_unassessed" in frame.loc[sym, "evidence_flags"]
+    assert "adult_specificity_unassessed" in frame.loc["LCN9", "evidence_flags"]
+
+    # Structured clinical_product_ids replaces prose string concatenation; relaxation flag only where needed
+    clin_rows = frame[frame["clinical_product_ids"].map(len).gt(0)]
+    assert set(clin_rows.index) == {"PRAME", "CTAG2", "NY-ESO-1", "MAGEA4", "MAGEA10", "MAGEA1"}
+    assert clin_rows["evidence_flags"].map(lambda f: "clinical_safety_data_available" in f).all()
+    relaxed = set(
+        frame.index[
+            frame["evidence_flags"].map(lambda f: "clinical_safety_rna_ceiling_relaxed" in f)
+        ]
+    )
+    assert relaxed == {"CTAG2", "PRAME"}
+    assert frame.loc["CTAG2", "clinical_product_ids"] == ("lete_cel_c259",)
+    assert frame.loc["PRAME", "clinical_product_ids"] == ("ima203",)
+    assert frame.loc["NY-ESO-1", "clinical_product_ids"] == ("lete_cel_c259",)
+    assert canine.cta_selection()["clinical_product_ids"].map(len).eq(0).all()
+    assert mouse.cta_selection()["clinical_product_ids"].map(len).eq(0).all()
+
+
 def test_exhaustive_categorical_labels_and_legacy_query_alias():
     all_rows = cta_selection.results()
     other = all_rows[all_rows.category.eq("Other")]
