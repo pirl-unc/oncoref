@@ -2,6 +2,9 @@
   "files": {
     "oncoref/data/cta-selection.json": {
       "sha256": "6219fd63a59b6a8335c3b2431d68153b823195dea021523693825a1b74708c66"
+    },
+    "oncoref/data/cta-selection-human.csv.gz": {
+      "sha256": "e996969018124bb510314cea5fb05c29eb1f3e8624dacc3cd073ab3ba8f3eb98"
     }
   }
 }

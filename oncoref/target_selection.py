@@ -792,9 +792,8 @@ def _assess_enrichment_rna(
                 ref_ctxs.add(ctx)
                 if normal_maximum is None or v > normal_maximum:
                     normal_maximum = v
-            elif sc == "disposable":
-                if v > disposable_maximum:
-                    disposable_maximum = v
+            elif sc == "disposable" and v > disposable_maximum:
+                disposable_maximum = v
 
     t_sources = tumors["source_id"].to_numpy()
     t_samples = tumors["sample_id"].to_numpy()
