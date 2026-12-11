@@ -176,20 +176,36 @@ def resolve_gene_identity(gene_id: str, *, genome) -> GeneIdentity:
         else:
             symbol = next(iter(symbols))
             target_symbol, target_contig, _ = by_id[target]
-            valid = (
-                bool(symbol)
-                and name == symbol == target_symbol
-                and primary_by_symbol.get(symbol) == {target}
-                and target_contig in _PRIMARY_CONTIGS
-            )
             try:
                 target_gene = genome.gene_by_id(target)
             except ValueError:
                 target_gene = None
+            target_name = str(getattr(target_gene, "gene_name", "") or "")
+            same_symbol_canonical = (
+                bool(symbol)
+                and name == symbol == target_symbol
+                and (target_gene is None or target_name == symbol)
+            )
+            # For alt-contig/patch copies on older Ensembl releases where an HGNC
+            # symbol was later renamed (e.g. Ensembl 93 C6orf10 -> 115 TSBP1,
+            # C17orf98 -> SPMAP1, TCTE3 -> DYNLT2), accept the shipped alias when
+            # both the alt copy and its canonical primary locus coexist in the
+            # supplied annotation with the exact same gene name and chromosome.
+            same_symbol_renamed_in_release = (
+                method == "ensembl_alt_contig"
+                and bool(symbol)
+                and symbol == target_symbol
+                and target_gene is not None
+                and bool(name)
+                and name == target_name
+            )
+            valid = (
+                (same_symbol_canonical or same_symbol_renamed_in_release)
+                and primary_by_symbol.get(symbol) == {target}
+                and target_contig in _PRIMARY_CONTIGS
+            )
             if target_gene is not None:
-                valid = valid and (
-                    str(target_gene.contig) == target_contig and target_gene.gene_name == symbol
-                )
+                valid = valid and str(target_gene.contig) == target_contig
             if method == "ensembl_alt_contig":
                 valid = valid and bool(contig) and contig not in _PRIMARY_CONTIGS
             else:
@@ -229,7 +245,7 @@ def cta_annotation_gene_identities(
     aliases remain visible. Unrelated genes are not enumerated in this CTA audit.
     Original transcript/protein/occurrence IDs must still be retained by consumers.
     """
-    from .cta import cta_unfiltered_gene_ids
+    from ._legacy.cta import cta_unfiltered_gene_ids
 
     _annotation(genome)
     raw_candidates = cta_unfiltered_gene_ids() if candidates is None else candidates
@@ -252,7 +268,7 @@ def cta_annotation_gene_ids(genome, *, unfiltered: bool = False) -> set[str]:
     references; it does not change which targets the default panel admits.
     Ambiguous/unverified sources remain in the negative reference.
     """
-    from .cta import cta_gene_ids, cta_unfiltered_gene_ids
+    from ._legacy.cta import cta_gene_ids, cta_unfiltered_gene_ids
 
     selected = cta_unfiltered_gene_ids() if unfiltered else cta_gene_ids()
     selected = {unversioned(g) for g in selected}

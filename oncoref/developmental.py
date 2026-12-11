@@ -1614,13 +1614,22 @@ def developmental_evidence(
     if qualifying_only:
         df = df[df["qualifies_10x_replicated"].astype(bool)].reset_index(drop=True)
     if protein is not None:
+        from . import protein_groups
+
         q = str(protein).strip()
         if not q:
             raise ValueError("protein query must be nonempty")
+        resolved_eids: set[str] = set()
+        sp_targets = (resolved.name,) if resolved is not None else ("human", "dog", "mouse")
+        for sp_name in sp_targets:
+            for pg in protein_groups.resolve(q, species=sp_name):
+                resolved_eids.add(pg.id)
         qf = q.casefold()
         mask = df["entity_id"].astype(str).eq(q) | df["protein_group_label"].astype(
             str
         ).str.casefold().eq(qf)
+        if resolved_eids:
+            mask = mask | df["entity_id"].astype(str).isin(resolved_eids)
         if "member_gene_ids" in df.columns:
             mask = mask | df["member_gene_ids"].astype(str).str.contains(
                 re.escape(q.split(".", 1)[0]), case=False, na=False

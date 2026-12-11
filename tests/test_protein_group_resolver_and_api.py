@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import json
-import time
 import types
 
 import pandas as pd
+import pytest
 
 import oncoref
 from oncoref import (
@@ -155,19 +155,27 @@ def test_explain_surfaces_duplicate_protein_group_ambiguity():
 
 
 def test_indexed_lookup_speed_and_subtract_peptide_index_caching(monkeypatch):
-    # O(1) indexed resolution across all 335 human CTAs (#865)
+    # O(1) indexed resolution across all 335 human CTAs (#865, #874): verify structural caching
     cta_names = antigens.table("CTA", species="human")["protein_group_label"].tolist()
     _ = antigens.resolve(cta_names[0])
-    t0 = time.perf_counter()
+    idx_hits_before = oncoref.protein_groups.load_protein_group_index.cache_info().hits
     for nm in cta_names:
         assert antigens.resolve(nm)
-    assert (time.perf_counter() - t0) < 1.0
+    idx_hits_after = oncoref.protein_groups.load_protein_group_index.cache_info().hits
+    assert idx_hits_after - idx_hits_before >= len(cta_names)
 
     _ = species_target_selection.packaged_species_results("human", cta_names[0])
-    t1 = time.perf_counter()
+    real_read_csv = pd.read_csv
+    csv_reads = {"count": 0}
+
+    def counting_read_csv(*args, **kwargs):
+        csv_reads["count"] += 1
+        return real_read_csv(*args, **kwargs)
+
+    monkeypatch.setattr(pd, "read_csv", counting_read_csv)
     for nm in cta_names:
         assert not species_target_selection.packaged_species_results("human", nm).empty
-    assert (time.perf_counter() - t1) < 10.0
+    assert csv_reads["count"] == 0
 
     # Background PeptideIndex is cached across subtract() calls (#865)
     antigens._cached_peptide_index.cache_clear()
@@ -278,3 +286,68 @@ def test_api_polish_exports_and_disposable_max_tpm_aliases():
         assert pol.thresholds.disposable_max_tpm == pol.thresholds.disposable_cap
         spec = pol.to_screening_spec()
         assert spec.disposable_max_tpm == spec.disposable_cap
+
+
+def test_consistency_audit_criteria_parity_policy_ids_and_resolver_wiring(monkeypatch):
+    from oncoref import antigen_sets, ca_only_review, developmental
+    from oncoref.antigen_criteria import AntigenCriteria
+
+    # 1. enrichment_fold < 10 agrees across evaluate(), table(criteria=), table(min_fold=), select()
+    c5 = AntigenCriteria(enrichment_fold=5.0)
+    ev5 = antigens.evaluate("human", criteria=c5)
+    n_ev5 = int(ev5.catalog["is_cta"].astype(bool).sum())
+    assert n_ev5 == 422
+    assert len(antigens.table("CTA", criteria=c5)) == n_ev5
+    assert len(antigens.table("CTA", min_fold=5.0)) == n_ev5
+    assert len(ev5.select("CTA").proteins()) == n_ev5
+    assert int(antigens.funnel(criteria=c5).iloc[-1]["remaining"]) == n_ev5
+
+    # 2. Unsupported AntigenCriteria fields on dog/mouse fail loudly instead of silently no-oping
+    for bad_crit in (
+        AntigenCriteria(exempt_tissues={"liver"}),
+        AntigenCriteria(disposable_tissues={"skin"}),
+        AntigenCriteria(rare_cell_detection_pct=5.0),
+    ):
+        with pytest.raises(NotImplementedError):
+            antigens.evaluate("dog", criteria=bad_crit)
+
+    # 3. Non-human & custom selections preserve species/custom policy_id instead of hardcoding human
+    dog_sel = antigen_sets.select("CTA", species="dog")
+    assert dog_sel.metadata["catalog_policy_id"] == dog_sel.metadata["policy_id"]
+    assert "species-screening-policy" in dog_sel.metadata["catalog_policy_id"]
+
+    # 4. developmental_evidence() and ca_only_functional_review() resolve aliases via protein_groups
+    assert not developmental.developmental_evidence("CTAG1B", species="human").empty
+    assert not developmental.developmental_evidence("MAGE-A4", species="human").empty
+    assert not developmental.developmental_evidence("Tbxt", species="mouse").empty
+    assert not developmental.developmental_evidence("plac1", species="mouse").empty
+    assert not ca_only_review.ca_only_functional_review("galp").empty
+    assert not ca_only_review.ca_only_functional_review("ENSG00000197487.5").empty
+
+    # 5. RA-*-only, sequences("CTA-G"), explain(criteria=), entity_id column, and top-level exports
+    ra_m_only = antigens.table("RA-M-only", species="human")
+    assert len(ra_m_only) == 135
+    assert (ra_m_only["sex_restriction_code"] == "RA-M-only").all()
+    monkeypatch.setattr(
+        oncoref.antigen_sets,
+        "_sequences",
+        lambda rows, *a, **kw: pd.DataFrame(
+            {
+                "entity_id": rows["entity_id"].astype(str).tolist(),
+                "sequence": ["MAGEASEQUENCE"] * len(rows),
+            }
+        ),
+    )
+    seqs_g = antigens.sequences("CTA-G", species="human")
+    assert not seqs_g.empty
+    assert len(seqs_g) == len(antigens.table("CTA-G", species="human"))
+    exp_strict = antigens.explain(
+        "PRAME", criteria=AntigenCriteria(tissue_max_tpm={"adrenal gland": 5.0})
+    )
+    assert exp_strict["category"] == "Unsafe"
+    resolved_df = antigens.resolve_many(["NY-ESO-1", "MAGE-A4"], species="human")
+    assert "entity_id" in resolved_df.columns
+    assert hasattr(oncoref, "antigen_criteria")
+    assert hasattr(oncoref, "protein_groups")
+    assert callable(human.host_exposure)
+    assert callable(human.screening_sources)

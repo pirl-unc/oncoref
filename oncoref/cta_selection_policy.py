@@ -1,4 +1,8 @@
-"""Current CTA selection rules, separate from frozen release policies.
+"""Historical v1.35.0 CTA selection rules and shared normal-tissue tier ceilings.
+
+Active tenfold cancer/reproductive selection lives in :mod:`oncoref.target_selection`,
+:mod:`oncoref.species_target_selection`, and :mod:`oncoref.antigens`; those active
+modules still reuse the normal-tissue tier constants and RNA/IHC ceiling gates here.
 
 RNA has one tissue/IHC ceiling. Crossing it supplies exclusion evidence in
 Vital/Protected compartments; crossing it in Manageable compartments prevents

@@ -5,6 +5,9 @@
     },
     "oncoref/data/cta-selection-human.csv.gz": {
       "sha256": "e996969018124bb510314cea5fb05c29eb1f3e8624dacc3cd073ab3ba8f3eb98"
+    },
+    "oncoref/data/ensembl-id-aliases.csv": {
+      "sha256": "fb21004d72408a3bb283334a62fc9de2ed3345edd917eb16ed07d3596d353df4"
     }
   }
 }

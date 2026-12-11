@@ -228,6 +228,7 @@ def results(
     species: SpeciesLike = "human",
     category: Category | None = None,
     subtype: OtherSubtype | None = None,
+    _warn: bool = True,
 ) -> pd.DataFrame:
     """Return detached current decisions in the common species-scoped schema.
 
@@ -250,6 +251,14 @@ def results(
     counterevidence can invalidate indirect-only support. Reviewed normal production separately supplies safety exclusion or a hold. Reviewed reproductive protein supplies presence only. Supported developmental evidence remains an
     independent route with concentration explicitly unassessed.
     """
+    if _warn:
+        from ..legacy import warn_legacy_api_access
+
+        warn_legacy_api_access(
+            "oncoref.cta_selection.results",
+            replacement="oncoref.antigens.table(..., species=...)",
+            stacklevel=2,
+        )
     selected = resolve_species(species)
     if category == "Neither":
         warnings.warn(
@@ -530,16 +539,24 @@ def sources(*, species: SpeciesLike = "human", category: str | None = None) -> p
     return frame.reset_index(drop=True)
 
 
-def coverage(*, species: SpeciesLike = "human") -> dict:
+def coverage(*, species: SpeciesLike = "human", _warn: bool = True) -> dict:
     """Report the selection denominator, source categories and missing capabilities.
 
     Dog and mouse counts describe curated nominations only, not their genomes.
     Unavailable selection means no quantitative species policy. Source
     counts deduplicate source IDs within each evidence category, not donors.
     """
+    if _warn:
+        from ..legacy import warn_legacy_api_access
+
+        warn_legacy_api_access(
+            "oncoref.cta_selection.coverage",
+            replacement="oncoref.antigens.summary(species=...)",
+            stacklevel=2,
+        )
     selected = resolve_species(species)
     policy = _species_policy(selected)
-    frame = results(species=selected)
+    frame = results(species=selected, _warn=False)
     inventory = sources(species=selected)
     categories = {}
     for name in EVIDENCE_CATEGORIES:

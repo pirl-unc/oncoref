@@ -178,17 +178,23 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
 
     summary = tcr_trials.gold_standard_summary()
     assert summary["potency_proven_entries"] == 15
-    assert summary["clinically_active_entries"] == 14
+    assert summary["clinically_active_entries"] == 15
     assert summary["clinically_effective_entries"] >= 10
     assert summary["clinically_safe_entries"] == 8
+    assert summary["any_specificity_toxic_entries"] == 7
+    assert summary["any_specificity_toxic_flagged_unsafe"] == 6
 
     active_only = tcr_trials.gold_standard(clinically_active_only=True)
-    assert len(active_only) == 14
+    assert len(active_only) == 15
     assert active_only["clinically_active"].all()
     assert "ct83_kklc1_phase1" not in set(active_only["benchmark_id"])
     assert "magea1_ima202" not in set(active_only["benchmark_id"])
-    assert "magea3_a1_titin" not in set(active_only["benchmark_id"])
-    assert set(ev.index[ev["no_grade4_5_specificity_toxicity"].eq(False)]) == {
+    assert "magea3_a1_titin" in set(active_only["benchmark_id"])
+    assert pd.isna(ev.loc["ct83_kklc1_phase1", "orr_pct"])
+    assert pd.isna(ev.loc["ct83_kklc1_phase1", "no_grade4_5_specificity_toxicity"])
+    assert pd.isna(ev.loc["magea1_ima202", "no_grade4_5_specificity_toxicity"])
+    assert pd.isna(ev.loc["tyr_til1383i_tcr", "no_grade4_5_specificity_toxicity"])
+    assert set(ev.index[ev["no_grade4_5_specificity_toxicity"].eq(False).fillna(False)]) == {
         "magea3_a2_neuro",
         "magea3_a1_titin",
     }

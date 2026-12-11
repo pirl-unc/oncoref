@@ -401,7 +401,7 @@ def gold_standard(
 
     clin_active: list[bool] = []
     clin_effective: list[bool] = []
-    no_gr45: list[bool] = []
+    no_gr45: list[bool | object] = []
     clin_safe: list[bool] = []
     for r in df.itertuples(index=False):
         orr_raw = getattr(r, "orr_pct", float("nan"))
@@ -411,20 +411,22 @@ def gold_standard(
         has_rfs = "relapse-free survival" in resp_s.lower()
         has_cr = bool(re.search(r"\b\d+\s+CR\b", resp_s))
         is_fda = "fda-approved" in prod_s.lower() or "fda-approved" in resp_s.lower()
-        active = (pd.notna(orr_val) and orr_val > 0.0) or has_rfs
-        effective = (pd.notna(orr_val) and orr_val >= 20.0) or has_cr or is_fda or has_rfs
         sev = bool(getattr(r, "severe_specificity_toxicity", False))
+        pot = bool(getattr(r, "potency_proven", False))
         band = str(getattr(r, "specificity_grade_band", ""))
+        # Confirmed in vivo cytolytic activity includes ORR > 0%, prophylactic RFS,
+        # or rapid lethal in vivo cytolysis that precluded radiologic staging (e.g. a3a titin).
+        active = (pd.notna(orr_val) and orr_val > 0.0) or has_rfs or (pot and sev)
+        effective = (pd.notna(orr_val) and orr_val >= 20.0) or has_cr or is_fda or has_rfs
         clin_active.append(active)
         clin_effective.append(effective)
-        no_gr45.append(not sev)
-        clin_safe.append(
-            bool(getattr(r, "potency_proven", False)) and (not sev) and band == "none_identified"
-        )
+        # Unreviewed/ungraded trials are never marked negative for Grade 4-5 toxicity.
+        no_gr45.append(pd.NA if band in {"unassessed", "ungraded"} else (not sev))
+        clin_safe.append(pot and (not sev) and band == "none_identified")
 
     df["clinically_active"] = clin_active
     df["clinically_effective"] = clin_effective
-    df["no_grade4_5_specificity_toxicity"] = no_gr45
+    df["no_grade4_5_specificity_toxicity"] = pd.Series(no_gr45, index=df.index, dtype="boolean")
     df["clinically_safe"] = clin_safe
     if potency_proven_only:
         df = df[df["potency_proven"]].reset_index(drop=True)
@@ -530,6 +532,9 @@ def gold_standard_summary(catalog_df: pd.DataFrame | None = None) -> dict:
     ev = evaluate_against_gold_standard(catalog_df=catalog_df, potency_proven_only=False)
     potent = ev[ev["potency_proven"]]
     toxic = potent[potent["severe_specificity_toxicity"]]
+    any_toxic = potent[
+        potent["clinical_stratum"].isin(["toxic_on_target", "toxic_cross_reactivity"])
+    ]
     safe_cta = potent[potent["clinical_stratum"].eq("safe_cta_potency_proven")]
     conservative = potent[potent["benchmark_alignment"].eq("conservative_unsafe_epitope_tolerated")]
     excluded = ev[~ev["potency_proven"]]
@@ -537,6 +542,8 @@ def gold_standard_summary(catalog_df: pd.DataFrame | None = None) -> dict:
     n_toxic = len(toxic)
     n_toxic_primary = int(toxic["primary_target_unsafe"].sum())
     n_toxic_caught = int(toxic["effective_oncoref_unsafe"].sum())
+    n_any_toxic = len(any_toxic)
+    n_any_toxic_caught = int(any_toxic["effective_oncoref_unsafe"].sum())
     n_safe_cta = len(safe_cta)
     n_safe_cta_kept = int(safe_cta["oncoref_category"].eq("CTA").sum())
 
@@ -561,6 +568,8 @@ def gold_standard_summary(catalog_df: pd.DataFrame | None = None) -> dict:
         "severe_specificity_toxic_entries": n_toxic,
         "severe_specificity_toxic_primary_unsafe": n_toxic_primary,
         "severe_specificity_toxic_flagged_unsafe": n_toxic_caught,
+        "any_specificity_toxic_entries": n_any_toxic,
+        "any_specificity_toxic_flagged_unsafe": n_any_toxic_caught,
         "false_safe_misses": int((toxic["benchmark_alignment"] == "false_safe_miss").sum()),
         "primary_target_sensitivity_to_toxicity": (n_toxic_primary / n_toxic) if n_toxic else 0.0,
         "sensitivity_to_clinical_toxicity": (n_toxic_caught / n_toxic) if n_toxic else 0.0,

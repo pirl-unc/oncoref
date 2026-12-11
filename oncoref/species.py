@@ -136,35 +136,59 @@ class SpeciesDataGroup:
     def cta_selection(
         self, *, category: Category | None = None, subtype: OtherSubtype | None = None
     ) -> pd.DataFrame:
-        """Current research decisions and explicit unassessed native nominations."""
+        """Deprecated frozen v1.35.0 CTA selection table (removed in 2.0.0); use oncoref.antigens."""
         if self.name != "antigens":
             raise ValueError("cta_selection() requires the antigens group")
-        from .cta_selection import results
+        from ._legacy.cta_selection import results
+        from .legacy import warn_legacy_api_access
 
-        return results(species=self.species, category=category, subtype=subtype)
+        warn_legacy_api_access(
+            f"{self.species.name}.cta_selection",
+            replacement=f"oncoref.antigens.table(..., species={self.species.name!r})",
+            stacklevel=2,
+        )
+        return results(species=self.species, category=category, subtype=subtype, _warn=False)
 
     def cta_selection_coverage(self) -> dict:
-        """Selection scope, counts and missing capabilities for this species."""
+        """Deprecated frozen v1.35.0 CTA selection coverage (removed in 2.0.0); use oncoref.antigens."""
         if self.name != "antigens":
             raise ValueError("cta_selection_coverage() requires the antigens group")
-        from .cta_selection import coverage
+        from ._legacy.cta_selection import coverage
+        from .legacy import warn_legacy_api_access
 
-        return coverage(species=self.species)
+        warn_legacy_api_access(
+            f"{self.species.name}.cta_selection_coverage",
+            replacement=f"oncoref.antigens.summary(species={self.species.name!r})",
+            stacklevel=2,
+        )
+        return coverage(species=self.species, _warn=False)
 
     def cta_sources(self, *, category: str | None = None) -> pd.DataFrame:
-        """Evidence sources grouped by biological role and integration status."""
+        """Deprecated frozen v1.35.0 CTA evidence sources (removed in 2.0.0); use oncoref.antigens."""
         if self.name != "antigens":
             raise ValueError("cta_sources() requires the antigens group")
-        from .cta_selection import sources
+        from ._legacy.cta_selection import sources
+        from .legacy import warn_legacy_api_access
 
+        warn_legacy_api_access(
+            f"{self.species.name}.cta_sources",
+            replacement=f"{self.species.name}.screening_sources()",
+            stacklevel=2,
+        )
         return sources(species=self.species, category=category)
 
     def cta_selection_audit(self) -> SelectionAudit:
-        """Source membership, overlaps, rules, funnel and specific decision evidence."""
+        """Deprecated frozen v1.35.0 CTA selection audit (removed in 2.0.0); use oncoref.antigens."""
         if self.name != "antigens":
             raise ValueError("cta_selection_audit() requires the antigens group")
-        from .cta_selection_audit import audit
+        from ._legacy.cta_selection_audit import audit
+        from .legacy import warn_legacy_api_access
 
+        warn_legacy_api_access(
+            f"{self.species.name}.cta_selection_audit",
+            replacement=f"oncoref.antigens.summary(species={self.species.name!r})",
+            stacklevel=2,
+        )
         return audit(species=self.species)
 
     def cta_evidence(self, *, reference=None, candidate_id=None):
@@ -252,7 +276,7 @@ class SpeciesDataGroup:
         return self.screening_policy().dataset_table(role=role, status=status)
 
     def sex_restricted_antigens(self) -> pd.DataFrame:
-        """Sex-restricted RA and CTA subsets (RA-M/F/E/MF, CTA-M/F/E/MF; legacy MRA/FRA/ERA/SRA) for this species."""
+        """Sex-restricted RA and CTA subsets (RA-M/F/P/MF, CTA-M/F/P/MF; legacy MRA/FRA/ERA/SRA) for this species."""
         if self.name != "antigens":
             raise ValueError("sex_restricted_antigens() requires the antigens group")
         from .species_target_selection import classify_sex_restriction

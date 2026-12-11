@@ -345,6 +345,21 @@ def apply(
     ``filtered_category`` (the category after tightening compartment evidence).
     """
     d = measures(table)
+    base_cancer_fold = float(
+        table.attrs.get("criteria_cancer_fold", target_selection.TUMOR_FOLD)
+        if table is not None
+        else target_selection.TUMOR_FOLD
+    )
+    base_repro_fold = float(
+        table.attrs.get("criteria_reproductive_fold", target_selection.REPRODUCTIVE_FOLD)
+        if table is not None
+        else target_selection.REPRODUCTIVE_FOLD
+    )
+    base_floor = float(
+        table.attrs.get("criteria_detection_floor", target_selection.DETECTION_FLOOR)
+        if table is not None
+        else target_selection.DETECTION_FLOOR
+    )
     species_name = d.attrs.get(
         "species", str(d["species"].iloc[0]) if "species" in d and len(d) else "human"
     )
@@ -352,7 +367,11 @@ def apply(
     assessment = host_context.assess(d, host, evidence=host_evidence)
     for name in assessment:
         d[name] = assessment[name]
-    h0 = d[["normal_reference_tpm", "disposable_max_tpm"]].max(axis=1, skipna=False).clip(lower=1.0)
+    h0 = (
+        d[["normal_reference_tpm", "disposable_max_tpm"]]
+        .max(axis=1, skipna=False)
+        .clip(lower=base_floor)
+    )
     d["effective_off_target_tpm"] = np.maximum(d.off_target_tpm, d.host_protected_max_tpm)
     host_denom = np.maximum(h0, d.host_protected_max_tpm)
     d["effective_tumor_fold"] = d.tumor_fold if host is None else d.tumor_max_tpm / host_denom
@@ -364,9 +383,24 @@ def apply(
     )
     d["pass_curation"] = ~d.curated_tier.isin(NORMAL_FUNCTION[f.normal_function])
     # Tightened biological membership and host eligibility remain separate axes.
-    cancer = d.is_cancer_antigen & d.tumor_fold.ge(f.min_tumor_fold)
-    host_tumor_pass = d.effective_tumor_fold.ge(f.min_tumor_fold)
+    # Honor custom AntigenCriteria fold thresholds (< 10x) already evaluated on the supplied table.
+    eff_tumor_fold = (
+        f.min_tumor_fold if f.min_tumor_fold > target_selection.TUMOR_FOLD else base_cancer_fold
+    )
+    eff_repro_fold = (
+        f.min_reproductive_fold
+        if f.min_reproductive_fold > target_selection.REPRODUCTIVE_FOLD
+        else base_repro_fold
+    )
+    cancer = (
+        d.is_cancer_antigen
+        if f.min_tumor_fold <= target_selection.TUMOR_FOLD
+        and base_cancer_fold < target_selection.TUMOR_FOLD
+        else d.is_cancer_antigen & d.tumor_fold.ge(eff_tumor_fold)
+    )
+    host_tumor_pass = d.effective_tumor_fold.ge(eff_tumor_fold)
     if f.min_tumor_patients:
+        min_valid_fold = min(10.0, base_cancer_fold)
 
         def patient_fold(value):
             if not isinstance(value, str):
@@ -378,7 +412,7 @@ def apply(
                     isinstance(v, bool)
                     or not isinstance(v, (int, float))
                     or not math.isfinite(v)
-                    or v < 10
+                    or v < min_valid_fold
                     for v in folds
                 )
                 or folds != sorted(folds, reverse=True)
@@ -392,12 +426,12 @@ def apply(
 
         folds = d.get("independent_patient_tumor_folds", pd.Series(index=d.index, dtype=object))
         kth_patient_fold = folds.map(patient_fold)
-        cancer &= kth_patient_fold.ge(f.min_tumor_fold)
-        host_tumor_pass &= (kth_patient_fold * (h0 / host_denom)).ge(f.min_tumor_fold)
+        cancer &= kth_patient_fold.ge(eff_tumor_fold)
+        host_tumor_pass &= (kth_patient_fold * (h0 / host_denom)).ge(eff_tumor_fold)
     reproductive = (
         d.is_reproductive_antigen
         if f.min_reproductive_fold <= target_selection.REPRODUCTIVE_FOLD
-        else d.is_reproductive_antigen & d.reproductive_fold.ge(f.min_reproductive_fold)
+        else d.is_reproductive_antigen & d.reproductive_fold.ge(eff_repro_fold)
     )
     if host is not None:
         # A stricter cancer-evidence requirement may leave a protein in RA.

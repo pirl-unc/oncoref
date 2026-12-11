@@ -21,6 +21,7 @@ genome and plotting features add only their named extras.
 from . import (
     antigen_annotations,
     antigen_coverage,
+    antigen_criteria,
     antigen_sets,
     antigens,
     assay_boundary_adjudications,
@@ -40,7 +41,6 @@ from . import (
     cta_normal_screen,
     cta_peptides,
     cta_review,
-    cta_selection,
     data_manifest,
     developmental,
     dog,
@@ -66,6 +66,7 @@ from . import (
     peptide_subtraction,
     pfizer_canine_protein,
     pfizer_canine_rna,
+    protein_groups,
     rare_cell_compartment_qc,
     repeat_family_equivalence,
     rna_protein,
@@ -621,6 +622,7 @@ __all__ = [
     # organized API modules
     "antigen_annotations",
     "antigen_coverage",
+    "antigen_criteria",
     "antigen_sets",
     "antigens",
     "assay_boundary_adjudications",
@@ -944,6 +946,7 @@ __all__ = [
     "pooled_cohort_stats",
     "pooled_ici_response",
     "protein_family",
+    "protein_groups",
     "protein_sequence_groups",
     "protein_sequence_id",
     "proteoform_aliases",
@@ -1046,7 +1049,9 @@ __all__ = [
     "within_sample_top_fraction",
 ]
 
-_LAZY_SUBMODULES = frozenset({"cta", "cta_curation_plots", "curation", "figure_export", "plots"})
+_LAZY_SUBMODULES = frozenset(
+    {"cta", "cta_curation_plots", "cta_selection", "curation", "figure_export", "plots"}
+)
 _LEGACY_CTA_EXPORT_SET = frozenset(_LEGACY_CTA_TOP_LEVEL_EXPORTS)
 
 
@@ -1058,7 +1063,7 @@ def __getattr__(name: str):
         globals()[name] = mod
         return mod
     if name in _LEGACY_CTA_EXPORT_SET:
-        from . import cta as _cta_module
+        from ._legacy import cta as _cta_module
 
         _warn_legacy_api_access(name, stacklevel=2)
         return getattr(_cta_module, name)

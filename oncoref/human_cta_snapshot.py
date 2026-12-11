@@ -21,7 +21,7 @@ from .version import __version__
 
 @lru_cache(maxsize=1)
 def human_cta_snapshot():
-    from .cta import cta_evidence
+    from ._legacy.cta import cta_evidence
 
     # Hash logical records, including the historical human-specific curation.
     # This also honors the existing dataset cache invalidation/override hooks.

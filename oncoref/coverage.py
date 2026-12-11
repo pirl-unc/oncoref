@@ -321,7 +321,7 @@ def resolve_gene_set(name: str) -> tuple[str, set[str]]:
         canonical = _ANTIGEN_SET_LOOKUP[low]
         return canonical, {_clean_id(g) for g in antigen_sets.gene_ids(canonical)}
     if low == "legacy-cta":
-        from . import cta as legacy_cta
+        from ._legacy import cta as legacy_cta
 
         return "legacy-cta", {_clean_id(g) for g in legacy_cta.cta_gene_ids()}
     if low in {"mito", "mitochondrial"}:

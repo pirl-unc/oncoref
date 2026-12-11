@@ -166,9 +166,19 @@ def table(
         ``pediatric_caution`` columns without altering core ``CA ∩ RA`` membership.
     """
     resolved = resolve_species(species)
+    eff_criteria = criteria
+    if min_fold < 10.0:
+        if min_fold <= 0:
+            raise ValueError(f"min_fold must be > 0, got {min_fold!r}")
+        if eff_criteria is not None and not eff_criteria.is_default():
+            raise ValueError(
+                "Do not pass min_fold < 10.0 together with custom criteria; "
+                "set criteria=AntigenCriteria(enrichment_fold=...) instead."
+            )
+        eff_criteria = AntigenCriteria(enrichment_fold=float(min_fold))
     eval_res = (
-        evaluate(resolved.name, criteria=criteria)
-        if criteria is not None and not criteria.is_default()
+        evaluate(resolved.name, criteria=eff_criteria)
+        if eff_criteria is not None and not eff_criteria.is_default()
         else None
     )
     host = _build_host_context(
@@ -216,8 +226,12 @@ def table(
         return annotate_antigens(df_ex, species=resolved.name) if include_annotations else df_ex
 
     origin_group_filter: str | None = None
+    ra_only_sex_filter: str | None = None
     base_group = group
-    if is_origin_code(group):
+    if group in {"RA-M-only", "RA-F-only", "RA-MF-only", "RA-P-only"}:
+        ra_only_sex_filter = str(group)
+        base_group = str(group).removesuffix("-only")
+    elif is_origin_code(group):
         origin_group_filter = str(group).strip()
         base_group = "CTA" if origin_group_filter.startswith("CTA-") else "RA"
 
@@ -239,6 +253,8 @@ def table(
     out = _filter_candidate_flags(
         sel.proteins(), ectopic_only=ectopic_only, replicated_only=replicated_only
     )
+    if ra_only_sex_filter is not None:
+        out = out[out["sex_restriction_code"].eq(ra_only_sex_filter)].reset_index(drop=True)
     need_ann = (
         include_annotations
         or origin_group_filter is not None
@@ -266,6 +282,7 @@ def explain(
     gene: str,
     *,
     species: str = "human",
+    criteria: AntigenCriteria | None = None,
     sex: str | None = None,
     pregnant: bool = False,
     lactating: bool = False,
@@ -279,7 +296,15 @@ def explain(
     res = protein_groups.resolve_with_provenance(gene, species=resolved.name)
     if not res.matched:
         raise ValueError(f"Unknown gene or protein {gene!r} in species {resolved.name!r}")
-    rows = packaged_species_results(resolved).iloc[res.row_indices].reset_index(drop=True)
+    eval_res = (
+        evaluate(resolved.name, criteria=criteria)
+        if criteria is not None and not criteria.is_default()
+        else None
+    )
+    base_cat = eval_res.catalog if eval_res is not None else packaged_species_results(resolved)
+    rows = base_cat.iloc[res.row_indices].reset_index(drop=True)
+    if eval_res is not None:
+        rows.attrs.update(base_cat.attrs)
     r = rows.iloc[0]
     primary_pg = res.matches[0]
     other_pgs = res.matches[1:]
@@ -295,7 +320,11 @@ def explain(
     )
     host_info: dict[str, object] = {"status": "not_requested", "protected_organs": ()}
     if host is not None:
-        ev = packaged_species_host_exposure(resolved)
+        ev = (
+            eval_res.host_exposure
+            if eval_res is not None
+            else packaged_species_host_exposure(resolved)
+        )
         raw_host = host_context.assess(rows, host, evidence=ev).iloc[0]
         assessed = target_filters.apply(
             replace(target_filters.TargetFilter(), host=host), rows, host_evidence=ev
@@ -581,6 +610,7 @@ def funnel(
         },
     ]
     cur = cat[cat["is_cta"].astype(bool)].copy()
+    cur.attrs.update(cat.attrs)
     if mode != "all" or host is not None:
         applied = target_filters.apply(filt, cur, host_evidence=ev)
         kept = applied[applied["keep"]].copy()
@@ -659,6 +689,36 @@ def sequences(
                 **sel_extra,
             ).background_sequences(group)
         return antigen_sets.sequences(group, species=resolved.name, sequence_source=sequence_source)
+    if is_origin_code(group) or group in {"RA-M-only", "RA-F-only", "RA-MF-only", "RA-P-only"}:
+        subset_df = table(
+            group,
+            species=resolved.name,
+            criteria=criteria,
+            sex=sex,
+            pregnant=pregnant,
+            lactating=lactating,
+            protect=protect,
+            accept_loss=accept_loss,
+            absent=absent,
+            allow_incomplete_scope=allow_incomplete_scope,
+            include_annotations=False,
+        )
+        base_group = (
+            str(group).removesuffix("-only")
+            if group.endswith("-only")
+            else ("CTA" if str(group).startswith("CTA-") else "RA")
+        )
+        seq_df = antigen_sets.select(
+            base_group,
+            species=resolved.name,
+            host=host,
+            sequence_source=sequence_source,
+            **sel_extra,
+        ).sequences()
+        keep_eids = set(subset_df["entity_id"].astype(str))
+        filtered = seq_df[seq_df["entity_id"].astype(str).isin(keep_eids)].reset_index(drop=True)
+        filtered.attrs.update(seq_df.attrs)
+        return filtered
     return antigen_sets.select(
         group,
         species=resolved.name,

@@ -33,14 +33,47 @@ def test_top_level_legacy_cta_accessors_warn_and_point_to_target_selection():
         legacy._WARNED_LEGACY_APIS.clear()
 
 
-def test_explicit_cta_submodule_remains_warning_free_for_historical_provenance():
+def test_deprecated_cta_and_cta_selection_surfaces_warn_and_point_to_antigens():
+    import importlib
+    import sys
+
     legacy._WARNED_LEGACY_APIS.clear()
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", DeprecationWarning)
-        ids = cta.cta_gene_ids()
-        assert len(ids) > 500
-    emitted = [w for w in caught if w.category is DeprecationWarning]
-    assert not emitted
+    try:
+        # Active antigens API emits zero DeprecationWarnings
+        with warnings.catch_warnings(record=True) as active_caught:
+            warnings.simplefilter("always", DeprecationWarning)
+            assert len(oncoref.antigens.table("CTA", species="human")) == 335
+        assert not [w for w in active_caught if w.category is DeprecationWarning]
+
+        # Deprecated oncoref.cta, oncoref.cta_selection, and species.cta_selection() emit DeprecationWarning
+        for mod_name in ("oncoref.cta", "oncoref.cta_selection"):
+            sys.modules.pop(mod_name, None)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", DeprecationWarning)
+            cta_mod = importlib.import_module("oncoref.cta")
+            assert len(cta_mod.cta_gene_ids()) > 500
+            sel_mod = importlib.import_module("oncoref.cta_selection")
+            assert not sel_mod.results(category="CTA").empty
+            assert not oncoref.human.cta_selection(category="CTA").empty
+            assert oncoref.canine.cta_selection(category="CTA").empty
+            assert oncoref.mouse.cta_selection(category="CTA").empty
+        emitted = [str(w.message) for w in caught if w.category is DeprecationWarning]
+        assert any("oncoref.cta" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted)
+        assert any(
+            "oncoref.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m
+            for m in emitted
+        )
+        assert any(
+            "human.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted
+        )
+        assert any(
+            "dog.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted
+        )
+        assert any(
+            "mouse.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted
+        )
+    finally:
+        legacy._WARNED_LEGACY_APIS.clear()
 
 
 def test_legacy_api_migrations_covers_all_cta_generations():
