@@ -609,7 +609,7 @@ def render_figures(
                 "• CTA = CA ∩ RA",
                 "• Tag ectopic vs. lineage",
             ],
-            ("HostContext (M / P / F / MF)\n+ 0/1-mm PeptideIndex", "#ede9fe", "#5b21b6"),
+            ("Stage 4: HostContext (M/P/F/MF)\n+ 0/1/2-mm PeptideIndex", "#ede9fe", "#5b21b6"),
         ),
     ]
     card_w = 2.38
@@ -784,7 +784,7 @@ def render_figures(
     ax1.set_ylabel("Candidate protein groups")
     ymax_sp = max(cta_counts + ca_only_counts + ra_only_counts)
     ax1.set_ylim(0, ymax_sp * 1.18)
-    ax1.set_title("Released Candidate Antigens Across Human, Dog, and Mouse", loc="left", pad=8)
+    ax1.set_title("Candidate Antigens Across Human, Dog, and Mouse", loc="left", pad=8)
     ax1.legend(frameon=False, fontsize=9.0, loc="upper left", ncol=3)
     for bars in (b1, b2, b3):
         for bar in bars:
@@ -1040,6 +1040,23 @@ def render_figures(
         pad=8,
     )
     ax2.legend(frameon=False, fontsize=9.0, loc="upper right")
+    from oncoref import antigens as _antigens_fig7
+
+    n_fem_screen = len(_antigens_fig7.table("CTA", species="human", sex="female"))
+    n_male_screen = len(_antigens_fig7.table("CTA", species="human", sex="male"))
+    ax2.text(
+        0.98,
+        0.68,
+        f"Adult host eligibility (≥10× margin):\n"
+        f"• Non-pregnant female: {n_fem_screen} CTAs ({cta_s[0] + cta_s[1]} organ-absent)\n"
+        f"• Adult male: {n_male_screen} CTAs ({cta_s[3] + cta_s[1]} organ-absent)",
+        transform=ax2.transAxes,
+        ha="right",
+        va="top",
+        fontsize=8.0,
+        color="#1e293b",
+        bbox={"boxstyle": "round,pad=0.38", "fc": "#f8fafc", "ec": "#cbd5e1", "lw": 0.9},
+    )
     for xp, c_v, r_v in zip(xs, cta_s, ra_s):
         ax2.text(
             xp,
@@ -1176,15 +1193,33 @@ def render_figures(
     )
     ax1.set_xscale("log")
     ax1.set_xlim(0.006, 260000)
+
+    def _fmt_ratio(v: float) -> str:
+        if v <= 0:
+            return "0×"
+        if v >= 100:
+            return f"{v:,.0f}×"
+        if v >= 10:
+            return f"{v:.1f}×"
+        if v >= 0.1:
+            return f"{v:.2f}×"
+        return f"{v:.3f}×"
+
+    calibrated_bids = {"prame_ima203", "ctag2_lete_cel_c259"}
     lbls_g = []
     for r in gs_sorted.itertuples(index=False):
-        cross = (
-            f" -> {r.cross_recognized_symbols}"
+        bid = str(getattr(r, "benchmark_id", ""))
+        cross_raw = (
+            str(r.cross_recognized_symbols).replace(";", ", ")
             if pd.notna(r.cross_recognized_symbols) and str(r.cross_recognized_symbols)
             else ""
         )
+        cross = f" → {cross_raw}" if cross_raw else ""
+        if bid == "magea3_a1_titin":
+            cross += "*"
+        dagger = "†" if bid in calibrated_bids else ""
         short_prod = str(r.product_name).split(" / ")[0]
-        lbls_g.append(f"{r.target_symbol}{cross} ({short_prod})")
+        lbls_g.append(f"{r.target_symbol}{dagger}{cross} ({short_prod})")
     ax1.set_yticks(yg)
     ax1.set_yticklabels(lbls_g, fontsize=8.4)
     ax1.set_xlabel(
@@ -1197,7 +1232,7 @@ def render_figures(
     )
     for yp, r in zip(yg, gs_sorted.itertuples(index=False)):
         rv = max(float(r.strongest_proxy_ratio), 0.008)
-        label_txt = f"{r.strongest_proxy_ratio:g}x [{r.oncoref_classification}]"
+        label_txt = f"{_fmt_ratio(float(r.strongest_proxy_ratio))} [{r.oncoref_classification}]"
         if 0.20 <= rv < 1.0:
             # Place right-aligned inside the wide log-scale bar so text never crosses the 1.0x dashed line.
             in_col = "#0f172a" if r.clinical_stratum == "excluded_not_potency_proven" else "white"
@@ -1234,6 +1269,16 @@ def render_figures(
         bbox_to_anchor=(0.48, -0.13),
         ncol=2,
     )
+    fig.text(
+        0.50,
+        -0.02,
+        "† Retrospectively used to calibrate negative-IHC ceiling (PRAME) or LAGE-1a isoform scope (CTAG2). "
+        "* TTN ratio shown post hoc; MAGEA3 itself fails somatic safety (13.3×).",
+        ha="center",
+        va="top",
+        fontsize=7.6,
+        color="#475569",
+    )
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig9-clinical-tcr-proxy-ratios")
 
@@ -1243,14 +1288,28 @@ def render_figures(
     )
 
     # Shaded "Clinically Effective (ORR >= 20%) & Safe (No Gr3-5 Organ SAE)" sweet spot
-    ax_sc.axvspan(-0.50, 0.58, ymin=26.0 / 82.0, ymax=1.0, color="#ecfdf5", alpha=0.85, zorder=0)
+    ax_sc.axvspan(
+        -0.50, 0.58, ymin=29.0 / 91.0, ymax=74.0 / 91.0, color="#ecfdf5", alpha=0.85, zorder=0
+    )
+    ax_sc.axhspan(65.0, 82.0, color="#f8fafc", alpha=0.95, zorder=0)
+    ax_sc.axhline(65.0, color="#64748b", linestyle="-", linewidth=0.9, alpha=0.8, zorder=1)
     ax_sc.axhline(20.0, color="#0f766e", linestyle="--", linewidth=0.9, alpha=0.65, zorder=1)
     ax_sc.axvline(1.5, color="#dc2626", linestyle=":", linewidth=1.0, alpha=0.65, zorder=1)
     ax_sc.text(
+        3.32,
+        79.2,
+        "Non-ORR prophylaxis band (RFS)",
+        fontsize=7.3,
+        fontstyle="italic",
+        color="#475569",
+        ha="right",
+        va="top",
+    )
+    ax_sc.text(
         -0.45,
-        74.2,
-        "Clinically effective (ORR ≥ 20%) & no Gr3–5 organ SAE",
-        fontsize=7.5,
+        63.4,
+        "ORR ≥ 20% & no Gr3–5 organ SAE",
+        fontsize=7.4,
         fontweight="bold",
         color="#065f46",
         va="top",
@@ -1268,14 +1327,14 @@ def render_figures(
     # X bins: 0 = No specificity SAE, 1 = Skin only (vitiligo), 2 = Gr3 organ SAE, 3 = Gr5 fatal SAE
     plot_specs: dict[str, tuple[float, float, str, tuple[float, float, str]]] = {
         "ny_eso_1_1g4_c259": (-0.02, 57.9, "NY-ESO-1 (lete-cel)", (8, 0, "left")),
-        "prame_ima203": (0.04, 52.5, "PRAME (IMA203)", (8, -2, "left")),
+        "prame_ima203": (0.04, 52.5, "PRAME† (IMA203)", (8, -2, "left")),
         "magea4_afami_cel": (-0.04, 36.5, "MAGEA4 (afami-cel, FDA)", (9, 2, "left")),
-        "ctag2_lete_cel_c259": (0.02, 30.0, "CTAG2 (lete-cel)", (8, 0, "left")),
+        "ctag2_lete_cel_c259": (0.02, 30.0, "CTAG2† (lete-cel)", (8, 0, "left")),
         "magea3_dp4_6f9": (0.14, 23.5, "MAGEA3 CD4+ (DP4)", (8, -2, "left")),
         "afp_adp_a2afp": (0.16, 9.5, "AFP (low-avidity)", (8, 0, "left")),
-        "magea10_adp_a2m10": (-0.12, 9.1, "MAGEA10", (0, 8, "center")),
-        "wt1_ttcr_c4": (0.16, 65.0, "WT1 (100% RFS, post-HCT)", (9, -2, "left")),
-        "magea1_ima202": (-0.10, 0.0, "MAGEA1 (0% ORR)", (0, -14, "center")),
+        "magea10_adp_a2m10": (-0.12, 9.1, "MAGEA10", (0, 9, "center")),
+        "wt1_ttcr_c4": (0.08, 72.5, "WT1 (100% RFS, post-HCT AML; non-ORR)", (9, 0, "left")),
+        "magea1_ima202": (-0.14, 0.0, "MAGEA1 (0% ORR)", (0, -14, "center")),
         "ct83_kklc1_phase1": (0.18, 0.0, "CT83 (Ph1 pending)", (8, -2, "left")),
         "tyr_til1383i_tcr": (1.00, 33.3, "TYR (vitiligo)", (0, -15, "center")),
         "ceacam5_nci_tcr": (1.92, 33.3, "CEACAM5 (colitis)", (-8, 6, "right")),
@@ -1283,7 +1342,7 @@ def render_figures(
         "mlana_dmf5_tcr": (1.98, 30.0, "MLANA (ear/eye)", (-9, -6, "right")),
         "pmel_gp100_tcr_imm": (2.02, 18.8, "PMEL (ear/eye)", (-9, -4, "right")),
         "magea3_a2_neuro": (3.00, 55.6, "MAGEA3→MAGEA12\n(2/9 fatal CNS)", (-9, -3, "right")),
-        "magea3_a1_titin": (3.00, 4.5, "MAGEA3→TTN\n(2/2 fatal heart, d4–5)", (-9, 4, "right")),
+        "magea3_a1_titin": (3.00, 4.5, "MAGEA3→TTN*\n(2/2 fatal heart, d4–5)", (-9, 4, "right")),
     }
 
     for r in gs_eval.itertuples(index=False):
@@ -1337,7 +1396,8 @@ def render_figures(
         fontsize=8.2,
     )
     ax_sc.set_xlim(-0.50, 3.38)
-    ax_sc.set_ylim(-6, 76)
+    ax_sc.set_ylim(-9, 82)
+    ax_sc.set_yticks([0, 10, 20, 30, 40, 50, 60])
     ax_sc.set_ylabel("Clinical Objective Response Rate (ORR, %)", fontsize=8.8)
     ax_sc.set_xlabel(
         "Observed On-Target / Off-Target Specificity SAE Severity (CTCAE)", fontsize=8.8
@@ -1783,42 +1843,42 @@ def render_figures(
         )
     ax_p.set_yscale("log")
     ax_p.set_xlim(-2.5, 99.0)
-    ax_p.set_ylim(0.7, 4500)
+    ax_p.set_ylim(0.55, 5500)
     ax_p.axvline(20.0, ls="--", lw=1.0, color="#d97706", alpha=0.8)
     ax_p.axhline(21.0, ls=":", lw=1.0, color="#dc2626", alpha=0.8)
     ax_p.text(
         21.5,
-        2900,
+        3400,
         f">20% Unsafe 9-mer overlap (n={int((ov > 20).sum())})",
         fontsize=8.1,
         color="#b45309",
         fontweight="bold",
     )
     ax_p.text(
-        60.0,
-        1.25,
+        56.0,
+        1.15,
         "High-homology families\n(0–16 safe 2-mm 9-mers)",
         fontsize=8.0,
         color="#991b1b",
         fontweight="bold",
     )
     pep_labels = {
-        "ADAM2": (24, 16),
-        "PRAME": (38, 12),
-        "DUX4": (52, 4),
-        "BTN1A1": (68, -2),
-        "PLAC1": (44, -6),
-        "CTAG2": (22, -11),
-        "NY-ESO-1": (44, -18),
+        "ADAM2": (18, 14),
+        "PRAME": (24, 15),
+        "DUX4": (28, -11),
+        "BTN1A1": (16, 12),
+        "PLAC1": (42, -5),
+        "CTAG2": (24, -14),
+        "NY-ESO-1": (44, -22),
         "XAGE1A/B": (14, -14),
-        "MAGEA4": (10, 12),
-        "TBXT": (10, 8),
-        "SSX1": (-28, -14),
+        "MAGEA4": (14, 10),
+        "TBXT": (14, 14),
+        "SSX1": (-28, -16),
         "SSX2/B": (10, -14),
         "MAGEA6": (-46, 10),
-        "GAGE1": (-40, 14),
-        "CT45A1": (-44, 24),
-        "POTEH": (-44, 6),
+        "GAGE1": (-56, 22),
+        "CT45A1": (-26, 34),
+        "POTEH": (-18, 12),
     }
     for r in h_ctas.itertuples(index=False):
         lbl = str(getattr(r, "protein_group_label", ""))

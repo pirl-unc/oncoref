@@ -1,0 +1,51 @@
+metric,clean_symbol,addressable,breadth,label,union_pct
+us_mortality,PRAME,12.922858288955556,25,"lung, uterus_endometrium, ovary, +21 more",37.05
+us_mortality,XAGE1A/B,11.381471432415903,22,"lung, liver, melanoma, +19 more",37.05
+us_mortality,MAGEA6,8.72597250833087,22,"lung, bladder, liver, +17 more",37.05
+us_mortality,MAGEA4,6.736574701084945,21,"lung, head_and_neck, esophagus, +18 more",37.05
+us_mortality,MAGEA9/MAGEA9B,6.225142315209388,19,"lung, non_hodgkin_lymphoma, bladder, +15 more",37.05
+us_mortality,CSAG1,5.850449937741484,22,"lung, melanoma, liver, +17 more",37.05
+us_mortality,CTAG2,4.475016262605081,24,"lung, liver, bladder, +21 more",37.05
+us_mortality,MAGEA2/MAGEA2B,4.120856051544689,19,"lung, melanoma, bladder, +13 more",37.05
+us_mortality,NY-ESO-1,2.965868880149918,20,"lung, bladder, ovary, +17 more",37.05
+us_mortality,PAGE2,2.810817504197479,19,"lung, liver, ovary, +15 more",37.05
+us_mortality,MAGEA1,2.637922934186092,18,"lung, liver, head_and_neck, +13 more",37.05
+us_mortality,GAGE1,2.5142351265841176,19,"lung, liver, melanoma, +15 more",37.05
+us_mortality,GAGE2A,2.205839880616122,18,"lung, liver, bladder, +13 more",37.05
+us_mortality,CT45A1,2.0977902771712875,19,"lung, ovary, esophagus, +14 more",37.05
+us_mortality,CT83,1.980354338824172,15,"lung, breast, stomach, +8 more",37.05
+us_mortality,RLN1,1.9014811300864431,3,"prostate, cervix",37.05
+us_mortality,GAGE13,1.8893446998524062,17,"lung, liver, melanoma, +14 more",37.05
+us_mortality,MAGEC2,1.7889570371698857,19,"lung, liver, melanoma, +15 more",37.05
+us_mortality,CT45A10,1.5763938918101745,19,"lung, ovary, non_hodgkin_lymphoma, +14 more",37.05
+us_mortality,TGM4,1.438778686986895,3,"prostate, breast, stomach",37.05
+us_mortality,SSX1,0.9855576744203185,17,"liver, melanoma, lung, +11 more",37.05
+us_mortality,ACTL8,0.9250135452935359,16,"breast, esophagus, colorectal, +10 more",37.05
+us_mortality,CXorf49/CXorf49B,0.9064865503699793,16,"breast, bladder, lung, +12 more",37.05
+us_mortality,GAGE12C/D/E,0.8882267611165762,16,"lung, liver, melanoma, +12 more",37.05
+us_mortality,MAGEA10,0.8819616256363365,17,"lung, bladder, melanoma, +11 more",37.05
+us_incidence,PRAME,15.700810554169506,25,"melanoma, uterus_endometrium, lung, +21 more",41.21
+us_incidence,XAGE1A/B,8.870030013589416,22,"lung, melanoma, breast, +19 more",41.21
+us_incidence,MAGEA6,8.320898598342392,22,"lung, melanoma, bladder, +17 more",41.21
+us_incidence,CSAG1,6.601302844591877,22,"melanoma, lung, bladder, +17 more",41.21
+us_incidence,MAGEA4,5.608033239994416,21,"lung, head_and_neck, melanoma, +18 more",41.21
+us_incidence,MAGEA9/MAGEA9B,5.495247275949579,19,"lung, non_hodgkin_lymphoma, bladder, +15 more",41.21
+us_incidence,RLN1,5.067130508117225,3,"prostate, cervix",41.21
+us_incidence,CTAG2,4.298046202038618,24,"melanoma, lung, bladder, +21 more",41.21
+us_incidence,MAGEA2/MAGEA2B,4.1459850451780245,19,"melanoma, lung, bladder, +13 more",41.21
+us_incidence,TGM4,3.818763051624559,3,"prostate, breast, stomach",41.21
+us_incidence,NY-ESO-1,3.0798472838816227,20,"lung, melanoma, bladder, +17 more",41.21
+us_incidence,PAGE2,2.4642569747139142,19,"lung, melanoma, breast, +15 more",41.21
+us_incidence,GAGE1,2.4133585569732876,19,"lung, melanoma, bladder, +15 more",41.21
+us_incidence,MAGEA1,2.251368056536825,18,"lung, melanoma, breast, +13 more",41.21
+us_incidence,MAGEC2,2.2510722852333593,19,"melanoma, lung, liver, +15 more",41.21
+us_incidence,GAGE2A,2.0426686863745798,18,"lung, melanoma, bladder, +13 more",41.21
+us_incidence,GAGE13,1.8723335070918117,17,"melanoma, lung, uterus_endometrium, +14 more",41.21
+us_incidence,CT45A1,1.7063490345322623,19,"lung, melanoma, non_hodgkin_lymphoma, +14 more",41.21
+us_incidence,CT83,1.5374187921594555,15,"lung, breast, stomach, +8 more",41.21
+us_incidence,CT45A10,1.352095891291401,19,"lung, non_hodgkin_lymphoma, head_and_neck, +14 more",41.21
+us_incidence,CXorf49/CXorf49B,1.0193370559199477,16,"breast, bladder, head_and_neck, +12 more",41.21
+us_incidence,ACTL8,0.9782647502472912,16,"breast, colorectal, uterus_endometrium, +10 more",41.21
+us_incidence,MAGEA10,0.9007988787398464,17,"melanoma, lung, bladder, +11 more",41.21
+us_incidence,MAGEC1,0.8903684748554106,14,"melanoma, non_hodgkin_lymphoma, lung, +9 more",41.21
+us_incidence,SSX1,0.8062448954751057,17,"liver, melanoma, breast, +11 more",41.21
