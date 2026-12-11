@@ -869,7 +869,7 @@ and the [459-gene primary-paper adjudication audit](audits/cta-nomination-adjudi
 
 ### Historical & compatibility CTA snapshots (`1.0`–`1.36.0`)
 
-> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and the [OncoRef Preprint](preprint/index.md#25-most-safe-cancer-antigens-are-intracellular-separating-tcr-t-from-antibody-and-car-t-target-space).
+> **Frozen compatibility snapshots:** The modules below (`cta_selection`, `cancer_only`, `cta_quantitative`, `cta_membership`, `cta_research_policy`, `target_sets`, `cta_screen`, `cta_continuous_screen`, and `oncoref.cta`) preserve exact historical outputs for published audit reproducibility. New code should use `oncoref.antigens`, `oncoref.target_selection`, `oncoref.ca_only_review`, and the [OncoRef Preprint](preprint/index.md#25-most-safety-gated-cancer-antigens-are-intracellular-separating-tcr-t-from-antibody-and-car-t-target-space).
 
 The `1.31.0` localization table covers the frozen 602-protein snapshot. Its facets distinguish secretion,
 extracellular detection, cell-surface / integral plasma-membrane annotations, and
