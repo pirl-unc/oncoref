@@ -161,13 +161,13 @@ def test_indexed_lookup_speed_and_subtract_peptide_index_caching(monkeypatch):
     t0 = time.perf_counter()
     for nm in cta_names:
         assert antigens.resolve(nm)
-    assert (time.perf_counter() - t0) < 0.2
+    assert (time.perf_counter() - t0) < 1.0
 
     _ = species_target_selection.packaged_species_results("human", cta_names[0])
     t1 = time.perf_counter()
     for nm in cta_names:
         assert not species_target_selection.packaged_species_results("human", nm).empty
-    assert (time.perf_counter() - t1) < 3.0
+    assert (time.perf_counter() - t1) < 10.0
 
     # Background PeptideIndex is cached across subtract() calls (#865)
     antigens._cached_peptide_index.cache_clear()

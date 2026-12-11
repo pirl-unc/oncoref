@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from oncoref import audit_archive, cta_selection
+from oncoref import cta_selection
 from oncoref.audit_archive import audit_dir, audit_path
 from tests import released_inputs
 
@@ -122,8 +122,10 @@ def test_inventory_audit_retains_baseline_and_discloses_restriction_conflicts():
     receipt = json.loads((audit / "manifest.json").read_text())
     for key, base in [("inputs", ROOT), ("outputs", audit)]:
         for name, expected in receipt[key].items():
-            target = audit_archive.resolve_path(ROOT, name) if base == ROOT else base / name
-            assert hashlib.sha256(target.read_bytes()).hexdigest() == expected, name
+            content = (
+                released_inputs.read(name, expected) if base == ROOT else (base / name).read_bytes()
+            )
+            assert hashlib.sha256(content).hexdigest() == expected, name
     summary = json.loads((audit / "summary.json").read_text())
     assert summary["input_records"] == len(cta_selection.results())
     changes = pd.read_csv(audit / "existing-classification-changes.csv.gz")

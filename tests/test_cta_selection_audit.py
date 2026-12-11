@@ -429,9 +429,10 @@ def test_diffuseness_changes_identity_without_changing_safety(audit):
     )
     selected = human.cta_selection().set_index("label")
     assert selected.loc["MAGEC2", "classification"] == "Other:Held"
-    assert "Developmental concentration unassessed" in selected.loc["MAGEC2", "evidence_flags"]
+    assert "developmental_specificity_unassessed" not in selected.loc["MAGEC2", "evidence_flags"]
+    assert "developmental_specificity_unassessed" in selected.loc["TBXT", "evidence_flags"]
     # DAZ2 lies wholly inside Unsafe DAZ paralogs and is Other:Contained.
     assert (
         human.cta_selection().set_index("label").loc["DAZ2", "classification"] == "Other:Contained"
     )
-    assert "Adult concentration unassessed" in selected.loc["LCN9", "evidence_flags"]
+    assert "adult_specificity_unassessed" in selected.loc["LCN9", "evidence_flags"]

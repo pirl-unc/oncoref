@@ -616,3 +616,22 @@ def test_parameterizable_antigen_criteria_and_evaluate_api_across_species():
     assert sw_named.loc["No fetal UMI-CPM", "n_cta"] == 333
     assert sw_named.loc["No germline TF", "n_cta"] == 332
     assert sw_named.loc["Protect fetal tooth", "n_cta"] == 334
+
+
+def test_evaluate_human_catalog_cache_is_detached_and_sweeps_are_monotonic():
+    first = human_screening_inputs.evaluate_human_catalog()
+    second = human_screening_inputs.evaluate_human_catalog()
+    assert first.catalog is not second.catalog
+    first.catalog.loc[first.catalog.index[0], "classification"] = "MUTATED"
+    first.summary["mutated_flag"] = True
+    third = human_screening_inputs.evaluate_human_catalog()
+    assert third.catalog.loc[third.catalog.index[0], "classification"] != "MUTATED"
+    assert "mutated_flag" not in third.summary
+
+    for sp in ("dog", "mouse"):
+        counts = [
+            int(antigens.evaluate(sp, enrichment_fold=f).catalog["is_cta"].astype(bool).sum())
+            for f in (2.0, 10.0, 50.0)
+        ]
+        assert counts == sorted(counts, reverse=True)
+        assert counts[0] > counts[-1] > 0
