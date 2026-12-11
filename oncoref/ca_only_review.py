@@ -120,9 +120,12 @@ def ca_only_functional_review(
             )
         df = df[df["functional_class"].eq(functional_class)].reset_index(drop=True)
     if protein is not None:
+        from . import protein_groups
+
         q = str(protein).strip()
         if not q:
             raise ValueError("protein query must be nonempty")
+        resolved_eids = {pg.id for pg in protein_groups.resolve(q, species="human")}
         q_fold = q.casefold()
         mask = (
             df["entity_id"].astype(str).eq(q)
@@ -131,6 +134,8 @@ def ca_only_functional_review(
             .astype(str)
             .map(lambda s: q in json.loads(s) if s.startswith("[") else q in s.split("|"))
         )
+        if resolved_eids:
+            mask = mask | df["entity_id"].astype(str).isin(resolved_eids)
         df = df[mask].reset_index(drop=True)
     return df
 

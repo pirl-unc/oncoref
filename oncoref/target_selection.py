@@ -580,7 +580,9 @@ def results(
 ) -> pd.DataFrame:
     """Rebuilt human protein decisions, exact transcripts, values and paper links.
 
-    ``gene`` is an exact protein label or a member Ensembl gene ID. Category uses
+    ``gene`` may be a protein group label, ``PEG:`` entity ID, Ensembl gene ID
+    (versioned or unversioned), or HGNC/immunology alias resolved via
+    :mod:`oncoref.protein_groups`. Category uses
     the exclusive display labels in ``CATEGORIES``. ``is_cancer_antigen`` and
     ``is_reproductive_antigen`` include their intersection, CTA. Missing values
     remain missing; the released-category columns retain the migration baseline.

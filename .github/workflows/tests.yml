@@ -40,13 +40,23 @@ jobs:
           assert oncoref.canonical_gene_id("NOT_A_REAL_GENE") is None
           assert not oncoref.cancer_tmb_df().empty
           assert not oncoref.cancer_type_registry().empty
-          selected = oncoref.cta_selection.results(category="CTA")
-          assert 0 < len(selected) == oncoref.human.cta_selection_coverage()["counts"]["CTA"]
-          assert {"PRAME", "NY-ESO-1", "MAGEA4", "TBXT"} <= set(selected.label)
-          assert oncoref.canine.cta_selection().assessment_status.eq("unassessed").all()
-          mouse = oncoref.mouse.cta_selection()
-          assert len(mouse) == 1 and mouse.category.isna().all()
-          assert mouse.assessment_status.eq("unassessed").all()
+          # Active multi-species antigens API (human / dog / mouse)
+          human_ctas = oncoref.antigens.table("CTA", species="human")
+          assert len(human_ctas) == 335
+          assert {"PRAME", "NY-ESO-1", "MAGEA4", "TBXT"} <= set(human_ctas["protein_group_label"])
+          assert len(oncoref.antigens.table("CTA", species="dog")) == 98
+          assert len(oncoref.antigens.table("CTA", species="mouse")) == 194
+
+          # Deprecated legacy cta_selection shim still works for compatibility while warning
+          with warnings.catch_warnings(record=True) as legacy_caught:
+              warnings.simplefilter("always", DeprecationWarning)
+              legacy_selected = oncoref.cta_selection.results(category="CTA")
+              assert 0 < len(legacy_selected) == oncoref.human.cta_selection_coverage()["counts"]["CTA"]
+              assert oncoref.canine.cta_selection().assessment_status.eq("unassessed").all()
+              mouse = oncoref.mouse.cta_selection()
+              assert len(mouse) == 1 and mouse.category.isna().all()
+              assert mouse.assessment_status.eq("unassessed").all()
+          assert any(issubclass(w.category, DeprecationWarning) for w in legacy_caught)
           assert oncoref.mouse.cta_snapshot().coverage["status"] == "partial"
 
           from oncoref.species_assets import inspect_asset, species_asset

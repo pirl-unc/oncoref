@@ -273,10 +273,10 @@ def legacy_api_migration(surface: str) -> dict[str, str] | None:
 def warn_legacy_api_access(
     name: str,
     *,
-    replacement: str = "oncoref.antigen_sets.gene_ids('CTA') / oncoref.target_selection.results()",
+    replacement: str = "oncoref.antigens.table('CTA') / oncoref.antigen_sets.gene_ids('CTA')",
     stacklevel: int = 2,
 ) -> None:
-    """Emit a once-per-process ``DeprecationWarning`` for top-level legacy CTA accessors."""
+    """Emit a once-per-process ``DeprecationWarning`` for legacy CTA/cta_selection accessors."""
     from . import target_selection
 
     qualified = name if name.startswith("oncoref.") else f"oncoref.{name}"
@@ -284,10 +284,9 @@ def warn_legacy_api_access(
         if qualified in _WARNED_LEGACY_APIS:
             return
         warnings.warn(
-            f"{qualified!r} is a frozen compatibility snapshot "
-            f"(frozen_replacement_available); new work belongs to oncoref via "
-            f"{replacement} (active policy {target_selection.POLICY_ID}). "
-            "Import 'oncoref.cta' explicitly only when reproducing historical v1 CTA counts.",
+            f"{qualified!r} is deprecated and will be removed in oncoref 2.0.0 "
+            f"(frozen_replacement_available); use {replacement} instead "
+            f"(active policy {target_selection.POLICY_ID}).",
             DeprecationWarning,
             stacklevel=stacklevel + 1,
         )

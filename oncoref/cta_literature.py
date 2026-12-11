@@ -125,8 +125,8 @@ def attestations(gene: str | None = None) -> pd.DataFrame:
     coverage. Source-level roles are explicitly distinguished from the claim on
     the protein-paper link. Original records retain assay/identity limitations.
     """
-    from . import cta_selection
-    from .cta_provenance import paper_membership
+    from ._legacy import cta_selection
+    from ._legacy.cta_provenance import paper_membership
 
     literature = registry()
     followup = followup_findings()
@@ -238,7 +238,7 @@ def attestations(gene: str | None = None) -> pd.DataFrame:
 
 
 def cta_coverage() -> pd.DataFrame:
-    """Paper coverage for all 602 released CTAs; empty lists are coverage gaps."""
+    """Historical paper coverage for the frozen 602-CTA snapshot; see current_cta_coverage() for live 335 CTAs."""
     return pd.DataFrame(registry()["cta_coverage"])
 
 
@@ -639,7 +639,7 @@ def concerns(gene: str | None = None) -> pd.DataFrame:
 
 
 def localization(gene: str | None = None) -> pd.DataFrame:
-    """Gene-mapped locations for all 602 CTAs, with shared and partial scope.
+    """Gene-mapped locations for the frozen 602-CTA literature snapshot, with shared and partial scope.
 
     Facets are annotation summaries, not validated tumor-surface epitopes or
     selected-sequence localization. Native evidence, isoform notes and primary

@@ -2693,6 +2693,12 @@ def evaluate_species_catalog(
         sequence_scope="all annotated protein translations",
     )
 
+    classified.attrs["species"] = spec.species.name
+    classified.attrs["taxon_id"] = spec.species.taxon_id
+    classified.attrs["policy_id"] = spec.policy_id
+    classified.attrs["criteria_cancer_fold"] = float(criteria.effective_cancer_fold)
+    classified.attrs["criteria_reproductive_fold"] = float(criteria.effective_reproductive_fold)
+    classified.attrs["criteria_detection_floor"] = float(criteria.detection_floor)
     summary = {
         "taxon_id": spec.species.taxon_id,
         "species": spec.species.name,
@@ -2774,6 +2780,12 @@ def re_evaluate_packaged_species(
     pkg: pd.DataFrame = cache["pkg"].copy()
     he: dict[str, dict[str, dict]] = cache["he"]
     if crit.is_default():
+        pkg.attrs["species"] = resolved.name
+        pkg.attrs["taxon_id"] = resolved.taxon_id
+        pkg.attrs["policy_id"] = spec.policy_id
+        pkg.attrs["criteria_cancer_fold"] = float(crit.effective_cancer_fold)
+        pkg.attrs["criteria_reproductive_fold"] = float(crit.effective_reproductive_fold)
+        pkg.attrs["criteria_detection_floor"] = float(crit.detection_floor)
         summary = {
             "taxon_id": resolved.taxon_id,
             "species": resolved.name,
@@ -2793,6 +2805,29 @@ def re_evaluate_packaged_species(
             host_exposure=he,
             sequences=pd.DataFrame(),
             summary=summary,
+        )
+
+    unsupported: list[str] = []
+    if crit.exempt_tissues:
+        unsupported.append("exempt_tissues")
+    if crit.disposable_tissues is not None:
+        unsupported.append("disposable_tissues")
+    for rc_field in (
+        "rare_cell_detection_pct",
+        "rare_cell_min_cells",
+        "rare_cell_multi_molecules",
+        "rare_cell_replicate_studies",
+        "rare_cell_replicate_donors",
+        "rare_cell_single_study_pct",
+        "rare_cell_protected_factor",
+    ):
+        if getattr(crit, rc_field) != getattr(DEFAULT_CRITERIA, rc_field):
+            unsupported.append(rc_field)
+    if unsupported:
+        raise NotImplementedError(
+            f"Custom AntigenCriteria field(s) {unsupported} are not supported by packaged "
+            f"{resolved.name!r} re-evaluation (they require raw normal/rare-cell tables, "
+            "currently available for full human rebuilds only)."
         )
 
     dev_umi_by_eid: dict[str, pd.DataFrame] = {}
@@ -3228,6 +3263,12 @@ def re_evaluate_packaged_species(
     classified["sex_restriction_code"] = [
         sex_code_by_eid.get(eid, "") for eid in classified["entity_id"]
     ]
+    classified.attrs["species"] = resolved.name
+    classified.attrs["taxon_id"] = resolved.taxon_id
+    classified.attrs["policy_id"] = spec.policy_id
+    classified.attrs["criteria_cancer_fold"] = float(crit.effective_cancer_fold)
+    classified.attrs["criteria_reproductive_fold"] = float(crit.effective_reproductive_fold)
+    classified.attrs["criteria_detection_floor"] = float(crit.detection_floor)
     summary = {
         "taxon_id": resolved.taxon_id,
         "species": resolved.name,

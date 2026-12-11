@@ -89,7 +89,10 @@ def test_numbered_record_keeps_legacy_fields_and_reference_hashes():
     assert type(restored.annotation_release) is int
     current = gene_identity.resolve_gene_identity(PRAME, genome=Annotation([gene(PRAME)]))
     observed = json.loads(json.dumps(current.as_dict()))
+    assert observed["aliases_sha256"] == gene_identity._reference()[3]
+    assert len(observed["aliases_sha256"]) == 64
     observed["oncoref_version"] = archived["oncoref_version"]
+    observed["aliases_sha256"] = archived["aliases_sha256"]
     assert observed == archived
 
 

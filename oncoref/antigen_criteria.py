@@ -87,8 +87,8 @@ class AntigenCriteria:
         safety gates; setting e.g. ``1.0`` or ``0.5`` marks any protein exceeding
         that bulk somatic ceiling as ``Unsafe``.
     disposable_max_tpm
-        Upper expression limit for Disposable tissues (skin/hair/adipose) on both
-        native TPM and HPA nTPM scales.
+        Upper expression limit for Disposable tissues (hair follicle, cutaneous
+        melanocyte, gallbladder, tonsil, appendix) on both native TPM and HPA nTPM scales.
     sequence_overlap_unsafe_pct
         Minimum percentage of a candidate's 9-mers contained in ``Unsafe`` proteins
         that triggers ``Other:Sequence``.

@@ -192,8 +192,8 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
             rep_shas = tuple(str(s) for s in json.loads(str(raw_shas or "[]")) if s)
         except (TypeError, ValueError):
             rep_shas = ()
-        if not rep_shas and eid.startswith("PEG:") and len(eid) == 24:
-            rep_shas = (eid[4:],)
+        # Human PEG:<hash> entity IDs hash sorted member_gene_ids (never protein sequence SHA-256),
+        # so do not treat eid[4:] as a sequence hash prefix when representative_sequence_sha256s is empty.
 
         canon_syms: list[str] = []
         for gid in members:

@@ -86,9 +86,10 @@ class AntigenSelection:
     def metadata(self):
         from copy import deepcopy
 
+        effective_policy_id = self._evaluated.attrs.get("policy_id", target_selection.POLICY_ID)
         return deepcopy(
             {
-                "catalog_policy_id": target_selection.POLICY_ID,
+                "catalog_policy_id": effective_policy_id,
                 "set": self.group,
                 **self._evaluated.attrs,
             }
@@ -442,7 +443,7 @@ def forbidden_background(
     )
     records.attrs.update(
         near_self_contract_id=NEAR_SELF_CONTRACT_ID,
-        catalog_policy_id=target_selection.POLICY_ID,
+        catalog_policy_id=selected._evaluated.attrs.get("policy_id", target_selection.POLICY_ID),
         species=resolved.name,
         taxon_id=resolved.taxon_id,
         background=background,
@@ -769,7 +770,7 @@ def _sequences(
         _attach_sequence_reviews(result, protein_rows)
         result.attrs.update(protein_rows.attrs)
         result.attrs.update(
-            policy_id=target_selection.POLICY_ID,
+            policy_id=protein_rows.attrs.get("policy_id", target_selection.POLICY_ID),
             reference=sequences_table.attrs.get(
                 "reference", sequences_table.attrs.get("reference_id", f"{resolved.name}:explicit")
             ),
@@ -896,7 +897,7 @@ def _sequences(
     _attach_sequence_reviews(result, protein_rows)
     result.attrs.update(protein_rows.attrs)
     result.attrs.update(
-        policy_id=target_selection.POLICY_ID,
+        policy_id=protein_rows.attrs.get("policy_id", target_selection.POLICY_ID),
         reference=expected_ref,
         sequence_source="pyensembl",
         missing_gene_ids=sorted(missing),

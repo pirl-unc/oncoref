@@ -8,7 +8,7 @@ home-tissue panels, and #737 linear-TPM tumor cohorts (THYMCA, BCC, cSCC) direct
 
 Default packaged catalog calls (``target_selection.results()``, ``human.target_selection()``)
 and default ``evaluate_human_catalog()`` calls both evaluate the promoted integrated policy
-``oncoref.target-selection.2026-11-26.1``, while explicit ``include_*=False`` flags reproduce
+``oncoref.target-selection.2026-12-08.2``, while explicit ``include_*=False`` flags reproduce
 the frozen ``oncoref.target-selection.2026-11-20.2`` baseline and single-rule ablations.
 """
 

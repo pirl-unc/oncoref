@@ -238,3 +238,57 @@ def test_pinned_real_alternate_annotation_and_genuine_non_cta_source(release):
         != PRAME
     )
     assert len(primary_kmers & kmers(sequences["ENSG00000187545"])) == 7
+
+
+def test_issue_875_ensembl93_alt_haplotype_and_patch_cta_aliases_resolve():
+    """All 25 Ensembl 93 alt-haplotype/patch copies across 15 CTAs resolve to their primary ID."""
+    cases = [
+        ("ENSG00000100312", "ACR", "22", "ENSG00000283539", "CHR_HG1311_PATCH"),
+        ("ENSG00000275489", "C17orf98", "17", "ENSG00000276913", "CHR_HSCHR17_7_CTG4"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000206245", "CHR_HSCHR6_MHC_MANN_CTG1"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000232106", "CHR_HSCHR6_MHC_SSTO_CTG1"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000237881", "CHR_HSCHR6_MHC_MCF_CTG1"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000234280", "CHR_HSCHR6_MHC_COX_CTG1"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000236672", "CHR_HSCHR6_MHC_APD_CTG1"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000206310", "CHR_HSCHR6_MHC_QBL_CTG1"),
+        ("ENSG00000204296", "C6orf10", "6", "ENSG00000226892", "CHR_HSCHR6_MHC_DBB_CTG1"),
+        ("ENSG00000171060", "C8orf74", "8", "ENSG00000285147", "CHR_HG76_PATCH"),
+        ("ENSG00000212710", "CTAGE1", "18", "ENSG00000282841", "CHR_HSCHR18_5_CTG1_1"),
+        ("ENSG00000271321", "CTAGE6", "7", "ENSG00000285123", "CHR_HG708_PATCH"),
+        ("ENSG00000176302", "FOXR1", "11", "ENSG00000281277", "CHR_HG2217_PATCH"),
+        ("ENSG00000165131", "LLCFC1", "7", "ENSG00000275821", "CHR_HSCHR7_2_CTG6"),
+        ("ENSG00000238083", "LRRC37A2", "17", "ENSG00000274332", "CHR_HSCHR17_1_CTG5"),
+        ("ENSG00000167634", "NLRP7", "19", "ENSG00000274174", "CHR_HSCHR19LRC_COX2_CTG3_1"),
+        ("ENSG00000167634", "NLRP7", "19", "ENSG00000276804", "CHR_HSCHR19LRC_LRC_J_CTG3_1"),
+        ("ENSG00000167634", "NLRP7", "19", "ENSG00000277071", "CHR_HSCHR19LRC_LRC_T_CTG3_1"),
+        ("ENSG00000167634", "NLRP7", "19", "ENSG00000277776", "CHR_HSCHR19LRC_LRC_S_CTG3_1"),
+        ("ENSG00000167634", "NLRP7", "19", "ENSG00000278173", "CHR_HSCHR19LRC_PGF1_CTG3_1"),
+        ("ENSG00000184647", "PRSS55", "8", "ENSG00000285141", "CHR_HG76_PATCH"),
+        ("ENSG00000259224", "SLC35G6", "17", "ENSG00000284515", "CHR_HG2046_PATCH"),
+        ("ENSG00000181323", "SPEM1", "17", "ENSG00000284598", "CHR_HG2046_PATCH"),
+        ("ENSG00000184560", "SPEM2", "17", "ENSG00000283714", "CHR_HG2046_PATCH"),
+        ("ENSG00000184786", "TCTE3", "6", "ENSG00000275368", "CHR_HSCHR6_1_CTG4"),
+    ]
+    genes_list = []
+    seen_prim = set()
+    for prim_id, sym93, prim_chr, alt_id, alt_contig in cases:
+        if prim_id not in seen_prim:
+            genes_list.append(gene(prim_id, sym93, prim_chr))
+            seen_prim.add(prim_id)
+        genes_list.append(gene(alt_id, sym93, alt_contig))
+    genome = Annotation(genes_list)
+    for prim_id, _sym93, _prim_chr, alt_id, _alt_contig in cases:
+        rec = gene_identity.resolve_gene_identity(alt_id, genome=genome)
+        assert rec.verified and rec.status == "alias", (alt_id, rec.status)
+        assert rec.canonical_gene_id == prim_id
+        assert rec.mapping_method == "ensembl_alt_contig"
+
+    # Guard: a renamed alt-contig symbol that disagrees with its coexisting primary locus stays rejected
+    conflict_genome = Annotation(
+        [
+            gene("ENSG00000204296", "C6orf10", "6"),
+            gene("ENSG00000206245", "DIFFERENT_NAME", "CHR_HSCHR6_MHC_MANN_CTG1"),
+        ]
+    )
+    conflict = gene_identity.resolve_gene_identity("ENSG00000206245", genome=conflict_genome)
+    assert not conflict.verified and conflict.status == "annotation_conflict"
