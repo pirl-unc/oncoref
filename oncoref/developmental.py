@@ -486,7 +486,7 @@ def resolve_gene_queries(genes: Iterable[str], *, species: str = "human") -> pd.
     (e.g. ``LAGE-1``, ``MAGE-A4``, ``Survivin``, ``P1A``), and ``PEG:...`` IDs resolve
     uniformly with zero drift. Unmatched queries are preserved with ``matched=False``.
     """
-    from . import protein_groups
+    from . import gene_ids, protein_groups
 
     resolved = resolve_species(species)
     idx = _cached_gene_index(resolved.name)
@@ -512,10 +512,18 @@ def resolve_gene_queries(genes: Iterable[str], *, species: str = "human") -> pd.
 
     out_rows: list[dict[str, Any]] = []
     for raw in genes:
-        q = str(raw).strip()
-        q_up = q.upper()
-        q_base = q_up.split(".", 1)[0]
-        res = pg_index.resolve(q)
+        if gene_ids._is_missing_identifier(raw):
+            q = ""
+            res = protein_groups.ResolutionResult(
+                query="", species=resolved.name, matches=(), matched_via=""
+            )
+            q_up = ""
+            q_base = ""
+        else:
+            q = str(raw).strip()
+            q_up = q.upper()
+            q_base = gene_ids.unversioned(q).upper()
+            res = pg_index.resolve(q)
         if res.primary is not None:
             pg = res.primary
             # Preserve exact member locus when the query named a specific member ENSG/symbol
@@ -1614,8 +1622,10 @@ def developmental_evidence(
     if qualifying_only:
         df = df[df["qualifies_10x_replicated"].astype(bool)].reset_index(drop=True)
     if protein is not None:
-        from . import protein_groups
+        from . import gene_ids, protein_groups
 
+        if gene_ids._is_missing_identifier(protein):
+            raise ValueError("protein query must be nonempty")
         q = str(protein).strip()
         if not q:
             raise ValueError("protein query must be nonempty")

@@ -238,7 +238,7 @@ def _canonical_gene_index() -> dict[str, tuple[str, str]]:
 
     df = canonical_gene_space()
     return {
-        unversioned(gid): (unversioned(gid), str(sym))
+        unversioned(gid): (unversioned(gid), "" if pd.isna(sym) else str(sym).strip())
         for gid, sym in zip(df["ensembl_gene_id"], df["symbol"])
     }
 
@@ -251,17 +251,23 @@ def _symbol_to_gene_index() -> tuple[dict[str, tuple[str, str]], set[str]]:
     df = canonical_gene_space()
     by_symbol: dict[str, list[tuple[str, str]]] = {}
     for gid, sym in zip(df["ensembl_gene_id"], df["symbol"]):
-        key = str(sym).upper()
-        by_symbol.setdefault(key, []).append((unversioned(gid), str(sym)))
-    unique: dict[str, tuple[str, str]] = {}
+        if pd.isna(sym):
+            continue
+        sym_text = str(sym).strip()
+        if not sym_text:
+            continue
+        key = sym_text.upper()
+        by_symbol.setdefault(key, []).append((unversioned(gid), sym_text))
+    official_unique: dict[str, tuple[str, str]] = {}
     ambiguous: set[str] = set()
     for key, hits in by_symbol.items():
         ids = {gid for gid, _ in hits}
         if len(ids) == 1:
-            unique[key] = hits[0]
+            official_unique[key] = hits[0]
         else:
             ambiguous.add(key)
 
+    unique = dict(official_unique)
     synonyms = get_data("ncbi-symbol-synonyms", copy=False)
     alias_to_officials: dict[str, set[str]] = {}
     for alias, official in zip(synonyms["alias"], synonyms["official_symbol"]):
@@ -271,6 +277,10 @@ def _symbol_to_gene_index() -> tuple[dict[str, tuple[str, str]], set[str]]:
             continue
         alias_to_officials.setdefault(alias_key.upper(), set()).add(official_key.upper())
     for alias_key, official_keys in alias_to_officials.items():
+        # Official unique HGNC symbols in canonical-gene-space always take precedence
+        # over another gene's synonym and must never be evicted as ambiguous.
+        if alias_key in official_unique:
+            continue
         if len(official_keys) != 1:
             ambiguous.add(alias_key)
             unique.pop(alias_key, None)
@@ -280,7 +290,7 @@ def _symbol_to_gene_index() -> tuple[dict[str, tuple[str, str]], set[str]]:
             ambiguous.add(alias_key)
             unique.pop(alias_key, None)
             continue
-        hit = unique.get(official_key)
+        hit = official_unique.get(official_key)
         if hit is None:
             continue
         existing = unique.get(alias_key)
@@ -459,7 +469,12 @@ def map_source_gene_rows(
                 "source_expression_sample_with_max": source_expression_sample_with_max,
                 "source_expression_nonzero_samples": source_expression_nonzero_samples,
                 "high_expression_unresolved": bool(
-                    status != "resolved" and source_value_sum >= high_expression_threshold
+                    status != "resolved"
+                    and (
+                        not np.isfinite(source_value_sum)
+                        or source_value_sum >= high_expression_threshold
+                        or source_expression_max >= high_expression_threshold
+                    )
                 ),
             }
         )
@@ -710,12 +725,19 @@ def aggregate_transcripts_to_genes(
     tx_col = find_column(df, transcript_id_column_candidates, "transcript ID")
     tpm_col = find_column(df, tpm_column_candidates, "TPM")
 
-    tx0 = df[tx_col].astype(str).str.split(".", n=1).str[0]
-    tpm = pd.to_numeric(df[tpm_col], errors="coerce").fillna(0.0)
-    tx_map = expanded_tx_map(
-        tx_to_gene_name if tx_to_gene_name is not None else _default_tx_to_gene()
-    )
-    gene = tx0.map(tx_map)
+    raw_tx = df[tx_col].astype(str).str.strip()
+    tx0 = raw_tx.str.split(".", n=1).str[0]
+    tpm_raw = pd.to_numeric(df[tpm_col], errors="coerce")
+    tpm_arr = tpm_raw.to_numpy(dtype=float, na_value=np.nan)
+    if np.isinf(tpm_arr).any() or (tpm_arr[np.isfinite(tpm_arr)] < 0).any():
+        raise ValueError(
+            "aggregate_transcripts_to_genes: TPM column contains negative or non-finite "
+            "(±inf) measurements; repair or filter invalid values before aggregation."
+        )
+    tpm = tpm_raw.fillna(0.0)
+    raw_map = tx_to_gene_name if tx_to_gene_name is not None else _default_tx_to_gene()
+    tx_map = expanded_tx_map(raw_map)
+    gene = raw_tx.map(raw_map).fillna(tx0.map(tx_map))
 
     unknown = gene.isna()
     unknown_tpm = float(tpm[unknown].sum())

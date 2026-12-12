@@ -661,6 +661,11 @@ def species_compartment_clean_scale(
     bio_mask = ~(ribo_mask | tech_mask)
 
     arr = np.array(values.to_numpy(dtype=np.float64, na_value=np.nan), copy=True)
+    if np.isinf(arr).any() or (arr[np.isfinite(arr)] < 0).any():
+        raise ValueError(
+            "species_compartment_clean_scale: expression matrix contains negative or "
+            "non-finite (±inf) values; repair or filter invalid values before scaling."
+        )
     out_arr = np.array(arr, copy=True)
     unfilled: dict[str, tuple[str, ...]] = {}
     cols = list(values.columns)

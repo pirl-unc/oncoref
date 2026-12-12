@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from . import data_bundle
-from .expression_engine import id_columns, sample_columns
+from .expression_engine import id_columns, sample_columns, validate_nonnegative_expression
 from .gene_ids import unversioned
 from .normalization import clean_tpm
 from .version import DATA_VERSION, SOURCE_MATRIX_VERSION
@@ -308,9 +308,13 @@ def sample_expression_qc_from_matrix(
         if cancer_type is not None
         else None
     )
-    raw = (
-        _expr()._canonicalize_gene_rows(raw, sample_cols=sample_columns(raw)).reset_index(drop=True)
+    raw_samples = sample_columns(raw)
+    if not raw_samples:
+        return pd.DataFrame()
+    validate_nonnegative_expression(
+        raw[raw_samples], context="sample_expression_qc_from_matrix: linear TPM"
     )
+    raw = _expr()._canonicalize_gene_rows(raw, sample_cols=raw_samples).reset_index(drop=True)
     samples = sample_columns(raw)
     if not samples:
         return pd.DataFrame()
@@ -649,6 +653,9 @@ def housekeeping_cancer_expression_coverage_from_matrix(
     if not samples:
         return pd.DataFrame(columns=_HOUSEKEEPING_CANCER_COVERAGE_COLUMNS)
 
+    validate_nonnegative_expression(
+        matrix[samples], context="housekeeping_cancer_expression_coverage_from_matrix"
+    )
     df = _expr()._canonicalize_gene_rows(matrix, sample_cols=samples).reset_index(drop=True)
     ids = df["Ensembl_Gene_ID"].astype(str).map(unversioned)
     row_by_id = {gid: idx for idx, gid in ids.items()}

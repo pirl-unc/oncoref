@@ -252,21 +252,34 @@ def _member_to_label(scope: str) -> dict[str, str]:
     return out
 
 
-def proteoform_for_gene(gene: str, *, scope: str = "cta") -> str | None:
-    """Proteoform **symbol** for a gene given by Ensembl ID (version-insensitive) or
-    symbol (case-insensitive), within ``scope`` (see :func:`proteoform_groups`): the
-    curated alias (``NY-ESO-1``) or the prefix-contracted members (``XAGE1A/B``).
-    ``None`` if the gene isn't in any multi-member group in that scope."""
+def _lookup_proteoform_label(gene: str, scope: str) -> str | None:
+    from .gene_ids import _is_missing_identifier, resolve_ensembl_id
+
+    if _is_missing_identifier(gene):
+        return None
     mapping = _member_to_label(scope)
-    label = mapping.get(unversioned(gene)) or mapping.get(str(gene).upper())
+    raw = str(gene).strip()
+    if not raw:
+        return None
+    unver = unversioned(raw).upper()
+    resolved = resolve_ensembl_id(unver)
+    return mapping.get(resolved) or mapping.get(unver) or mapping.get(raw.upper())
+
+
+def proteoform_for_gene(gene: str, *, scope: str = "cta") -> str | None:
+    """Proteoform **symbol** for a gene given by Ensembl ID (version-insensitive,
+    alias/alt-haplotype resolved) or symbol (case-insensitive), within ``scope``
+    (see :func:`proteoform_groups`): the curated alias (``NY-ESO-1``) or the
+    prefix-contracted members (``XAGE1A/B``). ``None`` if the gene isn't in any
+    multi-member group in that scope."""
+    label = _lookup_proteoform_label(gene, scope)
     return proteoform_symbol(label) if label is not None else None
 
 
 def proteoform_members_for_gene(gene: str, *, scope: str = "cta") -> tuple[str, ...] | None:
     """The member symbols of the proteoform a gene belongs to (the provenance behind
     :func:`proteoform_for_gene`), or ``None`` if it's in no multi-member group."""
-    mapping = _member_to_label(scope)
-    label = mapping.get(unversioned(gene)) or mapping.get(str(gene).upper())
+    label = _lookup_proteoform_label(gene, scope)
     return proteoform_symbol_map(scope=scope).get(label) if label is not None else None
 
 
@@ -316,18 +329,16 @@ def gene_to_proteoform() -> dict[str, str]:
 
 
 def gene_to_proteoform_id(genes, *, scope: str = "cta") -> dict[str, str]:
-    """Total ``{Ensembl gene id → proteoform key}`` over the given genes — the batch
+    """Total ``{gene key → proteoform key}`` over the given genes — the batch
     form of :func:`proteoform_key`. Every gene maps to exactly one key: its own
     **unversioned ENSG** if it uniquely owns its protein, the group's **proteoform
-    symbol** (``NY-ESO-1`` / ``XAGE1A/B``) if its ENSG was summed into a group. Total,
-    so callers never need an ad-hoc "is it grouped?" branch."""
-    pf = _proteoform_frame(scope)
-    member_map = dict(zip(pf[_GENE_ID_COLUMN].astype(str), pf[_LABEL_COLUMN].astype(str)))
+    symbol** (``NY-ESO-1`` / ``XAGE1A/B``) if its ENSG or symbol belongs to a
+    multi-member group. Total, so callers never need an ad-hoc "is it grouped?" branch."""
     out: dict[str, str] = {}
     for g in genes:
-        gid = unversioned(g)
-        label = member_map.get(gid)
-        out[gid] = proteoform_symbol(label) if label is not None else gid
+        key = unversioned(g)
+        label = _lookup_proteoform_label(g, scope)
+        out[key] = proteoform_symbol(label) if label is not None else key
     return out
 
 

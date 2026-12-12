@@ -589,6 +589,120 @@ def test_normalize_long_table_groups_independently():
     assert by[("SKCM", "TP53")] == pytest.approx(1000.0)
 
 
+def test_normalize_long_table_fixed_fraction_groups_independently_and_interleaved():
+    # Regression for #880: fixed_fraction must apply clean_tpm per cohort group,
+    # matching independent per-cohort normalization even when rows are interleaved.
+    df = pd.DataFrame(
+        {
+            "cancer_code": ["A"] * 3 + ["B"] * 3,
+            "subtype": ["all"] * 6,
+            "Ensembl_Gene_ID": [
+                "ENSG00000141510",
+                "ENSG00000167526",
+                "ENSG00000198804",
+            ]
+            * 2,
+            "symbol": ["TP53", "RPL13", "MT-CO1"] * 2,
+            "tumor_tpm_median": [1.0, 4.0, 6.0, 3.0, 4.0, 6.0],
+        }
+    )
+    out, stats = norm.normalize_technical_rna_long_table(df, censored_fill="fixed_fraction")
+    totals = out.groupby("cancer_code")["tumor_tpm_median"].sum()
+    assert totals["A"] == pytest.approx(1_000_000.0)
+    assert totals["B"] == pytest.approx(1_000_000.0)
+    assert out.loc[0, "tumor_tpm_median"] == pytest.approx(750_000.0)
+    assert stats["applied"] is True
+    assert stats["groups"] == ["A|all", "B|all"]
+
+    # Must match concatenating independently normalized cohorts.
+    out_a, _ = norm.normalize_technical_rna_long_table(
+        df[df["cancer_code"] == "A"], censored_fill="fixed_fraction"
+    )
+    out_b, _ = norm.normalize_technical_rna_long_table(
+        df[df["cancer_code"] == "B"], censored_fill="fixed_fraction"
+    )
+    expected = pd.concat([out_a, out_b], ignore_index=True)
+    pd.testing.assert_frame_equal(out, expected)
+
+    # Must also match when rows from cohorts A and B are interleaved.
+    order = [0, 3, 1, 4, 2, 5]
+    interleaved = df.iloc[order].copy()
+    out_interleaved, _ = norm.normalize_technical_rna_long_table(
+        interleaved, censored_fill="fixed_fraction"
+    )
+    expected_interleaved = expected.iloc[order].copy()
+    expected_interleaved.index = interleaved.index
+    pd.testing.assert_frame_equal(out_interleaved, expected_interleaved)
+
+
+def test_normalize_expression_repeated_indices_preserve_cohorts_and_index():
+    # Regression for #881: repeated DataFrame index labels (e.g. from pd.concat)
+    # must never mix rows across cohorts in either zero or fixed_fraction mode.
+    base = pd.DataFrame(
+        {
+            "Symbol": ["MT-CO1", "TP53", "MT-CO1", "TP53"],
+            "Ensembl_Gene_ID": [
+                "ENSG00000198804",
+                "ENSG00000141510",
+                "ENSG00000198804",
+                "ENSG00000141510",
+            ],
+            "cohort": ["A", "A", "B", "B"],
+            "tpm": [10.0, 10.0, 20.0, 80.0],
+        }
+    )
+    ref_zero, _ = norm.normalize_expression(base, group_cols=["cohort"], value_cols=["tpm"])
+    assert ref_zero["tpm"].tolist() == pytest.approx([0.0, 20.0, 0.0, 100.0])
+
+    ref_ff, _ = norm.normalize_expression(
+        base, group_cols=["cohort"], value_cols=["tpm"], censored_fill="fixed_fraction"
+    )
+
+    for dup_index in ([0, 1, 0, 1], [0, 1, 1, 0]):
+        df_dup = base.copy()
+        df_dup.index = pd.Index(dup_index)
+
+        out_zero, _ = norm.normalize_expression(df_dup, group_cols=["cohort"], value_cols=["tpm"])
+        assert list(out_zero.index) == dup_index
+        assert out_zero["tpm"].tolist() == pytest.approx([0.0, 20.0, 0.0, 100.0])
+        assert out_zero.groupby("cohort")["tpm"].sum().to_dict() == pytest.approx(
+            {"A": 20.0, "B": 100.0}
+        )
+
+        out_ff, _ = norm.normalize_expression(
+            df_dup, group_cols=["cohort"], value_cols=["tpm"], censored_fill="fixed_fraction"
+        )
+        assert list(out_ff.index) == dup_index
+        assert out_ff["tpm"].tolist() == pytest.approx(ref_ff["tpm"].tolist())
+
+
+def test_renormalize_to_million_rejects_nonfinite_and_handles_missing_and_finite():
+    # Regression for #883: positive/negative infinity must not zero finite values
+    # or report a bogus 1e6 output_sum; NaN is skipped and finite control sums to 1e6.
+    df_pos_inf = pd.DataFrame({"TPM": [1.0, 2.0, float("inf")]})
+    with pytest.raises(ValueError, match="non-finite"):
+        norm.renormalize_to_million(df_pos_inf, value_cols=["TPM"])
+
+    df_neg_inf = pd.DataFrame({"FPKM": [1.0, float("-inf")]})
+    with pytest.raises(ValueError, match="non-finite"):
+        norm.fpkm_to_tpm(df_neg_inf, value_cols=["FPKM"])
+
+    # Ordinary NaN remains NaN while finite measurements rescale to 1e6.
+    df_missing = pd.DataFrame({"TPM": [1.0, 3.0, float("nan")]})
+    out_missing, stats_missing = norm.renormalize_to_million(df_missing, value_cols=["TPM"])
+    assert out_missing["TPM"].iloc[:2].tolist() == pytest.approx([250_000.0, 750_000.0])
+    assert pd.isna(out_missing["TPM"].iloc[2])
+    assert stats_missing["applied"] is True
+    assert stats_missing["columns"]["TPM"]["output_sum"] == pytest.approx(1_000_000.0)
+
+    # All-finite control.
+    df_finite = pd.DataFrame({"TPM": [2.0, 3.0, 5.0]})
+    out_finite, stats_finite = norm.renormalize_to_million(df_finite, value_cols=["TPM"])
+    assert out_finite["TPM"].tolist() == pytest.approx([200_000.0, 300_000.0, 500_000.0])
+    assert stats_finite["applied"] is True
+    assert stats_finite["columns"]["TPM"]["output_sum"] == pytest.approx(1_000_000.0)
+
+
 def test_tpm_to_housekeeping_normalized():
     hk = ["HK1", "HK2"]
     ref = pd.DataFrame({"Ensembl_Gene_ID": hk, "reference_tpm": [50.0, 100.0]})
