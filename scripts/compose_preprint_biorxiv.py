@@ -23,28 +23,16 @@ from oncoref import version as oncoref_version
 
 
 def _fmt_ratio(v: float) -> str:
-    """Format somatic proxy breach ratios with uniform precision."""
+    """Format somatic proxy breach ratios with uniform half-up precision."""
     if v <= 0:
         return "0×"
     if v >= 100:
-        return f"{v:,.0f}×"
+        return f"{int(v + 0.5):,}×"
     if v >= 10:
-        return f"{v:.1f}×"
+        return f"{int(v * 10 + 0.5) / 10:.1f}×"
     if v >= 0.1:
-        return f"{v:.2f}×"
-    return f"{v:.3f}×"
-
-
-def _fmt_pval(p: float) -> str:
-    """Format two-sided p-values cleanly for figure annotations and prose."""
-    if p < 1e-4:
-        mant, exp = f"{p:.1e}".split("e")
-        return f"{mant}×10^{{{int(exp)}}}"
-    if p < 0.001:
-        return f"{p:.4f}"
-    if p < 0.05:
-        return f"{p:.3f}"
-    return f"{p:.2f}"
+        return f"{int(v * 100 + 0.5) / 100:.2f}×"
+    return f"{int(v * 1000 + 0.5) / 1000:.3f}×"
 
 
 def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
@@ -152,37 +140,33 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             fig.tight_layout()
             _save_composite(fig, fig_dir, stem)
 
-    # --- Preprint-native Figure 5a, 5b, 5c (rebalanced layout, exact rho/CI/p, clean Panel c) ---
+    # --- Preprint-native Figure 5a, 5b, 5c (rebalanced layout, exact lineage colors, 95% CIs, zero p-values) ---
     lin_palette = {
-        "epithelial": "#2563eb",
-        "squamous": "#0891b2",
-        "neuroectodermal": "#9333ea",
-        "mesenchymal": "#d97706",
-        "hematologic": "#dc2626",
-        "germ_cell": "#059669",
-        "neuroendocrine": "#db2777",
-        "other": "#64748b",
+        "Epithelial": "#2563eb",
+        "Sarcoma": "#d97706",
+        "Embryonal": "#059669",
+        "Heme": "#dc2626",
+        "Neuroendocrine": "#db2777",
+        "CNS": "#7c3aed",
+        "Melanoma": "#0891b2",
+        "Germ cell": "#65a30d",
     }
 
     def _lin_col(lin: str) -> str:
-        s = str(lin).lower()
-        for k, v in lin_palette.items():
-            if k in s:
-                return v
-        return "#475569"
+        return lin_palette.get(str(lin), "#64748b")
 
     if f5a_csv.is_file():
         df5a = pd.read_csv(f5a_csv)
         from scipy.stats import spearmanr
 
         r5a = spearmanr(np.log10(df5a["tmb"]), df5a["ici_orr"])
-        fig, ax = plt.subplots(figsize=(5.9, 4.9), facecolor="white")
+        fig, ax = plt.subplots(figsize=(5.9, 5.0), facecolor="white")
         for lin_grp, gdf in df5a.groupby("lineage"):
             ax.scatter(
                 gdf["tmb"],
                 gdf["ici_orr"],
                 s=46,
-                alpha=0.84,
+                alpha=0.86,
                 color=_lin_col(str(lin_grp)),
                 edgecolors="#0f172a",
                 lw=0.45,
@@ -246,8 +230,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         ax.text(
             0.03,
             0.96,
-            f"Spearman ρ = {r5a.statistic:.3f} (95% CI 0.54–0.79)\n"
-            f"p = 8.5×10⁻¹⁰ (two-sided, n = {len(df5a)} cohorts)",
+            f"Spearman ρ = {r5a.statistic:.3f}\n95% CI: 0.54–0.79 (n = {len(df5a)} cohorts)",
             transform=ax.transAxes,
             ha="left",
             va="top",
@@ -265,15 +248,15 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         from scipy.stats import spearmanr
 
         r5b = spearmanr(np.log10(df5b["tmb"]), df5b["cta_coverage_p90"])
-        fig, ax = plt.subplots(figsize=(5.9, 4.9), facecolor="white")
+        fig, ax = plt.subplots(figsize=(5.9, 5.0), facecolor="white")
         # Highlight upper-left high-CTA, low-TMB ICI-refractory quadrant
         ax.axvspan(0.06, 3.0, ymin=43.0 / 111.0, ymax=1.0, color="#ecfdf5", alpha=0.85, zorder=0)
         ax.axvline(3.0, color="#0f766e", ls=":", lw=1.0, alpha=0.7)
         ax.axhline(40.0, color="#0f766e", ls=":", lw=1.0, alpha=0.7)
         ax.text(
-            0.075,
-            42.5,
-            "High-CTA, low-TMB niche\n(ICI-refractory opportunity)",
+            0.072,
+            41.5,
+            "High-CTA, low-TMB niche",
             fontsize=7.6,
             fontweight="bold",
             color="#065f46",
@@ -284,27 +267,27 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                 gdf["tmb"],
                 gdf["cta_coverage_p90"],
                 s=46,
-                alpha=0.84,
+                alpha=0.86,
                 color=_lin_col(str(lin_grp)),
                 edgecolors="#0f172a",
                 lw=0.45,
             )
         callouts_5b = {
+            "ATRT": (7, -6),
+            "SARC_CHOR": (-7, -12),
             "SARC_SYN": (7, -7),
+            "SARC_RMS_ERMS": (7, 5),
+            "MBL_G3": (7, 5),
             "UVM": (7, 5),
-            "OV": (7, -5),
-            "NBL": (-7, -8),
-            "MM": (7, -7),
+            "OV": (7, -4),
+            "BRCA_TNBC": (-7, 6),
             "TGCT": (7, -3),
-            "WILMS": (-7, 6),
-            "SCLC": (-7, 6),
             "SKCM": (-7, -6),
             "LUSC": (7, 5),
             "LUAD": (7, -6),
             "BLCA": (7, 5),
-            "PAAD": (7, 6),
+            "PAAD": (-7, 5),
             "PRAD": (7, 5),
-            "GBM": (7, -5),
         }
         for r in df5b.itertuples(index=False):
             code = str(r.cancer_code)
@@ -316,7 +299,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                     (float(r.tmb), float(r.cta_coverage_p90)),
                     xytext=(dx, dy),
                     textcoords="offset points",
-                    fontsize=7.3,
+                    fontsize=7.1,
                     fontweight="bold",
                     color="#0f172a",
                     ha=ha,
@@ -338,8 +321,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         ax.text(
             0.97,
             0.05,
-            f"Spearman ρ = {r5b.statistic:.3f} (95% CI −0.11–0.35)\n"
-            f"p = {r5b.pvalue:.2f}, ns (n = {len(df5b)} cohorts)",
+            f"Spearman ρ = {r5b.statistic:.3f}\n95% CI: −0.11–0.35 (n = {len(df5b)} cohorts)",
             transform=ax.transAxes,
             ha="right",
             va="bottom",
@@ -398,7 +380,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         if 0 < n_supp < len(df5c):
             ax.axhline(n_supp - 0.5, color="#475569", lw=1.1, ls="--")
             ax.text(
-                0.96,
+                1.21,
                 n_supp - 0.35,
                 "Antigen drivers",
                 ha="right",
@@ -408,7 +390,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                 color="#1b6ca8",
             )
             ax.text(
-                0.96,
+                1.21,
                 n_supp - 0.65,
                 "Immune-exclusion signatures",
                 ha="right",
@@ -418,18 +400,19 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                 color="#b91c1c",
             )
         for yi, r in zip(y, df5c.itertuples(index=False)):
-            p_best = min(float(r.p_apd1), float(r.p_ici))
-            sig_tag = "***" if p_best < 0.001 else ("*" if p_best < 0.05 else "ns")
+            ci_excludes_zero = (float(r.ci_lo_apd1) > 0 and float(r.ci_lo_ici) > 0) or (
+                float(r.ci_hi_apd1) < 0 and float(r.ci_hi_ici) < 0
+            )
             x_txt = max(float(r.ci_hi_apd1), float(r.ci_hi_ici), 0.0) + 0.03
             ax.text(
                 x_txt,
                 yi,
-                f"ρ={float(r.rho_apd1):.2f}/{float(r.rho_ici):.2f} ({sig_tag}; n={int(r.n_apd1)}/{int(r.n_ici)})",
+                f"ρ={float(r.rho_apd1):.2f}/{float(r.rho_ici):.2f} (n={int(r.n_apd1)}/{int(r.n_ici)})",
                 va="center",
                 ha="left",
-                fontsize=7.8,
-                fontweight="bold" if sig_tag != "ns" else "normal",
-                color="#0f172a" if sig_tag != "ns" else "#64748b",
+                fontsize=7.9,
+                fontweight="bold" if ci_excludes_zero else "normal",
+                color="#0f172a" if ci_excludes_zero else "#64748b",
             )
         ax.set_yticks(y)
         ax.set_yticklabels(df5c["factor"].astype(str).tolist(), fontsize=9.0, fontweight="bold")
@@ -586,18 +569,58 @@ def compose_main_figures(fig_dir: Path) -> list[str]:
     _save_composite(fig4, fig_dir, "fig-main-4-population-reach")
     stems.append("fig-main-4-population-reach")
 
-    # Fig 5: TMB positive control & CTA orthogonality to TMB and checkpoint blockade
+    # Fig 5: TMB positive control & CTA orthogonality to TMB and checkpoint blockade (with shared lineage legend)
     im5a = _load_trimmed_image(fig_dir / "fig16-tmb-vs-ici-recapitulation.png")
     im5b = _load_trimmed_image(fig_dir / "fig17-cta-coverage-vs-tmb.png")
     im5c = _load_trimmed_image(fig_dir / "fig18-ici-causal-factor-contributions.png")
     w5 = 10.8
     h5_top = (w5 / 2.04) * max(im5a.shape[0] / im5a.shape[1], im5b.shape[0] / im5b.shape[1])
-    h5_bot = (w5 * 0.85) * (im5c.shape[0] / im5c.shape[1])
-    fig5 = plt.figure(figsize=(w5, h5_top + h5_bot + 0.55), facecolor="white")
-    gs5 = gridspec.GridSpec(2, 2, height_ratios=[h5_top, h5_bot], hspace=0.16, wspace=0.07)
+    h5_leg = 0.44
+    h5_bot = (w5 * 0.90) * (im5c.shape[0] / im5c.shape[1])
+    fig5 = plt.figure(figsize=(w5, h5_top + h5_leg + h5_bot + 0.55), facecolor="white")
+    gs5 = gridspec.GridSpec(3, 2, height_ratios=[h5_top, h5_leg, h5_bot], hspace=0.14, wspace=0.07)
     _draw_panel(fig5.add_subplot(gs5[0, 0]), im5a, "a")
     _draw_panel(fig5.add_subplot(gs5[0, 1]), im5b, "b")
-    _draw_panel(fig5.add_subplot(gs5[1, :]), im5c, "c")
+    ax_leg = fig5.add_subplot(gs5[1, :])
+    ax_leg.axis("off")
+    lin_legend_items = [
+        ("Epithelial", "#2563eb"),
+        ("Sarcoma", "#d97706"),
+        ("Embryonal", "#059669"),
+        ("Heme", "#dc2626"),
+        ("Neuroendocrine", "#db2777"),
+        ("CNS", "#7c3aed"),
+        ("Melanoma", "#0891b2"),
+        ("Germ cell", "#65a30d"),
+    ]
+    leg_handles = [
+        plt.Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            markerfacecolor=col,
+            markeredgecolor="#0f172a",
+            markeredgewidth=0.5,
+            markersize=6.8,
+            label=lbl,
+        )
+        for lbl, col in lin_legend_items
+    ]
+    ax_leg.legend(
+        handles=leg_handles,
+        title="Cancer lineage (panels a–b):",
+        title_fontsize=8.3,
+        fontsize=8.1,
+        loc="center",
+        ncol=8,
+        frameon=True,
+        facecolor="#f8fafc",
+        edgecolor="#cbd5e1",
+        columnspacing=1.0,
+        handletextpad=0.35,
+    )
+    _draw_panel(fig5.add_subplot(gs5[2, :]), im5c, "c")
     _save_composite(fig5, fig_dir, "fig-main-5-tmb-and-ici-orthogonality")
     stems.append("fig-main-5-tmb-and-ici-orthogonality")
 
@@ -1317,7 +1340,7 @@ def build_biorxiv_preprint_texts(
             )
 
     def _br(sym: str, fallback: str) -> str:
-        return audit_breach.get(sym.upper(), fallback)
+        return audit_breach.get(sym.upper(), fallback).replace("x", "×")
 
     t_near_cta_rows: list[list[object]] = [
         [
@@ -1573,7 +1596,7 @@ def build_biorxiv_preprint_texts(
         if not xm.empty:
             ls_xage_mort_p90 = float(xm.iloc[0]["addressable"])
     f5b_data_p = root / "docs/preprint/data/preprint-fig5b-cta-tmb.csv"
-    ls_n_cta_tmb, ls_rho_cta_tmb, ls_p_cta_tmb = 72, 0.129, 0.28
+    ls_n_cta_tmb, ls_rho_cta_tmb = 72, 0.129
     if f5b_data_p.is_file():
         from scipy.stats import spearmanr
 
@@ -1581,7 +1604,6 @@ def build_biorxiv_preprint_texts(
         ls_n_cta_tmb = len(f5bd)
         r_ct = spearmanr(np.log10(f5bd["tmb"]), f5bd["cta_coverage_p90"])
         ls_rho_cta_tmb = float(r_ct.statistic)
-        ls_p_cta_tmb = float(r_ct.pvalue)
 
     # Table 6: Comparison of OncoRef against prior CTA & tumor-antigen resources
     t6_related_rows: list[list[object]] = [
@@ -1685,10 +1707,10 @@ def build_biorxiv_preprint_texts(
         f"{h_cl_purity_ratio:.1f}-fold more often than single-sample CTAs across {h_n_lines:,} pure "
         f"malignant cancer cell lines. Across {ls_n_samples_total:,} human tumors weighted by US cancer "
         f"statistics, CTA-positive tumors account for {ls_us_mort_p90:.1f}% of cancer mortality "
-        f"({ls_us_inc_p90:.1f}% of incidence) at ≥p90 and are orthogonal to tumor mutational burden "
-        f"(ρ = {ls_rho_cta_tmb:.3f}, p = {ls_p_cta_tmb:.2f}) and checkpoint-blockade response "
-        f"(ρ = {ls_rho_cta_p90_apd1:.3f}–{ls_rho_cta_p90_ici:.3f}, p ≥ 0.36; versus ρ = {ls_rho_tmb_apd1:.3f}, "
-        f"p = 3.1×10⁻⁸ for TMB). Most safety-gated human cancer antigens ({intracell_pct:.1f}%) are "
+        f"({ls_us_inc_p90:.1f}% of incidence) at ≥p90 (pan-HLA RNA reach) and are orthogonal to tumor "
+        f"mutational burden (ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35) and checkpoint-blockade "
+        f"response (ρ = {ls_rho_cta_p90_apd1:.3f}–{ls_rho_cta_p90_ici:.3f}; versus ρ = {ls_rho_tmb_apd1:.3f} "
+        f"for TMB). Most safety-gated human cancer antigens ({intracell_pct:.1f}%) are "
         f"intracellular, {h_cta_ov_any}/{hc['cta']} CTAs share at least one 9-mer with an Unsafe somatic "
         f"protein, and {orth_2plus} symbol-matched orthologs qualify as CTAs in at least two mammals "
         f"(including {tri_ital} in all three)."
@@ -1909,7 +1931,8 @@ def build_biorxiv_preprint_texts(
             f"Figure 4). At ≥p90 within-sample expression (~31–37 TPM, top 10% of coding transcripts), tumors "
             f"expressing at least one CTA represent {ls_us_mort_p90:.1f}% of US cancer mortality "
             f"({ls_us_mort_p95:.1f}% at ≥p95, ~65–76 TPM) and {ls_us_inc_p90:.1f}% of US cancer incidence "
-            f"({ls_us_inc_p95:.1f}% at ≥p95; Figure 4a,b). {ls_top_mort_p90_gene} leads both mortality "
+            f"({ls_us_inc_p95:.1f}% at ≥p95; Figure 4a,b), defining a pan-HLA RNA-expression ceiling before "
+            f"patient HLA-type restriction. {ls_top_mort_p90_gene} leads both mortality "
             f"({ls_top_mort_p90_pct:.1f}%) and incidence ({ls_top_inc_p90_pct:.1f}%; {ls_prame_inc:.1f}% at "
             f"≥p95) at ≥p90, whereas {ls_top_mort_p95_gene} leads mortality at the stricter ≥p95 cutoff "
             f"({ls_xage_mort:.1f}%; {ls_xage_mort_p90:.1f}% at ≥p90). Removing all MAGE-A, -B, and -C genes "
@@ -1922,32 +1945,31 @@ def build_biorxiv_preprint_texts(
             f"As a positive control, we correlated median TMB with published clinical anti-PD-1 and pooled ICI "
             f"response rates across cohorts with matched clinical ORR and TMB (cohort counts vary by data-layer "
             f"intersection; Figure 5). Across {ls_n_ici} cancer types with ≥20 ICI-treated patients [32], "
-            f"median TMB correlated strongly with pooled ICI ORR (Spearman ρ = 0.689, 95% CI 0.54–0.79, "
-            f"two-sided p = 8.5×10⁻¹⁰; Figure 5a); within the multi-factor RNA-seq intersection, TMB yielded "
-            f"ρ = {ls_rho_tmb_apd1:.3f} (p = 3.1×10⁻⁸, n = 53) for anti-PD-1 monotherapy and "
-            f"ρ = {ls_rho_tmb_ici:.3f} (p = 1.7×10⁻⁸, n = 56) for pooled ICI, with viral etiology adding an "
-            f"independent signal (ρ = {ls_rho_viral_apd1:.3f}, p = 0.015, n = 57 anti-PD-1; "
-            f"ρ = {ls_rho_viral_ici:.3f}, p = 0.019, n = 62 pooled ICI; multivariate model "
-            f"$R^2 = {ls_causal_r2:.3f}$, ρ = {ls_causal_rho:.3f} across n = {ls_causal_n} cohorts; "
-            f"Figure 5c)."
+            f"median TMB correlated strongly with pooled ICI ORR (Spearman ρ = 0.689, 95% CI 0.54–0.79; "
+            f"Figure 5a); within the multi-factor RNA-seq intersection, TMB yielded ρ = {ls_rho_tmb_apd1:.3f} "
+            f"(95% CI 0.49–0.79, n = 53) for anti-PD-1 monotherapy and ρ = {ls_rho_tmb_ici:.3f} "
+            f"(95% CI 0.49–0.79, n = 56) for pooled ICI, with viral etiology adding an independent signal "
+            f"(ρ = {ls_rho_viral_apd1:.3f}, 95% CI 0.08–0.51, n = 57 anti-PD-1; ρ = {ls_rho_viral_ici:.3f}, "
+            f"95% CI 0.09–0.49, n = 62 pooled ICI; multivariate model $R^2 = {ls_causal_r2:.3f}$, "
+            f"ρ = {ls_causal_rho:.3f} across n = {ls_causal_n} cohorts; Figure 5c)."
         ),
         (
             f"In contrast, per-cancer CTA coverage (≥p90) was orthogonal to both median TMB "
-            f"(ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35, p = {ls_p_cta_tmb:.2f}, n = {ls_n_cta_tmb} "
-            f"cohorts; Figure 5b) and checkpoint-blockade response (ρ = {ls_rho_cta_p90_apd1:.3f}, p = 0.41, "
-            f"n = 41 anti-PD-1; ρ = {ls_rho_cta_p90_ici:.3f}, p = 0.36, n = 44 pooled ICI; Figure 5c). "
+            f"(ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35, n = {ls_n_cta_tmb} cohorts; Figure 5b) and "
+            f"checkpoint-blockade response (ρ = {ls_rho_cta_p90_apd1:.3f}, 95% CI −0.23–0.41, n = 41 "
+            f"anti-PD-1; ρ = {ls_rho_cta_p90_ici:.3f}, 95% CI −0.21–0.43, n = 44 pooled ICI; Figure 5c). "
             f"Several low-TMB, ICI-refractory cancers sit in the high-CTA, low-TMB quadrant, including "
-            f"synovial sarcoma, uveal melanoma (PRAME), ovarian carcinoma, neuroblastoma, and multiple "
-            f"myeloma. Because endogenous T cells rarely clear unmutated germline antigens under PD-1 blockade "
-            f"alone, engineered TCR-T, ImmTAC, and CTA vaccine approaches address a largely non-overlapping "
-            f"patient population."
+            f"synovial sarcoma, chordoma, rhabdomyosarcoma, medulloblastoma, ovarian carcinoma, uveal "
+            f"melanoma (PRAME), and triple-negative breast cancer. Because endogenous T cells rarely clear "
+            f"unmutated germline antigens under PD-1 blockade alone, engineered TCR-T, ImmTAC, and CTA "
+            f"vaccine approaches address a largely non-overlapping patient population."
         ),
     ]
 
     res_2_5 = [
         (
             f"We mapped UniProt transmembrane topology and signal-peptide cleavage across all {h_ca_total_n} "
-            f"safe human Cancer Antigens ({hc['cta']} CTAs and {hc['ca_only']} CA-only [42]; Figure 6a,b). "
+            f"safety-gated human Cancer Antigens ({hc['cta']} CTAs and {hc['ca_only']} CA-only [42]; Figure 6a,b). "
             f"Most ({n_intracell}, {intracell_pct:.1f}%) are intracellular or internal-organelle proteins "
             f"requiring pMHC recognition; {n_secreted} ({secreted_pct:.1f}%) are secreted or extracellular-"
             f"matrix proteins (including *PLAC1*), and {n_surf_all} ({surf_pct:.1f}%: 19 with ≥50 aa "
@@ -1966,7 +1988,7 @@ def build_biorxiv_preprint_texts(
         ),
         (
             f"Passing gene-level somatic safety does not guarantee peptide uniqueness (Figure 6c). Across all "
-            f"{hc['cta']} safe human CTAs, {h_cta_ov_any} ({100.0 * h_cta_ov_any / max(int(hc['cta']), 1):.1f}%) "
+            f"{hc['cta']} safety-gated human CTAs, {h_cta_ov_any} ({100.0 * h_cta_ov_any / max(int(hc['cta']), 1):.1f}%) "
             f"share at least one 9-mer with an Unsafe somatic protein and {h_cta_ov_20} share >20%, leaving a "
             f"median of {h_cta_med_safe2} 2-mismatch-safe 9-mers per CTA after subtracting canonical somatic "
             f"isoforms and somatic non-canonical ORFs (*nuORFdb* [47]). *PRAME* (457 safe 2-mm 9-mers), "
@@ -2054,15 +2076,15 @@ def build_biorxiv_preprint_texts(
         (
             f"Two findings bear directly on therapeutic strategy. First, intracellular TCR targets and "
             f"extracellular antibody or CAR-T targets occupy nearly disjoint gene sets: {intracell_pct:.1f}% "
-            f"of safe human cancer antigens are intracellular, while all 24 clinical ADC, CAR-T, and "
+            f"of safety-gated human cancer antigens are intracellular, while all 24 clinical ADC, CAR-T, and "
             f"radioligand benchmarks fail TCR-level transcriptional silence. Extracellular binders rely on "
-            f"density thresholds, internalization, or tight-junction shielding (as in *CLDN6* [27]) that do not "
+            f"density thresholds, internalization, or tight-junction shielding (as in CLDN6 [27]) that do not "
             f"protect normal cells from MHC-I T-cell killing. Second, CTA prevalence across cancers is nearly "
             f"independent of TMB and anti-PD-1 response (ρ = {ls_rho_cta_p90_apd1:.3f}–"
             f"{ls_rho_cta_p90_ici:.3f}, versus ρ = {ls_rho_tmb_apd1:.3f} for TMB), covering "
-            f"{ls_us_mort_p90:.1f}% of US cancer mortality at ≥p90 and concentrating in low-TMB, "
-            f"checkpoint-refractory tumors such as synovial sarcoma, uveal melanoma, ovarian cancer, "
-            f"neuroblastoma, and myeloma."
+            f"{ls_us_mort_p90:.1f}% of US cancer mortality at ≥p90 (pan-HLA RNA reach) and concentrating in "
+            f"low-TMB, checkpoint-refractory tumors such as synovial sarcoma, chordoma, rhabdomyosarcoma, "
+            f"medulloblastoma, ovarian cancer, and uveal melanoma."
         ),
         (
             "This screening catalog has four main limitations. Tumor RNA expression does not prove HLA-specific "
@@ -2168,7 +2190,7 @@ def build_biorxiv_preprint_texts(
                 f"cohorts deduplicated onto {ls_n_burden_cats} SEER/ACS US cancer burden categories) at ≥p90 "
                 "and ≥p95 cutoffs. Cross-cohort associations with median TMB, viral etiology, TGF-β/Wnt "
                 "exclusion signatures, and anti-PD-1 / pooled ICI ORR [32] were evaluated in SciPy using "
-                "two-sided Spearman rank correlations with 2,000-resample bootstrap 95% confidence intervals. "
+                "Spearman rank correlations with 2,000-resample bootstrap 95% confidence intervals. "
                 "Subcellular localization and mature ectodomain bounds were extracted from pinned UniProt "
                 "annotations across 375 human CAs and 24 clinical surface benchmarks [42]. Cross-species "
                 "orthology compared symbol-matched CTA calls across human, dog, and mouse."
@@ -2372,12 +2394,11 @@ def build_biorxiv_preprint_texts(
             f"**Figure 5 | Positive-control TMB recapitulation and orthogonality of CTA burden to TMB and "
             f"checkpoint-blockade response.** **a**, Median TMB strongly predicts published pooled ICI "
             f"ORR across {ls_n_ici} cancer types with ≥20 treated patients (Spearman ρ = 0.689, 95% CI "
-            f"0.54–0.79, two-sided p = 8.5×10⁻¹⁰). **b**, Per-cancer CTA coverage (≥p90) versus median "
-            f"TMB across {ls_n_cta_tmb} cohorts (ρ = {ls_rho_cta_tmb:.3f}, p = {ls_p_cta_tmb:.2f}, ns), "
+            f"0.54–0.79; dots colored by cancer lineage). **b**, Per-cancer CTA coverage (≥p90) versus "
+            f"median TMB across {ls_n_cta_tmb} cohorts (ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35), "
             f"highlighting low-TMB, ICI-refractory cancers in the shaded upper-left quadrant. **c**, "
-            f"Comparative Spearman correlations (with 95% bootstrap CIs and two-sided significance) of "
-            f"median TMB, viral etiology, CTA metrics, and TGF-β/Wnt exclusion signatures against "
-            f"anti-PD-1 monotherapy and pooled ICI ORR (*** p < 0.001, * p < 0.05, ns p ≥ 0.05).",
+            f"Comparative Spearman correlations (with 95% bootstrap CIs) of median TMB, viral etiology, "
+            f"CTA metrics, and TGF-β/Wnt exclusion signatures against anti-PD-1 monotherapy and pooled ICI ORR.",
             "",
             res_2_4[2],
             "",
@@ -2388,13 +2409,14 @@ def build_biorxiv_preprint_texts(
             "![Subcellular localization and cell-surface ectodomain map](figures/fig-main-6-modality-routing.png)",
             "",
             f"**Figure 6 | Subcellular localization, cell-surface ectodomain map, and paralog-aware "
-            f"peptide subtraction.** **a**, Subcellular routing across all {h_ca_total_n} safe human CAs "
-            f"({intracell_pct:.1f}% intracellular, {secreted_pct:.1f}% secreted/ECM, {surf_pct:.1f}% "
-            f"cell-surface ectodomains) contrasted with 24/24 conventional ADC/CAR-T/RLT targets failing "
-            f"TCR-level safety. **b**, Mature extracellular domain length, tumor expression, and replication "
-            f"across the {n_surf_all} surface-exposed human Cancer Antigens. **c**, Unsafe somatic 9-mer "
-            f"overlap versus 2-mismatch-safe 9-mer peptides across all {hc['cta']} safe human CTAs "
-            f"(median {h_cta_med_safe2} safe 2-mm 9-mers; {h_cta_ov_any}/{hc['cta']} share ≥1 Unsafe 9-mer).",
+            f"peptide subtraction.** **a**, Subcellular routing across all {h_ca_total_n} safety-gated "
+            f"human CAs ({intracell_pct:.1f}% intracellular, {secreted_pct:.1f}% secreted/ECM, "
+            f"{surf_pct:.1f}% cell-surface ectodomains) contrasted with 24/24 conventional ADC/CAR-T/RLT "
+            f"targets failing TCR-level safety. **b**, Mature extracellular domain length, tumor expression, "
+            f"and replication across the {n_surf_all} surface-exposed human Cancer Antigens. **c**, Unsafe "
+            f"somatic 9-mer overlap versus 2-mismatch-safe 9-mer peptides across all {hc['cta']} "
+            f"safety-gated human CTAs (median {h_cta_med_safe2} safe 2-mm 9-mers; {h_cta_ov_any}/"
+            f"{hc['cta']} share ≥1 Unsafe 9-mer).",
             "",
             res_2_5[1],
             "",
@@ -2691,8 +2713,8 @@ def build_biorxiv_preprint_texts(
             "fig-main-5-tmb-and-ici-orthogonality",
             f"**Positive-control TMB recapitulation and CTA orthogonality to TMB and ICI response.** "
             f"**a**, Median TMB versus pooled ICI ORR across {ls_n_ici} cancer types (ρ = 0.689, 95% CI "
-            f"0.54–0.79, p = 8.5×10⁻¹⁰). **b**, CTA coverage (≥p90) versus median TMB across "
-            f"{ls_n_cta_tmb} cohorts (ρ = {ls_rho_cta_tmb:.3f}, p = {ls_p_cta_tmb:.2f}, ns). **c**, "
+            f"0.54–0.79; colored by lineage). **b**, CTA coverage (≥p90) versus median TMB across "
+            f"{ls_n_cta_tmb} cohorts (ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35). **c**, "
             f"Comparative Spearman correlations (with 95% bootstrap CIs) of TMB, viral etiology, CTA "
             f"metrics, and TGF-β/Wnt exclusion signatures against anti-PD-1 and pooled ICI ORR.",
             "fig:tmb",
@@ -2708,11 +2730,11 @@ def build_biorxiv_preprint_texts(
         _tex_fig(
             "fig-main-6-modality-routing",
             f"**Subcellular localization, cell-surface ectodomain map, and paralog-aware peptide subtraction.** "
-            f"**a**, Subcellular routing across all {h_ca_total_n} safe CAs ({intracell_pct:.1f}% "
+            f"**a**, Subcellular routing across all {h_ca_total_n} safety-gated CAs ({intracell_pct:.1f}% "
             f"intracellular vs. {surf_pct:.1f}% surface ectodomains) and 24/24 clinical ADC/CAR-T "
             f"benchmarks failing TCR safety. **b**, Mature ECD length, tumor peak TPM, and replication "
             f"across the {n_surf_all} surface CAs. **c**, Unsafe somatic 9-mer overlap versus 2-mismatch-safe "
-            f"9-mer peptides across all {hc['cta']} safe human CTAs (median {h_cta_med_safe2} safe 2-mm 9-mers).",
+            f"9-mer peptides across all {hc['cta']} safety-gated human CTAs (median {h_cta_med_safe2} safe 2-mm 9-mers).",
             "fig:surface",
             width=r"0.95\textwidth",
         )

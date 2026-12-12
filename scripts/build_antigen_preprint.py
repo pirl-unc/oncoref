@@ -1198,12 +1198,12 @@ def render_figures(
         if v <= 0:
             return "0×"
         if v >= 100:
-            return f"{v:,.0f}×"
+            return f"{int(v + 0.5):,}×"
         if v >= 10:
-            return f"{v:.1f}×"
+            return f"{int(v * 10 + 0.5) / 10:.1f}×"
         if v >= 0.1:
-            return f"{v:.2f}×"
-        return f"{v:.3f}×"
+            return f"{int(v * 100 + 0.5) / 100:.2f}×"
+        return f"{int(v * 1000 + 0.5) / 1000:.3f}×"
 
     calibrated_bids = {"prame_ima203", "ctag2_lete_cel_c259"}
     lbls_g = []
@@ -1899,7 +1899,7 @@ def render_figures(
     ax_p.set_xlabel("9-mer sequence overlap with Unsafe somatic proteome (%)")
     ax_p.set_ylabel("2-mismatch-safe 9-mer peptides (+1, log scale)")
     ax_p.set_title(
-        f"Paralog-Aware Peptide Subtraction Across All {len(h_ctas)} Safe Human CTAs "
+        f"Paralog-Aware Peptide Subtraction Across All {len(h_ctas)} Safety-Gated Human CTAs "
         f"(Median {int(s2.median())} Safe 2-mm 9-mers; {int((ov > 0).sum())} Share ≥1 Unsafe 9-mer)",
         loc="left",
         pad=8,
