@@ -1131,6 +1131,67 @@ def build_biorxiv_preprint_texts(
         m_ctas_all["protein_group_label"].astype(str).str.match(r"^(Gm\d+|ENSMUSG|.*Rik$)").sum()
     )
 
+    # Load Ensembl Compara 115 human-mouse phylogenetic orthology summary when available
+    compara_csv = root / "docs/preprint/data/preprint-compara-human-mouse.csv"
+    comp_h_with_m, comp_h_cta_m_cta, comp_m_cta_uniq, comp_pairs_total, comp_1to1 = (
+        229,
+        43,
+        33,
+        64,
+        15,
+    )
+    comp_h_ra_only, comp_h_other, comp_h_none = 95, 91, 106
+    if compara_csv.is_file():
+        cdf = pd.read_csv(compara_csv)
+        h_cta_ids = set(h_ts.loc[h_ts["is_cta"].astype(bool), "entity_id"])
+        by_h: dict[str, set[str]] = {}
+        cta_pairs_set: set[tuple[str, str]] = set()
+        one2one_set: set[tuple[str, str]] = set()
+        m_cta_set: set[str] = set()
+        for r in cdf.itertuples(index=False):
+            if r.human_entity_id in h_cta_ids:
+                by_h.setdefault(r.human_entity_id, set()).add(str(r.mouse_category))
+                if str(r.mouse_category) == "CTA":
+                    cta_pairs_set.add((str(r.human_entity_id), str(r.mouse_entity_id)))
+                    m_cta_set.add(str(r.mouse_entity_id))
+                    if str(r.orthology_type) == "ortholog_one2one":
+                        one2one_set.add((str(r.human_entity_id), str(r.mouse_entity_id)))
+        comp_h_with_m = len(by_h)
+        comp_h_cta_m_cta = sum("CTA" in s for s in by_h.values())
+        comp_m_cta_uniq = len(m_cta_set)
+        comp_pairs_total = len(cta_pairs_set)
+        comp_1to1 = len(one2one_set)
+        comp_h_ra_only = sum(
+            "CTA" not in s and "Reproductive Antigen only" in s for s in by_h.values()
+        )
+        comp_h_other = sum(
+            "CTA" not in s and "Reproductive Antigen only" not in s for s in by_h.values()
+        )
+        comp_h_none = len(h_cta_ids) - comp_h_with_m
+
+    # Load MHCflurry 6-supertype HLA presentation tally on 2-mm-safe 9-mers when available
+    hla_csv = root / "docs/preprint/data/preprint-cta-hla-binders.csv"
+    hla_any_500, hla_any_pres2, hla_a02_500, hla_rep_500, hla_rep_pres2, hla_med_pres2 = (
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
+    has_hla_tally = False
+    if hla_csv.is_file():
+        hdf = pd.read_csv(hla_csv)
+        if len(hdf) > 0:
+            has_hla_tally = True
+            hla_any_500 = int((hdf["any_allele_binder_500nM"] > 0).sum())
+            hla_any_pres2 = int((hdf["any_allele_pres_2pct"] > 0).sum())
+            hla_a02_500 = int((hdf["bind500_A0201"] > 0).sum())
+            hla_med_pres2 = int(hdf["any_allele_pres_2pct"].median())
+            hrep = hdf[hdf["tumor_support"].eq("replicated")]
+            hla_rep_500 = int((hrep["any_allele_binder_500nM"] > 0).sum())
+            hla_rep_pres2 = int((hrep["any_allele_pres_2pct"] > 0).sum())
+
     # Surface topology (live)
     ca_topo = topo_df[topo_df["category"].isin(["CTA", "Cancer Antigen only"])].copy()
     wit_lookup = h_ts.set_index("entity_id")[
@@ -1680,40 +1741,29 @@ def build_biorxiv_preprint_texts(
     corresp_str = "Correspondence: alex.rubinsteyn@unc.edu"
 
     abstract_para = (
-        f"Cancer–testis antigens (CTAs) are proteins restricted to germline, placental, or early-embryonic "
-        f"tissues in healthy adults and reactivated in tumors, making them attractive targets for T-cell "
-        f"receptor therapies (TCR-T), soluble TCR bispecifics (ImmTACs), and cancer vaccines. Across 149 "
-        f"published studies nominating {h_pub_n:,} human protein groups, prior CTA catalogs disagree widely "
-        f"because whole-organ bulk RNA misses rare somatic cell types, reproductive expression is treated "
-        f"without regard to patient sex, multi-copy paralogs are listed as independent gene symbols, and "
-        f"human gene lists are copied onto animal models. We built OncoRef to define Cancer Antigens (CA), "
-        f"Reproductive and Developmental Antigens (RA), and Cancer–Testis Antigens (CTA = CA ∩ RA) natively "
-        f"in humans, domestic dogs, and laboratory mice. Identical-sequence paralogs are collapsed into "
-        f"protein groups, and bulk organ RNA, donor-resolved single-cell UMI counts, corneal and fetal "
-        f"atlases, resting and stimulated immune subsets, and immunohistochemistry are gated in their native "
-        f"units without manual exclusion lists. Across 19,893 human, 20,082 canine, and 21,433 murine protein "
-        f"groups, OncoRef identifies {hc['cta']} human ({h_cta_loci} loci; {h_cta_wit2} Tier 1 replicated, "
-        f"{h_cta_single_n} Tier 2 provisional single-sample), {dc['cta']} canine ({dc['rep']} replicated), "
-        f"and {mc['cta']} murine ({mc['rep']} replicated) CTAs, alongside separate CA-only ({hc['ca_only']} "
-        f"human) and RA-only ({hc['ra_only']} human) sets. In humans, {h_pub_unsafe_pct:.1f}% "
-        f"({h_pub_unsafe:,}/{h_pub_n:,}) of published nominations fail somatic safety, including MAGEA3, "
-        f"WT1, BIRC5, PRSS21, LY6K, XAGE2, ROPN1, HORMAD1, CLDN6, DDX43, AFP, and IGF2BP1, while "
-        f"{h_novel_cta} newly surfaced CTAs ({h_novel_rep_n} replicated, {h_novel_p_n} pregnancy/embryonic) "
-        f"are added. Across {n_tcr_trials} curated clinical TCR-T and ImmTAC regimens (distinguishing "
-        f"{n_tcr_safe_cal} retrospectively calibrated rules on PRAME and CTAG2 from {n_tcr_safe_oos} "
-        f"out-of-sample safe CTA regimens), OncoRef flags MAGEA3 itself (blocking both fatal MAGEA3 trials "
-        f"a priori) and all four non-CTA on-target toxicity targets while retaining all "
-        f"{n_tcr_safe_cta}/{n_tcr_safe_cta} active, safe CTA regimens. Replicated human CTAs validate "
-        f"{h_cl_purity_ratio:.1f}-fold more often than single-sample CTAs across {h_n_lines:,} pure "
-        f"malignant cancer cell lines. Across {ls_n_samples_total:,} human tumors weighted by US cancer "
-        f"statistics, CTA-positive tumors account for {ls_us_mort_p90:.1f}% of cancer mortality "
-        f"({ls_us_inc_p90:.1f}% of incidence) at ≥p90 (pan-HLA RNA reach) and are orthogonal to tumor "
-        f"mutational burden (ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35) and checkpoint-blockade "
-        f"response (ρ = {ls_rho_cta_p90_apd1:.3f}–{ls_rho_cta_p90_ici:.3f}; versus ρ = {ls_rho_tmb_apd1:.3f} "
-        f"for TMB). Most safety-gated human cancer antigens ({intracell_pct:.1f}%) are "
-        f"intracellular, {h_cta_ov_any}/{hc['cta']} CTAs share at least one 9-mer with an Unsafe somatic "
-        f"protein, and {orth_2plus} symbol-matched orthologs qualify as CTAs in at least two mammals "
-        f"(including {tri_ital} in all three)."
+        f"Cancer–testis antigens (CTAs) are germline, placental, or early-embryonic proteins reactivated "
+        f"in tumors that provide selective targets for TCR-T therapies, soluble TCR bispecifics (ImmTACs), "
+        f"and cancer vaccines. Across 149 published studies nominating {h_pub_n:,} human protein groups, "
+        f"legacy CTA lists disagree because bulk organ RNA misses rare vital cells, reproductive expression "
+        f"is treated as sex-blind, identical paralogs are double-counted, and human lists are projected onto "
+        f"animal models. We built OncoRef to define Cancer Antigens (CA), Reproductive and Developmental "
+        f"Antigens (RA), and CTAs (CA ∩ RA) natively across humans, domestic dogs, and laboratory mice. "
+        f"Identical paralogs are merged into protein groups, and bulk organ RNA, donor-resolved single-cell "
+        f"UMI counts, corneal and fetal atlases, resting and stimulated immune subsets, and "
+        f"immunohistochemistry are gated in native units without manual blacklists. OncoRef identifies "
+        f"{hc['cta']} human ({h_cta_wit2} Tier 1 replicated, {h_cta_single_n} Tier 2), {dc['cta']} canine, "
+        f"and {mc['cta']} murine CTAs alongside separate CA-only and RA-only sets. In humans, "
+        f"{h_pub_unsafe_pct:.1f}% ({h_pub_unsafe:,}/{h_pub_n:,}) of published nominations fail somatic "
+        f"safety, while {h_novel_cta} newly surfaced CTAs ({h_novel_rep_n} replicated) are added. Across "
+        f"{n_tcr_trials} clinical TCR-T and ImmTAC regimens ({n_tcr_safe_cal} calibrated, {n_tcr_safe_oos} "
+        f"out-of-sample safe CTAs), OncoRef blocks both fatal MAGEA3 trials and all four non-CTA toxicity "
+        f"targets while retaining {n_tcr_safe_cta}/{n_tcr_safe_cta} safe CTAs; Tier 1 CTAs validate "
+        f"{h_cl_purity_ratio:.1f}-fold more often across {h_n_lines:,} cancer cell lines. CTA-positive "
+        f"tumors span {ls_us_mort_p90:.1f}% of US cancer mortality ({ls_us_inc_p90:.1f}% incidence; ≥p90 "
+        f"pan-HLA RNA reach), are orthogonal to TMB (ρ = {ls_rho_cta_tmb:.3f}) and ICI response "
+        f"(ρ = {ls_rho_cta_p90_apd1:.3f}–{ls_rho_cta_p90_ici:.3f}, vs. {ls_rho_tmb_apd1:.3f} for TMB), "
+        f"are mostly intracellular ({intracell_pct:.1f}%), and show limited cross-species conservation "
+        f"({comp_h_cta_m_cta} human CTAs with Ensembl Compara murine CTA orthologs)."
     )
 
     intro_paras = [
@@ -1813,7 +1863,12 @@ def build_biorxiv_preprint_texts(
             f"only two proteins between 5× and 10× ({sw_rep_5} → {h_cta_wit2}) and retain {sw_rep_20}/"
             f"{h_cta_wit2} (82.5%) at 20×; tightening the global somatic bulk ceiling to 2, 4, or 8 TPM "
             f"yields 259, 302, or 330 CTAs, and varying rare-cell UMI detection from 0.5% to 2.0% leaves "
-            f"all {hc['cta']} CTAs unchanged (Technical Report Appendix G, Fig. S1)."
+            f"all {hc['cta']} CTAs unchanged. Clinical TCR-T benchmark recall ({n_tcr_safe_cta}/"
+            f"{n_tcr_safe_cta} active safe CTAs retained; 6/7 specificity-toxic regimens flagged) is "
+            f"invariant across 5×–10× fold enrichment and 0.5%–2.0% rare-cell UMI thresholds, whereas "
+            f"tightening enrichment to 20× drops canonical clinical anchors NY-ESO-1 and CTAG2 (3/5 "
+            f"retained), empirically anchoring the symmetric 10× H₀ cutoff (Technical Report Appendix G, "
+            f"Fig. S1)."
         ),
     ]
 
@@ -1850,15 +1905,14 @@ def build_biorxiv_preprint_texts(
 
     res_2_2_post_t1 = [
         (
-            "Twelve widely studied literature near-CTAs (*IGF2BP1*, *ROPN1*, *CLDN6*, *PRSS21*, *WT1*, "
-            "*DDX43*, *XAGE2*, *MAGEA3*/*MAGEA12*, *LY6K*, *HORMAD1*, *BIRC5*, and *AFP*) all fail somatic "
-            "safety on replicated healthy-tissue evidence (Table 2; full assay details in Technical Report "
-            "Appendix G)."
+            "Twelve widely studied literature near-CTAs (IGF2BP1, ROPN1, CLDN6, PRSS21, WT1, DDX43, "
+            "XAGE2, MAGEA3/MAGEA12, LY6K, HORMAD1, BIRC5, and AFP) all fail somatic safety on replicated "
+            "healthy-tissue evidence (Table 2; full assay details in Technical Report Appendix G)."
         ),
         (
             "These exclusions highlight two practical boundaries. First, intracellular pMHC targeting and "
             "extracellular antibody or CAR-T targeting do not share the same safety window. For example, "
-            "*CLDN6* is expressed in adult pancreatic ductal single-cell clusters (64.8 / 39.9 / 15.3 nTPM vs. "
+            "CLDN6 is expressed in adult pancreatic ductal single-cell clusters (64.8 / 39.9 / 15.3 nTPM vs. "
             "an 8 nTPM Protected ceiling; 8.10× breach) as well as bulk pancreas and basal ganglia, making it "
             "Unsafe for intracellular TCR-T. By contrast, CAR-T cells or ADCs binding an extracellular claudin-6 "
             "loop buried inside intact normal tight junctions may tolerate low somatic transcription [27]. "
@@ -1868,14 +1922,14 @@ def build_biorxiv_preprint_texts(
         (
             "Second, donor-resolved scRNA-seq and bulk MHC-immunoprecipitation mass spectrometry (MHC-IP MS, "
             "including the HLA Ligand Atlas [46]) measure different things. Across 5.92 million endogenous "
-            "MHC-eluted peptides, *IGF2BP1*, *CLDN6*, *ROPN1*, *DDX43*, *XAGE2*, *LY6K*, *HORMAD1*, and "
-            "*MAGEA3* all have zero detected healthy somatic peptides, even though *MAGEA3* caused fatal CNS "
-            "toxicity in patients [6]. Bulk MHC-IP MS pools tens of millions of cells and misses rare (<1–5%) "
-            "somatic subpopulations that scRNA-seq detects across donors. Tumor MHC-IP MS instead confirms "
-            "processing and presentation for safe CTAs such as PRAME (26 ex vivo / 97 total tumor peptides), "
+            "MHC-eluted peptides, IGF2BP1, CLDN6, ROPN1, DDX43, XAGE2, LY6K, HORMAD1, and MAGEA3 all have "
+            "zero detected healthy somatic peptides, even though MAGEA3 caused fatal CNS toxicity in patients "
+            "[6]. Bulk MHC-IP MS pools tens of millions of cells and misses rare (<1–5%) somatic "
+            "subpopulations that scRNA-seq detects across donors. Tumor MHC-IP MS instead confirms processing "
+            "and presentation for safety-gated CTAs such as PRAME (26 ex vivo / 97 total tumor peptides), "
             "MAGEA4 (15 / 51), and NY-ESO-1 (5 / 9), with zero healthy somatic peptides for CTAG2. Raising the "
-            "single-cell cluster ceiling to rescue *ROPN1* (35 nTPM) admits 193 Unsafe somatic genes, and "
-            "raising it to 55 nTPM (*MAGEA3*) admits 223 Unsafe genes while breaking clinical toxicity recall "
+            "single-cell cluster ceiling to rescue ROPN1 (35 nTPM) admits 193 Unsafe somatic genes, and "
+            "raising it to 55 nTPM (MAGEA3) admits 223 Unsafe genes while breaking clinical toxicity recall "
             "(Technical Report Appendix G)."
         ),
     ]
@@ -1966,24 +2020,39 @@ def build_biorxiv_preprint_texts(
         ),
     ]
 
+    hla_sentence = (
+        f" Scoring all 2-mismatch-safe 9-mers (subtracted against both Unsafe canonical isoforms and "
+        f"empirically translated somatic non-canonical ORFs) with MHCflurry 2 across six prevalent human HLA "
+        f"class I supertypes (HLA-A*02:01, A*01:01, A*03:01, A*24:02, B*07:02, and B*08:01) shows that "
+        f"{hla_any_500}/{hc['cta']} ({100.0 * hla_any_500 / max(int(hc['cta']), 1):.1f}%) human CTAs "
+        f"({hla_rep_500}/{h_cta_wit2} Tier 1 replicated) retain ≥1 unique predicted binder at ≤500 nM, "
+        f"{hla_any_pres2}/{hc['cta']} ({hla_rep_pres2}/{h_cta_wit2} Tier 1; median {hla_med_pres2} "
+        f"peptides/CTA) retain ≥1 peptide within the top 2% presentation rank, and {hla_a02_500}/"
+        f"{hc['cta']} retain ≥1 HLA-A*02:01 binder (≤500 nM), with patient-specific allele filtering "
+        f"supported via downstream mhctools and topiary integration."
+        if has_hla_tally
+        else " Patient-specific HLA binding and presentation ranking over subtracted 8–11-mers is "
+        "supported via downstream mhctools and topiary integration."
+    )
+
     res_2_5 = [
         (
             f"We mapped UniProt transmembrane topology and signal-peptide cleavage across all {h_ca_total_n} "
             f"safety-gated human Cancer Antigens ({hc['cta']} CTAs and {hc['ca_only']} CA-only [42]; Figure 6a,b). "
             f"Most ({n_intracell}, {intracell_pct:.1f}%) are intracellular or internal-organelle proteins "
             f"requiring pMHC recognition; {n_secreted} ({secreted_pct:.1f}%) are secreted or extracellular-"
-            f"matrix proteins (including *PLAC1*), and {n_surf_all} ({surf_pct:.1f}%: 19 with ≥50 aa "
+            f"matrix proteins (including PLAC1), and {n_surf_all} ({surf_pct:.1f}%: 19 with ≥50 aa "
             f"ectodomains and 5 with 15–49 aa loops) expose cell-surface ectodomains."
         ),
         (
             f"All 24 conventional clinical ADC, CAR-T, and radioligand surface targets we tested (including "
-            f"*ERBB2*, *TACSTD2*, *FOLR1*, *NECTIN4*, *FOLH1*, *DLL3*, *CLDN18*, *MSLN*, and *CLDN6*) fail "
-            f"OncoRef's TCR-sensitivity healthy-tissue screen (Figure 6a), reflecting the distinct surfaceome "
-            f"margin used by antibody and combinatorial CAR-T designs [49]. Table 4 lists all {len(surf_rep)} "
-            f"replicated (≥2 tumor samples) cell-surface ectodomain human Cancer Antigens, including *ADAM2* "
-            f"(512 aa ectodomain, 54 samples), *FMR1NB* (94 aa, 51 samples), *ADAM18* (503 aa, 40 samples), "
-            f"*CT83* (92 aa, 22 samples), *ERVV-2*, *IZUMO1R*, *CIROP*, *CRIPTO3*, *ZP4*, and the lactation-"
-            f"restricted checkpoint *BTN1A1* (216 aa; Phase 1 antibody hSTC810 [33]). Full coordinates for all "
+            f"ERBB2, TACSTD2, FOLR1, NECTIN4, FOLH1, DLL3, CLDN18, MSLN, and CLDN6) fail OncoRef's "
+            f"TCR-sensitivity healthy-tissue screen (Figure 6a), reflecting the distinct surfaceome margin "
+            f"used by antibody and combinatorial CAR-T designs [49]. Table 4 lists all {len(surf_rep)} "
+            f"replicated (≥2 tumor samples) cell-surface ectodomain human Cancer Antigens, including ADAM2 "
+            f"(512 aa ectodomain, 54 samples), FMR1NB (94 aa, 51 samples), ADAM18 (503 aa, 40 samples), "
+            f"CT83 (92 aa, 22 samples), ERVV-2, IZUMO1R, CIROP, CRIPTO3, ZP4, and the lactation-restricted "
+            f"checkpoint BTN1A1 (216 aa; Phase 1 antibody hSTC810 [33]). Full coordinates for all "
             f"{n_surf_all} surface candidates appear in Supplementary Table S1 (`candidate-surface-topology.csv`)."
         ),
         (
@@ -1991,11 +2060,11 @@ def build_biorxiv_preprint_texts(
             f"{hc['cta']} safety-gated human CTAs, {h_cta_ov_any} ({100.0 * h_cta_ov_any / max(int(hc['cta']), 1):.1f}%) "
             f"share at least one 9-mer with an Unsafe somatic protein and {h_cta_ov_20} share >20%, leaving a "
             f"median of {h_cta_med_safe2} 2-mismatch-safe 9-mers per CTA after subtracting canonical somatic "
-            f"isoforms and somatic non-canonical ORFs (*nuORFdb* [47]). *PRAME* (457 safe 2-mm 9-mers), "
-            f"*DUX4* (367), *TBXT* (299), *PLAC1* (203), *MAGEA4* (201), *NY-ESO-1* (158), and *CTAG2* (154) "
-            f"retain large unique peptide spaces, whereas *MAGEA6* (71.9% overlap with Unsafe *MAGEA3*, "
-            f"leaving 16 safe 2-mm 9-mers) and tandem *GAGE*, *CT45A*, and *POTEH* members (0 safe 2-mm "
-            f"9-mers) require strict sequence-level epitope filtering."
+            f"isoforms and somatic non-canonical ORFs (*nuORFdb* [47]). PRAME (457 safe 2-mm 9-mers), "
+            f"DUX4 (367), TBXT (299), PLAC1 (203), MAGEA4 (201), NY-ESO-1 (158), and CTAG2 (154) retain "
+            f"large unique peptide spaces, whereas MAGEA6 (71.9% overlap with Unsafe MAGEA3, leaving 16 safe "
+            f"2-mm 9-mers) and tandem GAGE, CT45A, and POTEH members (0 safe 2-mm 9-mers) require strict "
+            f"sequence-level epitope filtering.{hla_sentence}"
         ),
     ]
 
@@ -2033,19 +2102,27 @@ def build_biorxiv_preprint_texts(
         ),
         (
             f"Cross-species orthology shows how poorly human CTA lists transfer directly to animal models "
-            f"(Figure 7b). Primate-expanded X-linked families (*MAGEA*, *NY-ESO-1*, *SSX*, *GAGE*, *SPANX*, "
-            f"*XAGE*) lack 1:1 mouse orthologs. Across {orth_total} symbol-matched ortholog groups, "
+            f"(Figure 7b). Primate-expanded X-linked families (MAGEA, NY-ESO-1, SSX, GAGE, SPANX, XAGE) "
+            f"lack 1:1 mouse orthologs. Across {orth_total} tri-species symbol-matched groups, "
             f"{orth_2plus} qualify as CTAs in at least two mammals: {orth_3} in all three ({tri_ital}), "
-            f"{orth_hm_only} human–mouse only ({orth_hm} total human–mouse, including *BTN1A1*, *PLAC1*, "
-            f"*TBXT*, *TEX19*, *ESX1*, and *HOXB1*), {orth_hd_only} human–dog only ({orth_hd} total "
-            f"human–dog, preserving *PRAME*, *PASD1*, *PRDM14*, *DPPA5*, and *KHDC3L*, where mice amplified "
-            f"*Pramef*/*Pramel* clusters), and {orth_dm_only} dog–mouse only ({dm_ital}). Because "
-            f"{d_unannot_n}/{dc['cta']} ({100.0 * d_unannot_n / max(int(dc['cta']), 1):.1f}%) canine CTAs "
-            f"and {m_unannot_n}/{mc['cta']} ({100.0 * m_unannot_n / max(int(mc['cta']), 1):.1f}%) murine "
-            f"CTAs still carry unannotated locus identifiers (ENSCAFG*, Gm*, *Rik), symbol-matched orthology "
-            f"represents a conservative lower bound relative to phylogenetic Ensembl Compara mapping. "
-            f"Companion dogs therefore provide a spontaneous model for PRAME targeting, while mice retain "
-            f"syngeneic models for BTN1A1, TBXT, and PLAC1 (Technical Report Appendices H–J)."
+            f"{orth_hm_only} human–mouse only ({orth_hm} total human–mouse, including BTN1A1, PLAC1, "
+            f"TBXT, TEX19, ESX1, and HOXB1), {orth_hd_only} human–dog only ({orth_hd} total human–dog, "
+            f"preserving PRAME, PASD1, PRDM14, DPPA5, and KHDC3L, where mice amplified *Pramef*/*Pramel* "
+            f"clusters), and {orth_dm_only} dog–mouse only ({dm_ital}). Because {d_unannot_n}/{dc['cta']} "
+            f"({100.0 * d_unannot_n / max(int(dc['cta']), 1):.1f}%) canine CTAs and {m_unannot_n}/"
+            f"{mc['cta']} ({100.0 * m_unannot_n / max(int(mc['cta']), 1):.1f}%) murine CTAs carry "
+            f"unannotated locus identifiers (ENSCAFG*, Gm*, *Rik), we complemented tri-species symbol "
+            f"matching with phylogenetic Ensembl Compara 115 human–mouse orthology (Figure 7b, right). "
+            f"Of {hc['cta']} human CTAs, {comp_h_with_m} ({100.0 * comp_h_with_m / max(int(hc['cta']), 1):.1f}%) "
+            f"have ≥1 mouse Compara ortholog ({comp_h_none} primate-specific or unmapped): {comp_h_cta_m_cta} "
+            f"human CTAs map to {comp_m_cta_uniq} murine CTAs across {comp_pairs_total} phylogenetic pairs "
+            f"({comp_1to1} strict 1:1 orthologs plus {comp_pairs_total - comp_1to1} 1:many or many:many "
+            f"links—recovering divergent-symbol pairs such as NY-ESO-1/CTAG2 ↔ *Ctag2l1*, MAGEA ↔ "
+            f"*Magea8*/*9*/*13*, PRAMEF ↔ *Pramel13*/*24*, and TBXT ↔ *T*—more than doubling the {orth_hm} "
+            f"symbol-matched human–mouse pairs), while {comp_h_ra_only} map to mouse RA-only and "
+            f"{comp_h_other} to mouse Unsafe, Other, or CA-only genes. Companion dogs thus provide a "
+            f"spontaneous model for PRAME targeting, while mice retain syngeneic models for BTN1A1, TBXT, "
+            f"and PLAC1 (Technical Report Appendices H–J)."
         ),
     ]
 
@@ -2065,11 +2142,11 @@ def build_biorxiv_preprint_texts(
         ),
         (
             "Combining donor-resolved scRNA-seq with endogenous immunopeptidomics clarifies how to use both "
-            "assays in target vetting. Healthy bulk MHC-IP MS detected zero somatic peptides for *IGF2BP1*, "
-            "*CLDN6*, *ROPN1*, *XAGE2*, *LY6K*, *HORMAD1*, and *MAGEA3*, meaning healthy-organ MS alone would "
-            "not have prevented the fatal *MAGEA3* CNS trial [6]. Bulk immunoprecipitation averages tens of "
-            "millions of cells and misses rare vital subpopulations (<1% of an organ), whereas scRNA-seq cannot "
-            "verify proteasomal processing or HLA presentation. The two assays work best in sequence: "
+            "assays in target vetting. Healthy bulk MHC-IP MS detected zero somatic peptides for IGF2BP1, "
+            "CLDN6, ROPN1, XAGE2, LY6K, HORMAD1, and MAGEA3, meaning healthy-organ MS alone would not have "
+            "prevented the fatal MAGEA3 CNS trial [6]. Bulk immunoprecipitation averages tens of millions of "
+            "cells and misses rare vital subpopulations (<1% of an organ), whereas scRNA-seq cannot verify "
+            "proteasomal processing or HLA presentation. The two assays work best in sequence: "
             "donor-resolved scRNA-seq filters out rare somatic expression, and tumor MHC-IP MS confirms that "
             "somatic-safe candidates are actually presented on tumor HLA."
         ),
@@ -2090,11 +2167,11 @@ def build_biorxiv_preprint_texts(
             "This screening catalog has four main limitations. Tumor RNA expression does not prove HLA-specific "
             "presentation, so clinical candidates still require allele-level binding validation, 0/1/2-mismatch "
             "self-peptide subtraction across all splice isoforms, and primary-cell cytotoxicity testing against "
-            "distant mimicry such as *TTN* [7]. Single-sample (n = 1) CTAs show 6.2-fold lower support in pure "
+            "distant mimicry such as TTN [7]. Single-sample (n = 1) CTAs show 6.2-fold lower support in pure "
             "cancer cell lines than replicated CTAs and warrant independent cohort confirmation before "
             "prioritization. Current normal atlases still under-sample small sensory niches (olfactory "
             "epithelium, taste buds, inner-ear hair cells), and pediatric applications must respect postnatal "
-            "developmental windows flagged in the catalog (such as *AMELX* in developing tooth enamel). "
+            "developmental windows flagged in the catalog (such as AMELX in developing tooth enamel). "
             "Because every threshold, replication floor, and tissue-tier rule is exposed via configurable "
             "criteria in OncoRef, users can adjust safety margins for their specific modality, patient anatomy, "
             "and species without rebuilding the underlying evidence tables."
@@ -2109,7 +2186,10 @@ def build_biorxiv_preprint_texts(
                 "Coding proteomes were anchored to Ensembl 115 (GRCh38) for human (19,893 protein groups; "
                 "20,099 coding loci; 245,535 splice isoforms), Ensembl 98 (CanFam3.1) for dog (20,082 groups; "
                 "20,199 loci; 45,036 isoforms), and Ensembl 115 (GRCm39) for mouse (21,433 groups; 21,760 "
-                "loci; 66,037 isoforms). Genes encoding identical canonical amino-acid sequences within a "
+                "loci; 66,037 isoforms). CanFam3.1 (Ensembl 98) was retained for dog to match BarkBase [35], "
+                "Bgee 15.2 [34], and public canine scRNA-seq and spontaneous tumor alignments without lossy "
+                "coordinate lift-over; migration to UU_Cfam_GSD_1.0 is planned future work to resolve the "
+                "remaining unannotated ENSCAFG* loci. Genes encoding identical canonical amino-acid sequences within a "
                 "species were merged into deterministic protein groups keyed by sequence SHA-256, and member "
                 "RNA counts or TPMs were summed within each sample prior to cohort aggregation. Every "
                 "annotated splice isoform of a candidate was checked against 9-mers from Unsafe proteins; "
@@ -2148,10 +2228,10 @@ def build_biorxiv_preprint_texts(
                 "[17], and normal IHC or proteomics [16]. Finite-sample donor upper bounds used "
                 "min(quantile 0.95, second-highest biological replicate) across groups with ≥2 donors. "
                 "Confirmed negative HPA IHC in a compartment raises its RNA ceiling by 2× (Uncertain), 4× "
-                "(Supported), or 8× (Enhanced), retrospectively calibrated on *PRAME* IMA203 safety [4]. "
-                "*CTAG2* lung/bladder clearance is scoped to the LAGE-1a isoform (ENST00000369585, "
+                "(Supported), or 8× (Enhanced), retrospectively calibrated on PRAME IMA203 safety [4]. "
+                "CTAG2 lung/bladder clearance is scoped to the LAGE-1a isoform (ENST00000369585, "
                 "retrospectively calibrated on lete-cel c259 [3]) while leaving LAGE-1b unverified, and "
-                "*DUX4* sums its multicopy D4Z4 loci with nuclear snRNA spillover checks."
+                "DUX4 sums its multicopy D4Z4 loci with nuclear snRNA spillover checks."
             ),
         ),
         (
@@ -2192,8 +2272,12 @@ def build_biorxiv_preprint_texts(
                 "exclusion signatures, and anti-PD-1 / pooled ICI ORR [32] were evaluated in SciPy using "
                 "Spearman rank correlations with 2,000-resample bootstrap 95% confidence intervals. "
                 "Subcellular localization and mature ectodomain bounds were extracted from pinned UniProt "
-                "annotations across 375 human CAs and 24 clinical surface benchmarks [42]. Cross-species "
-                "orthology compared symbol-matched CTA calls across human, dog, and mouse."
+                "annotations across 375 human CAs and 24 clinical surface benchmarks [42]. To assess MHC "
+                "class I presentation across unique 2-mismatch-safe 9-mers, canonical CTA peptides surviving "
+                "canonical Unsafe and *nuORFdb* subtraction were scored with MHCflurry 2 across six common "
+                "HLA supertypes (HLA-A*02:01, A*01:01, A*03:01, A*24:02, B*07:02, B*08:01). Cross-species "
+                "orthology combined tri-species symbol matching with phylogenetic Ensembl Compara 115 "
+                "human–mouse homology (1:1, 1:many, and many:many)."
             ),
         ),
     ]
@@ -2454,9 +2538,12 @@ def build_biorxiv_preprint_texts(
             f"**Figure 7 | Native tri-species screening and mammalian CTA orthology.** **a**, Genome-wide "
             f"candidate yields (CTA, CA only, and RA only) across human ({hc['cta']} CTAs), dog "
             f"({dc['cta']} CTAs), and mouse ({mc['cta']} CTAs) under identical native-unit screening. "
-            f"**b**, Cross-species symbol-matched mammalian CTA conservation ({orth_2plus}/{orth_total} "
-            f"≥2-species groups: {orth_3} tri-species [{tri_ital}], {orth_hm_only} human–mouse only, "
-            f"{orth_hd_only} human–dog only, and {orth_dm_only} dog–mouse only).",
+            f"**b**, Cross-species mammalian CTA conservation via tri-species symbol matching (left: "
+            f"{orth_2plus}/{orth_total} ≥2-species groups—{orth_3} tri-species [{tri_ital}], "
+            f"{orth_hm_only} human–mouse only, {orth_hd_only} human–dog only, {orth_dm_only} dog–mouse "
+            f"only) and phylogenetic Ensembl Compara 115 fate of all {hc['cta']} human CTAs in mouse "
+            f"(right: {comp_h_cta_m_cta} CTA, {comp_h_ra_only} RA only, {comp_h_other} Unsafe/Other/CA, "
+            f"{comp_h_none} primate-specific/unmapped).",
             "",
             "**Table 5 | Unified genome-wide OncoRef screening yields across human, domestic dog, and laboratory mouse.**",
             "",
@@ -2507,9 +2594,29 @@ def build_biorxiv_preprint_texts(
     for sub_title, sub_body in methods_subsections:
         md_lines.extend([f"**{sub_title}.** {sub_body}", ""])
 
-    md_lines.extend(
-        ["## 5. Data and Code Availability", "", data_avail_para, "", "## References", ""]
-    )
+    end_matter = [
+        (
+            "Author Contributions",
+            "A.R. conceived the study, designed the OncoRef screening framework, curated the multi-species reference datasets and clinical benchmarks, developed the software, performed the analyses, and wrote the manuscript.",
+        ),
+        (
+            "Competing Interests",
+            "The author declares no competing financial interests beyond academic immunotherapy target-discovery software development at UNC Chapel Hill.",
+        ),
+        (
+            "Funding",
+            "This work was supported by the Lineberger Comprehensive Cancer Center and the Department of Genetics at the University of North Carolina at Chapel Hill.",
+        ),
+        (
+            "Acknowledgments",
+            "We thank the contributors to GTEx, the Human Protein Atlas, Tabula Sapiens, CZ CELLxGENE Census, TCGA, DepMap/CCLE, BarkBase, Bgee, ImmGen, Tabula Muris, UniProt, HLA Ligand Atlas, and nuORFdb for making their reference datasets publicly available.",
+        ),
+    ]
+
+    md_lines.extend(["## 5. Data and Code Availability", "", data_avail_para, ""])
+    for em_title, em_body in end_matter:
+        md_lines.extend([f"**{em_title}.** {em_body}", ""])
+    md_lines.extend(["## References", ""])
     for idx_r, (auth, rest) in enumerate(REFERENCES, start=1):
         md_lines.append(f"{idx_r}. {auth} {rest}")
     md_text = "\n".join(md_lines) + "\n"
@@ -2768,9 +2875,10 @@ def build_biorxiv_preprint_texts(
             "fig-main-7-mammalian-orthology",
             f"**Native tri-species screening and mammalian CTA orthology.** **a**, Genome-wide candidate "
             f"yields (CTA, CA only, RA only) across human ({hc['cta']}), dog ({dc['cta']}), and mouse "
-            f"({mc['cta']}). **b**, Conserved mammalian CTA orthologs ({orth_2plus}/{orth_total} "
-            f"≥2-species groups: {orth_3} tri-species [{tri_ital}], {orth_hm_only} human–mouse only, "
-            f"{orth_hd_only} human–dog only, {orth_dm_only} dog–mouse only).",
+            f"({mc['cta']}). **b**, Mammalian CTA conservation via tri-species symbol matching (left: "
+            f"{orth_2plus}/{orth_total} ≥2-species groups) and phylogenetic Ensembl Compara 115 fate of "
+            f"all {hc['cta']} human CTAs in mouse (right: {comp_h_cta_m_cta} CTA, {comp_h_ra_only} RA "
+            f"only, {comp_h_other} Unsafe/Other/CA, {comp_h_none} primate-specific/unmapped).",
             "fig:species",
             width=r"0.95\textwidth",
         )
@@ -2824,6 +2932,8 @@ def build_biorxiv_preprint_texts(
 
     tex_lines.append(r"\section{Data and Code Availability}")
     tex_lines.append(_md_to_tex_inline(data_avail_para) + "\n")
+    for em_title, em_body in end_matter:
+        tex_lines.append(f"\\textbf{{{_tex_esc(em_title)}.}} {_md_to_tex_inline(em_body)}\n")
 
     tex_lines.extend(
         [

@@ -704,14 +704,14 @@ def render_figures(
             int(h_ts["classification"].eq("Other:Review").sum()),
             "#64748b",
         ),
-        ("CTA (CA & RA >=10x H0)", int(h_ts["category"].eq("CTA").sum()), PALETTE["cta"]),
+        ("CTA (CA & RA ≥10× H₀)", int(h_ts["category"].eq("CTA").sum()), PALETTE["cta"]),
         (
-            "Other:Expression (<10x H0)",
+            "Other:Expression (<10× H₀)",
             int(h_ts["classification"].eq("Other:Expression").sum()),
             "#94a3b8",
         ),
         (
-            "RA only (reproductive / embryo >=10x)",
+            "RA only (reproductive / embryo ≥10×)",
             int(h_ts["category"].eq("Reproductive Antigen only").sum()),
             PALETTE["ra_only"],
         ),
@@ -721,7 +721,7 @@ def render_figures(
             PALETTE["ca_only"],
         ),
         (
-            "Other:Sequence (>=95% Unsafe 9-mers)",
+            "Other:Sequence (≥95% Unsafe 9-mers)",
             int(h_ts["classification"].eq("Other:Sequence").sum()),
             "#cbd5e1",
         ),
@@ -922,44 +922,125 @@ def render_figures(
             "#7c3aed",
         ),
         (
-            "Symbol matched, but Unsafe or\n<10x tumor RNA in other species",
+            "Symbol matched, but Unsafe or\n<10× tumor RNA in other species",
             n_divergent,
             "#64748b",
         ),
         (
-            "Symbol-matched CTA + RA\nacross >=2 species",
+            "Symbol-matched CTA + RA\nacross ≥2 species",
             n_2plus_ra,
             PALETTE["ra_only"],
         ),
-        ("Symbol-matched CTA in\n>=2 species", n_2plus_cta, PALETTE["cta"]),
+        ("Symbol-matched CTA in\n≥2 species", n_2plus_cta, PALETTE["cta"]),
     ]
-    yo = np.arange(len(orth_cats))[::-1]
-    ax3.barh(
-        yo,
-        [x[1] for x in orth_cats],
-        color=[x[2] for x in orth_cats],
-        height=0.58,
-        edgecolor="#1e293b",
-        linewidth=0.55,
-    )
-    ax3.set_yticks(yo)
-    ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=9.0)
-    ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.24)
-    ax3.set_xlabel(f"Symbol-matched mammalian CTA groups (n = {len(orth)})")
-    ax3.set_title(
-        f"Cross-Species Concordance of {len(orth):,} Symbol-Matched Mammalian CTA Groups",
-        loc="left",
-        pad=8,
-    )
-    for yp, (_, cnt, _) in zip(yo, orth_cats):
-        ax3.text(
-            cnt + 4,
-            yp,
-            f"{cnt} ({100.0 * cnt / len(orth):.1f}%)",
-            va="center",
-            fontsize=9.0,
-            fontweight="bold",
+    compara_csv = fig_dir.parent / "data" / "preprint-compara-human-mouse.csv"
+    if compara_csv.is_file():
+        plt.close(fig)
+        fig, (ax3, ax4) = plt.subplots(
+            1, 2, figsize=(11.2, 4.3), gridspec_kw={"width_ratios": [1.05, 1.0]}
         )
+        yo = np.arange(len(orth_cats))[::-1]
+        ax3.barh(
+            yo,
+            [x[1] for x in orth_cats],
+            color=[x[2] for x in orth_cats],
+            height=0.58,
+            edgecolor="#1e293b",
+            linewidth=0.55,
+        )
+        ax3.set_yticks(yo)
+        ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=8.4)
+        ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.32)
+        ax3.set_xlabel(f"Symbol-matched mammalian CTA groups (n = {len(orth)})", fontsize=8.8)
+        ax3.set_title(
+            f"Tri-Species Symbol-Matched Groups (n = {len(orth):,})",
+            loc="left",
+            fontsize=9.6,
+            pad=8,
+        )
+        for yp, (_, cnt, _) in zip(yo, orth_cats):
+            ax3.text(
+                cnt + 4,
+                yp,
+                f"{cnt} ({100.0 * cnt / len(orth):.1f}%)",
+                va="center",
+                fontsize=8.4,
+                fontweight="bold",
+            )
+        cdf = pd.read_csv(compara_csv)
+        h_cta_ids = set(h_ts.loc[h_ts["is_cta"].astype(bool), "entity_id"])
+        by_h: dict[str, set[str]] = {}
+        for r in cdf.itertuples(index=False):
+            if r.human_entity_id in h_cta_ids:
+                by_h.setdefault(r.human_entity_id, set()).add(str(r.mouse_category))
+        n_c_cta = sum("CTA" in s for s in by_h.values())
+        n_c_ra = sum("CTA" not in s and "Reproductive Antigen only" in s for s in by_h.values())
+        n_c_other = sum(
+            "CTA" not in s and "Reproductive Antigen only" not in s for s in by_h.values()
+        )
+        n_c_none = len(h_cta_ids) - len(by_h)
+        comp_cats = [
+            ("Primate-specific / no\nEnsembl 115 mouse ortholog", n_c_none, "#7c3aed"),
+            ("Mouse ortholog Unsafe,\nOther, or CA only", n_c_other, "#64748b"),
+            ("Mouse ortholog RA only\n(conserved germline)", n_c_ra, PALETTE["ra_only"]),
+            ("Mouse ortholog is CTA\n(15 1:1 + 28 1:many/m:m)", n_c_cta, PALETTE["cta"]),
+        ]
+        yc = np.arange(len(comp_cats))[::-1]
+        ax4.barh(
+            yc,
+            [x[1] for x in comp_cats],
+            color=[x[2] for x in comp_cats],
+            height=0.58,
+            edgecolor="#1e293b",
+            linewidth=0.55,
+        )
+        ax4.set_yticks(yc)
+        ax4.set_yticklabels([x[0] for x in comp_cats], fontsize=8.4)
+        ax4.set_xlim(0, max(x[1] for x in comp_cats) * 1.36)
+        ax4.set_xlabel(f"Human CTAs (n = {len(h_cta_ids)})", fontsize=8.8)
+        ax4.set_title(
+            "Ensembl Compara 115 Fate of 335 Human CTAs in Mouse",
+            loc="left",
+            fontsize=9.6,
+            pad=8,
+        )
+        for yp, (_, cnt, _) in zip(yc, comp_cats):
+            ax4.text(
+                cnt + 2,
+                yp,
+                f"{cnt} ({100.0 * cnt / len(h_cta_ids):.1f}%)",
+                va="center",
+                fontsize=8.4,
+                fontweight="bold",
+            )
+    else:
+        yo = np.arange(len(orth_cats))[::-1]
+        ax3.barh(
+            yo,
+            [x[1] for x in orth_cats],
+            color=[x[2] for x in orth_cats],
+            height=0.58,
+            edgecolor="#1e293b",
+            linewidth=0.55,
+        )
+        ax3.set_yticks(yo)
+        ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=9.0)
+        ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.24)
+        ax3.set_xlabel(f"Symbol-matched mammalian CTA groups (n = {len(orth)})")
+        ax3.set_title(
+            f"Cross-Species Concordance of {len(orth):,} Symbol-Matched Mammalian CTA Groups",
+            loc="left",
+            pad=8,
+        )
+        for yp, (_, cnt, _) in zip(yo, orth_cats):
+            ax3.text(
+                cnt + 4,
+                yp,
+                f"{cnt} ({100.0 * cnt / len(orth):.1f}%)",
+                va="center",
+                fontsize=9.0,
+                fontweight="bold",
+            )
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig5-mammalian-cta-orthology")
 
@@ -1535,12 +1616,12 @@ def render_figures(
         ),
         (
             "Cell-surface short ectodomain / loop (15-49 aa)",
-            "Surface short loop, 15-49 aa\n(loop mAb / CAR-T / RLT)",
+            "Surface short loop, 15–49 aa\n(loop mAb / CAR-T / RLT)",
             "#f59e0b",
         ),
         (
             "Cell-surface ectodomain (>=50 aa)",
-            "Surface outer domain >=50 aa\n(CAR-T / ADC / RLT / TCE)",
+            "Surface outer domain ≥50 aa\n(CAR-T / ADC / RLT / TCE)",
             PALETTE["cta"],
         ),
     ]
@@ -1650,7 +1731,7 @@ def render_figures(
     ax2.text(
         54.0,
         680.0,
-        ">=50 aa continuous outer domain (antibody / CAR-T / ADC)",
+        "≥50 aa continuous outer domain (antibody / CAR-T / ADC)",
         fontsize=8.5,
         color="#0f766e",
         fontweight="bold",
