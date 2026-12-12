@@ -543,7 +543,7 @@ def cancer_tmb(cancer_type=None, *, inherit=True):
     return mapping.get(resolved_code) if row is not None else None
 
 
-def cancer_tmb_record(cancer_type=None, *, inherit=True):
+def cancer_tmb_record(cancer_type=None, *, inherit=True, include_inherited=False):
     """Metadata-bearing TMB lookup.
 
     Mirrors :func:`cancer_tmb`, but returns the resolved source row as a dict instead
@@ -556,14 +556,25 @@ def cancer_tmb_record(cancer_type=None, *, inherit=True):
     - ``inheritance_kind``
     - ``is_inherited_evidence``
 
-    With ``cancer_type=None`` the returned bulk map contains direct source rows only.
+    With ``cancer_type=None`` the returned bulk map contains direct source rows only by
+    default; pass ``include_inherited=True`` to expand across registry codes with
+    inherited source metadata (same keyword and semantics as
+    :func:`oncoref.apd1.cancer_apd1_response_record`).
     Use :func:`resolve_tmb_source` for explicit requested-code resolution metadata.
     """
     if cancer_type is None:
+        direct_codes = set(cancer_tmb())
+        codes = (
+            sorted(set(_registry_parent_by_code()) | direct_codes)
+            if include_inherited
+            else sorted(direct_codes)
+        )
+        record_inherit = inherit if include_inherited else False
         return {
             code: record
-            for code in sorted(cancer_tmb())
-            if (record := cancer_tmb_record(code, inherit=False))
+            for code in codes
+            if (record := cancer_tmb_record(code, inherit=record_inherit))
+            and record.get("tmb_mut_mb") is not None
         }
     record = resolve_tmb_source(cancer_type, inherit=inherit)
     return record if record.get("has_tmb_source") else None

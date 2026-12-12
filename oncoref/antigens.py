@@ -40,6 +40,7 @@ from .antigen_criteria import (
 from .host_context import SEX_RESTRICTION_CODES
 from .load_dataset import _register_derived_cache
 from .protein_groups import ProteinGroup, resolve, resolve_many
+from .scalars import clean_text, finite_number
 from .species import available_species, resolve_species
 from .species_target_selection import (
     SpeciesScreeningResult,
@@ -75,10 +76,27 @@ def _build_host_context(
     )
 
 
-def _filter_candidate_flags(
+def filter_tumor_activation(
     df: pd.DataFrame, *, ectopic_only: bool = False, replicated_only: bool = False
 ) -> pd.DataFrame:
-    """Apply canonical ectopic-activation and multi-patient/sample replication filters."""
+    """Keep rows passing the ectopic-activation and/or tumor-replication filters.
+
+    Parameters
+    ----------
+    df
+        Antigen catalog rows (e.g. from :func:`table`).
+    ectopic_only
+        Keep rows whose ``tumor_activation_mode`` is ectopic (optionally with retained
+        lineage expression).
+    replicated_only
+        Keep rows with ``tumor_support == "replicated"``; catalogs without that column
+        fall back to ``>= 2`` independent patients or ``>= 2`` samples at 10x.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Filtered rows with a fresh ``RangeIndex``.
+    """
     out = df
     if ectopic_only and "tumor_activation_mode" in out.columns:
         out = out[
@@ -167,9 +185,8 @@ def table(
     """
     resolved = resolve_species(species)
     eff_criteria = criteria
+    min_fold = finite_number(min_fold, "min_fold", minimum=0.0, strict_minimum=True)
     if min_fold < 10.0:
-        if min_fold <= 0:
-            raise ValueError(f"min_fold must be > 0, got {min_fold!r}")
         if eff_criteria is not None and not eff_criteria.is_default():
             raise ValueError(
                 "Do not pass min_fold < 10.0 together with custom criteria; "
@@ -250,7 +267,7 @@ def table(
         sel_kwargs["table"] = eval_res.catalog
         sel_kwargs["host_evidence"] = eval_res.host_exposure
     sel = antigen_sets.select(base_group, **sel_kwargs)
-    out = _filter_candidate_flags(
+    out = filter_tumor_activation(
         sel.proteins(), ectopic_only=ectopic_only, replicated_only=replicated_only
     )
     if ra_only_sex_filter is not None:
@@ -338,7 +355,7 @@ def explain(
             if pd.notna(assessed.get("effective_tumor_fold"))
             else None
         )
-        reasons_str = str(assessed.get("host_reasons") or "").strip(" |")
+        reasons_str = clean_text(assessed.get("host_reasons")).strip(" |")
         host_info = {
             "status": str(assessed["host_status"]),
             "organ_ceiling_pass": organ_ok,
@@ -346,17 +363,17 @@ def explain(
             "keep": keep_ok,
             "effective_tumor_fold": eff_fold,
             "protected_organs": list(host.protect),
-            "limiting_compartment": str(assessed.get("host_limiting_compartment") or ""),
+            "limiting_compartment": clean_text(assessed.get("host_limiting_compartment")),
             "reasons": reasons_str,
         }
 
-    reason_val = str(
-        r.get("decision_reason")
-        or r.get("Unsafe_reasons")
+    reason_val = (
+        clean_text(r.get("decision_reason"))
+        or clean_text(r.get("Unsafe_reasons"))
         or (
             "Qualifies both in-vivo cancer and reproductive/developmental >=10x routes"
             if bool(r.get("is_cta"))
-            else str(r.get("classification", ""))
+            else clean_text(r.get("classification"))
         )
     )
     ann_row = annotate_antigens(
@@ -370,7 +387,7 @@ def explain(
         "ambiguous": res.ambiguous,
         "gene": str(r["protein_group_label"]),
         "protein_group": primary_pg.to_dict(),
-        "protein_group_id": str(r.get("protein_group_id") or r["protein_group_label"]),
+        "protein_group_id": clean_text(r.get("protein_group_id")) or str(r["protein_group_label"]),
         "entity_id": str(r["entity_id"]),
         "other_matching_entity_ids": [m.id for m in other_pgs],
         "other_matching_protein_groups": [m.to_dict() for m in other_pgs],
@@ -379,26 +396,26 @@ def explain(
         "taxon_id": resolved.taxon_id,
         "category": str(r["category"]),
         "classification": str(r["classification"]),
-        **{field: str(r[field]) for field in REVIEW_FIELDS},
-        "sex_subset": str(r.get("sex_restriction_code") or ""),
-        "cta_origin_code": str(ann_row.get("cta_origin_code") or ""),
-        "dominant_origin_class": str(ann_row.get("dominant_origin_class") or ""),
-        "reproductive_origin_class": str(ann_row.get("reproductive_origin_class") or ""),
-        "reproductive_origin_classes": str(ann_row.get("reproductive_origin_classes") or ""),
-        "qualifying_sex_tissues": str(ann_row.get("qualifying_sex_tissues") or ""),
-        "top_normal_tissues_within_20pct": str(
-            ann_row.get("top_normal_tissues_within_20pct") or ""
+        **{field: clean_text(r.get(field)) for field in REVIEW_FIELDS},
+        "sex_subset": clean_text(r.get("sex_restriction_code")),
+        "cta_origin_code": clean_text(ann_row.get("cta_origin_code")),
+        "dominant_origin_class": clean_text(ann_row.get("dominant_origin_class")),
+        "reproductive_origin_class": clean_text(ann_row.get("reproductive_origin_class")),
+        "reproductive_origin_classes": clean_text(ann_row.get("reproductive_origin_classes")),
+        "qualifying_sex_tissues": clean_text(ann_row.get("qualifying_sex_tissues")),
+        "top_normal_tissues_within_20pct": clean_text(
+            ann_row.get("top_normal_tissues_within_20pct")
         ),
-        "top_sex_tissues_within_20pct": str(ann_row.get("top_sex_tissues_within_20pct") or ""),
+        "top_sex_tissues_within_20pct": clean_text(ann_row.get("top_sex_tissues_within_20pct")),
         "pediatric_caution": bool(ann_row.get("pediatric_caution", False)),
-        "pediatric_caution_niche": str(ann_row.get("pediatric_caution_niche") or ""),
-        "pediatric_caution_reason": str(ann_row.get("pediatric_caution_reason") or ""),
+        "pediatric_caution_niche": clean_text(ann_row.get("pediatric_caution_niche")),
+        "pediatric_caution_reason": clean_text(ann_row.get("pediatric_caution_reason")),
         "niche_caution": bool(ann_row.get("niche_caution", False)),
-        "niche_caution_compartment": str(ann_row.get("niche_caution_compartment") or ""),
-        "niche_caution_reason": str(ann_row.get("niche_caution_reason") or ""),
-        "extended_developmental_hits": str(ann_row.get("extended_developmental_hits") or ""),
-        "activation_mode": str(r.get("tumor_activation_mode") or ""),
-        "tumor_support": str(r.get("tumor_support") or ""),
+        "niche_caution_compartment": clean_text(ann_row.get("niche_caution_compartment")),
+        "niche_caution_reason": clean_text(ann_row.get("niche_caution_reason")),
+        "extended_developmental_hits": clean_text(ann_row.get("extended_developmental_hits")),
+        "activation_mode": clean_text(r.get("tumor_activation_mode")),
+        "tumor_support": clean_text(r.get("tumor_support")),
         "reason": reason_val,
         "normal_baseline_tpm": (
             round(float(r["normal_reference_tpm"]), 4)
@@ -413,7 +430,7 @@ def explain(
         "tumor_peak_tpm": (
             round(float(r["tumor_max_tpm"]), 4) if pd.notna(r.get("tumor_max_tpm")) else None
         ),
-        "tumor_top_cohort": str(r.get("tumor_top_cancer_code") or ""),
+        "tumor_top_cohort": clean_text(r.get("tumor_top_cancer_code")),
         "tumor_fold": round(float(r["tumor_fold"]), 2) if pd.notna(r.get("tumor_fold")) else None,
         "samples_at_10x": int(r.get("samples_at_tenfold") or 0)
         if pd.notna(r.get("samples_at_tenfold"))
@@ -426,7 +443,7 @@ def explain(
             if pd.notna(r.get("reproductive_supported_tpm"))
             else None
         ),
-        "reproductive_organs": str(r.get("reproductive_qualifying_compartments") or ""),
+        "reproductive_organs": clean_text(r.get("reproductive_qualifying_compartments")),
         "reproductive_fold": (
             round(float(r["reproductive_fold"]), 2)
             if pd.notna(r.get("reproductive_fold"))
@@ -437,7 +454,7 @@ def explain(
             if pd.notna(r.get("cell_line_max_tpm"))
             else None
         ),
-        "qualifying_cell_lines": str(r.get("qualifying_cell_lines") or ""),
+        "qualifying_cell_lines": clean_text(r.get("qualifying_cell_lines")),
         "host": host_info,
     }
     if resolved.taxon_id == 9606:
@@ -624,8 +641,8 @@ def funnel(
             }
         )
         cur = kept
-    if ectopic_only and "tumor_activation_mode" in cur.columns:
-        nxt = cur[cur["tumor_activation_mode"].isin(["ectopic", "ectopic_and_lineage_retained"])]
+    if ectopic_only:
+        nxt = filter_tumor_activation(cur, ectopic_only=True)
         steps.append(
             {
                 "stage": "Ectopic tumor activation",
@@ -634,8 +651,10 @@ def funnel(
             }
         )
         cur = nxt
-    if replicated_only and "tumor_support" in cur.columns:
-        nxt = cur[cur["tumor_support"].eq("replicated")]
+    if replicated_only:
+        # Same rule as table(replicated_only=True), including the patient/sample-count
+        # fallback when a catalog lacks a precomputed tumor_support column.
+        nxt = filter_tumor_activation(cur, replicated_only=True)
         steps.append(
             {
                 "stage": "Replicated across >=2 patients/samples",
@@ -1106,6 +1125,7 @@ __all__ = [
     "default_criteria",
     "evaluate",
     "explain",
+    "filter_tumor_activation",
     "funnel",
     "gene_ids",
     "origin_summary",

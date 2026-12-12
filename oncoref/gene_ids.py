@@ -152,7 +152,7 @@ def canonicalize_gene_columns(
     return out.rename(columns=renames) if renames else out
 
 
-def unversioned(gene_id: str) -> str:
+def unversioned(gene_id: object) -> str:
     """Canonical Ensembl-id normalizer: ``ENSG00000251562.5`` → ``ENSG00000251562``,
     and ``ENSG00000169093.15_PAR_Y`` → ``ENSG00000169093_PAR_Y``, stripping a single
     numeric version suffix *and* surrounding whitespace while preserving ``_PAR_Y`` /

@@ -41,6 +41,7 @@ from .antigen_criteria import DEFAULT_CRITERIA, AntigenCriteria, normalize_tissu
 from .expression_contract import ExpressionContract
 from .load_dataset import _register_derived_cache
 from .reference_identity import ReferenceIdentity
+from .scalars import clean_text
 from .species import Species, resolve_species
 
 if TYPE_CHECKING:
@@ -1356,6 +1357,37 @@ def peripartum_antigen_ids(
     return frozenset(matched)
 
 
+def developmental_umi_admissible(dev_umi: pd.DataFrame, criteria: AntigenCriteria) -> pd.Series:
+    """Rows of one protein's developmental UMI-CPM evidence admissible under ``criteria``.
+
+    Parameters
+    ----------
+    dev_umi
+        Developmental UMI-CPM rows with ``detection_pct``, ``n_replicates_at_10x``,
+        ``compartment``, and ``anatomical_compartment`` columns.
+    criteria
+        Criteria supplying the detection/replicate minima and allowed reproductive tissues.
+
+    Returns
+    -------
+    pandas.Series
+        Boolean mask aligned to ``dev_umi.index``. Missing detection or replicate values
+        are never admissible.
+    """
+    ok = pd.to_numeric(dev_umi["detection_pct"], errors="coerce").ge(
+        criteria.dev_umi_min_detection_pct
+    ) & pd.to_numeric(dev_umi["n_replicates_at_10x"], errors="coerce").ge(
+        criteria.dev_umi_min_replicates
+    )
+    if criteria.reproductive_tissues is not None:
+        allowed = [
+            criteria.allows_reproductive_tissue(clean_text(anat) or clean_text(comp))
+            for anat, comp in zip(dev_umi["anatomical_compartment"], dev_umi["compartment"])
+        ]
+        ok = ok & pd.Series(allowed, index=dev_umi.index, dtype=bool)
+    return ok
+
+
 def _check_tissue_safety_violations(
     criteria: AntigenCriteria,
     *,
@@ -1374,14 +1406,15 @@ def _check_tissue_safety_violations(
     floor = float(criteria.detection_floor)
 
     def _check_val(tok: str, val: float, val_unit: str) -> None:
-        if tok in limits and val > limits[tok]:
-            violations.append(
-                f"Tissue {tok} ({val:.2f} {val_unit}) exceeds tissue_max_tpm ({limits[tok]:g})"
-            )
-        elif tok in protected:
-            lim = limits.get(tok, floor)
-            if val >= lim:
-                violations.append(f"Expressed in protected tissue: {tok}")
+        # An explicit tissue_max_tpm is an inclusive maximum for every tissue, protected or
+        # not; only protected tissues without a limit fall back to the detection floor.
+        if tok in limits:
+            if val > limits[tok]:
+                violations.append(
+                    f"Tissue {tok} ({val:.2f} {val_unit}) exceeds tissue_max_tpm ({limits[tok]:g})"
+                )
+        elif tok in protected and val >= floor:
+            violations.append(f"Expressed in protected tissue: {tok}")
 
     if normal_df is not None and not normal_df.empty:
         valid_n = normal_df[
@@ -2981,21 +3014,7 @@ def re_evaluate_packaged_species(
             du = dev_umi_by_eid.get(str(eid_v))
             if du is None or du.empty:
                 continue
-            ok = pd.to_numeric(du["detection_pct"], errors="coerce").ge(
-                crit.dev_umi_min_detection_pct
-            ) & pd.to_numeric(du["n_replicates_at_10x"], errors="coerce").ge(
-                crit.dev_umi_min_replicates
-            )
-            if crit.reproductive_tissues is not None:
-                ok = ok & pd.Series(
-                    [
-                        crit.allows_reproductive_tissue(
-                            str(a).strip() if pd.notna(a) and str(a).strip() else str(c).strip()
-                        )
-                        for a, c in zip(du["anatomical_compartment"], du["compartment"])
-                    ],
-                    index=du.index,
-                )
+            ok = developmental_umi_admissible(du, crit)
             sub_u = pd.to_numeric(du.loc[ok, "value"], errors="coerce").dropna()
             r_umi_adj[idx] = float(sub_u.max()) if not sub_u.empty else np.nan
         r_umi = pd.Series(r_umi_adj, index=d.index)
@@ -3078,7 +3097,13 @@ def re_evaluate_packaged_species(
                 else:
                     r_umi_filtered[idx] = np.nan
             elif pd.notna(r_umi_filtered[idx]) and r_umi_filtered[idx] >= r_thr_arr[idx]:
-                for ucomp in dev_umi_by_eid[eid_s]["compartment"].dropna().unique():
+                # Credit only the compartments whose own UMI rows qualify, not every
+                # compartment that happens to have developmental UMI observations.
+                du = dev_umi_by_eid[eid_s]
+                qualifying = developmental_umi_admissible(du, crit) & pd.to_numeric(
+                    du["value"], errors="coerce"
+                ).ge(r_thr_arr[idx])
+                for ucomp in du.loc[qualifying, "compartment"].dropna().unique():
                     if str(ucomp) not in qual_c:
                         qual_c.append(str(ucomp))
             filtered_comps.append(
@@ -3435,6 +3460,7 @@ def _load_packaged_species_catalog_cached(
         "qualifying_cell_lines",
         "cta_tier",
         "tumor_top_sample",
+        "tumor_top_cancer_code",
         "rare_cell_basis",
         "subtype",
         "clinical_clearance_scope",

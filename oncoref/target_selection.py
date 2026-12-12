@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .load_dataset import _register_derived_cache
+from .scalars import finite_number, whole_number
 
 POLICY_ID = "oncoref.target-selection.2026-12-08.2"
 BASELINE_2026_11_20_POLICY_ID = "oncoref.target-selection.2026-11-20.2"
@@ -433,6 +434,7 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
         "sex_restriction_code",
         "tumor_activation_mode",
         "tumor_support",
+        "tumor_top_cancer_code",
         "qualifying_cancer_codes",
         "cell_line_top_model",
         "qualifying_cell_lines",
@@ -701,6 +703,14 @@ def _assess_enrichment_rna(
     Missing/failed normal observations cannot lower the comparison to zero. Counts of
     independent patients above the normal maximum are descriptive.
     """
+    enrichment_fold = finite_number(
+        enrichment_fold, "enrichment_fold", minimum=0.0, strict_minimum=True
+    )
+    detection_floor = finite_number(
+        detection_floor, "detection_floor", minimum=0.0, strict_minimum=True
+    )
+    min_samples = whole_number(min_samples, "min_samples", minimum=1)
+    min_patients = whole_number(min_patients, "min_patients", minimum=0)
     common = {
         "entity_id",
         "source_id",
@@ -820,14 +830,6 @@ def _assess_enrichment_rna(
                 raise ValueError("Conflicting value for the same tumor observation")
 
     missing = sorted(required_normal_contexts - ref_ctxs)
-    if enrichment_fold <= 0:
-        raise ValueError(f"enrichment_fold must be > 0, got {enrichment_fold!r}")
-    if detection_floor <= 0:
-        raise ValueError(f"detection_floor must be > 0, got {detection_floor!r}")
-    if min_samples < 1:
-        raise ValueError(f"min_samples must be >= 1, got {min_samples!r}")
-    if min_patients < 0:
-        raise ValueError(f"min_patients must be >= 0, got {min_patients!r}")
 
     norm_max_obs: list[dict] = []
     if normal_maximum is not None and ref_indices:
@@ -1246,8 +1248,21 @@ def assess_rare_cell_rna(
     _require_columns(observations, columns)
     if not isinstance(mapping_risk, (bool, np.bool_)):
         raise ValueError("mapping_risk requires an explicit boolean")
+    detection_pct = finite_number(
+        detection_pct, "detection_pct", minimum=0.0, maximum=100.0, strict_minimum=True
+    )
+    single_study_pct = finite_number(
+        single_study_pct, "single_study_pct", minimum=0.0, maximum=100.0, strict_minimum=True
+    )
+    protected_factor = finite_number(
+        protected_factor, "protected_factor", minimum=0.0, strict_minimum=True
+    )
+    min_cells = whole_number(min_cells, "min_cells", minimum=1)
+    replicate_studies = whole_number(replicate_studies, "replicate_studies", minimum=1)
+    replicate_donors = whole_number(replicate_donors, "replicate_donors", minimum=1)
     d = observations.copy()
-    if d.gene_id.nunique() > 1:
+    # A missing gene_id must not let rows from different genes pool as one identity.
+    if d.gene_id.isna().any() or d.gene_id.nunique(dropna=False) > 1:
         raise ValueError("Assess one gene at a time; never add frequencies across paralogs")
     if not d.tier.isin(["vital", "protected"]).all():
         raise ValueError("Rare-cell tiers must be vital or protected")
@@ -1257,13 +1272,18 @@ def assess_rare_cell_rna(
     if d.duplicated(["source_id", "donor_id", "tissue", "cell_type"]).any():
         raise ValueError("One row per donor and cell population")
     counts = d[["n_cells", "n_positive", "n_multi"]].apply(pd.to_numeric, errors="raise")
+    count_values = counts.to_numpy(dtype=float)
     if (
         counts.isna().any().any()
+        or not np.isfinite(count_values).all()
+        or (count_values != np.floor(count_values)).any()
         or (counts < 0).any().any()
         or (counts.n_multi > counts.n_positive).any()
         or (counts.n_positive > counts.n_cells).any()
     ):
-        raise ValueError("Counts must satisfy 0 <= n_multi <= n_positive <= n_cells")
+        raise ValueError(
+            "Counts must be whole numbers satisfying 0 <= n_multi <= n_positive <= n_cells"
+        )
     d[["n_cells", "n_positive", "n_multi"]] = counts
     receipt = {
         "policy_id": policy_id,
