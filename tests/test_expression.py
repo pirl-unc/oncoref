@@ -2551,6 +2551,58 @@ def test_reference_summary_collapse_uses_only_observed_categorical_groups():
     assert out.loc[0, "n_detected"] == 7
 
 
+def test_collapse_reference_identical_loci_preserves_missing_context_keys():
+    # Regression for #882: missing values in context keys (e.g. n_samples=None)
+    # must not erase measured values for singletons or multi-member identical-locus groups,
+    # and an all-missing measurement column must remain NaN without error.
+    df_singleton = pd.DataFrame(
+        {
+            "Ensembl_Gene_ID": ["ENSG00000141510", "ENSG00000141510"],
+            "Symbol": ["TP53", "TP53"],
+            "source_cohort": ["A", "B"],
+            "n_samples": [None, 10],
+            "p50": [2.0, 5.0],
+            "n_detected": [3, 4],
+        }
+    )
+    out_single = expression._collapse_reference_identical_loci(
+        df_singleton,
+        kind="protein",
+        group_keys=expression._reference_collapse_group_keys(df_singleton),
+    )
+    assert len(out_single) == 2
+    assert out_single["p50"].tolist() == pytest.approx([2.0, 5.0])
+    assert out_single["n_detected"].tolist() == pytest.approx([3.0, 4.0])
+    assert pd.isna(out_single.loc[0, "n_samples"])
+    assert out_single.loc[1, "n_samples"] == 10
+
+    # Multi-member identical-locus group (CTAG1A/CTAG1B) with missing n_samples.
+    df_multi = pd.DataFrame(
+        {
+            "Ensembl_Gene_ID": ["ENSG00000268651", "ENSG00000184033", "ENSG00000141510"],
+            "Symbol": ["CTAG1A", "CTAG1B", "TP53"],
+            "source_cohort": ["A", "A", "A"],
+            "n_samples": [None, None, None],
+            "p25": [None, None, None],
+            "p50": [1.5, 2.5, 10.0],
+            "n_detected": [2, 5, 8],
+        }
+    )
+    out_multi = expression._collapse_reference_identical_loci(
+        df_multi,
+        kind="protein",
+        group_keys=expression._reference_collapse_group_keys(df_multi),
+    )
+    assert len(out_multi) == 2
+    ctag_row = out_multi[out_multi["Ensembl_Gene_ID"] != "ENSG00000141510"].iloc[0]
+    tp53_row = out_multi[out_multi["Ensembl_Gene_ID"] == "ENSG00000141510"].iloc[0]
+    assert ctag_row["p50"] == pytest.approx(4.0)
+    assert ctag_row["n_detected"] == pytest.approx(5.0)
+    assert tp53_row["p50"] == pytest.approx(10.0)
+    assert tp53_row["n_detected"] == pytest.approx(8.0)
+    assert out_multi["p25"].isna().all()
+
+
 def test_pirlygenes_identity_style_preserves_legacy_compact_group_ids():
     cdna, _ = expression._identical_locus_identity_maps("cdna", "pirlygenes")
     protein, _ = expression._identical_locus_identity_maps("protein", "pirlygenes")

@@ -578,15 +578,33 @@ def renormalize_to_million(df: pd.DataFrame, *, value_cols=None) -> tuple[pd.Dat
     any_applied = False
     for col in value_cols:
         vals = pd.to_numeric(out[col], errors="coerce")
-        col_sum = float(vals.sum())
+        arr = vals.to_numpy(dtype=float, na_value=np.nan)
+        n_inf = int(np.isinf(arr).sum())
+        if n_inf > 0:
+            raise ValueError(
+                f"renormalize_to_million: column {col!r} contains {n_inf} non-finite "
+                "(±inf) value(s); repair or filter non-finite inputs before rescaling."
+            )
+        col_sum = float(np.nansum(arr))
+        if not np.isfinite(col_sum):
+            raise ValueError(
+                f"renormalize_to_million: column {col!r} sum is non-finite ({col_sum!r})."
+            )
         columns[col] = {"input_sum": col_sum}
         if col_sum <= 0:
             columns[col]["scale"] = 1.0
             continue
         scale = 1e6 / col_sum
-        out[col] = vals * scale
+        scaled = vals * scale
+        output_sum = float(np.nansum(scaled.to_numpy(dtype=float, na_value=np.nan)))
+        if not np.isfinite(output_sum) or not np.isclose(output_sum, 1e6, rtol=1e-6, atol=1e-6):
+            raise ValueError(
+                f"renormalize_to_million: column {col!r} post-scale sum verification "
+                f"failed (got {output_sum!r}, expected 1e6)."
+            )
+        out[col] = scaled
         columns[col]["scale"] = scale
-        columns[col]["output_sum"] = 1e6
+        columns[col]["output_sum"] = output_sum
         any_applied = True
     stats = {"applied": any_applied, "columns": columns, "value_cols": value_cols}
     return out, stats
@@ -623,19 +641,26 @@ def _technical_mask(df, *, label_col, id_col, remove_groups) -> pd.Series:
 
 
 def _zero_and_renormalize(out, idx, value_cols, removable, records) -> bool:
-    """Zero the removable rows in ``value_cols`` over rows ``idx`` and rescale the
-    kept rows so each column's total mass is preserved. Mutates ``out`` in place;
-    records per-column stats; returns whether anything was applied."""
+    """Zero the removable rows in ``value_cols`` over positional rows ``idx`` and
+    rescale the kept rows so each column's total mass is preserved. Assumes ``out``
+    has a unique RangeIndex; mutates ``out`` in place; records per-column stats;
+    returns whether anything was applied."""
     idx = list(idx)
-    idx_set = set(idx)
-    grp_removable = removable.loc[idx]
+    grp_removable = removable.iloc[idx]
     applied = False
     for col in value_cols:
-        vals = pd.to_numeric(out.loc[idx, col], errors="coerce")
+        vals = pd.to_numeric(out.iloc[idx][col], errors="coerce")
+        arr = vals.to_numpy(dtype=float, na_value=np.nan)
+        n_inf = int(np.isinf(arr).sum())
+        if n_inf > 0:
+            raise ValueError(
+                f"normalize_expression: column {col!r} contains {n_inf} non-finite "
+                "(±inf) value(s); repair or filter non-finite inputs before normalization."
+            )
         valid = vals.notna()
         removable_valid = grp_removable & valid
-        raw_sum = float(vals.sum())
-        removed = float(vals[removable_valid].sum())
+        raw_sum = float(np.nansum(arr))
+        removed = float(np.nansum(arr[removable_valid.to_numpy()]))
         remaining = raw_sum - removed
         records[col] = {
             "input_sum": raw_sum,
@@ -648,13 +673,15 @@ def _zero_and_renormalize(out, idx, value_cols, removable, records) -> bool:
         }
         if raw_sum <= 0 or removed <= 0:
             continue
-        remove_idx = [i for i in removable_valid[removable_valid].index if i in idx_set]
+        if pd.api.types.is_integer_dtype(out[col].dtype):
+            out[col] = out[col].astype(float)
+        remove_idx = removable_valid[removable_valid].index.tolist()
         out.loc[remove_idx, col] = 0.0
         if remaining <= 0:
             applied = True
             continue
         keep_valid = (~grp_removable) & valid
-        keep_idx = [i for i in keep_valid[keep_valid].index if i in idx_set]
+        keep_idx = keep_valid[keep_valid].index.tolist()
         out.loc[keep_idx, col] = vals.loc[keep_idx] * (raw_sum / remaining)
         applied = True
     return applied
@@ -684,20 +711,24 @@ def normalize_expression(
         normalizes within each group independently (e.g. per cohort in a long table).
       - any other value — apply the canonical :func:`clean_tpm` 16/9/75 transform
         over the value columns instead (the basis the packaged references ship on).
-        Historical budget knobs remain in the signature only to reject noncanonical
-        transition uses; they do not define alternate clean-TPM modes.
+        When ``group_cols`` is provided, applies :func:`clean_tpm` independently
+        within each group. Historical budget knobs remain in the signature only to
+        reject noncanonical transition uses; they do not define alternate clean-TPM modes.
 
     Classification is ENSG-first when ``id_col`` is present, else symbol-only.
+    Preserves the input row order and original DataFrame index (including repeated labels).
     """
     if df is None:
         return None, {"applied": False, "reason": "no table", "columns": {}}
     if label_col not in df.columns:
         return df.copy(), {"applied": False, "reason": f"label column {label_col!r} not present"}
-    out = df.copy()
+    orig_index = df.index
+    out = df.reset_index(drop=True).copy()
     if value_cols is None:
         value_cols = [c for c in out.columns if is_expression_value_col(c)]
     value_cols = [str(c) for c in value_cols if str(c) in out.columns]
     if not value_cols:
+        out.index = orig_index
         return out, {"applied": False, "reason": "no expression value columns", "columns": {}}
 
     if censored_fill != "zero":
@@ -707,17 +738,62 @@ def normalize_expression(
                 "Symbol": out[label_col],
             }
         )
-        clean = clean_tpm(
-            out[value_cols],
-            gene_table=gene_table,
-            exclude_ribosomal_proteins=exclude_ribosomal_proteins,
-            ribosomal_protein_fraction=ribosomal_protein_fraction,
-            other_technical_fraction=other_technical_fraction,
-        )
-        out[value_cols] = clean
+        if group_cols is None:
+            clean = clean_tpm(
+                out[value_cols],
+                gene_table=gene_table,
+                exclude_ribosomal_proteins=exclude_ribosomal_proteins,
+                ribosomal_protein_fraction=ribosomal_protein_fraction,
+                other_technical_fraction=other_technical_fraction,
+            )
+            out[value_cols] = clean
+            group_keys_applied: list[str] = []
+        else:
+            raw_group_cols = [group_cols] if isinstance(group_cols, str) else list(group_cols)
+            valid_group_cols = [str(c) for c in raw_group_cols if str(c) in out.columns]
+            if not valid_group_cols:
+                out.index = orig_index
+                return out, {
+                    "applied": False,
+                    "reason": "missing grouping columns",
+                    "columns": {},
+                }
+            if out.empty:
+                clean = clean_tpm(
+                    out[value_cols],
+                    gene_table=gene_table,
+                    exclude_ribosomal_proteins=exclude_ribosomal_proteins,
+                    ribosomal_protein_fraction=ribosomal_protein_fraction,
+                    other_technical_fraction=other_technical_fraction,
+                )
+                out[value_cols] = clean
+                group_keys_applied = []
+            else:
+                cleaned = pd.DataFrame(index=out.index, columns=value_cols, dtype=float)
+                group_keys_applied = []
+                for key, idx in out.groupby(
+                    valid_group_cols, dropna=False, sort=False, observed=True
+                ).groups.items():
+                    pos = list(idx)
+                    sub_vals = out.iloc[pos][value_cols].reset_index(drop=True)
+                    sub_genes = gene_table.iloc[pos].reset_index(drop=True)
+                    sub_clean = clean_tpm(
+                        sub_vals,
+                        gene_table=sub_genes,
+                        exclude_ribosomal_proteins=exclude_ribosomal_proteins,
+                        ribosomal_protein_fraction=ribosomal_protein_fraction,
+                        other_technical_fraction=other_technical_fraction,
+                    )
+                    cleaned.iloc[pos] = sub_clean.to_numpy(dtype=float)
+                    key_label = "|".join(
+                        str(p) for p in (key if isinstance(key, tuple) else (key,))
+                    )
+                    group_keys_applied.append(key_label)
+                out[value_cols] = cleaned
+        out.index = orig_index
         # Stamp the *applied* compartment budgets into the metadata (#446-analog) so a
         # consumer reads the values actually used, surviving future re-calibration.
-        return out, {
+        stats = {
             "applied": True,
             "reason": "clean_tpm (multi-compartment)",
             "mode": censored_fill,
@@ -726,6 +802,9 @@ def normalize_expression(
             "biological_fraction": 1.0 - ribosomal_protein_fraction - other_technical_fraction,
             "exclude_ribosomal_proteins": bool(exclude_ribosomal_proteins),
         }
+        if group_cols is not None:
+            stats["groups"] = group_keys_applied
+        return out, stats
 
     removable = _technical_mask(
         out, label_col=label_col, id_col=id_col, remove_groups={str(g) for g in remove_groups}
@@ -735,17 +814,22 @@ def normalize_expression(
     if group_cols is None:
         applied = _zero_and_renormalize(out, out.index, value_cols, removable, column_records)
     else:
-        group_cols = [str(c) for c in group_cols if str(c) in out.columns]
-        if not group_cols:
+        raw_group_cols = [group_cols] if isinstance(group_cols, str) else list(group_cols)
+        valid_group_cols = [str(c) for c in raw_group_cols if str(c) in out.columns]
+        if not valid_group_cols:
+            out.index = orig_index
             return out, {"applied": False, "reason": "missing grouping columns", "columns": {}}
         applied = False
-        for key, idx in out.groupby(group_cols, dropna=False).groups.items():
+        for key, idx in out.groupby(
+            valid_group_cols, dropna=False, sort=False, observed=True
+        ).groups.items():
             key_label = "|".join(str(p) for p in (key if isinstance(key, tuple) else (key,)))
             group_records[key_label] = {}
             applied = (
                 _zero_and_renormalize(out, idx, value_cols, removable, group_records[key_label])
                 or applied
             )
+    out.index = orig_index
     return out, {
         "applied": applied,
         "reason": "technical RNA zeroed and remaining expression renormalized"

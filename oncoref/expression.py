@@ -1914,26 +1914,29 @@ def _collapse_reference_identical_loci(
     work["_identity"] = identity
     work["_is_singleton"] = ~gene_ids.isin(member_to_identity)
     full_keys = ["_identity", *group_keys]
+    work["_group_id"] = work.groupby(full_keys, sort=False, observed=True, dropna=False).ngroup()
 
     sum_cols = [c for c in ("p25", "p50", "p75") if c in work.columns]
     max_cols = [c for c in ("n_detected",) if c in work.columns]
+    for col in sum_cols + max_cols:
+        work[col] = pd.to_numeric(work[col], errors="coerce")
     rep = (
-        work.sort_values([*full_keys, "_is_singleton", "_ord"], ascending=True)
-        .drop_duplicates(full_keys, keep="first")
+        work.sort_values(["_group_id", "_is_singleton", "_ord"], ascending=True)
+        .drop_duplicates(["_group_id"], keep="first")
         .drop(columns=sum_cols + max_cols, errors="ignore")
     )
-    observed_groups = work.groupby(full_keys, as_index=False, observed=True)
+    observed_groups = work.groupby("_group_id", as_index=False, sort=False)
     out = rep
     if sum_cols:
         out = out.merge(
             observed_groups[sum_cols].sum(min_count=1),
-            on=full_keys,
+            on="_group_id",
             how="left",
         )
     if max_cols:
         out = out.merge(
             observed_groups[max_cols].max(),
-            on=full_keys,
+            on="_group_id",
             how="left",
         )
     folded = out["_identity"].isin(identity_members)
