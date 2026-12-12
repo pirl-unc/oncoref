@@ -80,8 +80,7 @@ CURATED_ALIASES_BY_SPECIES: dict[str, dict[str, str]] = {
         "PDL1": "CD274",
         "B7H1": "CD274",
         "PD1": "PDCD1",
-        "BAGE1": "BAGE",
-        "HOMTES14": "SCP1",
+        "HOMTES14": "SYCP1",
         "SCP1": "SYCP1",
         "HOMTES85": "LUZP4",
         "MAPE": "PRAME",
@@ -97,7 +96,9 @@ CURATED_ALIASES_BY_SPECIES: dict[str, dict[str, str]] = {
 
 def normalize_alias_key(text: object) -> str:
     """Case- and punctuation-insensitive alphanumeric key (e.g. ``'MAGE-A4'`` -> ``'MAGEA4'``)."""
-    return "".join(ch for ch in str(text or "").upper() if ch.isalnum())
+    if gene_ids._is_missing_identifier(text):
+        return ""
+    return "".join(ch for ch in str(text).upper() if ch.isalnum())
 
 
 @dataclass(frozen=True)
@@ -245,7 +246,9 @@ class ProteinGroupIndex:
 
     def resolve(self, raw_query: str) -> ResolutionResult:
         """Resolve one gene ID, symbol, alias, or protein-group name in O(1) time."""
-        q = str(raw_query or "").strip()
+        if gene_ids._is_missing_identifier(raw_query):
+            return ResolutionResult(query="", species=self.species, matches=(), matched_via="")
+        q = str(raw_query).strip()
         if not q:
             return ResolutionResult(query=q, species=self.species, matches=(), matched_via="")
 
@@ -253,8 +256,8 @@ class ProteinGroupIndex:
         if q in self.by_entity_id:
             return self._pack(q, self.by_entity_id[q], "entity_id")
 
-        # 2. Ensembl gene ID (exact, version-stripped .N, or migrated/exact-seq alias)
-        q_unver = q.split(".", 1)[0].strip().upper()
+        # 2. Ensembl gene ID (exact, version-stripped .N preserving _PAR_Y, or migrated/exact-seq alias)
+        q_unver = gene_ids.unversioned(q).upper()
         if q_unver in self.by_gene_id:
             return self._pack(q, self.by_gene_id[q_unver], "ensembl_gene_id")
 
@@ -373,9 +376,15 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
             _append_unique(by_member_symbol_exact, sym, row_idx)
             _append_unique(by_member_symbol_ci, sym.upper(), row_idx)
         # Also allow slash-delimited full symbol components (e.g. "Rhox2a/Rhox2e" -> "Rhox2a", "Rhox2e")
+        # skipping contracted suffix fragments like "-CORT" (from "CENPS/-CORT") or "NB-GUCA1A".
+        member_syms_upper = {s.upper() for s in member_syms_t}
         for part in lbl.split("/"):
             p = part.strip()
-            if len(p) >= 3:
+            if (
+                len(p) >= 3
+                and not p.startswith("-")
+                and (not member_syms_upper or p.upper() in member_syms_upper or "-" not in p)
+            ):
                 _append_unique(by_member_symbol_exact, p, row_idx)
                 _append_unique(by_member_symbol_ci, p.upper(), row_idx)
 
@@ -412,7 +421,6 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
                 _append_unique(by_member_symbol_ci, sym.upper(), ridx)
             else:
                 _append_unique(by_registry_synonym_exact, sym, ridx)
-                _append_unique(by_registry_synonym_ci, sym.upper(), ridx)
 
         for sym_up, (canon_gid, tier) in syn_idx.symbol_ci_map.items():
             eid = syn_idx.gene_to_entity.get(canon_gid)
@@ -428,19 +436,27 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
             if eid in eid_to_idx:
                 _append_unique(by_registry_synonym_ci, sym_up, eid_to_idx[eid])
 
-    # Fold in human Ensembl alt-haplotype & NCBI synonyms directly (belt-and-suspenders)
+    # Fold in human Ensembl alt-haplotype & NCBI synonyms directly (belt-and-suspenders),
+    # preserving exact-case vs safe case-insensitive synonym distinctions.
     if resolved.taxon_id == 9606:
         for alt_gid, primary_gid in gene_ids.ensembl_id_aliases().items():
             for ridx in by_gene_id.get(primary_gid.upper(), ()):
                 _append_unique(by_gene_id, alt_gid.upper(), ridx)
-        for alias, official in gene_ids.symbol_synonyms().items():
+        exact_syns, ci_syns = gene_ids._symbol_synonym_indexes()
+        for alias, official in exact_syns.items():
             target_idxs = by_member_symbol_ci.get(official.upper()) or by_group_name_ci.get(
                 official.upper()
             )
             if target_idxs:
                 for ridx in target_idxs:
                     _append_unique(by_registry_synonym_exact, alias, ridx)
-                    _append_unique(by_registry_synonym_ci, alias.upper(), ridx)
+        for alias_up, official in ci_syns.items():
+            target_idxs = by_member_symbol_ci.get(official.upper()) or by_group_name_ci.get(
+                official.upper()
+            )
+            if target_idxs:
+                for ridx in target_idxs:
+                    _append_unique(by_registry_synonym_ci, alias_up, ridx)
 
     # Curated species snapshot nomination aliases (indexed once, not per lookup!)
     try:
@@ -504,7 +520,15 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
         if t_idxs:
             by_curated_alias_norm[norm_alias] = list(t_idxs)
 
-    # Tier 8: unambiguous punctuation/hyphen-normalized index (length >= 3)
+    # Tier 8: unambiguous punctuation/hyphen-normalized index (length >= 3),
+    # respecting species_synonyms.ambiguous_symbols_ci quarantine so ambiguous
+    # cross-locus symbols (e.g. mouse ABETA, dog COX1) are never bypassed.
+    quarantined_norm: set[str] = set()
+    if syn_idx is not None:
+        for amb in syn_idx.ambiguous_symbols_ci:
+            nk = normalize_alias_key(amb)
+            if nk:
+                quarantined_norm.add(nk)
     norm_candidates: dict[str, set[int]] = {}
     for source_map in (
         by_group_name_exact,
@@ -513,7 +537,7 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
     ):
         for sym, idxs in source_map.items():
             nk = normalize_alias_key(sym)
-            if len(nk) >= 3:
+            if len(nk) >= 3 and nk not in quarantined_norm:
                 norm_candidates.setdefault(nk, set()).update(idxs)
     by_normalized_alias: dict[str, tuple[int, ...]] = {
         nk: tuple(sorted(rset)) for nk, rset in norm_candidates.items() if len(rset) == 1

@@ -71,6 +71,12 @@ def pan_cancer_expression(
     # conserved under row-summing, so every other gene's conversion is unchanged).
     id_cols = ["Ensembl_Gene_ID", "Symbol"]
     value_cols = [c for c in df.columns if c not in id_cols]
+    if value_cols:
+        from .expression_engine import validate_nonnegative_expression
+
+        validate_nonnegative_expression(
+            df[value_cols], context="pan_cancer_expression: raw expression matrix"
+        )
     df = _expr()._canonicalize_gene_rows(df, sample_cols=value_cols)
     out = df[id_cols].copy()
 
@@ -257,12 +263,16 @@ def _compute_pooled_reference_expression_series(member_codes: tuple[str, ...]) -
     work["_weight"] = weights.reindex(work.index).fillna(0.0)
     rows: dict[str, float] = {}
     for gene_id, group in work.groupby("_gene_key", sort=False):
-        valid = group["_expression"].notna() & (group["_weight"] > 0)
+        expr_arr = group["_expression"].to_numpy(dtype=float, na_value=np.nan)
+        weight_arr = group["_weight"].to_numpy(dtype=float, na_value=0.0)
+        if np.isinf(expr_arr).any() or np.isinf(weight_arr).any():
+            raise ValueError(
+                f"non-finite (±inf) expression or sample weight encountered while pooling {gene_id}"
+            )
+        valid = np.isfinite(expr_arr) & np.isfinite(weight_arr) & (weight_arr > 0)
         if not valid.any():
             continue
-        rows[str(gene_id)] = float(
-            np.average(group.loc[valid, "_expression"], weights=group.loc[valid, "_weight"])
-        )
+        rows[str(gene_id)] = float(np.average(expr_arr[valid], weights=weight_arr[valid]))
     return pd.Series(rows, dtype=float)
 
 

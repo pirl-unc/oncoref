@@ -124,7 +124,7 @@ def resolve_measurement_rows(
     for gid, rows in identities[identities.identity_status.eq("matched")].groupby(
         "canonical_gene_id"
     ):
-        canonical = rows[rows.source_gene_id.map(unversioned).eq(gid)]
+        canonical = rows[rows.source_gene_id.map(unversioned).str.upper().eq(gid)]
         choices = canonical if len(canonical) else rows
         chosen = int(choices.index[0])
         consistent = all(equivalent(chosen, int(i)) for i in choices.index)
@@ -170,7 +170,9 @@ def resolve_long_measurement_ids(
     matched = identities[identities.identity_status.eq("matched")]
     duplicates = matched[matched.canonical_gene_id.duplicated(keep=False)]
     vectors = {}
-    for sid, rows in frame[frame[id_column].isin(duplicates.source_gene_id)].groupby(id_column):
+    norm_ids = frame[id_column].map(_text)
+    dup_mask = norm_ids.isin(duplicates.source_gene_id)
+    for sid, rows in frame[dup_mask].groupby(norm_ids[dup_mask]):
         if rows.duplicated(list(context_columns)).any():
             raise ValueError(f"Repeated source gene/context observations in {source}: {sid}")
         vectors[sid] = rows.set_index(list(context_columns))[list(value_columns)].sort_index()
@@ -360,7 +362,7 @@ def harmonize_reference_expression(
     for _, group in d[d.Ensembl_Gene_ID.duplicated(keep=False)].groupby("Ensembl_Gene_ID"):
         a = group[list(sample_cols)].to_numpy(dtype=float)
         equal = np.all((a == a[0]) | (np.isnan(a) & np.isnan(a[0])))
-        source_ids = matches.iloc[group.index].source_gene_id.map(unversioned)
+        source_ids = matches.iloc[group.index].source_gene_id.map(unversioned).str.upper()
         if duplicate_policy == "quarantine" and (not equal or not source_ids.is_unique):
             keep.loc[group.index] = False
             matches.iloc[group.index, status_col] = "conflicting_duplicate_measurements"

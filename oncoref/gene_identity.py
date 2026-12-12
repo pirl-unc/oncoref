@@ -249,7 +249,7 @@ def cta_annotation_gene_identities(
 
     _annotation(genome)
     raw_candidates = cta_unfiltered_gene_ids() if candidates is None else candidates
-    candidate_ids = {unversioned(g) for g in raw_candidates}
+    candidate_ids = {unversioned(g).upper() for g in raw_candidates}
     aliases = _reference()[0]
     relevant = candidate_ids | {
         a for a, mappings in aliases.items() if any(p in candidate_ids for p, _, _ in mappings)

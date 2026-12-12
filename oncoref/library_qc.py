@@ -571,7 +571,8 @@ def apply_tumor_bulk_spec(
                 max_subtract_fraction=0.50,
             )
         vals.index = orig_index
-        out.loc[:, samp_cols] = vals
+        for col in samp_cols:
+            out[col] = vals[col].to_numpy(dtype=float)
 
     if samp_cols and norm == "clean_tpm":
         cleaned = clean_tpm(out[samp_cols], gene_table=out[id_cols], on_empty_compartment="record")

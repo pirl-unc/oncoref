@@ -551,6 +551,20 @@ def _apply_gene_id_style(
     _validate_gene_id_style(gene_id_style)
     if gene_id_style == "oncoref" or "Ensembl_Gene_ID" not in df.columns:
         return df
+    # In long multi-cohort frames, apply each cohort's legacy remap independently
+    # so cohort-specific deltas never leak onto unrelated cohorts.
+    if "cancer_code" in df.columns and df["cancer_code"].nunique(dropna=True) > 1:
+        parts = [
+            _apply_gene_id_style(
+                part,
+                product=product,
+                cancer_codes=[str(code)],
+                gene_id_style=gene_id_style,
+                alias_expand_remaps=alias_expand_remaps,
+            )
+            for code, part in df.groupby("cancer_code", sort=False, dropna=False, observed=True)
+        ]
+        return pd.concat(parts, ignore_index=True)
     id_map, symbol_map = _artifact_legacy_gene_id_map(
         product=product,
         cancer_codes=cancer_codes,
@@ -581,6 +595,12 @@ def _apply_gene_id_style(
     legacy_ids = current.map(replacement_id_map)
     mapped = legacy_ids.notna()
     out.loc[mapped, "Ensembl_Gene_ID"] = legacy_ids[mapped].to_numpy()
+    if "Proteoform_ID" in out.columns:
+        singleton_pf = mapped & (out["Proteoform_ID"].astype(str) == current)
+        out.loc[singleton_pf, "Proteoform_ID"] = legacy_ids[singleton_pf].to_numpy()
+    if "Member_Ensembl_Gene_IDs" in out.columns:
+        singleton_mem = mapped & (out["Member_Ensembl_Gene_IDs"].astype(str) == current)
+        out.loc[singleton_mem, "Member_Ensembl_Gene_IDs"] = legacy_ids[singleton_mem].to_numpy()
     if "Symbol" in out.columns:
         legacy_symbols = current.map(replacement_symbol_map)
         out.loc[mapped, "Symbol"] = legacy_symbols[mapped].to_numpy()
@@ -591,7 +611,18 @@ def _apply_gene_id_style(
         duplicate_mask &= ~duplicate_legacy_ids.isin(existing_ids)
     if duplicate_mask.any():
         duplicates = out.loc[duplicate_mask].copy()
-        duplicates.loc[:, "Ensembl_Gene_ID"] = duplicate_legacy_ids[duplicate_mask].to_numpy()
+        dup_old_ids = current[duplicate_mask]
+        dup_new_ids = duplicate_legacy_ids[duplicate_mask]
+        duplicates.loc[:, "Ensembl_Gene_ID"] = dup_new_ids.to_numpy()
+        if "Proteoform_ID" in duplicates.columns:
+            dup_pf = duplicates["Proteoform_ID"].astype(str).to_numpy() == dup_old_ids.to_numpy()
+            duplicates.loc[dup_pf, "Proteoform_ID"] = dup_new_ids.to_numpy()[dup_pf]
+        if "Member_Ensembl_Gene_IDs" in duplicates.columns:
+            dup_mem = (
+                duplicates["Member_Ensembl_Gene_IDs"].astype(str).to_numpy()
+                == dup_old_ids.to_numpy()
+            )
+            duplicates.loc[dup_mem, "Member_Ensembl_Gene_IDs"] = dup_new_ids.to_numpy()[dup_mem]
         if "Symbol" in duplicates.columns:
             duplicate_symbols = current.map(duplicate_symbol_map)
             duplicates.loc[:, "Symbol"] = duplicate_symbols[duplicate_mask].to_numpy()
@@ -1546,6 +1577,10 @@ def cancer_reference_expression(
 
     long_parts: list[pd.DataFrame] = []
     wide_parts: list[pd.DataFrame] = []
+    seen_wide_cols: set[str] = set()
+    collapse_kind = (
+        "cdna" if collapse_cdna_identical else "protein" if collapse_protein_identical else None
+    )
     reads_summary_shards = reference_source == "summary_rows_all" or (
         reference_source == "summary_rows" and sample_qc == "all"
     )
@@ -1556,6 +1591,11 @@ def cancer_reference_expression(
             request_key = (request["requested_code"], code, mode)
             if request_key not in available_keys:
                 continue
+            if format == "wide":
+                wide_col = f"{code}_{_REFERENCE_WIDE_SUFFIXES[mode]}"
+                if wide_col in seen_wide_cols:
+                    continue
+                seen_wide_cols.add(wide_col)
             request_row = request_lookup[request_key]
             effective_sample_qc = request_row.sample_qc_effective
             load_sample_qc = sample_qc
@@ -1563,9 +1603,13 @@ def cancer_reference_expression(
                 if pd.isna(effective_sample_qc):
                     raise AssertionError(f"available raw artifact request lacks QC policy: {code}")
                 load_sample_qc = _validate_sample_qc(str(effective_sample_qc))
+            # Collapse identical loci in linear TPM space before taking log1p so
+            # log1p(m1 + m2) is computed rather than log1p(m1) + log1p(m2).
+            apply_log1p_after_collapse = collapse_kind is not None and mode == "tpm_clean_log1p"
+            fetch_mode = "tpm_clean" if apply_log1p_after_collapse else mode
             ref, method = _reference_expression_frame(
                 code,
-                mode,
+                fetch_mode,
                 auto_fetch=auto_fetch,
                 sample_qc=load_sample_qc,
                 reference_source=reference_source,
@@ -1584,13 +1628,6 @@ def cancer_reference_expression(
                 gene_universe=gene_universe,
                 include_gene_universe_flags=include_gene_universe_flags,
             )
-            collapse_kind = (
-                "cdna"
-                if collapse_cdna_identical
-                else "protein"
-                if collapse_protein_identical
-                else None
-            )
             if collapse_kind is not None:
                 ref = _collapse_reference_identical_loci(
                     ref,
@@ -1598,6 +1635,11 @@ def cancer_reference_expression(
                     group_keys=_reference_collapse_group_keys(ref),
                     identity_style=gene_id_style,
                 )
+            if apply_log1p_after_collapse:
+                ref = ref.copy()
+                for stat_col in ("p25", "p50", "p75"):
+                    if stat_col in ref.columns:
+                        ref[stat_col] = np.log1p(pd.to_numeric(ref[stat_col], errors="coerce"))
             ref = _apply_gene_id_style(
                 ref,
                 product="cohort_gene_percentiles",
@@ -2621,6 +2663,18 @@ def _pool_reference_expression_rows(long: pd.DataFrame) -> pd.DataFrame:
         )
         if col in long.columns
     ]
+
+    def _sample_weight_series(frame: pd.DataFrame) -> pd.Series:
+        weights_s: pd.Series | None = None
+        if "n_reference_samples" in frame.columns:
+            weights_s = pd.to_numeric(frame["n_reference_samples"], errors="coerce")
+        if "n_samples" in frame.columns:
+            n_samp = pd.to_numeric(frame["n_samples"], errors="coerce")
+            weights_s = n_samp if weights_s is None else weights_s.combine_first(n_samp)
+        if weights_s is None:
+            weights_s = pd.Series(1.0, index=frame.index, dtype=float)
+        return weights_s
+
     for keys, group in long.groupby(group_cols, dropna=False, sort=False, observed=True):
         row = dict(zip(group_cols, keys))
         physical = group
@@ -2631,19 +2685,24 @@ def _pool_reference_expression_rows(long: pd.DataFrame) -> pd.DataFrame:
                 expression_values = pd.to_numeric(
                     duplicate_rows["expression"], errors="coerce"
                 ).dropna()
-                sample_values = pd.to_numeric(
-                    duplicate_rows.get(
-                        "n_reference_samples",
-                        duplicate_rows.get("n_samples", pd.Series(1, index=duplicate_rows.index)),
-                    ),
-                    errors="coerce",
-                ).dropna()
+                sample_values = _sample_weight_series(duplicate_rows).dropna()
                 if expression_values.nunique() > 1 or sample_values.nunique() > 1:
                     raise ValueError(
                         "cannot pool duplicate rows for one physical source and output gene: "
                         f"{source}/{row.get('Ensembl_Gene_ID')}"
                     )
-            physical = group.drop_duplicates("source_cohort", keep="first")
+            dedup_work = group.copy()
+            dedup_work["_expr_missing"] = pd.to_numeric(
+                dedup_work["expression"], errors="coerce"
+            ).isna()
+            dedup_work["_weight_missing"] = _sample_weight_series(dedup_work).isna()
+            physical = (
+                dedup_work.sort_values(
+                    ["_expr_missing", "_weight_missing"], ascending=True, kind="stable"
+                )
+                .drop_duplicates("source_cohort", keep="first")
+                .drop(columns=["_expr_missing", "_weight_missing"])
+            )
 
         gene_id = str(row.get("Ensembl_Gene_ID", ""))
         row["Symbol"] = canonical_gene_symbol(gene_id) or _first_nonempty(group["Symbol"])
@@ -2677,17 +2736,18 @@ def _pool_reference_expression_rows(long: pd.DataFrame) -> pd.DataFrame:
                 row[column] = _join_nonempty(group[column])
 
         expr = pd.to_numeric(physical["expression"], errors="coerce")
-        weights = pd.to_numeric(
-            physical.get(
-                "n_reference_samples",
-                physical.get("n_samples", pd.Series(1, index=physical.index)),
-            ),
-            errors="coerce",
-        ).fillna(0.0)
-        valid = expr.notna() & (weights > 0)
+        weights = _sample_weight_series(physical).fillna(0.0)
+        expr_arr = expr.to_numpy(dtype=float, na_value=np.nan)
+        weight_arr = weights.to_numpy(dtype=float, na_value=0.0)
+        if np.isinf(expr_arr).any() or np.isinf(weight_arr).any():
+            raise ValueError(
+                "cannot pool non-finite (±inf) expression or sample weight values for "
+                f"{row.get('Ensembl_Gene_ID')}"
+            )
+        valid = np.isfinite(expr_arr) & np.isfinite(weight_arr) & (weight_arr > 0)
         if valid.any():
-            row["expression"] = float(np.average(expr[valid], weights=weights[valid]))
-            pooled_n = float(weights[valid].sum())
+            row["expression"] = float(np.average(expr_arr[valid], weights=weight_arr[valid]))
+            pooled_n = float(weight_arr[valid].sum())
         else:
             row["expression"] = np.nan
             pooled_n = 0.0
@@ -2901,16 +2961,31 @@ def _merge_cancer_reference_wide_parts(parts: list[pd.DataFrame]) -> pd.DataFram
         return pd.DataFrame(columns=["Ensembl_Gene_ID", "Symbol"])
 
     value_cols: list[str] = []
+    seen_value_cols: set[str] = set()
     symbols: dict[str, Counter] = defaultdict(Counter)
     keyed_parts: list[pd.DataFrame] = []
     for part in parts:
-        value_cols.extend(c for c in part.columns if c not in {"Ensembl_Gene_ID", "Symbol"})
-        for gid, symbol in zip(part["Ensembl_Gene_ID"].astype(str), part["Symbol"].astype(str)):
-            symbols[gid][symbol] += 1
-        keyed = part.drop(columns=["Symbol"], errors="ignore")
+        new_cols = [
+            c
+            for c in part.columns
+            if c not in {"Ensembl_Gene_ID", "Symbol"} and c not in seen_value_cols
+        ]
+        if not new_cols:
+            continue
+        value_cols.extend(new_cols)
+        seen_value_cols.update(new_cols)
+        for gid, symbol in zip(part["Ensembl_Gene_ID"], part["Symbol"]):
+            if pd.isna(gid) or pd.isna(symbol):
+                continue
+            s_str = str(symbol).strip()
+            if s_str and s_str.lower() != "nan":
+                symbols[str(gid)][s_str] += 1
+        keyed = part[["Ensembl_Gene_ID", *new_cols]]
         if keyed["Ensembl_Gene_ID"].duplicated().any():
             keyed = keyed.groupby("Ensembl_Gene_ID", sort=False).first().reset_index()
         keyed_parts.append(keyed)
+    if not keyed_parts:
+        return pd.DataFrame(columns=["Ensembl_Gene_ID", "Symbol"])
 
     alias_symbols = ensembl_id_alias_symbols()
 
@@ -2958,6 +3033,13 @@ def _write_cohort_stat_columns(out: pd.DataFrame, mat: np.ndarray) -> None:
     spread — the same ``n >= 2`` rule used for ``std_between``). Shared by
     :func:`cohort_stats` and :func:`pooled_cohort_stats` so the suite is defined once."""
     pcts = list(_COHORT_STAT_PERCENTILES)
+    if mat.shape[0] == 0:
+        empty = np.empty(0, dtype=float)
+        out["mean"] = empty
+        out["std"] = empty
+        for p in pcts:
+            out[_COHORT_STAT_PERCENTILES[p]] = empty
+        return
     n_obs = np.sum(~np.isnan(mat), axis=1)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN gene rows -> NaN
@@ -3044,6 +3126,9 @@ def _canonicalize_gene_rows(df: pd.DataFrame, *, sample_cols=None) -> pd.DataFra
         sum_cols = df.select_dtypes("number").columns.tolist()
     else:
         sum_cols = [c for c in sample_cols if c in df.columns]
+    for col in sum_cols:
+        if not pd.api.types.is_numeric_dtype(df[col].dtype):
+            df[col] = pd.to_numeric(df[col], errors="coerce")
     keep_cols = [c for c in df.columns if c != "Ensembl_Gene_ID" and c not in sum_cols]
     grouped = df.groupby("Ensembl_Gene_ID", sort=False)
     parts = []
@@ -3160,8 +3245,12 @@ def representative_cohort_samples(
         if normalize == "tpm_clean_log1p":
             shard[rep_cols] = np.log1p(shard[rep_cols].to_numpy(dtype=float))
         gid = shard["Ensembl_Gene_ID"].astype(str)
-        for g, s in zip(gid, shard["Symbol"].astype(str)):
-            symbols[g][s] += 1
+        for g, s in zip(gid, shard["Symbol"]):
+            if pd.isna(s):
+                continue
+            s_str = str(s).strip()
+            if s_str and s_str.lower() != "nan":
+                symbols[g][s_str] += 1
         display_cols = [
             _representative_id_for_style(c, style=representative_id_style) for c in rep_cols
         ]

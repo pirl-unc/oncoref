@@ -33,7 +33,19 @@ ENSEMBL_GENE_PREFIXES_BY_SPECIES: dict[str, tuple[str, ...]] = {
     "mouse": ("ENSMUSG",),
 }
 ENSEMBL_GENE_PREFIXES: tuple[str, ...] = ("ENSG", "ENSCAFG", "ENSMUSG")
-_ENSEMBL_GENE_RE = re.compile(r"^ENS[A-Z]{0,6}G\d+$", re.IGNORECASE)
+_ENSEMBL_GENE_RE = re.compile(r"^(ENS[A-Z]{0,6}G\d+)(?:\.\d+)?(_PAR_[XY])?$", re.IGNORECASE)
+_VERSION_SUFFIX_RE = re.compile(r"\.\d+(?=_PAR_[XY]$|$)", re.IGNORECASE)
+
+
+def _is_missing_identifier(value: object) -> bool:
+    """Return ``True`` for ``None``, ``NaN``, ``pd.NA``, or ``pd.NaT`` scalars."""
+    if value is None:
+        return True
+    try:
+        return bool(pd.isna(value))
+    except (TypeError, ValueError):
+        return False
+
 
 GENE_ID_COLUMN_ALIASES: tuple[str, ...] = (
     "Ensembl_Gene_ID",
@@ -62,13 +74,15 @@ def is_ensembl_gene_id(identifier: str | None, *, species=None) -> bool:
     """Return ``True`` when ``identifier`` (versioned or bare) is an Ensembl gene ID.
 
     Supports human (``ENSG…``), canine (``ENSCAFG…``), murine (``ENSMUSG…``), and
-    standard Ensembl species prefixes when ``species=None``. Passing ``species``
-    restricts matching to that species' registered Ensembl gene prefix.
+    standard Ensembl species prefixes when ``species=None``, including ``_PAR_Y``
+    / ``_PAR_X`` pseudoautosomal suffixes. Passing ``species`` restricts matching
+    to that species' registered Ensembl gene prefix.
     """
-    if identifier is None:
+    if _is_missing_identifier(identifier):
         return False
-    token = unversioned(identifier)
-    if not token or not _ENSEMBL_GENE_RE.match(token):
+    raw = str(identifier).strip()
+    match = _ENSEMBL_GENE_RE.match(raw)
+    if match is None:
         return False
     if species is None:
         return True
@@ -76,7 +90,7 @@ def is_ensembl_gene_id(identifier: str | None, *, species=None) -> bool:
 
     resolved = resolve_species(species)
     prefixes = ENSEMBL_GENE_PREFIXES_BY_SPECIES.get(resolved.name, ())
-    upper = token.upper()
+    upper = match.group(1).upper()
     return any(upper.startswith(prefix) and upper[len(prefix) :].isdigit() for prefix in prefixes)
 
 
@@ -140,10 +154,17 @@ def canonicalize_gene_columns(
 
 def unversioned(gene_id: str) -> str:
     """Canonical Ensembl-id normalizer: ``ENSG00000251562.5`` → ``ENSG00000251562``,
-    stripping a single version suffix *and* surrounding whitespace (idempotent on bare
-    ids). The one definition every layer shares, so a padded/versioned id can't match
-    in one place and miss in another."""
-    return str(gene_id).split(".", 1)[0].strip()
+    and ``ENSG00000169093.15_PAR_Y`` → ``ENSG00000169093_PAR_Y``, stripping a single
+    numeric version suffix *and* surrounding whitespace while preserving ``_PAR_Y`` /
+    ``_PAR_X`` pseudoautosomal suffixes (idempotent on bare ids). The one definition
+    every layer shares, so a padded/versioned id can't match in one place and miss in
+    another."""
+    if _is_missing_identifier(gene_id):
+        return ""
+    text = str(gene_id).strip()
+    if not text:
+        return ""
+    return _VERSION_SUFFIX_RE.sub("", text, count=1)
 
 
 #: Back-compat internal alias.
@@ -192,6 +213,8 @@ def canonical_gene_id(identifier: str, *, source_version: str | None = None) -> 
 
     ``source_version`` (e.g. ``"GRCh37"`` / ``"75"``) is accepted for forward
     compatibility and caller intent; the migration map is release-agnostic today."""
+    if _is_missing_identifier(identifier):
+        return None
     s = str(identifier).strip()
     if not s:
         return None
@@ -309,7 +332,7 @@ def display_gene_name(
     so reports can still show the caller's label. Unknown Ensembl ids return
     ``None`` rather than pretending the id is a gene symbol.
     """
-    if identifier is None:
+    if _is_missing_identifier(identifier):
         return None
     raw = str(identifier).strip()
     if not raw:
@@ -459,7 +482,11 @@ def resolve_symbol(symbol: str) -> str:
     Exact-case aliases win. Other casing uses the safe case-insensitive index;
     an ambiguous fold with no exact uppercase row is returned unchanged.
     """
-    raw = str(symbol)
+    if _is_missing_identifier(symbol):
+        return ""
+    raw = str(symbol).strip()
+    if not raw:
+        return ""
     exact, case_insensitive = _symbol_synonym_indexes()
     exact_match = exact.get(raw)
     if exact_match is not None:

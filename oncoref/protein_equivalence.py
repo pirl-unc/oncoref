@@ -132,7 +132,18 @@ def equivalence_groups(gene_ids: Iterable[str], *, scope: str = "genome") -> pd.
                 "identity_catalog_sha256": catalog_hash,
             }
         )
-    return pd.DataFrame(rows)
+    columns = [
+        "protein_equivalence_group_id",
+        "protein_group_label",
+        "proteoform_key",
+        "representative_gene_id",
+        "member_gene_ids",
+        "member_count",
+        "member_identities",
+        "group_registry_sha256",
+        "identity_catalog_sha256",
+    ]
+    return pd.DataFrame(rows, columns=columns)
 
 
 class CollapsedExpression(NamedTuple):
@@ -174,6 +185,7 @@ def sum_context_observations(
         for gid in json.loads(str(r.member_gene_ids))
     }
     d = observations[observations[gene_column].isin(members)].copy()
+    d[list(value_columns)] = d[list(value_columns)].astype(float)
     d["protein_equivalence_group_id"] = d[gene_column].map(members)
     keys = ["protein_equivalence_group_id", *context_columns]
     grouped = d.groupby(keys, dropna=False, sort=True)

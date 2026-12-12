@@ -4609,8 +4609,11 @@ def fetch_recount3_gene_annotation(
                 continue
             rows.append((_recount3_gene_id(match.group(1)), int(float(fields[5])), match.group(2)))
     ann = pd.DataFrame(rows, columns=["Ensembl_Gene_ID", "bp_length", "Symbol"])
+    # PAR X and PAR Y rows share the same transcript exonic length L; collapsing
+    # them onto one gene ID must keep a single locus length (not 2*L, which would
+    # halve every PAR gene's TPM).
     ann = ann.groupby("Ensembl_Gene_ID", as_index=False).agg(
-        bp_length=("bp_length", "sum"),
+        bp_length=("bp_length", "max"),
         Symbol=("Symbol", "first"),
     )
     return ann.set_index("Ensembl_Gene_ID")
@@ -6402,35 +6405,37 @@ def sum_proteoform_tpm(
     through ungrouped (no error) — the build-script anchor check guards the
     registry side; align the bases if a known group fails to collapse.
     """
+    from .gene_ids import resolve_ensembl_id
+
     cols = list(sample_cols) if sample_cols is not None else sample_columns(df)
     work = df.copy()
-    unversioned = work["Ensembl_Gene_ID"].astype(str).str.split(".").str[0]
+    norm_ids = work["Ensembl_Gene_ID"].map(lambda g: resolve_ensembl_id(unversioned(g).upper()))
     gene_to_label: dict[str, str] = {}
     gene_to_canonical: dict[str, str] = {}
     for raw_label, members in group_map.items():
-        member_ids = [str(g).split(".")[0] for g in members]
+        member_ids = [resolve_ensembl_id(unversioned(str(g)).upper()) for g in members]
         canonical = min(member_ids)  # stable, collision-free representative ENSG
         for mid in member_ids:
             gene_to_label[mid] = str(raw_label)
             gene_to_canonical[mid] = canonical
 
-    label = unversioned.map(gene_to_label)
+    label = norm_ids.map(gene_to_label)
     in_group = label.notna()
-    canonical = unversioned.map(gene_to_canonical)
+    canonical = norm_ids.map(gene_to_canonical)
 
-    work["_key"] = label.where(in_group, unversioned)
-    # ENSG stays a real Ensembl id (canonical member / own id), never the label.
-    work["_out_id"] = canonical.where(in_group, work["Ensembl_Gene_ID"].astype(str))
+    work["_key"] = label.where(in_group, norm_ids)
+    # ENSG stays a real unversioned Ensembl id (canonical member / own id), never the label.
+    work["_out_id"] = canonical.where(in_group, norm_ids)
     # Symbol = the single surviving proteoform symbol (alias / contracted members) for
     # a group, the gene's own symbol for a singleton.
     group_sym = label.map(group_symbols) if group_symbols else label
     work["_out_symbol"] = group_sym.where(in_group, work["Symbol"].astype(str))
     # proteoform_members = the sorted slash-joined members (provenance) / own symbol.
     work["_out_members"] = label.where(in_group, work["Symbol"].astype(str))
-    # proteoform_key = THE reduced identity: the gene's own ENSG when it uniquely
-    # owns its protein (1:1, singleton), the proteoform symbol when ENSGs were summed
-    # away (group). The member ENSGs never appear here.
-    work["_out_key"] = work["_out_symbol"].where(in_group, work["_out_id"])
+    # proteoform_key = THE reduced identity: the gene's own unversioned ENSG when it
+    # uniquely owns its protein (1:1, singleton), the proteoform symbol when ENSGs
+    # were summed away (group). The member ENSGs never appear here.
+    work["_out_key"] = work["_out_symbol"].where(in_group, norm_ids)
 
     grouped = work.groupby("_key", sort=False)
     ids = grouped[["_out_key", "_out_id", "_out_symbol", "_out_members"]].first()

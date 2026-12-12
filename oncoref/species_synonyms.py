@@ -68,12 +68,16 @@ class SpeciesSynonymIndex:
 
     def resolve_one(self, raw: str) -> tuple[str | None, str | None, str]:
         """Resolve one identifier to ``(canonical_gene_id, entity_id, tier)``."""
+        from .gene_ids import _is_missing_identifier, unversioned
+
+        if _is_missing_identifier(raw):
+            return None, None, "empty"
         text = str(raw).strip()
         if not text:
             return None, None, "empty"
 
         # 1. Version-stripped Ensembl gene ID (canonical or exact-sequence historical alias)
-        base = text.split(".", 1)[0]
+        base = unversioned(text).upper()
         if base in self.gene_id_map:
             gid, tier = self.gene_id_map[base]
             return gid, self.gene_to_entity[gid], tier
@@ -206,7 +210,6 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
                 canon_syms.append(sym)
                 if re.match(r"^OR\d+[A-Z]+\d+P?$", sym):
                     or_gids.add(gid)
-                symbol_exact_map.setdefault(sym, (gid, "canonical_symbol"))
                 symbol_ci_targets.setdefault(sym.upper(), set()).add(eid)
 
         for sha in rep_shas:
@@ -236,6 +239,7 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
     for gid, sym in canon_sym_by_gid.items():
         up = sym.upper()
         if up not in ambiguous_ci:
+            symbol_exact_map.setdefault(sym, (gid, "canonical_symbol"))
             symbol_ci_map.setdefault(up, (gid, "canonical_symbol"))
 
     # Ensembl alt-haplotype / cross-release aliases
@@ -253,9 +257,11 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
             entrez_map.setdefault(ez, (gid, "entrez_gene_id"))
             entrez_by_eid.setdefault(gene_to_entity[gid], []).append(ez)
 
-    # Official NCBI / HGNC symbol synonyms (only unambiguous aliases not shadowing official symbols)
+    # Official NCBI / HGNC symbol synonyms (exact-case first so case-colliding aliases
+    # like C5a->C5 vs C5A->C5AR1 never misroute, then safe case-insensitive fallback).
     reg_syns_by_eid: dict[str, list[str]] = {}
-    for alias, official in gene_ids.symbol_synonyms().items():
+    exact_syns, ci_syns = gene_ids._symbol_synonym_indexes()
+    for alias, official in exact_syns.items():
         up = alias.upper()
         if up in symbol_ci_map or up in ambiguous_ci:
             continue
@@ -263,8 +269,15 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
         if hit is not None:
             gid = hit[0]
             symbol_exact_map.setdefault(alias, (gid, "registry_synonym"))
-            symbol_ci_map.setdefault(up, (gid, "registry_synonym"))
             reg_syns_by_eid.setdefault(gene_to_entity[gid], []).append(alias)
+    for alias_up, official in ci_syns.items():
+        if alias_up in symbol_ci_map or alias_up in ambiguous_ci:
+            continue
+        hit = symbol_ci_map.get(official.upper())
+        if hit is not None:
+            gid = hit[0]
+            symbol_ci_map.setdefault(alias_up, (gid, "registry_synonym"))
+            reg_syns_by_eid.setdefault(gene_to_entity[gid], []).append(alias_up)
 
     for eid, rec in entity_records.items():
         if eid in entrez_by_eid:

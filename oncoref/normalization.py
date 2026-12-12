@@ -393,7 +393,7 @@ def _housekeeping_reference_map(
         return {
             str(idx): float(value)
             for idx, value in ref.items()
-            if pd.notna(value) and float(value) > 0.0
+            if pd.notna(value) and np.isfinite(float(value)) and float(value) > 0.0
         }
     if not isinstance(reference_profile, pd.DataFrame):
         reference_profile = pd.DataFrame(
@@ -410,7 +410,10 @@ def _housekeeping_reference_map(
     ref[reference_id_col] = _unversioned(ref[reference_id_col])
     ref[reference_value_col] = pd.to_numeric(ref[reference_value_col], errors="coerce")
     ref = ref.dropna(subset=[reference_id_col, reference_value_col])
-    ref = ref[ref[reference_value_col] > 0.0].drop_duplicates(reference_id_col, keep="first")
+    ref_arr = ref[reference_value_col].to_numpy(dtype=float)
+    ref = ref[np.isfinite(ref_arr) & (ref_arr > 0.0)].drop_duplicates(
+        reference_id_col, keep="first"
+    )
     return dict(zip(ref[reference_id_col], ref[reference_value_col]))
 
 
@@ -492,7 +495,8 @@ def _housekeeping_failed_columns(value_cols: list[str], record: dict) -> list[st
     failed: list[str] = []
     for col in cols:
         info = col_records.get(col)
-        if not info or float(info.get("denominator") or 0.0) <= 0.0:
+        denom = info.get("denominator") if info else None
+        if not info or denom is None or not np.isfinite(float(denom)) or float(denom) <= 0.0:
             failed.append(col)
     return failed
 
@@ -673,8 +677,8 @@ def _zero_and_renormalize(out, idx, value_cols, removable, records) -> bool:
         }
         if raw_sum <= 0 or removed <= 0:
             continue
-        if pd.api.types.is_integer_dtype(out[col].dtype):
-            out[col] = out[col].astype(float)
+        if not pd.api.types.is_float_dtype(out[col].dtype):
+            out[col] = pd.to_numeric(out[col], errors="coerce").astype(float)
         remove_idx = removable_valid[removable_valid].index.tolist()
         out.loc[remove_idx, col] = 0.0
         if remaining <= 0:
@@ -989,12 +993,21 @@ def tpm_to_housekeeping_normalized(
         row_ids.loc[panel_rows].map(reference_map) if method == "median_of_ratios" else None
     )
     for col in value_cols:
-        vals_raw = pd.to_numeric(out.loc[panel_rows, col], errors="coerce")
+        col_numeric = pd.to_numeric(out[col], errors="coerce")
+        col_arr = col_numeric.to_numpy(dtype=float, na_value=np.nan)
+        n_inf = int(np.isinf(col_arr).sum())
+        if n_inf > 0:
+            raise ValueError(
+                f"tpm_to_housekeeping_normalized: column {col!r} contains {n_inf} non-finite "
+                "(±inf) value(s); repair or filter non-finite inputs before normalization."
+            )
+        vals_raw = col_numeric.loc[panel_rows]
         measured = vals_raw.notna()
         vals = vals_raw[measured]
         refs = panel_reference[measured] if panel_reference is not None else None
         if refs is not None:
-            valid_ref = refs.notna() & (refs > 0)
+            ref_arr = refs.to_numpy(dtype=float, na_value=np.nan)
+            valid_ref = np.isfinite(ref_arr) & (ref_arr > 0)
             vals = vals[valid_ref]
             refs = refs[valid_ref]
         detected = vals[vals > 0]
@@ -1011,7 +1024,13 @@ def tpm_to_housekeeping_normalized(
             ratios = ratios[np.isfinite(ratios)]
             denom = float(np.median(ratios)) if len(ratios) else 0.0
         else:
-            denom = float(np.exp(np.log(denominator_vals.to_numpy() + pseudocount).mean()))
+            shifted = denominator_vals.to_numpy(dtype=float) + pseudocount
+            if (shifted <= 0).any():
+                denom = 0.0
+            else:
+                denom = float(np.exp(np.log(shifted).mean()))
+        if not np.isfinite(denom) or denom <= 0:
+            denom = 0.0
         reason = (
             "divided by housekeeping median-of-ratios size factor"
             if denom > 0 and method == "median_of_ratios"
@@ -1040,8 +1059,8 @@ def tpm_to_housekeeping_normalized(
             else "",
             "reason": reason,
         }
-        if denom > 0:
-            out[col] = pd.to_numeric(out[col], errors="coerce") / denom
+        if np.isfinite(denom) and denom > 0:
+            out[col] = col_numeric / denom
             applied = True
         else:
             # No measurable panel genes in this column -> it can't be put on the
