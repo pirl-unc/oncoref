@@ -48,6 +48,12 @@ def cancer_burden_df():
     return get_data("cancer-incidence-mortality")
 
 
+@lru_cache(maxsize=1)
+def _cached_cancer_code_burden_map() -> dict[str, str]:
+    df = get_data("cancer-code-burden-map", copy=False)
+    return dict(zip(df["cancer_code"].astype(str), df["burden_category"].astype(str)))
+
+
 def cancer_code_burden_map():
     """Return ``{cancer_code: burden_category}`` from
     ``cancer-code-burden-map.csv``. This holds only the small set of
@@ -56,8 +62,7 @@ def cancer_code_burden_map():
     other-leukemia; ``HL`` -> Hodgkin; ``CTCL`` -> non-Hodgkin). Everything else
     is resolved by :func:`burden_category` from the registry's family +
     primary_tissue."""
-    df = get_data("cancer-code-burden-map")
-    return dict(zip(df["cancer_code"].astype(str), df["burden_category"].astype(str)))
+    return dict(_cached_cancer_code_burden_map())
 
 
 def cancer_burden(category=None, *, metric="us_incidence_pct"):
@@ -124,6 +129,13 @@ def _burden_scope_overrides() -> dict[str, dict]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _registry_by_code():
+    return cancer_type_registry().set_index("code")
+
+
+_register_derived_cache(_cached_cancer_code_burden_map.cache_clear)
+_register_derived_cache(_registry_by_code.cache_clear)
 _register_derived_cache(_tissue_burden_map.cache_clear)
 _register_derived_cache(_family_burden_map.cache_clear)
 _register_derived_cache(_burden_scope_overrides.cache_clear)
@@ -147,10 +159,10 @@ def burden_category(cancer_type):
         return None
     if code is None:
         return None
-    override = cancer_code_burden_map()
+    override = _cached_cancer_code_burden_map()
     tissue_map = _tissue_burden_map()
     family_map = _family_burden_map()
-    reg = cancer_type_registry().set_index("code")
+    reg = _registry_by_code()
     # 1. explicit override (true exceptions only), walking up the parent chain
     cur, seen = code, set()
     while cur and cur not in seen:

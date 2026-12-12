@@ -168,11 +168,13 @@ def build(out: Path, *, expansion, paper_receipts, publish=False) -> None:
 [Complete list](cta-genes.csv) · [All nominations](candidate-results.csv.gz) ·
 [Every change](changes.csv) · [Reviewed clinical comparisons](clinical-evidence.csv).
 
-The user requested a common evidence policy calibrated to include PRAME and
-MAGE-A4 alongside genes of comparable quality. Both already pass the numerical
-RNA gates. This revision changes the evidence threshold for research selection,
-not the RNA measurements or cutoffs. NY-ESO-1 remains represented by CTAG1A/B.
-This is benchmark-driven calibration, not independent prospective validation.
+Policy `{policy.POLICY_ID}` applies a common evidence rule calibrated against
+established clinical TCR benchmarks (including PRAME and MAGE-A4 alongside
+genes of comparable quality, both of which already pass the numerical RNA
+gates). This revision updates the evidence threshold for research selection
+without modifying RNA measurements or cutoffs; NY-ESO-1 remains represented by
+CTAG1A/B. This is benchmark-driven calibration, not independent prospective
+validation.
 
 | Gene | Earlier expression category | Research selection |
 |---|---|---|

@@ -165,48 +165,81 @@ def table(catalog: pd.DataFrame) -> pd.DataFrame:
     ``curated_basis``         "finding", "reference", "family" or several
     ``curated_sources``       source links of the entry and the family rule
     """
-    family = families().set_index("id")
-    sources = _entries().set_index("entity_id").sources
-    rows = []
-    for r in catalog.itertuples():
-        hits = []
-        lit_tier = getattr(r, "literature_recorded_tier", "")
-        if isinstance(lit_tier, str) and lit_tier:
-            hits.append(
-                (
-                    lit_tier,
-                    getattr(r, "literature_recorded_tissue", ""),
-                    "finding",
-                    sources.get(r.entity_id, ""),
-                )
-            )
-        ref_tier = getattr(r, "reference_recorded_tier", "")
-        if isinstance(ref_tier, str) and ref_tier:
-            hits.append(
-                (
-                    ref_tier,
-                    getattr(r, "reference_recorded_tissue", ""),
-                    "reference",
-                    _REFERENCE_SOURCES,
-                )
-            )
-        raw_family = getattr(r, "literature_family", "")
-        rule = raw_family if isinstance(raw_family, str) else ""
-        if rule and bool(family.loc[rule, "filter_acts"]):
-            hits.append(
-                (
-                    getattr(r, "literature_family_tier", ""),
-                    family.loc[rule, "tissue"],
-                    "family",
-                    family.loc[rule, "sources"],
-                )
-            )
-        rows.append(
+    n = len(catalog)
+    has_lit = "literature_recorded_tier" in catalog.columns
+    has_ref = "reference_recorded_tier" in catalog.columns
+    has_fam = "literature_family" in catalog.columns
+    if n == 0 or not (has_lit or has_ref or has_fam):
+        return pd.DataFrame(
             {
-                "curated_tier": most_protective(h[0] for h in hits),
-                "curated_compartments": "; ".join(dict.fromkeys(h[1] for h in hits)),
-                "curated_basis": "; ".join(dict.fromkeys(h[2] for h in hits)),
-                "curated_sources": " | ".join(dict.fromkeys(h[3] for h in hits if h[3])),
-            }
+                "curated_tier": [""] * n,
+                "curated_compartments": [""] * n,
+                "curated_basis": [""] * n,
+                "curated_sources": [""] * n,
+            },
+            index=catalog.index,
         )
-    return pd.DataFrame(rows, index=catalog.index)
+
+    fam_df = families()
+    acting_families = {
+        str(r.id): (str(r.tissue), str(r.sources))
+        for r in fam_df.itertuples(index=False)
+        if bool(r.filter_acts)
+    }
+    sources_map = dict(zip(_entries()["entity_id"], _entries()["sources"]))
+
+    entity_ids = catalog["entity_id"].tolist() if "entity_id" in catalog.columns else [""] * n
+    lit_tiers = catalog["literature_recorded_tier"].tolist() if has_lit else [""] * n
+    lit_tissues = (
+        catalog["literature_recorded_tissue"].tolist()
+        if "literature_recorded_tissue" in catalog.columns
+        else [""] * n
+    )
+    ref_tiers = catalog["reference_recorded_tier"].tolist() if has_ref else [""] * n
+    ref_tissues = (
+        catalog["reference_recorded_tissue"].tolist()
+        if "reference_recorded_tissue" in catalog.columns
+        else [""] * n
+    )
+    fam_rules = catalog["literature_family"].tolist() if has_fam else [""] * n
+    fam_tiers = (
+        catalog["literature_family_tier"].tolist()
+        if "literature_family_tier" in catalog.columns
+        else [""] * n
+    )
+
+    tiers_out = [""] * n
+    comps_out = [""] * n
+    basis_out = [""] * n
+    sources_out = [""] * n
+
+    for i in range(n):
+        lit_tier = lit_tiers[i]
+        ref_tier = ref_tiers[i]
+        rule = fam_rules[i]
+        has_l = isinstance(lit_tier, str) and bool(lit_tier)
+        has_r = isinstance(ref_tier, str) and bool(ref_tier)
+        fam_info = acting_families.get(rule) if isinstance(rule, str) and rule else None
+        if not (has_l or has_r or fam_info is not None):
+            continue
+        hits = []
+        if has_l:
+            hits.append((lit_tier, lit_tissues[i], "finding", sources_map.get(entity_ids[i], "")))
+        if has_r:
+            hits.append((ref_tier, ref_tissues[i], "reference", _REFERENCE_SOURCES))
+        if fam_info is not None:
+            hits.append((fam_tiers[i], fam_info[0], "family", fam_info[1]))
+        tiers_out[i] = most_protective(h[0] for h in hits)
+        comps_out[i] = "; ".join(dict.fromkeys(h[1] for h in hits))
+        basis_out[i] = "; ".join(dict.fromkeys(h[2] for h in hits))
+        sources_out[i] = " | ".join(dict.fromkeys(h[3] for h in hits if h[3]))
+
+    return pd.DataFrame(
+        {
+            "curated_tier": tiers_out,
+            "curated_compartments": comps_out,
+            "curated_basis": basis_out,
+            "curated_sources": sources_out,
+        },
+        index=catalog.index,
+    )

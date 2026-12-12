@@ -227,6 +227,16 @@ jobs:
               print(path)
           PY
 
+      - name: Read data bundle version
+        id: data_ver
+        run: python -c "from oncoref.version import DATA_VERSION; print(f'version={DATA_VERSION}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache bundled expression data
+        uses: actions/cache@v5
+        with:
+          path: .ci-cache/bundled-data
+          key: bundled-data-${{ steps.data_ver.outputs.version }}
+
       - name: Cache required reference data
         uses: actions/cache@v5
         with:
@@ -295,11 +305,14 @@ jobs:
           PY
 
       - name: Verify curation build receipts
+        if: matrix.python-version == '3.12'
         run: python -m oncoref.curation check
 
       - name: Run unit tests
         run: >-
-          pytest tests/ -v -n 2 --dist loadgroup
+          pytest tests/ -v
+          -n ${{ matrix.python-version == '3.14' && '2' || '4' }}
+          --dist loadgroup
           --durations 20 --durations-min 0.5
           ${{ matrix.python-version == '3.14' && '--cov=oncoref --cov-report=xml' || '' }}
 

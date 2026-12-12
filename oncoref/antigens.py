@@ -320,10 +320,12 @@ def explain(
     )
     host_info: dict[str, object] = {"status": "not_requested", "protected_organs": ()}
     if host is not None:
+        from .species_target_selection import _packaged_species_host_exposure_ref
+
         ev = (
             eval_res.host_exposure
             if eval_res is not None
-            else packaged_species_host_exposure(resolved)
+            else _packaged_species_host_exposure_ref(resolved)
         )
         raw_host = host_context.assess(rows, host, evidence=ev).iloc[0]
         assessed = target_filters.apply(

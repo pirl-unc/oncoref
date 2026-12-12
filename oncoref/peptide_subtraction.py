@@ -145,8 +145,9 @@ def apply_coding_variants(
         )
         return base
 
+    base_records = base.to_dict("records")
     key_to_indices: dict[str, list[int]] = {}
-    for idx, row in enumerate(base.to_dict("records")):
+    for idx, row in enumerate(base_records):
         keys: set[str] = set()
         for col in ("transcript_id", "transcript_accession", "record_id", "gene_id"):
             val = row.get(col)
@@ -157,7 +158,6 @@ def apply_coding_variants(
         for key in keys:
             key_to_indices.setdefault(key, []).append(idx)
 
-    base_records = base.to_dict("records")
     extra_rows: list[dict] = []
     applied = 0
     for variant in qualified:

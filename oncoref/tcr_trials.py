@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 from copy import deepcopy
+from functools import lru_cache
 from importlib.resources import files
 
 import pandas as pd
@@ -113,13 +114,18 @@ def _specificity_block(event: dict) -> bool:
     )
 
 
-def evidence() -> dict:
-    """Return a validated, detached snapshot with linked primary sources, offline."""
+@lru_cache(maxsize=1)
+def _cached_evidence() -> dict:
     record = json.loads(
         files("oncoref").joinpath("data").joinpath(EVIDENCE_FILE).read_text(encoding="utf-8")
     )
     validate(record)
     return record
+
+
+def evidence() -> dict:
+    """Return a validated, detached snapshot with linked primary sources, offline."""
+    return deepcopy(_cached_evidence())
 
 
 def products(*, record: dict | None = None) -> pd.DataFrame:
@@ -132,8 +138,11 @@ def products(*, record: dict | None = None) -> pd.DataFrame:
     conditioning toxicity and events with no established specificity mechanism
     remain visible without being renamed antigen-specific tissue destruction.
     """
-    record = evidence() if record is None else deepcopy(record)
-    validate(record)
+    if record is None:
+        record = _cached_evidence()
+    else:
+        record = deepcopy(record)
+        validate(record)
     rows = []
     for p in record["products"]:
         cohorts = [c for c in record["cohorts"] if c["product_id"] == p["product_id"]]
@@ -239,16 +248,39 @@ def protein_credit(gene_ids, *, taxon_id: int = 9606, record: dict | None = None
 
 def annotate_proteins(facts: pd.DataFrame) -> pd.DataFrame:
     """Attach credit and provenance to the replay's reference-bound member sets."""
-    record = evidence()
+    record = _cached_evidence()
+    prod_rows = products().to_dict("records")
     supported = {t["gene_id"] for p in record["products"] for t in p["targets"]}
     d = facts.copy()
     credits = []
     for members in d.member_gene_ids:
-        ids = json.loads(members) if isinstance(members, str) else members
+        ids = set(json.loads(members) if isinstance(members, str) else members)
+        if not supported.intersection(ids):
+            credits.append(
+                {"rna_credit": False, "product_ids": (), "cohort_ids": (), "scope": "unreviewed"}
+            )
+            continue
+        selected = []
+        covered: set[str] = set()
+        for row in prod_rows:
+            matches = ids & {t["gene_id"] for t in row["targets"]}
+            if row["rna_credit"] and matches:
+                selected.append(row)
+                covered |= matches
+        credit = ids <= covered
         credits.append(
-            protein_credit(ids, record=record)
-            if supported.intersection(ids)
-            else {"rna_credit": False, "product_ids": (), "cohort_ids": (), "scope": "unreviewed"}
+            {
+                "rna_credit": credit,
+                "product_ids": tuple(sorted(row["product_id"] for row in selected))
+                if credit
+                else (),
+                "cohort_ids": tuple(sorted({c for row in selected for c in row["credit_cohorts"]}))
+                if credit
+                else (),
+                "scope": "protein_profile_only_tested_epitope_limits_apply"
+                if credit
+                else "unassessed_or_not_qualified",
+            }
         )
     d["clinical_rna_credit"] = [c["rna_credit"] for c in credits]
     d["clinical_product_ids"] = [";".join(c["product_ids"]) for c in credits]
@@ -357,28 +389,8 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
                 )
 
 
-def gold_standard(
-    *, potency_proven_only: bool = False, clinically_active_only: bool = False
-) -> pd.DataFrame:
-    """Return curated endogenous-protein TCR-T / ImmTAC trials with response & toxicity outcomes.
-
-    Human clinical TCR trials with demonstrated *in vivo* clinical or cytolytic activity
-    (``ORR > 0%``, documented post-HCT prophylactic relapse-free survival, or rapid *in vivo*
-    target-cell lysis) serve as the empirical toxicity benchmark against which OncoRef's
-    healthy-tissue RNA, single-cell, IHC, rare-cell UMI, and 1-mismatch sequence screens act
-    as proxies.
-
-    In addition to the legacy ``potency_proven`` and ``severe_specificity_toxicity`` fields,
-    each row exposes literature-grounded clinical outcome booleans:
-
-    - ``clinically_active``: ``ORR > 0%`` or demonstrated prophylactic RFS benefit.
-    - ``clinically_effective``: ``ORR >= 20%``, confirmed complete response (CR), FDA approval,
-      or prophylactic RFS benefit (standard Phase 1/2 solid-tumor clinical-efficacy benchmark).
-    - ``no_grade4_5_specificity_toxicity``: zero CTCAE Grade 4–5 life-threatening or fatal
-      on-target/off-target specificity injury.
-    - ``clinically_safe``: clinically evaluated trial with zero CTCAE Grade 3–5 severe or fatal
-      on-target/off-target solid-organ toxicity (``specificity_grade_band == "none_identified"``).
-    """
+@lru_cache(maxsize=1)
+def _cached_gold_standard_frame() -> pd.DataFrame:
     from io import StringIO
 
     raw = files("oncoref").joinpath("data").joinpath(GOLD_STANDARD_FILE).read_text(encoding="utf-8")
@@ -406,8 +418,10 @@ def gold_standard(
     for r in df.itertuples(index=False):
         orr_raw = getattr(r, "orr_pct", float("nan"))
         orr_val = float(orr_raw) if pd.notna(orr_raw) else float("nan")
-        resp_s = str(getattr(r, "response_summary", "") or "")
-        prod_s = str(getattr(r, "product_name", "") or "")
+        resp_raw = getattr(r, "response_summary", "")
+        resp_s = "" if pd.isna(resp_raw) else str(resp_raw)
+        prod_raw = getattr(r, "product_name", "")
+        prod_s = "" if pd.isna(prod_raw) else str(prod_raw)
         has_rfs = "relapse-free survival" in resp_s.lower()
         has_cr = bool(re.search(r"\b\d+\s+CR\b", resp_s))
         is_fda = "fda-approved" in prod_s.lower() or "fda-approved" in resp_s.lower()
@@ -428,6 +442,32 @@ def gold_standard(
     df["clinically_effective"] = clin_effective
     df["no_grade4_5_specificity_toxicity"] = pd.Series(no_gr45, index=df.index, dtype="boolean")
     df["clinically_safe"] = clin_safe
+    return df
+
+
+def gold_standard(
+    *, potency_proven_only: bool = False, clinically_active_only: bool = False
+) -> pd.DataFrame:
+    """Return curated endogenous-protein TCR-T / ImmTAC trials with response & toxicity outcomes.
+
+    Human clinical TCR trials with demonstrated *in vivo* clinical or cytolytic activity
+    (``ORR > 0%``, documented post-HCT prophylactic relapse-free survival, or rapid *in vivo*
+    target-cell lysis) serve as the empirical toxicity benchmark against which OncoRef's
+    healthy-tissue RNA, single-cell, IHC, rare-cell UMI, and 1-mismatch sequence screens act
+    as proxies.
+
+    In addition to the legacy ``potency_proven`` and ``severe_specificity_toxicity`` fields,
+    each row exposes literature-grounded clinical outcome booleans:
+
+    - ``clinically_active``: ``ORR > 0%`` or demonstrated prophylactic RFS benefit.
+    - ``clinically_effective``: ``ORR >= 20%``, confirmed complete response (CR), FDA approval,
+      or prophylactic RFS benefit (standard Phase 1/2 solid-tumor clinical-efficacy benchmark).
+    - ``no_grade4_5_specificity_toxicity``: zero CTCAE Grade 4–5 life-threatening or fatal
+      on-target/off-target specificity injury.
+    - ``clinically_safe``: clinically evaluated trial with zero CTCAE Grade 3–5 severe or fatal
+      on-target/off-target solid-organ toxicity (``specificity_grade_band == "none_identified"``).
+    """
+    df = _cached_gold_standard_frame().copy()
     if potency_proven_only:
         df = df[df["potency_proven"]].reset_index(drop=True)
     if clinically_active_only:
@@ -446,11 +486,11 @@ def evaluate_against_gold_standard(
 
     cat = target_selection.results() if catalog_df is None else catalog_df
     by_eid = cat.set_index("entity_id", drop=False)
-    by_gid: dict[str, pd.Series] = {}
-    for rec in cat.to_dict("records"):
-        s = pd.Series(rec)
-        for gid in json.loads(str(rec["member_gene_ids"])):
-            by_gid[gid] = s
+    by_gid_cat: dict[str, str] = {}
+    for member_raw, cat_val in zip(cat["member_gene_ids"].tolist(), cat["category"].tolist()):
+        cat_str = str(cat_val)
+        for gid in json.loads(str(member_raw)):
+            by_gid_cat[gid] = cat_str
 
     gs = gold_standard(
         potency_proven_only=potency_proven_only,
@@ -487,12 +527,12 @@ def evaluate_against_gold_standard(
             ).split(";")
             if g.strip()
         ]
-        unknown_xgids = [g for g in x_gids if g not in by_gid]
+        unknown_xgids = [g for g in x_gids if g not in by_gid_cat]
         if unknown_xgids:
             raise ValueError(
                 f"Benchmark {r.benchmark_id!r} unknown cross_recognized_gene_ids: {unknown_xgids}"
             )
-        x_cat_list = [str(by_gid[g]["category"]) for g in x_gids]
+        x_cat_list = [by_gid_cat[g] for g in x_gids]
         cross_cats.append(";".join(x_cat_list))
 
         prim_unsafe = str(prow["category"]) == "Unsafe"

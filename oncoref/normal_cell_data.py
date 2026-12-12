@@ -276,16 +276,26 @@ def _entry_ihc(entry):
     return rows
 
 
+def _is_valid_parquet(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        pq.ParquetFile(path)
+        return True
+    except Exception:
+        return False
+
+
 def _antibody_cache(version=None):
     source = "hpa_antibody_xml"
     p = reference_data.ensure(source, version)
     provenance = reference_data.provenance(source, version)
     dest = _cache_path(p, [provenance["sha256"]], "primary-ihc")
-    if dest.exists():
+    if _is_valid_parquet(dest):
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(str(dest) + ".lock"):
-        if dest.exists():
+        if _is_valid_parquet(dest):
             return dest
         schema = pa.schema([(c, pa.string()) for c in IHC_COLUMNS])
         fd, filename = tempfile.mkstemp(dir=dest.parent, suffix=".parquet.part")
@@ -511,12 +521,12 @@ def cornea_summary(*, genes=None) -> pd.DataFrame:
     ]
     dest = _cache_path(p, keys, "adult-cell-summary")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists():
+    if _is_valid_parquet(dest):
         result = _read_cornea_summary(dest, genes)
         result.attrs["source"] = reference_data.provenance(source)
         return result
     with FileLock(str(dest) + ".lock"):
-        if not dest.exists():
+        if not _is_valid_parquet(dest):
             rows = _count_rows(p)
             cells = next(rows)
             if set(cells) != set(meta.cell) or len(cells) != len(meta):
