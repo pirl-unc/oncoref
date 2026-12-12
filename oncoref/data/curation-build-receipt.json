@@ -79,7 +79,7 @@
     "oncoref/species_target_selection.py": "477780634de3cc34781a8ba48d241e4f72468a350727ad63f0ccfd5fa7a5e3a6",
     "oncoref/target_filters.py": "7a9733fb9409c16be2834978ef0f26e639f884c5d801a5a1bd94511a028f56cd",
     "oncoref/target_selection.py": "b693d7f428f685d52d9ad4bec41c1b1aeacccbe196f4ff8791cf27537b473fcb",
-    "oncoref/tcr_trials.py": "a7a3ffe560606655c735492c683159dc9e86a8766611d27551b1d0e9dc4c8451",
+    "oncoref/tcr_trials.py": "df7760c478c62bef6b7e3a8c6a01d294ec66593d111490798d3d4a4790f71940",
     "oncoref/tissue_tiers.py": "70515a1d994a4a5e9a8eba5286266211b6b3a4ed67547946dff5be95c19f1b2c",
     "scripts/antigen_sample_evidence.py": "fae49bfe7cdcc6b5334b7b64075827740709ddd1ba284105f80999612a0104c9",
     "scripts/audit_antigen_paper_counts.py": "23ac16a38f9294184c5b9a51b7aecb2d9cbbd1f8a6676b8fb97be48c49617a8c",

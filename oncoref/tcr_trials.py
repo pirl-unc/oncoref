@@ -252,13 +252,11 @@ def annotate_proteins(facts: pd.DataFrame) -> pd.DataFrame:
     prod_rows = products().to_dict("records")
     supported = {t["gene_id"] for p in record["products"] for t in p["targets"]}
     d = facts.copy()
-    credits = []
+    credits: list[tuple[bool, tuple[str, ...], tuple[str, ...], str]] = []
     for members in d.member_gene_ids:
         ids = set(json.loads(members) if isinstance(members, str) else members)
         if not supported.intersection(ids):
-            credits.append(
-                {"rna_credit": False, "product_ids": (), "cohort_ids": (), "scope": "unreviewed"}
-            )
+            credits.append((False, (), (), "unreviewed"))
             continue
         selected = []
         covered: set[str] = set()
@@ -268,24 +266,22 @@ def annotate_proteins(facts: pd.DataFrame) -> pd.DataFrame:
                 selected.append(row)
                 covered |= matches
         credit = ids <= covered
-        credits.append(
-            {
-                "rna_credit": credit,
-                "product_ids": tuple(sorted(row["product_id"] for row in selected))
-                if credit
-                else (),
-                "cohort_ids": tuple(sorted({c for row in selected for c in row["credit_cohorts"]}))
-                if credit
-                else (),
-                "scope": "protein_profile_only_tested_epitope_limits_apply"
-                if credit
-                else "unassessed_or_not_qualified",
-            }
+        product_ids = tuple(sorted(str(row["product_id"]) for row in selected)) if credit else ()
+        cohort_ids = (
+            tuple(sorted({str(c) for row in selected for c in row["credit_cohorts"]}))
+            if credit
+            else ()
         )
-    d["clinical_rna_credit"] = [c["rna_credit"] for c in credits]
-    d["clinical_product_ids"] = [";".join(c["product_ids"]) for c in credits]
-    d["clinical_cohort_ids"] = [";".join(c["cohort_ids"]) for c in credits]
-    d["clinical_credit_scope"] = [c["scope"] for c in credits]
+        scope = (
+            "protein_profile_only_tested_epitope_limits_apply"
+            if credit
+            else "unassessed_or_not_qualified"
+        )
+        credits.append((credit, product_ids, cohort_ids, scope))
+    d["clinical_rna_credit"] = [c[0] for c in credits]
+    d["clinical_product_ids"] = [";".join(c[1]) for c in credits]
+    d["clinical_cohort_ids"] = [";".join(c[2]) for c in credits]
+    d["clinical_credit_scope"] = [c[3] for c in credits]
     return d
 
 
