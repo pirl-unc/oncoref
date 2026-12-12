@@ -7,7 +7,7 @@ Correspondence: alex.rubinsteyn@unc.edu
 
 *Working Draft (WIP) · Preprint · December 2026 · [Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · [Comprehensive Technical Report (Appendices A–J)](../antigen-technical-report.md) · [Technical Report PDF](../antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Surface topology CSV](tables/candidate-surface-topology.csv)*
 
-> **Work in Progress (WIP):** This preprint is an active working draft synchronized to OncoRef v1.66.5. Numbers, figures, and text remain subject to revision prior to bioRxiv submission.
+> **Work in Progress (WIP):** This preprint is an active working draft synchronized to OncoRef v1.66.6. Numbers, figures, and text remain subject to revision prior to bioRxiv submission.
 
 ## Abstract
 
@@ -238,7 +238,7 @@ This screening catalog has four main limitations. Tumor RNA expression does not 
 
 ## 5. Data and Code Availability
 
-Catalog tables, provenance receipts, Python/CLI software (`pip install oncoref`, v1.66.5, policy `oncoref.target-selection.2026-12-08.2`), the interactive Antigen Explorer, build scripts, and the [Comprehensive Technical Report (Appendices A–J)](https://github.com/pirl-unc/oncoref/blob/main/docs/antigen-technical-report.md) are available under the Apache-2.0 license at [https://github.com/pirl-unc/oncoref](https://github.com/pirl-unc/oncoref). Cross-species queries, alias resolution, custom criteria, and peptide subtraction are exposed via `oncoref.antigens` (`resolve`, `table`, `explain`, `evaluate`, `sweep`, and `subtract`).
+Catalog tables, provenance receipts, Python/CLI software (`pip install oncoref`, v1.66.6, policy `oncoref.target-selection.2026-12-08.2`), the interactive Antigen Explorer, build scripts, and the [Comprehensive Technical Report (Appendices A–J)](https://github.com/pirl-unc/oncoref/blob/main/docs/antigen-technical-report.md) are available under the Apache-2.0 license at [https://github.com/pirl-unc/oncoref](https://github.com/pirl-unc/oncoref). Cross-species queries, alias resolution, custom criteria, and peptide subtraction are exposed via `oncoref.antigens` (`resolve`, `table`, `explain`, `evaluate`, `sweep`, and `subtract`).
 
 **Author Contributions.** A.R. conceived the study, designed the OncoRef screening framework, curated the multi-species reference datasets and clinical benchmarks, developed the software, performed the analyses, and wrote the manuscript.
 
