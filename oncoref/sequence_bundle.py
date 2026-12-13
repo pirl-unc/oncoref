@@ -537,29 +537,66 @@ def ensure(*, cache_dir=None, download=False) -> Path:
         raise FileNotFoundError(
             "Offline mode is enabled; refusing to download pinned sequence bundle"
         )
+    import datacache
+
     root.mkdir(parents=True, exist_ok=True)
+    safe_url = datacache.redact_url(pin["url"])
     with FileLock(str(root / (destination.name + ".lock"))):
-        import shutil
+        # Locked double-check: another process may have populated the bundle while we waited.
+        if destination.exists():
+            try:
+                load(destination)
+                return destination
+            except (ValueError, OSError):
+                pass
+        import time
 
         import requests
 
+        max_attempts = 3
         with tempfile.TemporaryDirectory(prefix=".sequence-", dir=root) as temporary:
             temp = Path(temporary)
             archive = temp / "asset.zip"
-            size = 0
-            with requests.get(pin["url"], stream=True, timeout=(20, 120)) as response:
-                response.raise_for_status()
-                with archive.open("wb") as output:
-                    for block in response.iter_content(1024 * 1024):
-                        size += len(block)
-                        if size > pin["archive_bytes"]:
-                            raise ValueError("Sequence download exceeds declared bound")
-                        output.write(block)
-            if (
-                size != pin["archive_bytes"]
-                or digest(archive.read_bytes()) != pin["archive_sha256"]
-            ):
-                raise ValueError("Sequence archive checksum mismatch")
+            for attempt in range(1, max_attempts + 1):
+                archive.unlink(missing_ok=True)
+                size = 0
+                try:
+                    with requests.get(pin["url"], stream=True, timeout=(20, 120)) as response:
+                        response.raise_for_status()
+                        with archive.open("wb") as output:
+                            for block in response.iter_content(1024 * 1024):
+                                size += len(block)
+                                if size > pin["archive_bytes"]:
+                                    raise ValueError("Sequence download exceeds declared bound")
+                                output.write(block)
+                except requests.RequestException as error:
+                    archive.unlink(missing_ok=True)
+                    if attempt < max_attempts:
+                        time.sleep(float(attempt))
+                        continue
+                    raise OSError(
+                        f"Sequence bundle download failed ({safe_url}): "
+                        f"{datacache.redact_urls_in_text(str(error))}"
+                    ) from error
+                actual_sha256 = digest(archive.read_bytes())
+                if size == pin["archive_bytes"] and actual_sha256 == pin["archive_sha256"]:
+                    break
+                archive.unlink(missing_ok=True)
+                detail = (
+                    f"received {size} bytes, expected {pin['archive_bytes']} bytes, "
+                    f"sha256={actual_sha256}, expected_sha256={pin['archive_sha256']}"
+                )
+                if attempt < max_attempts:
+                    _downloads.report(
+                        f"sequence archive checksum mismatch ({safe_url}, attempt "
+                        f"{attempt}/{max_attempts}: {detail}); discarding failed bytes and retrying"
+                    )
+                    time.sleep(float(attempt))
+                    continue
+                raise ValueError(
+                    f"Sequence archive checksum mismatch ({safe_url}) after "
+                    f"{max_attempts} attempt(s): {detail}"
+                )
             unpacked = temp / "bundle"
             unpacked.mkdir()
             with zipfile.ZipFile(archive) as zipped:
@@ -571,9 +608,19 @@ def ensure(*, cache_dir=None, download=False) -> Path:
                 for name in names:
                     (unpacked / name).write_bytes(zipped.read(name))
             load(unpacked)
+            # Move any prior corrupt directory aside inside the same-filesystem temp dir
+            # so a failed rename restores it rather than leaving a deleted destination.
+            backup = temp / "previous_bundle"
+            moved_old = False
             if destination.exists():
-                shutil.rmtree(destination)
-            unpacked.rename(destination)
+                destination.rename(backup)
+                moved_old = True
+            try:
+                unpacked.rename(destination)
+            except OSError:
+                if moved_old and backup.exists() and not destination.exists():
+                    backup.rename(destination)
+                raise
     return destination
 
 

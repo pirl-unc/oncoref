@@ -16,8 +16,10 @@ from types import MappingProxyType
 
 import pandas as pd
 
-AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWY")
-SEGMENTS = re.compile("[ACDEFGHIKLMNPQRSTVWY]+")
+# AA21 includes selenocysteine (U), the only genetically encoded non-canonical residue
+# in mammalian reference proteomes (#837); X, B, Z, J, O, and internal stops break segments.
+AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWYU")
+SEGMENTS = re.compile("[ACDEFGHIKLMNPQRSTVWYU]+")
 NEAR_SELF_CONTRACT_ID = "oncoref.near-self-subtraction.2026-11-21.1"
 
 
