@@ -114,13 +114,19 @@ def test_test_commands_use_bounded_parallelism_with_coverage():
         line for line in Path("test.sh").read_text().splitlines() if "pytest" in line
     )
 
+    # CI runs coverage on one matrix leg with 2 workers; the other legs skip
+    # coverage instrumentation and use 4 workers.
+    coverage_leg = "matrix.python-version == '3.14'"
+    assert f"-n ${{{{ {coverage_leg} && '2' || '4' }}}}" in workflow_command
+    assert f"${{{{ {coverage_leg} && '--cov=oncoref --cov-report=xml' || '' }}}}" in (
+        workflow_command
+    )
+    local_arguments = shlex.split(local_command)
+    assert local_arguments[local_arguments.index("-n") + 1] == "2"
     for command in (workflow_command, local_command):
         arguments = shlex.split(command)
-        assert arguments[arguments.index("-n") + 1] == "2"
         assert arguments[arguments.index("--dist") + 1] == "loadgroup"
         assert arguments[arguments.index("--durations") + 1] == "20"
         assert arguments[arguments.index("--durations-min") + 1] == "0.5"
-    assert "--cov=oncoref" in workflow_command
-    assert "--cov-report=xml" in workflow_command
-    assert "--cov=oncoref" in shlex.split(local_command)
+    assert "--cov=oncoref" in local_arguments
     assert "--cov-report=term-missing" in shlex.split(local_command)
