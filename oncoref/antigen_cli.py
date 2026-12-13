@@ -85,10 +85,10 @@ def list_antigens(args):
             raise ValueError("Candidate filters do not apply to Unsafe/Other backgrounds")
         rows = antigen_sets.proteins(args.set, species=resolved)
     else:
-        from .antigens import _filter_candidate_flags
+        from .antigens import filter_tumor_activation
 
         selection = antigen_sets.select(args.set, mode=args.mode, species=resolved, **overrides)
-        rows = _filter_candidate_flags(
+        rows = filter_tumor_activation(
             selection.proteins(), ectopic_only=ectopic_only, replicated_only=replicated
         )
         if args.format == "json":
@@ -277,29 +277,24 @@ def funnel(args):
     if getattr(args, "ectopic_only", False) or getattr(args, "replicated", False):
         cur = target_filters.apply(filt, table)
         cur = cur[cur["keep"]]
-        if getattr(args, "ectopic_only", False) and "tumor_activation_mode" in cur.columns:
-            nxt = cur[
-                cur["tumor_activation_mode"].isin(["ectopic", "ectopic_and_lineage_retained"])
-            ]
+        from .antigens import filter_tumor_activation
+
+        for flag, stage, kwargs in (
+            ("ectopic_only", "ectopic_only", {"ectopic_only": True}),
+            ("replicated", "replicated", {"replicated_only": True}),
+        ):
+            if not getattr(args, flag, False):
+                continue
+            nxt = filter_tumor_activation(cur, **kwargs)
             extra_steps.append(
                 {
-                    "stage": "ectopic_only",
+                    "stage": stage,
                     "remaining": len(nxt),
                     "removed": len(cur) - len(nxt),
                     "kind": "sequential filter",
                 }
             )
             cur = nxt
-        if getattr(args, "replicated", False) and "tumor_support" in cur.columns:
-            nxt = cur[cur["tumor_support"].eq("replicated")]
-            extra_steps.append(
-                {
-                    "stage": "replicated",
-                    "remaining": len(nxt),
-                    "removed": len(cur) - len(nxt),
-                    "kind": "sequential filter",
-                }
-            )
     parts = [shared, categories, filtered]
     if extra_steps:
         parts.append(pd.DataFrame(extra_steps))

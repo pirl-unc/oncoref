@@ -83,6 +83,7 @@ from .cancer_types import (
     resolve_cancer_type,
 )
 from .load_dataset import _register_derived_cache, get_data
+from .scalars import clean_text
 
 #: Response-proportion endpoints that can be responder-weighted-pooled (each needs a
 #: responder count and a denominator n). Time-to-event medians and landmark rates are
@@ -1041,19 +1042,27 @@ def pooled_ici_response(
         if selected_regimen is None and len(available) == 1:
             selected_regimen = next(iter(available))
         if selected_regimen is None:
-            raise ValueError("multiple nonstandard regimens; select regimen explicitly")
+            if not available:
+                raise ValueError(
+                    f"no regimen recorded for {code!r} response estimates; "
+                    "cannot choose a regimen to report"
+                )
+            raise ValueError(
+                f"multiple nonstandard regimens for {code!r} ({sorted(available)}); "
+                "select regimen explicitly"
+            )
         sub = sub[sub["regimen"] == selected_regimen]
 
     def _num(v):
         try:
             f = float(v)
-            return None if math.isnan(f) else f
         except (TypeError, ValueError):
             return None
+        return f if math.isfinite(f) else None
 
     sources, seen = [], set()
     for _, r in sub.iterrows():
-        ref = None if r.get("ref") is None else str(r.get("ref"))
+        ref = clean_text(r.get("ref")) or None
         dedupe = (ref, str(r.get("trial_name")), str(r.get("setting")), _num(r.get("value")))
         if dedupe in seen:
             continue

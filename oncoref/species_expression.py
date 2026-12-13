@@ -192,7 +192,13 @@ def _sha256(path):
 
 
 def _numbers(frame):
-    """Blank/NA measurements stay missing; malformed or negative values fail."""
+    """Blank/NA measurements stay missing; malformed, boolean, or negative values fail."""
+    if any(pd.api.types.is_bool_dtype(dtype) for dtype in frame.dtypes) or any(
+        isinstance(v, (bool, np.bool_))
+        for column in frame.columns[[pd.api.types.is_object_dtype(t) for t in frame.dtypes]]
+        for v in frame[column].to_numpy()
+    ):
+        raise ValueError("Expression values must be numbers, not booleans")
     values = frame.replace({"": np.nan, "NA": np.nan, "NaN": np.nan}).apply(
         pd.to_numeric, errors="raise"
     )
@@ -216,6 +222,11 @@ class ExpressionDataset:
         if records is not None and not isinstance(records, ExpressionRecords):
             raise TypeError("records must be ExpressionRecords or None")
         self._records = records
+        # Validate identifiers before parsing values so duplicate or blank IDs fail with
+        # an identifier error rather than an unrelated numeric one.
+        for index in (values.index, values.columns):
+            if not index.is_unique or any(not isinstance(x, str) or not x.strip() for x in index):
+                raise ValueError("Unique nonempty source feature/sample identifiers required")
         self._values = _numbers(values.copy())
         self._features = pd.DataFrame(
             copy.deepcopy(features.to_dict("list")), index=features.index.copy()
@@ -223,9 +234,6 @@ class ExpressionDataset:
         self._samples = pd.DataFrame(
             copy.deepcopy(samples.to_dict("list")), index=samples.index.copy()
         )
-        for index in (values.index, values.columns):
-            if not index.is_unique or any(not isinstance(x, str) or not x.strip() for x in index):
-                raise ValueError("Unique nonempty source feature/sample identifiers required")
         if not features.index.equals(values.index) or not samples.index.equals(values.columns):
             raise ValueError("Matrix feature/sample IDs must exactly match their metadata")
         required = {
@@ -466,6 +474,9 @@ class ExpressionDataset:
                         if (nat_p & set(w_mat.index))
                         else 0.0
                     )
+                    # The NNLS mixture weights can be NaN for degenerate libraries; treat
+                    # a non-finite native weight as absent rather than letting max() keep NaN.
+                    n_max = n_max if np.isfinite(n_max) else 0.0
                     if f_max >= 0.35 and f_max >= 2.0 * max(n_max, 1e-6):
                         continue
                     surviving.append(sid)

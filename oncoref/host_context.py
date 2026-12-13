@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass
 import pandas as pd
 
 from . import target_selection as catalog
+from .scalars import finite_number
 
 POLICY_ID = "oncoref.host-selection.2026-11-25.1"
 COMPARTMENTS = catalog.REPRODUCTIVE_COMPARTMENTS
@@ -498,23 +499,26 @@ def assess(table, host: HostContext | None, *, evidence=None) -> pd.DataFrame:
                     ntpm = item.get("female_max_ntpm")
                 elif is_male_host and item.get("male_max_ntpm") is not None:
                     ntpm = item.get("male_max_ntpm")
+            ntpm_value: float | None = None
+            ntpm_valid = True
             if ntpm is not None:
-                if (
-                    isinstance(ntpm, bool)
-                    or not isinstance(ntpm, (int, float))
-                    or not math.isfinite(ntpm)
-                    or ntpm < 0
-                ):
+                try:
+                    ntpm_value = finite_number(ntpm, "max_ntpm", minimum=0.0)
+                except ValueError:
+                    # Unparseable nTPM is unknown evidence, never a pass.
+                    ntpm_valid = False
                     unknown.append(tissue)
-                elif ntpm >= eff_max_ntpm:
-                    rejected.append(f"{tissue}: RNA {ntpm:g} nTPM >= {eff_max_ntpm:g}")
+                else:
+                    if ntpm_value >= eff_max_ntpm:
+                        rejected.append(f"{tissue}: RNA {ntpm_value:g} nTPM >= {eff_max_ntpm:g}")
             if item.get("protein_status") in {"positive", "unresolved"}:
                 female_only_mammary_ihc = (
                     tissue in {"resting_breast", "resting_mammary"}
                     and is_male_host
                     and item.get("protein_status") == "unresolved"
                     and value < eff_max_tpm
-                    and (ntpm is None or ntpm < eff_max_ntpm)
+                    and ntpm_valid
+                    and (ntpm_value is None or ntpm_value < eff_max_ntpm)
                 )
                 if not female_only_mammary_ihc:
                     unknown.append(tissue + ": protein finding requires host-specific review")

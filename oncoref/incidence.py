@@ -20,6 +20,7 @@ from functools import lru_cache
 
 from .cancer_types import cancer_type_registry, resolve_cancer_type
 from .load_dataset import _register_derived_cache, get_data
+from .scalars import clean_text
 
 _BURDEN_METRICS = (
     "us_incidence_pct",
@@ -171,7 +172,7 @@ def burden_category(cancer_type):
             return override[cur]
         if cur not in reg.index:
             break
-        cur = str(reg.loc[cur].get("parent_code", "") or "").strip() or None
+        cur = clean_text(reg.loc[cur].get("parent_code")) or None
     # 2. registry-driven, walking up the parent chain for blank tissue/family
     cur, seen = code, set()
     while cur and cur not in seen:
@@ -179,8 +180,8 @@ def burden_category(cancer_type):
         if cur not in reg.index:
             break
         row = reg.loc[cur]
-        family = str(row.get("family", "") or "")
-        tissue = str(row.get("primary_tissue", "") or "")
+        family = clean_text(row.get("family"))
+        tissue = clean_text(row.get("primary_tissue"))
         if family == "sarcoma":
             return "bone_and_joint" if tissue in _BONE_SARCOMA_TISSUES else "soft_tissue_sarcoma"
         if family == "heme-plasma":
@@ -189,7 +190,7 @@ def burden_category(cancer_type):
             return tissue_map[tissue]
         if family in family_map:
             return family_map[family]
-        cur = str(row.get("parent_code", "") or "").strip() or None
+        cur = clean_text(row.get("parent_code")) or None
     return None
 
 
@@ -213,7 +214,7 @@ def burden_scope(cancer_type) -> dict | None:
     if primary is None:
         return None
     overrides = _burden_scope_overrides()
-    reg = cancer_type_registry().set_index("code")
+    reg = _registry_by_code()
     matched = None
     cur, seen = code, set()
     while cur and cur not in seen:
@@ -226,17 +227,17 @@ def burden_scope(cancer_type) -> dict | None:
                 matched = overrides[cur]
                 break
             child_tissue = (
-                str(reg.loc[code].get("primary_tissue", "") or "") if code in reg.index else ""
+                clean_text(reg.loc[code].get("primary_tissue")) if code in reg.index else ""
             )
             parent_tissue = (
-                str(reg.loc[cur].get("primary_tissue", "") or "") if cur in reg.index else ""
+                clean_text(reg.loc[cur].get("primary_tissue")) if cur in reg.index else ""
             )
             if child_tissue == parent_tissue and burden_category(cur) == primary:
                 matched = overrides[cur]
                 break
         if cur not in reg.index:
             break
-        cur = str(reg.loc[cur].get("parent_code", "") or "").strip() or None
+        cur = clean_text(reg.loc[cur].get("parent_code")) or None
 
     if matched is None:
         scope_status = "unassigned_umbrella" if primary == "other_and_unknown_primary" else "exact"

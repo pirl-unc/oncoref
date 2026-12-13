@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from . import host_context, target_selection
+from .scalars import clean_text
 
 FILTER_POLICY_ID = "oncoref.target-filters.2026-11-17.5"
 
@@ -319,7 +320,10 @@ def measures(table: pd.DataFrame | None = None) -> pd.DataFrame:
     from . import target_curation
 
     d = d.drop(columns=[c for c in d if str(c).startswith("curated_")])
-    d = d.join(target_curation.table(d))
+    # Assign positionally: an index join would multiply rows on repeated index labels.
+    curated = target_curation.table(d)
+    for column in curated.columns:
+        d[column] = curated[column].to_numpy()
     if taxon_id == 9606:
         counts = paper_counts()
         d = d.join(counts, on="entity_id")
@@ -366,7 +370,7 @@ def apply(
     host = context(f, species=species_name)
     assessment = host_context.assess(d, host, evidence=host_evidence)
     for name in assessment:
-        d[name] = assessment[name]
+        d[name] = assessment[name].to_numpy()
     h0 = (
         d[["normal_reference_tpm", "disposable_max_tpm"]]
         .max(axis=1, skipna=False)
@@ -383,12 +387,15 @@ def apply(
     )
     d["pass_curation"] = ~d.curated_tier.isin(NORMAL_FUNCTION[f.normal_function])
     # Tightened biological membership and host eligibility remain separate axes.
-    # Honor custom AntigenCriteria fold thresholds (< 10x) already evaluated on the supplied table.
+    # Honor custom AntigenCriteria fold thresholds (< 10x) already evaluated on the supplied
+    # table; a stricter filter fold can only tighten, never loosen, the table's threshold.
     eff_tumor_fold = (
-        f.min_tumor_fold if f.min_tumor_fold > target_selection.TUMOR_FOLD else base_cancer_fold
+        max(f.min_tumor_fold, base_cancer_fold)
+        if f.min_tumor_fold > target_selection.TUMOR_FOLD
+        else base_cancer_fold
     )
     eff_repro_fold = (
-        f.min_reproductive_fold
+        max(f.min_reproductive_fold, base_repro_fold)
         if f.min_reproductive_fold > target_selection.REPRODUCTIVE_FOLD
         else base_repro_fold
     )
@@ -437,8 +444,13 @@ def apply(
         # A stricter cancer-evidence requirement may leave a protein in RA.
         # That alone is not host exposure and must not enter the background.
         failed_margin = cancer & ~host_tumor_pass
-        d.loc[failed_margin, "host_reasons"] += (
-            " | Insufficient independent tumor expression over the protected host reference"
+        margin_reason = (
+            "Insufficient independent tumor expression over the protected host reference"
+        )
+        d.loc[failed_margin, "host_reasons"] = (
+            d.loc[failed_margin, "host_reasons"]
+            .map(clean_text)
+            .map(lambda prior: f"{prior} | {margin_reason}" if prior else margin_reason)
         )
         d.loc[failed_margin & d.host_status.eq("eligible"), "host_status"] = "excluded"
         d["pass_host"] &= ~failed_margin

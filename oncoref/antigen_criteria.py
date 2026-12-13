@@ -21,6 +21,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from . import target_selection
+from .scalars import finite_number, whole_number
 
 
 def normalize_tissue_name(name: str) -> str:
@@ -42,18 +43,18 @@ def _freeze_tissue_limits(
 ) -> tuple[tuple[str, float], ...]:
     if values is None:
         return ()
-    pairs: list[tuple[str, float]] = (
-        [(str(k), float(v)) for k, v in values.items()]
-        if isinstance(values, Mapping)
-        else [(str(k), float(v)) for k, v in values]
-    )
+    pairs = list(values.items()) if isinstance(values, Mapping) else list(values)
     normalized: dict[str, float] = {}
-    for raw_k, val in pairs:
-        key = normalize_tissue_name(raw_k)
+    for raw_k, raw_val in pairs:
+        key = normalize_tissue_name(str(raw_k))
         if not key:
             raise ValueError(f"tissue_max_tpm contains an empty tissue name: {raw_k!r}")
-        if val < 0:
-            raise ValueError(f"tissue_max_tpm[{raw_k!r}] must be >= 0, got {val!r}")
+        val = finite_number(raw_val, f"tissue_max_tpm[{raw_k!r}]", minimum=0.0)
+        if key in normalized and normalized[key] != val:
+            raise ValueError(
+                f"tissue_max_tpm gives conflicting limits for {key!r}: "
+                f"{normalized[key]!r} vs {val!r}"
+            )
         normalized[key] = val
     return tuple(sorted(normalized.items()))
 
@@ -200,47 +201,25 @@ class AntigenCriteria:
         )
         object.__setattr__(self, "tissue_max_tpm", _freeze_tissue_limits(self.tissue_max_tpm))
 
-        if self.enrichment_fold <= 0:
-            raise ValueError(f"enrichment_fold must be > 0, got {self.enrichment_fold!r}")
-        if self.cancer_enrichment_fold is not None and self.cancer_enrichment_fold <= 0:
-            raise ValueError(
-                f"cancer_enrichment_fold must be > 0, got {self.cancer_enrichment_fold!r}"
+        # Every numeric threshold must be a real, finite, non-boolean number: NaN would
+        # make each comparison silently false and inf would disable a gate entirely.
+        for name, (minimum, strict, maximum) in _REAL_FIELDS.items():
+            value = getattr(self, name)
+            if value is None and name in _OPTIONAL_FIELDS:
+                continue
+            object.__setattr__(
+                self,
+                name,
+                finite_number(value, name, minimum=minimum, maximum=maximum, strict_minimum=strict),
             )
-        if self.reproductive_enrichment_fold is not None and self.reproductive_enrichment_fold <= 0:
-            raise ValueError(
-                f"reproductive_enrichment_fold must be > 0, got {self.reproductive_enrichment_fold!r}"
-            )
-        if self.detection_floor <= 0:
-            raise ValueError(f"detection_floor must be > 0, got {self.detection_floor!r}")
-        if self.min_tumor_samples < 1:
-            raise ValueError(f"min_tumor_samples must be >= 1, got {self.min_tumor_samples!r}")
-        if self.min_tumor_patients < 0:
-            raise ValueError(f"min_tumor_patients must be >= 0, got {self.min_tumor_patients!r}")
-        if self.normal_max_tpm is not None and self.normal_max_tpm < 0:
-            raise ValueError(f"normal_max_tpm must be >= 0, got {self.normal_max_tpm!r}")
-        if self.disposable_max_tpm < 0:
-            raise ValueError(f"disposable_max_tpm must be >= 0, got {self.disposable_max_tpm!r}")
-        if not (0.0 < self.sequence_overlap_unsafe_pct <= 100.0):
-            raise ValueError(
-                f"sequence_overlap_unsafe_pct must be in (0, 100], got {self.sequence_overlap_unsafe_pct!r}"
-            )
+        for name, minimum in _COUNT_FIELDS.items():
+            object.__setattr__(self, name, whole_number(getattr(self, name), name, minimum=minimum))
+        for name in _FLAG_FIELDS:
+            if not isinstance(getattr(self, name), bool):
+                raise ValueError(f"{name} must be True or False, got {getattr(self, name)!r}")
         if self.protected_tissues & self.exempt_tissues:
             overlap = sorted(self.protected_tissues & self.exempt_tissues)
             raise ValueError(f"Tissues cannot be both protected and exempt: {overlap}")
-        if self.dev_umi_min_detection_pct <= 0 or self.dev_umi_min_detection_pct > 100.0:
-            raise ValueError(
-                f"dev_umi_min_detection_pct must be in (0, 100], got {self.dev_umi_min_detection_pct!r}"
-            )
-        if self.dev_umi_min_replicates < 1:
-            raise ValueError(
-                f"dev_umi_min_replicates must be >= 1, got {self.dev_umi_min_replicates!r}"
-            )
-        if self.rare_cell_min_cells < 1 or self.rare_cell_multi_molecules < 1:
-            raise ValueError("rare_cell_min_cells and rare_cell_multi_molecules must be >= 1")
-        if self.rare_cell_detection_pct <= 0 or self.rare_cell_single_study_pct <= 0:
-            raise ValueError("rare_cell_detection_pct and rare_cell_single_study_pct must be > 0")
-        if self.rare_cell_protected_factor <= 0:
-            raise ValueError("rare_cell_protected_factor must be > 0")
 
     @property
     def effective_cancer_fold(self) -> float:
@@ -330,7 +309,9 @@ class AntigenCriteria:
         diff = self.diff_from_default()
         if not diff:
             return "default"
-        payload = json.dumps(diff, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        payload = json.dumps(diff, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+            "utf-8"
+        )
         return hashlib.sha256(payload).hexdigest()[:10]
 
     def policy_id_for(self, base_policy_id: str) -> str:
@@ -339,6 +320,37 @@ class AntigenCriteria:
             return base_policy_id
         return f"{base_policy_id}+custom.{self.fingerprint()}"
 
+
+#: ``name -> (minimum, strict_minimum, maximum)`` for real-valued thresholds.
+_REAL_FIELDS: dict[str, tuple[float | None, bool, float | None]] = {
+    "enrichment_fold": (0.0, True, None),
+    "cancer_enrichment_fold": (0.0, True, None),
+    "reproductive_enrichment_fold": (0.0, True, None),
+    "detection_floor": (0.0, True, None),
+    "normal_max_tpm": (0.0, False, None),
+    "disposable_max_tpm": (0.0, False, None),
+    "sequence_overlap_unsafe_pct": (0.0, True, 100.0),
+    "rare_cell_detection_pct": (0.0, True, 100.0),
+    "rare_cell_single_study_pct": (0.0, True, 100.0),
+    "rare_cell_protected_factor": (0.0, True, None),
+    "dev_umi_min_detection_pct": (0.0, True, 100.0),
+    "protamine_diluted_max_normal_tpm": (0.0, False, None),
+    "protamine_diluted_min_reproductive_tpm": (0.0, False, None),
+}
+_OPTIONAL_FIELDS = frozenset(
+    {"cancer_enrichment_fold", "reproductive_enrichment_fold", "normal_max_tpm"}
+)
+#: ``name -> minimum`` for whole-number thresholds.
+_COUNT_FIELDS: dict[str, int] = {
+    "min_tumor_samples": 1,
+    "min_tumor_patients": 0,
+    "rare_cell_min_cells": 1,
+    "rare_cell_multi_molecules": 1,
+    "rare_cell_replicate_studies": 1,
+    "rare_cell_replicate_donors": 1,
+    "dev_umi_min_replicates": 1,
+}
+_FLAG_FIELDS = ("allow_developmental_umi_cpm", "allow_protamine_diluted_germline_tf")
 
 DEFAULT_CRITERIA = AntigenCriteria()
 

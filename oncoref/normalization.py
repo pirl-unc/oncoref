@@ -61,8 +61,9 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from . import gene_families
+from . import gene_families, gene_ids
 from .expression_engine import sample_columns, validate_nonnegative_expression
+from .scalars import is_missing
 
 
 def _value_cols(df: pd.DataFrame, value_cols=None) -> list[str]:
@@ -72,7 +73,7 @@ def _value_cols(df: pd.DataFrame, value_cols=None) -> list[str]:
 
 
 def _unversioned(series: pd.Series) -> pd.Series:
-    return series.astype(str).str.split(".").str[0]
+    return series.map(gene_ids.unversioned)
 
 
 def _censored_mask(gene_table: pd.DataFrame, *, exclude_ribosomal_proteins: bool) -> pd.Series:
@@ -388,33 +389,36 @@ def _housekeeping_reference_map(
     if reference_profile is None:
         reference_profile = housekeeping_reference_profile()
     if isinstance(reference_profile, pd.Series):
-        ref = reference_profile.copy()
-        ref.index = ref.index.astype(str).str.split(".").str[0]
-        return {
-            str(idx): float(value)
-            for idx, value in ref.items()
-            if pd.notna(value) and np.isfinite(float(value)) and float(value) > 0.0
-        }
-    if not isinstance(reference_profile, pd.DataFrame):
-        reference_profile = pd.DataFrame(
-            {
-                reference_id_col: list(reference_profile.keys()),
-                reference_value_col: list(reference_profile.values()),
-            }
+        raw_pairs = list(reference_profile.items())
+    elif isinstance(reference_profile, pd.DataFrame):
+        if reference_id_col not in reference_profile.columns:
+            raise ValueError(f"reference profile needs {reference_id_col!r}")
+        if reference_value_col not in reference_profile.columns:
+            raise ValueError(f"reference profile needs {reference_value_col!r}")
+        raw_pairs = list(
+            zip(reference_profile[reference_id_col], reference_profile[reference_value_col])
         )
-    if reference_id_col not in reference_profile.columns:
-        raise ValueError(f"reference profile needs {reference_id_col!r}")
-    if reference_value_col not in reference_profile.columns:
-        raise ValueError(f"reference profile needs {reference_value_col!r}")
-    ref = reference_profile[[reference_id_col, reference_value_col]].copy()
-    ref[reference_id_col] = _unversioned(ref[reference_id_col])
-    ref[reference_value_col] = pd.to_numeric(ref[reference_value_col], errors="coerce")
-    ref = ref.dropna(subset=[reference_id_col, reference_value_col])
-    ref_arr = ref[reference_value_col].to_numpy(dtype=float)
-    ref = ref[np.isfinite(ref_arr) & (ref_arr > 0.0)].drop_duplicates(
-        reference_id_col, keep="first"
-    )
-    return dict(zip(ref[reference_id_col], ref[reference_value_col]))
+    else:
+        raw_pairs = list(reference_profile.items())
+
+    out: dict[str, float] = {}
+    for raw_id, raw_val in raw_pairs:
+        gid = gene_ids.unversioned(raw_id)
+        if not gid or is_missing(raw_val) or isinstance(raw_val, bool):
+            continue
+        try:
+            fval = float(str(raw_val).strip())
+        except ValueError:
+            continue
+        if not np.isfinite(fval) or fval <= 0.0:
+            continue
+        prev = out.get(gid)
+        if prev is not None and not np.isclose(prev, fval, rtol=1e-9, atol=1e-12):
+            raise ValueError(
+                f"Conflicting housekeeping reference values for {gid!r}: {prev!r} vs {fval!r}"
+            )
+        out[gid] = fval
+    return out
 
 
 def normalize_to_housekeeping(
@@ -971,11 +975,12 @@ def tpm_to_housekeeping_normalized(
             "columns": {},
         }
     row_ids = _unversioned(out[id_col])
-    panel_unversioned = {str(g).split(".")[0] for g in panel}
+    panel_unversioned = {gene_ids.unversioned(g) for g in panel} - {""}
     if method == "median_of_ratios":
         panel_unversioned &= set(reference_map)
     panel_rows = row_ids.isin(panel_unversioned)
-    n_panel = int(panel_rows.sum())
+    panel_row_ids = row_ids.loc[panel_rows]
+    n_panel = int(panel_row_ids.nunique())
     if n_panel == 0:
         return out, {
             "applied": False,
@@ -989,9 +994,6 @@ def tpm_to_housekeeping_normalized(
 
     columns: dict = {}
     applied = False
-    panel_reference = (
-        row_ids.loc[panel_rows].map(reference_map) if method == "median_of_ratios" else None
-    )
     for col in value_cols:
         col_numeric = pd.to_numeric(out[col], errors="coerce")
         col_arr = col_numeric.to_numpy(dtype=float, na_value=np.nan)
@@ -1001,15 +1003,34 @@ def tpm_to_housekeeping_normalized(
                 f"tpm_to_housekeeping_normalized: column {col!r} contains {n_inf} non-finite "
                 "(±inf) value(s); repair or filter non-finite inputs before normalization."
             )
-        vals_raw = col_numeric.loc[panel_rows]
-        measured = vals_raw.notna()
-        vals = vals_raw[measured]
-        refs = panel_reference[measured] if panel_reference is not None else None
-        if refs is not None:
-            ref_arr = refs.to_numpy(dtype=float, na_value=np.nan)
-            valid_ref = np.isfinite(ref_arr) & (ref_arr > 0)
-            vals = vals[valid_ref]
-            refs = refs[valid_ref]
+        # Resolve repeated sample rows per distinct normalized panel gene ID so one
+        # repeated gene cannot inflate n_detected or receive extra weight in the median.
+        distinct_vals: dict[str, float] = {}
+        for gid, val in zip(panel_row_ids.tolist(), col_numeric.loc[panel_rows].tolist()):
+            if pd.isna(val):
+                continue
+            fval = float(val)
+            prev = distinct_vals.get(gid)
+            if prev is not None and not np.isclose(prev, fval, rtol=1e-9, atol=1e-12):
+                raise ValueError(
+                    f"tpm_to_housekeeping_normalized: conflicting duplicate sample measurements "
+                    f"for housekeeping gene {gid!r} in column {col!r}: {prev!r} vs {fval!r}"
+                )
+            distinct_vals[gid] = fval
+        if method == "median_of_ratios":
+            distinct_vals = {
+                gid: fval
+                for gid, fval in distinct_vals.items()
+                if gid in reference_map
+                and np.isfinite(reference_map[gid])
+                and reference_map[gid] > 0
+            }
+        vals = pd.Series(distinct_vals, dtype=float)
+        refs = (
+            pd.Series({gid: reference_map[gid] for gid in distinct_vals}, dtype=float)
+            if method == "median_of_ratios"
+            else None
+        )
         detected = vals[vals > 0]
         denominator_mask = vals > 0 if drop_zero_panel_values else pd.Series(True, index=vals.index)
         denominator_vals = vals[denominator_mask]

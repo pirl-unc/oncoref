@@ -83,6 +83,25 @@ def dataset():
     return ExpressionDataset(values, features, samples, contract)
 
 
+def test_boolean_measurements_are_rejected(dataset):
+    values = dataset.values.fillna(0).astype(bool)
+    with pytest.raises(ValueError, match="booleans"):
+        ExpressionDataset(values, dataset.features, dataset.samples, dataset.contract)
+    mixed = dataset.values.astype(object)
+    mixed.iloc[0, 0] = True
+    with pytest.raises(ValueError, match="booleans"):
+        ExpressionDataset(mixed, dataset.features, dataset.samples, dataset.contract)
+
+
+def test_duplicate_feature_ids_fail_before_value_parsing(dataset):
+    values = dataset.values.astype(object)
+    values.index = pd.Index(["g1", "g1"], name="feature_id")
+    values.iloc[1, 0] = "not a number"
+    features = dataset.features.set_axis(values.index)
+    with pytest.raises(ValueError, match="Unique nonempty"):
+        ExpressionDataset(values, features, dataset.samples, dataset.contract)
+
+
 def test_missing_measurements_zero_and_pooled_donors_are_distinct(dataset):
     summary = dataset.tissue_summary().set_index("feature_id")
     assert summary.loc["g1", "measured_libraries"] == 2
