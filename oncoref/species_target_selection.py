@@ -3542,6 +3542,18 @@ _SPECIES_SEQUENCES_CACHE: dict[str, pd.DataFrame] = {}
 _SPECIES_SYMBOL_INDEX_CACHE: dict[str, dict[str, tuple[str, ...]]] = {}
 
 
+def _clear_species_target_caches() -> None:
+    _SPECIES_CATALOG_CACHE.clear()
+    _SPECIES_HOST_EXPOSURE_CACHE.clear()
+    _SPECIES_SEQUENCES_CACHE.clear()
+    _SPECIES_SYMBOL_INDEX_CACHE.clear()
+
+
+from .load_dataset import _register_derived_cache as _register_species_cache  # noqa: E402
+
+_register_species_cache(_clear_species_target_caches)
+
+
 def _symbol_index_for_species(species_name: str, dataset_name: str) -> dict[str, tuple[str, ...]]:
     cached = _SPECIES_SYMBOL_INDEX_CACHE.get(species_name)
     if cached is None:

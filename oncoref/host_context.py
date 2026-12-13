@@ -385,7 +385,29 @@ def assess(table, host: HostContext | None, *, evidence=None) -> pd.DataFrame:
     """
     if host is not None and not isinstance(host, HostContext):
         raise ValueError("host must be a HostContext")
-    if host is not None and host.protected and evidence is None:
+    if host is None or not host.protected:
+        n = len(table)
+        status_label = "not_applied" if host is None else "eligible"
+        return pd.DataFrame(
+            {
+                "host_status": [status_label] * n,
+                "host_protected_max_tpm": [0.0] * n,
+                "host_limiting_compartment": [""] * n,
+                "host_reasons": [""] * n,
+                "host_unknown_compartments": ["[]"] * n,
+                "pass_host": [True] * n,
+            },
+            index=table.index,
+            columns=[
+                "host_status",
+                "host_protected_max_tpm",
+                "host_limiting_compartment",
+                "host_reasons",
+                "host_unknown_compartments",
+                "pass_host",
+            ],
+        )
+    if host.protected and evidence is None:
         try:
             evidence = _evidence(host.species)
         except TypeError:

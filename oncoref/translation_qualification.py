@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from functools import lru_cache
 from importlib.resources import files
+from pathlib import Path
 
 import pandas as pd
 
@@ -76,13 +78,11 @@ def qualify(sequence: str, annotation: dict) -> dict:
     }
 
 
-def records() -> pd.DataFrame:
-    """Source-bound transcript/protein quality table; returns a fresh frame."""
-    from . import reference_data
-
+@lru_cache(maxsize=2)
+def _cached_records(resolved_path: str, mtime_ns: int, size: int) -> pd.DataFrame:
     data = files("oncoref").joinpath("data")
     meta = json.loads(data.joinpath("translation-qualification.json").read_text())
-    path = reference_data.bundled_or_managed_path("translation-qualification")
+    path = Path(resolved_path)
     if hashlib.sha256(path.read_bytes()).hexdigest() != meta["records_sha256"]:
         raise ValueError("Translation qualification checksum mismatch")
     with path.open("rb") as handle:
@@ -90,6 +90,19 @@ def records() -> pd.DataFrame:
     for column in ["tags", "qualification_reasons"]:
         frame[column] = frame[column].map(json.loads)
     return frame
+
+
+def records() -> pd.DataFrame:
+    """Source-bound transcript/protein quality table; returns a fresh frame."""
+    from . import reference_data
+
+    path = reference_data.bundled_or_managed_path("translation-qualification")
+    stat = path.stat()
+    base = _cached_records(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    out = base.copy()
+    for column in ("tags", "qualification_reasons"):
+        out[column] = [list(v) for v in base[column]]
+    return out
 
 
 def annotate_legacy_longest(facts: pd.DataFrame, table: pd.DataFrame | None = None) -> pd.DataFrame:

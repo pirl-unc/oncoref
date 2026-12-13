@@ -58,11 +58,19 @@ class SpeciesAsset:
         return {key: getattr(self, key) for key in self.__dataclass_fields__}
 
 
+_MANIFEST_CACHE: dict[tuple[str, int, int], dict] = {}
+
+
 def _manifest(species):
     selected = resolve_species(species)
     path = _MANIFEST_ROOT / selected.name / "assets.json"
     if not path.exists():
         return {"assets": [], "references": []}
+    stat = path.stat()
+    cache_key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    cached = _MANIFEST_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
     record = json.loads(path.read_text())
     if set(record) != {"schema", "schema_version", "taxon_id", "assets", "references"} or (
         record["schema"] != "oncoref.species-assets"
@@ -103,6 +111,7 @@ def _manifest(species):
                 or asset.sha256 != reference.content_provenance[role]
             ):
                 raise ValueError("Registered reference and asset digest disagree")
+    _MANIFEST_CACHE[cache_key] = record
     return record
 
 
@@ -162,6 +171,8 @@ _CROSSWALK_CACHE: dict[
 
 def _load_crosswalks(
     species,
+    *,
+    copy_rows: bool = True,
 ) -> tuple[tuple[dict, ...], dict[tuple[str, str, str], ReferenceCrosswalk]]:
     from .expression_contract import ReferenceCrosswalk
 
@@ -186,7 +197,7 @@ def _load_crosswalks(
             == by_key[(r["source_id"], r["target_id"], r["crosswalk"]["feature_level"])].target
             for r in raw_rows
         ):
-            return copy.deepcopy(raw_rows), dict(by_key)
+            return (copy.deepcopy(raw_rows) if copy_rows else raw_rows), dict(by_key)
 
     payload = json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
     if (
@@ -280,12 +291,12 @@ def _load_crosswalks(
 
     frozen_rows = tuple(validated_rows)
     _CROSSWALK_CACHE[cache_key] = (frozen_rows, by_key)
-    return copy.deepcopy(frozen_rows), dict(by_key)
+    return (copy.deepcopy(frozen_rows) if copy_rows else frozen_rows), dict(by_key)
 
 
 def registered_crosswalks(species) -> tuple[dict, ...]:
     """Provenance-bearing directed ReferenceCrosswalk registrations for a species."""
-    rows, _ = _load_crosswalks(species)
+    rows, _ = _load_crosswalks(species, copy_rows=True)
     return rows
 
 
@@ -298,7 +309,7 @@ def reference_crosswalk(
 ):
     """Resolve one directed ReferenceCrosswalk between registered species references."""
     selected = resolve_species(species)
-    _, by_key = _load_crosswalks(selected)
+    _, by_key = _load_crosswalks(selected, copy_rows=False)
     cw = by_key.get((source_id, target_id, feature_level))
     if cw is None:
         raise KeyError(

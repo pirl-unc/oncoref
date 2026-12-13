@@ -578,56 +578,82 @@ def _merge_interval_length_bp(intervals: list[tuple[int, int]]) -> float:
     return float(merged_bp)
 
 
+def _read_valid_exonic_union_sidecar(
+    sidecar: Path, gtf_sha256: str
+) -> tuple[dict[str, float], dict[str, float]] | None:
+    """Return validated ``(gene_id_bp, symbol_bp)`` from ``sidecar``, or ``None`` if invalid."""
+    if not sidecar.is_file():
+        return None
+    try:
+        payload = json.loads(sidecar.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("gtf_sha256") != gtf_sha256:
+            return None
+        raw_gids = payload.get("gene_id_bp")
+        raw_syms = payload.get("symbol_bp")
+        if not isinstance(raw_gids, dict) or not isinstance(raw_syms, dict):
+            return None
+        return (
+            {str(k): float(v) for k, v in raw_gids.items()},
+            {str(k): float(v) for k, v in raw_syms.items()},
+        )
+    except Exception:
+        return None
+
+
 @cache
 def _cached_exonic_union_maps(
     species_name: str, gtf_path_str: str, gtf_sha256: str
 ) -> tuple[dict[str, float], dict[str, float]]:
     gtf_path = Path(gtf_path_str)
     sidecar = gtf_path.parent / f"exonic-union-lengths.{gtf_sha256[:12]}.json"
-    if sidecar.is_file():
-        try:
-            payload = json.loads(sidecar.read_text(encoding="utf-8"))
-            if payload.get("gtf_sha256") == gtf_sha256:
-                return (
-                    {str(k): float(v) for k, v in payload["gene_id_bp"].items()},
-                    {str(k): float(v) for k, v in payload["symbol_bp"].items()},
-                )
-        except Exception:
-            pass
+    cached = _read_valid_exonic_union_sidecar(sidecar, gtf_sha256)
+    if cached is not None:
+        return cached
 
-    exons: dict[str, list[tuple[int, int]]] = {}
-    name_to_gids: dict[str, set[str]] = {}
-    with gzip.open(gtf_path, "rt", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            if line.startswith("#"):
-                continue
-            parts = line.split("\t")
-            if len(parts) < 9:
-                continue
-            feature = parts[2]
-            if feature == "exon":
-                m_gid = _GTF_GENE_ID_RE.search(parts[8])
-                if m_gid:
-                    gid = m_gid.group(1).split(".", 1)[0]
-                    exons.setdefault(gid, []).append((int(parts[3]), int(parts[4])))
-            elif feature == "gene":
-                m_gid = _GTF_GENE_ID_RE.search(parts[8])
-                m_name = _GTF_GENE_NAME_RE.search(parts[8])
-                if m_gid and m_name:
-                    gid = m_gid.group(1).split(".", 1)[0]
-                    name_to_gids.setdefault(m_name.group(1).upper(), set()).add(gid)
+    def _scan_gtf() -> tuple[dict[str, float], dict[str, float]]:
+        exons: dict[str, list[tuple[int, int]]] = {}
+        name_to_gids: dict[str, set[str]] = {}
+        with gzip.open(gtf_path, "rt", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if line.startswith("#"):
+                    continue
+                parts = line.split("\t")
+                if len(parts) < 9:
+                    continue
+                feature = parts[2]
+                if feature == "exon":
+                    m_gid = _GTF_GENE_ID_RE.search(parts[8])
+                    if m_gid:
+                        gid = m_gid.group(1).split(".", 1)[0]
+                        exons.setdefault(gid, []).append((int(parts[3]), int(parts[4])))
+                elif feature == "gene":
+                    m_gid = _GTF_GENE_ID_RE.search(parts[8])
+                    m_name = _GTF_GENE_NAME_RE.search(parts[8])
+                    if m_gid and m_name:
+                        gid = m_gid.group(1).split(".", 1)[0]
+                        name_to_gids.setdefault(m_name.group(1).upper(), set()).add(gid)
 
-    gene_id_bp = {gid: _merge_interval_length_bp(ivs) for gid, ivs in exons.items()}
-    symbol_bp = {
-        sym: gene_id_bp[next(iter(gids))]
-        for sym, gids in name_to_gids.items()
-        if len(gids) == 1 and next(iter(gids)) in gene_id_bp
-    }
+        gene_id_bp = {gid: _merge_interval_length_bp(ivs) for gid, ivs in exons.items()}
+        symbol_bp = {
+            sym: gene_id_bp[next(iter(gids))]
+            for sym, gids in name_to_gids.items()
+            if len(gids) == 1 and next(iter(gids)) in gene_id_bp
+        }
+        return gene_id_bp, symbol_bp
+
     try:
         lock = FileLock(str(sidecar) + ".lock")
         with lock:
-            if not sidecar.is_file():
-                tmp = sidecar.with_suffix(".json.tmp")
+            existing = _read_valid_exonic_union_sidecar(sidecar, gtf_sha256)
+            if existing is not None:
+                return existing
+            gene_id_bp, symbol_bp = _scan_gtf()
+            fd, tmp_name = tempfile.mkstemp(
+                dir=sidecar.parent, prefix=f".{sidecar.name}.", suffix=".tmp"
+            )
+            os.close(fd)
+            tmp = Path(tmp_name)
+            try:
                 tmp.write_text(
                     json.dumps(
                         {
@@ -640,9 +666,11 @@ def _cached_exonic_union_maps(
                     encoding="utf-8",
                 )
                 os.replace(tmp, sidecar)
+            finally:
+                tmp.unlink(missing_ok=True)
+            return gene_id_bp, symbol_bp
     except OSError:
-        pass
-    return gene_id_bp, symbol_bp
+        return _scan_gtf()
 
 
 def exonic_union_gene_lengths_bp(species: str = "human", *, download: bool = False) -> pd.Series:
@@ -1210,6 +1238,34 @@ def _load_raw_source_matrix(
     )
 
 
+_EMTAB6967_REQUIRED_KEYS = frozenset(
+    {
+        "ensembl_gene_id",
+        "symbol",
+        "celltypes",
+        "ct_cell_counts",
+        "ct_umi",
+        "ct_pos",
+        "pair_ct",
+        "pair_sample",
+        "pair_umi",
+        "pair_tot_umi",
+    }
+)
+
+
+def _read_valid_emtab6967_npz(cache_path: Path) -> dict[str, np.ndarray] | None:
+    if not cache_path.is_file():
+        return None
+    try:
+        with np.load(cache_path, allow_pickle=False) as npz:
+            if not _EMTAB6967_REQUIRED_KEYS.issubset(npz.files):
+                return None
+            return {k: npz[k] for k in npz.files}
+    except Exception:
+        return None
+
+
 def _load_emtab6967_pseudobulk(tar_path: Path) -> dict[str, np.ndarray]:
     """Stream-aggregate E-MTAB-6967 (Pijuan-Sala 2019) counts once and cache SHA-256-keyed npz."""
     digest16 = _load_source_manifest()["artifacts"]["emtab6967_mouse_gastrulation_atlas"]["sha256"][
@@ -1218,15 +1274,15 @@ def _load_emtab6967_pseudobulk(tar_path: Path) -> dict[str, np.ndarray]:
     derived_dir = reference_data.cache_dir().parent / "derived"
     derived_dir.mkdir(parents=True, exist_ok=True)
     cache_path = derived_dir / f"emtab6967_mouse_gastrulation_{digest16}.npz"
-    if cache_path.is_file():
-        with np.load(cache_path, allow_pickle=False) as npz:
-            return {k: npz[k] for k in npz.files}
+    cached = _read_valid_emtab6967_npz(cache_path)
+    if cached is not None:
+        return cached
 
     lock_path = cache_path.with_suffix(".npz.lock")
     with FileLock(str(lock_path)):
-        if cache_path.is_file():
-            with np.load(cache_path, allow_pickle=False) as npz:
-                return {k: npz[k] for k in npz.files}
+        existing = _read_valid_emtab6967_npz(cache_path)
+        if existing is not None:
+            return existing
 
         genes_df: pd.DataFrame | None = None
         meta_df: pd.DataFrame | None = None
@@ -1360,22 +1416,29 @@ def _load_emtab6967_pseudobulk(tar_path: Path) -> dict[str, np.ndarray]:
             "pair_umi": pair_umi_mat,
             "pair_tot_umi": pair_tot_umi,
         }
-        tmp_path = cache_path.with_suffix(".tmp.npz")
-        np.savez_compressed(
-            tmp_path,
-            allow_pickle=False,
-            ensembl_gene_id=payload["ensembl_gene_id"],
-            symbol=payload["symbol"],
-            celltypes=payload["celltypes"],
-            ct_cell_counts=payload["ct_cell_counts"],
-            ct_umi=payload["ct_umi"],
-            ct_pos=payload["ct_pos"],
-            pair_ct=payload["pair_ct"],
-            pair_sample=payload["pair_sample"],
-            pair_umi=payload["pair_umi"],
-            pair_tot_umi=payload["pair_tot_umi"],
+        fd, tmp_name = tempfile.mkstemp(
+            dir=cache_path.parent, prefix=f".{cache_path.stem}.", suffix=".tmp.npz"
         )
-        os.replace(tmp_path, cache_path)
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            np.savez_compressed(
+                tmp_path,
+                allow_pickle=False,
+                ensembl_gene_id=payload["ensembl_gene_id"],
+                symbol=payload["symbol"],
+                celltypes=payload["celltypes"],
+                ct_cell_counts=payload["ct_cell_counts"],
+                ct_umi=payload["ct_umi"],
+                ct_pos=payload["ct_pos"],
+                pair_ct=payload["pair_ct"],
+                pair_sample=payload["pair_sample"],
+                pair_umi=payload["pair_umi"],
+                pair_tot_umi=payload["pair_tot_umi"],
+            )
+            os.replace(tmp_path, cache_path)
+        finally:
+            tmp_path.unlink(missing_ok=True)
         return payload
 
 

@@ -13,6 +13,7 @@ import json
 import re
 from collections import defaultdict
 from copy import deepcopy
+from functools import lru_cache
 from importlib.resources import files
 
 import pandas as pd
@@ -68,10 +69,15 @@ NOMINATION_SOURCE_TAGS = frozenset(
 )
 
 
-def registry() -> dict:
-    """Return an independent copy of the packaged, versioned evidence registry."""
+@lru_cache(maxsize=1)
+def _cached_registry() -> dict:
     payload = files("oncoref").joinpath("data/cta-literature.json.gz").read_bytes()
     return json.loads(gzip.decompress(payload))
+
+
+def registry() -> dict:
+    """Return an independent copy of the packaged, versioned evidence registry."""
+    return deepcopy(_cached_registry())
 
 
 def sources(*, collection: str | None = None, role: str | None = None) -> pd.DataFrame:
@@ -80,7 +86,7 @@ def sources(*, collection: str | None = None, role: str | None = None) -> pd.Dat
     `collection` is core or supplementary. `role` is one of registry()['roles'].
     All roles remain available regardless of whether a source adds unique names.
     """
-    data = registry()
+    data = _cached_registry()
     if collection not in {None, "core", "supplementary"}:
         raise ValueError("collection must be core, supplementary or None")
     if role is not None and role not in data["roles"]:
@@ -99,7 +105,7 @@ def reviews(gene: str | None = None) -> pd.DataFrame:
     An optional exact protein label or Ensembl gene ID selects its review. Source
     scope and unresolved assay identity are retained alongside every citation.
     """
-    result = pd.DataFrame(registry()["reviews"])
+    result = pd.DataFrame(_cached_registry()["reviews"])
     if gene is not None:
         result = result[
             result.protein.eq(gene)

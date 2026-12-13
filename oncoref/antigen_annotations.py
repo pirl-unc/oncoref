@@ -38,13 +38,13 @@ while adding transparent, report-ready annotations across human, dog, and mouse:
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from importlib.resources import files
 from typing import Any
 
 import pandas as pd
 
 from .species import resolve_species
-from .species_target_selection import packaged_species_host_exposure
 
 WITHIN_MAX_FRACTION = 0.80  # "within 20% of the overall max"
 
@@ -188,13 +188,30 @@ _REPRO_TISSUE_NAMES_LOWER = frozenset(
 )
 
 
-def pediatric_cautions(*, species: str = "human") -> pd.DataFrame:
-    """Return the packaged registry of pediatric-window safety cautions for ``species``."""
-    resolved = resolve_species(species)
+@lru_cache(maxsize=1)
+def _pediatric_cautions_entries() -> tuple[dict[str, Any], ...]:
     doc = json.loads(
         files("oncoref").joinpath("data/pediatric-cautions.json").read_text(encoding="utf-8")
     )
-    entries = [e for e in doc.get("entries", []) if int(e.get("taxon_id", 0)) == resolved.taxon_id]
+    return tuple(doc.get("entries", []))
+
+
+@lru_cache(maxsize=1)
+def _sensory_niche_cautions_entries() -> tuple[dict[str, Any], ...]:
+    doc = json.loads(
+        files("oncoref").joinpath("data/sensory-niche-cautions.json").read_text(encoding="utf-8")
+    )
+    return tuple(doc.get("entries", []))
+
+
+def pediatric_cautions(*, species: str = "human") -> pd.DataFrame:
+    """Return the packaged registry of pediatric-window safety cautions for ``species``."""
+    resolved = resolve_species(species)
+    entries = [
+        dict(e)
+        for e in _pediatric_cautions_entries()
+        if int(e.get("taxon_id", 0)) == resolved.taxon_id
+    ]
     if not entries:
         return pd.DataFrame(
             columns=[
@@ -214,10 +231,11 @@ def pediatric_cautions(*, species: str = "human") -> pd.DataFrame:
 def sensory_niche_cautions(*, species: str = "human") -> pd.DataFrame:
     """Return the packaged registry of protected adult/developing sensory & CNS micro-niche cautions."""
     resolved = resolve_species(species)
-    doc = json.loads(
-        files("oncoref").joinpath("data/sensory-niche-cautions.json").read_text(encoding="utf-8")
-    )
-    entries = [e for e in doc.get("entries", []) if int(e.get("taxon_id", 0)) == resolved.taxon_id]
+    entries = [
+        dict(e)
+        for e in _sensory_niche_cautions_entries()
+        if int(e.get("taxon_id", 0)) == resolved.taxon_id
+    ]
     if not entries:
         return pd.DataFrame(
             columns=[
@@ -458,7 +476,9 @@ def annotate_antigens(
             )
         return out
 
-    host_exp = packaged_species_host_exposure(resolved)
+    from .species_target_selection import _packaged_species_host_exposure_ref
+
+    host_exp = _packaged_species_host_exposure_ref(resolved)
     ped_df = pediatric_cautions(species=resolved.name)
     ped_by_id = {str(r["entity_id"]): r for r in ped_df.to_dict("records")}
     ped_by_lbl = {str(r["protein_group_label"]): r for r in ped_df.to_dict("records")}

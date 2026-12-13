@@ -362,14 +362,18 @@ def read_or_compute_cached_parquet(
         with contextlib.suppress(Exception):
             fd, tmp_pq = tempfile.mkstemp(dir=cache_dir, prefix=f".{key}-", suffix=".parquet.part")
             os.close(fd)
+            fd_m, tmp_meta = tempfile.mkstemp(dir=cache_dir, prefix=f".{key}-", suffix=".json.part")
+            os.close(fd_m)
             try:
                 df.to_parquet(tmp_pq, index=False)
                 os.replace(tmp_pq, pq_path)
-                meta_path.write_text(
+                Path(tmp_meta).write_text(
                     json.dumps(merged_meta, indent=2, sort_keys=True) + "\n", encoding="utf-8"
                 )
+                os.replace(tmp_meta, meta_path)
             finally:
                 Path(tmp_pq).unlink(missing_ok=True)
+                Path(tmp_meta).unlink(missing_ok=True)
         df.attrs[spec_attr_name] = merged_meta
         if pq_path.is_file():
             df.attrs["cache_path"] = str(pq_path)

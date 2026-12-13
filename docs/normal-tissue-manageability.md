@@ -106,13 +106,16 @@ The taxonomy's `context_reviews` records:
 - `local_steroid_control`: the supported manifestation or absence of established control.
 - `references`, `rationale` and `flags`: evidence, consequences and unresolved questions.
 
-The RNA ceilings are explicit **project starting parameters**: Vital 2/4/6/12,
-Protected 6/8/12/24, Manageable 10/20/30/60 nTPM for missing/uncertain, Approved,
-Supported and Enhanced negative IHC. The user requested that every absolute RNA
-ceiling be doubled, giving a minimum ceiling of 2 nTPM. The Manageable name
-refers to potentially manageable or compensated injury, subject to context review. No GTEx-to-HPA conversion or
-clinical outcome calibration is claimed. HPA reliability labels do not express a
-probability that a negative stain rules out antigen or peptide-HLA presentation.
+The RNA ceilings are explicit **project starting parameters** (adopted in the
+2026-10-20 priority-grid revision, documented in the
+[CTA tissue-priorities audit](audits/cta-tissue-priorities-20261020/index.md)):
+Vital 2/4/6/12, Protected 6/8/12/24, and Manageable 10/20/30/60 nTPM for
+missing/uncertain, Approved, Supported, and Enhanced negative IHC, setting a
+minimum absolute ceiling of 2 nTPM. The Manageable name refers to potentially
+manageable or compensated injury, subject to context review. No GTEx-to-HPA
+conversion or clinical outcome calibration is claimed. HPA reliability labels do
+not express a probability that a negative stain rules out antigen or
+peptide-HLA presentation.
 
 Review annotations do not themselves change thresholds. Complete routine negative
 IHC is required to earn relaxation, and any positive IHC outside Reproductive or
