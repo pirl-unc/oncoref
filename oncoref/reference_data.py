@@ -410,16 +410,21 @@ def download(
             with tempfile.TemporaryDirectory(prefix=".hpa-", dir=dest.parent) as staging:
                 tmp_zip = Path(staging) / (spec["filename"] + ".zip.part")
                 tmp_tsv = Path(staging) / (spec["filename"] + ".part")
-                _downloads.fetch_file(
-                    url,
-                    tmp_zip,
-                    label=f"{name} ({version})",
-                    force=True,
-                    verbose=verbose,
-                    display_path=dest,
-                    expected_sha256=pin["archive_sha256"] if pin else None,
-                    expected_size=int(pin["bytes"]) if (pin and is_raw_file) else None,
-                )
+                try:
+                    _downloads.fetch_file(
+                        url,
+                        tmp_zip,
+                        label=f"{name} ({version})",
+                        force=True,
+                        verbose=verbose,
+                        display_path=dest,
+                        expected_sha256=pin["archive_sha256"] if pin else None,
+                        expected_size=int(pin["bytes"]) if (pin and is_raw_file) else None,
+                    )
+                except datacache.FileValidationError as err:
+                    raise ReferenceDataError(
+                        f"archive checksum/size does not match the pinned source ({err.reason})"
+                    ) from err
                 if pin:
                     _downloads.report(f"verifying {name} ({version}) archive", verbose=verbose)
                 archive_sha256 = pin["archive_sha256"] if pin else _sha256(tmp_zip)

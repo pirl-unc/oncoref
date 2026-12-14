@@ -401,9 +401,19 @@ def test_peptide_index_matches_and_subtracts_selenoproteins_and_coding_variants(
         CodingVariant("ENST_SELENOP", 12, "X", "C", 0.05, "gnomad")
 
 
-def test_antigens_subtract_accepts_selenocysteine_query_sequence():
-    # Verify antigens.subtract accepts U in a query protein sequence without ValueError.
-    seq = "WWWWWWWWWUWWWWWWWWW"
-    df = antigens.subtract(seq, lengths=[9], max_mismatches=0.0)
+def test_antigens_subtract_accepts_selenocysteine_query_sequence(monkeypatch):
+    # Verify antigens.subtract accepts U in a query protein sequence without ValueError,
+    # subtracting matching selenoprotein 9-mers while preserving novel U-containing 9-mers.
+    bg = pd.DataFrame(
+        [{"gene_id": "ENSG_BG", "transcript_id": "ENST_BG", "sequence": "MGLQACDEFGHUKLMNP"}]
+    )
+    monkeypatch.setattr(
+        antigens,
+        "_cached_peptide_index",
+        lambda *args, **kwargs: PeptideIndex(bg, lengths=[9], policy=MatchPolicy(max_distance=0.0)),
+    )
+    df = antigens.subtract("ACDEFGHUKWWWWWWWWU", lengths=[9], max_mismatches=0.0)
     assert not df.empty
-    assert "WWWWWWWWU" in set(df["peptide"])
+    peptides = set(df["peptide"])
+    assert "ACDEFGHUK" not in peptides
+    assert "WWWWWWWWU" in peptides
