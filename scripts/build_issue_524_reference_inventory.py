@@ -410,7 +410,7 @@ def main():
             "Reference inventory reproduces from the checked-in snapshot and current audit tables."
         )
     else:
-        output = args.output or args.directory
+        output = Path(args.output) if args.output is not None else Path(args.directory)
         output.mkdir(parents=True, exist_ok=True)
         for name, content in artifacts.items():
             (output / name).write_text(content, encoding="utf-8")

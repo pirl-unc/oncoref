@@ -2,29 +2,29 @@
   "retrieved_on": "2026-10-05T17:09:06.479070+00:00",
   "issue": "https://github.com/pirl-unc/oncoref/issues/524",
   "selection": "Union of tmb_source_not_revalidated, numeric_source_location_not_verified, response_denominator_missing and small_denominator",
-  "flagged_records": 192,
-  "cited_reference_identifiers": 46,
-  "distinct_canonical_references": 46,
+  "flagged_records": 160,
+  "cited_reference_identifiers": 43,
+  "distinct_canonical_references": 43,
   "tmb_references": 0,
-  "response_references": 46,
+  "response_references": 43,
   "uncited_records": 3,
   "flags": {
-    "numeric_source_location_not_verified": 153,
-    "small_denominator": 47,
-    "response_denominator_missing": 19
+    "numeric_source_location_not_verified": 113,
+    "small_denominator": 48,
+    "response_denominator_missing": 18
   },
   "metadata_statuses": {
-    "retrieved_live": 46
+    "retrieved_live": 43
   },
   "references_with_pmc": 19,
   "lookup_errors": [],
   "source_files": {
-    "docs/audits/tmb-ici-apd1.csv": "5bbe9af5b331c56e7ea0e5a6c6620d739c882b776d0357b945a417e7d89f4085",
+    "docs/audits/tmb-ici-apd1.csv": "fb49214f37570954c371cc95d850702bd1c6878b9fc0b1b5ed4ccbcd9cee5f15",
     "docs/audits/source-citations.csv": "bba96e2cefd21c2376e1e01e30494d4e9b881e3ccab9e417dd0c4190d7a0712b",
     "oncoref/data/cancer-tmb.csv": "4a2793999addd48d694388668548e10382e48964f2f912a0aeb0a778e0122453",
     "oncoref/data/cancer-tmb-source-audit.csv": "ccac0502e979771e5b61e646f013c53163056fe3edeb3284f7e7128ba9cb559f",
-    "oncoref/data/cancer-ici-response-estimates.csv": "c68015dbde2e31ea1c36b6eac27ba3eea269da8ee8d1944b4e3f117ef68da23a",
-    "oncoref/data/cancer-ici-source-locator-audit.csv": "44028e82a527954efac957842e4b5077ce1bce993149ccf3b2fc5303d0f6bf31"
+    "oncoref/data/cancer-ici-response-estimates.csv": "4e2e41d8227b7fd9e4c66d6fc0aca044f5b1832cde5fa068c71c3ec1c6fd1505",
+    "oncoref/data/cancer-ici-source-locator-audit.csv": "47d49c50d2691098fec69482c4f6c5f9844233d7b87f92316e68238c19b15e1d"
   },
   "verification_scope": "Live bibliographic identity and available document links; numerical values, source populations and denominators remain pending scientific review.",
   "additional_primary_references": 1,
