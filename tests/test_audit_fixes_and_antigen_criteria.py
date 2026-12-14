@@ -587,7 +587,8 @@ def test_parameterizable_antigen_criteria_and_evaluate_api_across_species():
     assert idx_adr.loc["NY-ESO-1", "category"] == "CTA"
 
     # 4. Dog and mouse custom evaluation via antigens.evaluate() (including reproductive_tissues)
-    for sp, base_ctas in (("dog", 98), ("mouse", 194)):
+    for sp in ("dog", "mouse"):
+        base_ctas = len(antigens.table("CTA", species=sp))
         res_sp = antigens.evaluate(sp, enrichment_fold=20.0, min_tumor_samples=2)
         n_sp = int(res_sp.catalog["is_cta"].astype(bool).sum())
         assert 0 < n_sp < base_ctas

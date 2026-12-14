@@ -48,9 +48,9 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 98
-    assert int((ca & ~ra).sum()) == 88
-    assert int((ra & ~ca).sum()) == 375
+    assert int(cta.sum()) == 99
+    assert int((ca & ~ra).sum()) == 94
+    assert int((ra & ~ca).sum()) == 374
     assert int(cat.category.eq("Unsafe").sum()) == 17226
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
@@ -69,7 +69,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert (sources["bytes"] > 0).all()
 
     cohorts = canine.tumor_cohorts()
-    assert len(cohorts) == 14
+    assert len(cohorts) == 15
     assert set(cohorts.cancer_code) == {
         "OSA_NCI",
         "CMT",
@@ -85,10 +85,12 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "THCA",
         "LEUK",
         "MNG",
+        "PCPG",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 705
+    assert int(cohorts.n_samples.sum()) == 724
     assert int(cohorts.set_index("cancer_code").loc["GLIOMA_G23", "n_samples"]) == 11
+    assert int(cohorts.set_index("cancer_code").loc["PCPG", "n_samples"]) == 19
     # Low-depth FFPE library 43917_FFPE_od.bam (<2M mapped counts) is excluded from GLIOMA_G23
     assert (
         canine.target_selection("ENSCAFG00000031694").iloc[0].classification == "Other:Expression"
@@ -101,6 +103,12 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         row = canine.target_selection(mng_cta).iloc[0]
         assert row.classification == "CTA"
         assert row.tumor_top_cancer_code == "MNG"
+
+    # GSE223526 pheochromocytoma/paraganglioma (PCPG) lifts HCRTR2 to CTA and adds PCPG witnesses
+    hcrtr2 = canine.target_selection("HCRTR2").iloc[0]
+    assert hcrtr2.classification == "CTA"
+    assert hcrtr2.tumor_top_cancer_code == "PCPG"
+    assert int(canine.target_selection("ANTXRL").iloc[0].independent_patients_at_tenfold) >= 5
 
     cell_lines = canine.cell_lines()
     assert len(cell_lines) == 12

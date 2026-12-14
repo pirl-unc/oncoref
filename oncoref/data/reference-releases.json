@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14",
+      "default_version": "2026-12-14-pcpg",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2269,6 +2269,13 @@
           "sha256": "11b0588939ef07b8f90bee26b4e28574c9dbcdb6a76bd68790590e9bea55ccb4",
           "archive_sha256": "11b0588939ef07b8f90bee26b4e28574c9dbcdb6a76bd68790590e9bea55ccb4",
           "bytes": 4326755,
+          "taxon_id": 9615
+        },
+        "2026-12-14-pcpg": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-pcpg/dog-target-selection.csv.gz",
+          "sha256": "9bf973955a4051fb6aa953dd6c5c76d3c4103a18085ea37f3c5ed643e16289c4",
+          "archive_sha256": "9bf973955a4051fb6aa953dd6c5c76d3c4103a18085ea37f3c5ed643e16289c4",
+          "bytes": 4327686,
           "taxon_id": 9615
         }
       }
@@ -2401,6 +2408,26 @@
           "unit": "FPKM",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE95048"
+        }
+      }
+    },
+    "gse223526_dog_ppgl_featurecounts": {
+      "description": "van den Berg et al. 2023 (GSE223526): spontaneous canine pheochromocytoma and paraganglioma CanFam3.1 exon featureCounts with Length (19 primary tumors PPGL_*; excludes 10 normal adrenal medulla NAM*)",
+      "filename": "GSE223526_GAL6380_exon_featureCounts.raw.txt.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2023",
+      "versions": {
+        "2023": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE223nnn/GSE223526/suppl/GSE223526_GAL6380_exon_featureCounts.raw.txt.gz",
+          "sha256": "b7d3117bca5e6aea44d18a6a401a3aca09c968b1d6d64d84e0c50d734ef22096",
+          "archive_sha256": "b7d3117bca5e6aea44d18a6a401a3aca09c968b1d6d64d84e0c50d734ef22096",
+          "bytes": 3687232,
+          "taxon_id": 9615,
+          "unit": "counts",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE223526"
         }
       }
     },
