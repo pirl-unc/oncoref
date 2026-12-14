@@ -140,11 +140,21 @@ def test_mixed_references_are_rejected(scope, occurrence, change):
 
 
 @pytest.mark.parametrize(
-    "sequence", [None, 123, "", "*", "MAX", "MAB", "MAZ", "MAJ", "MAU", "MAO", "MA*I", "MALI**"]
+    "sequence", [None, 123, "", "*", "MAX", "MAB", "MAZ", "MAJ", "MAO", "MA*I", "MALI**"]
 )
 def test_invalid_translations_have_recorded_reason(scope, occurrence, sequence):
     with pytest.raises(ValueError, match=r"Occurrence 'a': .*sequence"):
         group([dict(occurrence, sequence=sequence)], **scope)
+
+
+def test_selenocysteine_u_is_accepted_in_aa21_and_flagged(scope, occurrence):
+    groups = group([dict(occurrence, sequence="MAU*")], **scope)
+    assert len(groups) == 1
+    assert groups[0]["sequence"] == "MAU"
+    assert groups[0]["has_selenocysteine"] is True
+    # Strict AA20 mode still rejects U when explicitly requested.
+    with pytest.raises(ValueError, match="invalid protein sequence characters"):
+        normalize_protein_sequence("MAU", allow_selenocysteine=False)
 
 
 @pytest.mark.parametrize("complete", [None, False, 1, "true"])

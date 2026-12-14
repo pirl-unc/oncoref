@@ -122,6 +122,8 @@ def build(source):
         "records_sha256": digest(output),
         "records": len(table),
         "qualified_records": int(table.target_qualified.sum()),
+        "selenocysteine_records": int(table.has_selenocysteine.sum()),
+        "non_aug_start_records": int(table.non_aug_start.sum()),
         "reason_counts": dict(
             Counter(r for value in table.qualification_reasons for r in json.loads(value))
         ),

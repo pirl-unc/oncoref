@@ -429,6 +429,13 @@ from .peptides import (
     cta_specific_9mer_weights,
 )
 from .protein_equivalence import collapse_reference_expression, equivalence_groups
+from .proteoform_graph import (
+    ProteoformGraph,
+    build_proteoform_graph,
+    contains_selenocysteine,
+    filter_aa20_peptides,
+    proteoform_graph,
+)
 from .proteoforms import (
     canonical_proteoform_id,
     canonical_proteoform_ids,
@@ -485,6 +492,7 @@ from .samples import (
 )
 from .sequence_groups import (
     adapt_reference_occurrences,
+    has_selenocysteine,
     normalize_protein_sequence,
     protein_sequence_groups,
     protein_sequence_id,
@@ -603,6 +611,7 @@ __all__ = [
     "GeneIdentity",
     "GeneQcClass",
     "MeasurementTransform",
+    "ProteoformGraph",
     "ReferenceCrosswalk",
     "ReferenceIdentity",
     "SafetyTissueMapping",
@@ -634,6 +643,7 @@ __all__ = [
     "barkbase",
     "bgee_srp009687",
     "bgee_srp181218",
+    "build_proteoform_graph",
     "bulk_qc",
     "burden_categories",
     "burden_categories_disjoint",
@@ -741,6 +751,7 @@ __all__ = [
     "collapse_reference_expression",
     "collapse_to_proteoforms",
     "computed_union_codes",
+    "contains_selenocysteine",
     "coverage_for_cancer_type",
     "cta",
     "cta_annotation_gene_identities",
@@ -830,6 +841,7 @@ __all__ = [
     "family_display_name",
     "figure_export",
     "figure_style",
+    "filter_aa20_peptides",
     "filter_technical_rna",
     "find_gene_id_by_name",
     "find_gene_name_from_ensembl_gene_id",
@@ -862,6 +874,7 @@ __all__ = [
     "gtex",
     "gtex_deconvolution",
     "harmonize_reference_expression",
+    "has_selenocysteine",
     "host_context",
     "housekeeping_cancer_expression_coverage",
     "housekeeping_cancer_expression_coverage_from_matrix",
@@ -954,6 +967,7 @@ __all__ = [
     "proteoform_cohort_percentiles",
     "proteoform_cohort_stats",
     "proteoform_for_gene",
+    "proteoform_graph",
     "proteoform_group_map",
     "proteoform_groups",
     "proteoform_key",

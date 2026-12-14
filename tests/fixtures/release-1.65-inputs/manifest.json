@@ -8,6 +8,24 @@
     },
     "oncoref/data/ensembl-id-aliases.csv": {
       "sha256": "fb21004d72408a3bb283334a62fc9de2ed3345edd917eb16ed07d3596d353df4"
+    },
+    "oncoref/data/translation-qualification.json": {
+      "sha256": "33ccea9c5e419a1aeff8f0262f6312c693efa16afd86fa5c2ee95b2657d7d108"
+    },
+    "oncoref/data/transcript-selection.json": {
+      "sha256": "0d1b542093eb6677b8faa34df33f6041861d21ab3aad1757e136b40920c92264"
+    },
+    "oncoref/data/sequence-bundle.json": {
+      "sha256": "22403e50c172f600561c7a3e406c74aaf9f87f2a80eea7bb502d2f9d296c7ea6"
+    },
+    "oncoref/data/target-selection.json": {
+      "sha256": "6f6faa7d1af75abd4ce61452b3448adb337664c09f86e060a9328d882250dfe9"
+    },
+    "oncoref/data/host-exposure.json": {
+      "sha256": "aac4e593f09174b3fa0f1d3a74851c6b1239a2d2641c005187af4b644f541d10"
+    },
+    "oncoref/data/transcript-selection.csv.gz": {
+      "sha256": "0793ccb17a4f6b54865a397491f7a2a1d499f0f69a19b90e6406e931c00d1bb2"
     }
   }
 }

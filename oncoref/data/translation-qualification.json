@@ -1,7 +1,7 @@
 {
   "schema": "oncoref.translation-qualification",
   "schema_version": 1,
-  "policy_id": "oncoref.translation-qualification.2026-11-04.1",
+  "policy_id": "oncoref.translation-qualification.2026-12-13.1",
   "reference": {
     "schema": "openvax.reference",
     "schema_version": 1,
@@ -24,21 +24,23 @@
     "reference_id": "openvax:reference:v1:sha256:ba6f6186a301a3ef9217ea0199ec3b851f9da2eb43558b7ba7e0d6fcd9cd85e9"
   },
   "orfdata_identity": "dbd1dd752e24ea08f4d787e48fe04e3464ebce248190572782d6e356e010822f",
-  "records_sha256": "82c53048bc40e161e8c0f2df1ff5a44e071f4d42035d41bd6646f9bd0dc43303",
+  "records_sha256": "40d88d3dca4d618984d69f7e9a6a870e5d17518853819c795d550f2fdba3392c",
   "records": 245535,
-  "qualified_records": 185993,
+  "qualified_records": 186073,
+  "selenocysteine_records": 89,
+  "non_aug_start_records": 9,
   "reason_counts": {
     "nonqualifying_transcript_biotype": 23275,
-    "incomplete_start": 14767,
+    "incomplete_start": 14758,
     "incomplete_annotation_tag": 33928,
-    "ambiguous_or_interrupted_sequence": 9283,
+    "ambiguous_or_interrupted_sequence": 9196,
     "noncanonical_start_residue": 14372,
     "incomplete_stop": 22283,
     "alternate_or_unplaced_locus": 11540
   },
   "inputs": {
-    "scripts/build_cta_translation_qualification.py": "2fdcc911eaacd905b84f3f70d38ada9ede620dff7873a36b77121eb53c36c207",
-    "oncoref/translation_qualification.py": "968f579cfc9a0872e61298187b9b435033bc846ae4c072207ca2ccb0bc7ad517"
+    "scripts/build_cta_translation_qualification.py": "8003c2ccf9a79ac9380621aaf59b49ac2f16492d544018d60a86309cbb586473",
+    "oncoref/translation_qualification.py": "46ffe177b7e0e0dd39fa9001e347e862a02db4c0b50de76e1f32e1ae6425a5b2"
   },
   "limitations": [
     "Annotated translation competence, not experimental protein production",

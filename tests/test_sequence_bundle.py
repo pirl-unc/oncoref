@@ -14,12 +14,13 @@ from tests import released_inputs
 
 def test_packaged_asset_pin_matches_current_policy_and_complete_inventory():
     root = Path(__file__).resolve().parents[1]
-    audit = root / "docs/audits/sequence-bundle-20261121"
+    audit = root / "docs/audits/sequence-bundle-20261213"
     manifest = json.loads((audit / "manifest.json").read_text())
     pin = bundle.descriptor()
     assert pin["bundle_id"] == manifest["bundle_id"] == bundle.content_id(manifest)
-    assert manifest["selection_policy_id"] == target_selection.BASELINE_2026_11_20_POLICY_ID
+    assert manifest["selection_policy_id"] == target_selection.POLICY_ID
     assert manifest["role_policy_id"] == bundle.ROLE_POLICY_ID
+    assert manifest.get("alphabet") == "AA21"
     assert manifest["record_count"] == sum(manifest["record_roles"].values())
     assert manifest["record_count"] == 245535
     assert manifest["occurrence_count"] >= manifest["record_count"]

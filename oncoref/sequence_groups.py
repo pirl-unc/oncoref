@@ -22,33 +22,50 @@ from .reference_identity import (
 
 PROTEIN_SEQUENCE_IDENTITY_VERSION = 1
 PROTEIN_GROUP_SCHEMA_VERSION = 1
-_AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWY")
-_SEQUENCE_INPUT = _AMINO_ACIDS | frozenset("acdefghiklmnpqrstvwy*" + string.whitespace)
+AA20 = frozenset("ACDEFGHIKLMNPQRSTVWY")
+AA21 = frozenset("ACDEFGHIKLMNPQRSTVWYU")
+_AMINO_ACIDS = AA21
+_SEQUENCE_INPUT_AA20 = AA20 | frozenset("acdefghiklmnpqrstvwy*" + string.whitespace)
+_SEQUENCE_INPUT = AA21 | frozenset("acdefghiklmnpqrstvwyu*" + string.whitespace)
 
 
-def normalize_protein_sequence(sequence: object) -> str:
-    """v1: validate ASCII AA20 input, remove ASCII whitespace/one final *, uppercase.
+def has_selenocysteine(sequence: str) -> bool:
+    """Return ``True`` if ``sequence`` contains a selenocysteine (``U``/``u``) residue."""
+    return isinstance(sequence, str) and ("U" in sequence or "u" in sequence)
 
-    I/L remain distinct. Reject ambiguity codes, U/O, internal stops, empty input,
-    non-ASCII whitespace and Unicode lookalikes BEFORE any case conversion. This
-    identifies sequence only; callers establish translation completeness separately.
+
+def normalize_protein_sequence(sequence: object, *, allow_selenocysteine: bool = True) -> str:
+    """Validate ASCII AA21 (or AA20) input, strip ASCII whitespace and one final ``*``, uppercase.
+
+    I/L remain distinct. Admits selenocysteine (``U``) by default (the only genetically
+    encoded non-canonical amino acid in mammalian reference proteomes; #837), while
+    continuing to reject ambiguity/interruption codes (``X``, ``B``, ``Z``, ``J``, ``O``,
+    internal ``*``), empty input, non-ASCII whitespace, and Unicode lookalikes BEFORE
+    any case conversion. Pass ``allow_selenocysteine=False`` to enforce strict AA20.
+    This identifies sequence only; callers establish translation completeness separately.
     """
     if not isinstance(sequence, str) or not _text(sequence):
         raise ValueError("missing or non-string protein sequence")
-    invalid = sorted(set(sequence) - _SEQUENCE_INPUT)
+    allowed_input = _SEQUENCE_INPUT if allow_selenocysteine else _SEQUENCE_INPUT_AA20
+    allowed_residues = AA21 if allow_selenocysteine else AA20
+    invalid = sorted(set(sequence) - allowed_input)
     if invalid:
         raise ValueError(f"invalid protein sequence characters={invalid!r}")
     normalized = (
         sequence.translate(str.maketrans("", "", string.whitespace)).removesuffix("*").upper()
     )
-    if not normalized or set(normalized) - _AMINO_ACIDS:
+    if not normalized or set(normalized) - allowed_residues:
         raise ValueError("empty protein sequence or internal/repeated stop")
     return normalized
 
 
-def protein_sequence_id(sequence: str) -> str:
-    """Typed v1 SHA-256 of normalized ASCII residues, independent of any reference."""
-    digest = hashlib.sha256(normalize_protein_sequence(sequence).encode("ascii")).hexdigest()
+def protein_sequence_id(sequence: str, *, allow_selenocysteine: bool = True) -> str:
+    """Typed SHA-256 of normalized ASCII residues, independent of any reference."""
+    digest = hashlib.sha256(
+        normalize_protein_sequence(sequence, allow_selenocysteine=allow_selenocysteine).encode(
+            "ascii"
+        )
+    ).hexdigest()
     return f"openvax:protein-sequence:v{PROTEIN_SEQUENCE_IDENTITY_VERSION}:sha256:{digest}"
 
 
@@ -135,6 +152,7 @@ def protein_sequence_groups(occurrences, *, reference: ReferenceIdentity):
                 "group_id": _identity("protein-group", PROTEIN_GROUP_SCHEMA_VERSION, identity),
                 "reference": reference.as_dict(),
                 "sequence": sequences[sid],
+                "has_selenocysteine": "U" in sequences[sid],
                 "occurrences": sorted(rows, key=lambda row: row["occurrence_id"]),
             }
         )
