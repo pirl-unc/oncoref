@@ -105,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 192
+    assert len(report["records"]) == len(selected) == 160
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -119,9 +119,9 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "numeric_source_location_not_verified": 153,
-            "response_denominator_missing": 19,
-            "small_denominator": 47,
+            "numeric_source_location_not_verified": 113,
+            "response_denominator_missing": 18,
+            "small_denominator": 48,
         }
     )
     snapshot = json.loads((inventory.DEFAULT_DIRECTORY / "bibliographic-metadata.json").read_text())
@@ -135,3 +135,50 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
 def test_checked_in_inventory_reproduces(report):
     for name, content in report["artifacts"].items():
         assert (inventory.DEFAULT_DIRECTORY / name).read_bytes() == content.encode("utf-8")
+
+
+def test_round8_ctgov_and_pmc_verifications_recover_denominators_and_clear_locators():
+    estimates = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-response-estimates.csv"
+        )
+    }
+    locators = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-source-locator-audit.csv"
+        )
+    }
+
+    # KEYNOTE-181 ESCC (NCT02564263): recovered 33/198 and 95% CI 11.8-22.6
+    kn181 = estimates["ICI-a4abe5b031-01"]
+    assert kn181["responders"] == "33"
+    assert kn181["metric_n"] == "198"
+    assert kn181["ci_low"] == "11.8"
+    assert kn181["ci_high"] == "22.6"
+    assert locators["ICI-a4abe5b031-01"]["source_document_kind"] == "clinicaltrials_results"
+    assert locators["ICI-a4abe5b031-01"]["source_locator_status"] == "verified"
+
+    # Cemiplimab laBCC DOR (NCT03132636): corrected responder metric_n (84 -> 27) and lower CI 15.5
+    bcc_dor = estimates["ICI-895dd9d929-01"]
+    assert bcc_dor["metric_n"] == "27"
+    assert bcc_dor["ci_low"] == "15.5"
+    assert bcc_dor["ci_high_status"] == "NE"
+    assert locators["ICI-895dd9d929-01"]["source_locator_status"] == "verified"
+
+    # HIMALAYA (NCT03298451): recovered responder counts (66/389, 79/393, 20/389)
+    assert estimates["ICI-e29b6e85a5-01"]["responders"] == "66"
+    assert estimates["ICI-83bfc48f29-01"]["responders"] == "79"
+    assert estimates["ICI-243fff63b6-01"]["responders"] == "20"
+
+    # SARC_MPNST (PMC13065800): all 5 endpoints verified against PMC full text
+    for eid in (
+        "ICI-3d5c73d0ec-01",
+        "ICI-3bdccb427b-01",
+        "ICI-702c35cb4f-01",
+        "ICI-02efacfe24-01",
+        "ICI-966f14ec2d-01",
+    ):
+        assert locators[eid]["source_document_kind"] == "pmc_full_text"
+        assert locators[eid]["source_locator_status"] == "verified"

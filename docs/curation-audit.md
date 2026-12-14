@@ -45,24 +45,29 @@ citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 7 primary-source verification, **all 116 numeric TMB rows** have reviewed
+After Round 7–8 primary-source verification, **all 116 numeric TMB rows** have reviewed
 source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
 (54 published medians, two published means, 52 sample-recomputed medians, and four
 reported summaries whose statistic is unspecified), three use explicit population
 proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-size
 approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
 ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, and
-ClinicalTrials.gov outcome verification upgraded 159 endpoint locators to `verified`
-with verbatim quotes, corrected 11 primary-source numeric/endpoint discrepancies, and
-recovered 12 missing response denominators, reducing `numeric_source_location_not_verified`
-from **338 to 153** and `response_denominator_missing` from **33 to 19** (alongside
-47 genuine small-sample cohorts with `n < 10`). All remaining unverified endpoint
-locators correspond to paywalled journal bodies, conference abstracts without public
-tables, or three intentionally retained rejected-context rows in `LUAD_STK11`.
+ClinicalTrials.gov v2 outcome verification upgraded 193 endpoint locators to `verified`
+(including 34 additional verifications in Round 8 across ClinicalTrials.gov v2 results
+and `PMC13065800`), corrected 12 primary-source numeric/denominator discrepancies
+(including cemiplimab `BCC` DOR responder `n = 27` vs. cohort `n = 84`), and recovered
+missing response counts/denominators and 95% CIs (`ESCA` KEYNOTE-181 `33/198`, `HNSC`
+KEYNOTE-048 `51/301`, `LIHC` HIMALAYA `66/389`, `79/393`, `20/389`, `BLCA` IMvigor210
+DOR `n = 27`, `DLBC` CheckMate 139 DOR `n = 1`), reducing
+`numeric_source_location_not_verified` from **338 to 113** and
+`response_denominator_missing` from **33 to 18** (alongside 48 genuine small-sample
+cohorts with `n < 10`). All remaining unverified endpoint locators correspond to
+paywalled journal bodies, conference abstracts without public tables, or three
+intentionally retained rejected-context rows in `LUAD_STK11`.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those remaining flags to 192 records and 46 cited references: zero
-TMB references and 46 response references. Its bibliographic snapshot
+maps the union of those remaining flags to 160 records and 43 cited references: zero
+TMB references and 43 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
 19 snapshot PMCIDs (19 references with PMC document links; the remaining PMC-linked
 records have only `small_denominator < 10` or unprinted subgroup denominators rather
