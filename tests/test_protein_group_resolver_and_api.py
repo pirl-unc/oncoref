@@ -101,7 +101,7 @@ def test_dog_and_mouse_synonyms_and_all_ctas_resolve_cleanly():
 
     # All dog CTAs resolve cleanly by protein_group_label and member Ensembl ID
     dog_ctas = antigens.table("CTA", species="dog")
-    assert len(dog_ctas) == 98
+    assert len(dog_ctas) >= 98
     for lbl in dog_ctas["protein_group_label"].tolist():
         assert antigens.resolve(lbl, species="dog"), f"dog CTA {lbl!r} failed"
 

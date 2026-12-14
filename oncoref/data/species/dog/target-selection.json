@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "11b0588939ef07b8f90bee26b4e28574c9dbcdb6a76bd68790590e9bea55ccb4",
-  "data_bytes": 4326755,
+  "data_sha256": "9bf973955a4051fb6aa953dd6c5c76d3c4103a18085ea37f3c5ed643e16289c4",
+  "data_bytes": 4327686,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -91,9 +91,10 @@
     "HS",
     "THCA",
     "LEUK",
-    "MNG"
+    "MNG",
+    "PCPG"
   ],
-  "tumor_samples": 705,
+  "tumor_samples": 724,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -114,31 +115,31 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 98,
-      "Cancer Antigen only": 88,
-      "Reproductive Antigen only": 375,
-      "Other": 2295,
+      "CTA": 99,
+      "Cancer Antigen only": 94,
+      "Reproductive Antigen only": 374,
+      "Other": 2289,
       "Unsafe": 17226
     },
     "classifications": {
-      "CTA": 98,
-      "Cancer Antigen only": 88,
-      "Other:Expression": 728,
+      "CTA": 99,
+      "Cancer Antigen only": 94,
+      "Other:Expression": 722,
       "Other:Review": 1552,
       "Other:Sequence": 3,
       "Other:Unscreened tissue": 12,
-      "Reproductive Antigen only": 375,
+      "Reproductive Antigen only": 374,
       "Unsafe": 17226
     },
     "sex_restriction_codes": {
       "CTA-F": 4,
       "CTA-M": 63,
       "CTA-MF": 24,
-      "CTA-P": 7,
+      "CTA-P": 8,
       "RA-F-only": 19,
       "RA-M-only": 319,
       "RA-MF-only": 29,
-      "RA-P-only": 8
+      "RA-P-only": 7
     },
     "sex_restriction_classes": {
       "Female-restricted": 23,
@@ -147,7 +148,7 @@
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 92,
+      "ectopic": 93,
       "ectopic_and_lineage_retained": 1,
       "lineage_retained": 5
     }

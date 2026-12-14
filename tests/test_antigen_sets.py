@@ -109,9 +109,11 @@ def test_proteins_uniform_schema_and_cross_species_wiring():
     assert "catalog_category" in cta.columns
     assert cta.attrs["set"] == "CTA"
 
+    dog_cov = oncoref.canine.target_selection_coverage()["counts"]
     dog_ras = antigen_sets.proteins("RA", species="canine")
-    assert len(dog_ras) == 473 and "catalog_category" in dog_ras.columns
-    assert len(antigen_sets.proteins("CTA", species="canine")) == 98
+    assert len(dog_ras) == dog_cov["CTA"] + dog_cov["Reproductive Antigen only"]
+    assert "catalog_category" in dog_ras.columns
+    assert len(antigen_sets.proteins("CTA", species="canine")) == dog_cov["CTA"]
     assert antigen_sets.proteins("Unsafe", species="canine").attrs["species"] == "dog"
     assert not antigen_sets.proteins("Other", species="canine").empty
     assert antigen_sets.gene_ids("Other", species="canine")

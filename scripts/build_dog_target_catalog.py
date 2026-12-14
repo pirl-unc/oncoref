@@ -2998,6 +2998,46 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # 15. PCPG (GSE223526, van den Berg et al. 2023: 19 spontaneous canine pheochromocytoma &
+    # paraganglioma primary tumors PPGL_* on native CanFam3.1 ENSCAFG featureCounts + Length;
+    # strictly excludes 10 normal adrenal medulla controls NAM*)
+    p223 = reference_data.ensure("gse223526_dog_ppgl_featurecounts")
+    if p223.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse223526-pcpg",
+                "pillar": "tumor_rna",
+                "filename": p223.name,
+                "unit": "TPM (from native ENSCAFG featureCounts)",
+                "strain": "multi-breed companion dogs (pheochromocytoma & paraganglioma)",
+                "bytes": p223.stat().st_size,
+                "sha256": _sha256(p223),
+            }
+        )
+        df223 = pd.read_csv(p223, sep="\t")
+        df223["Geneid"] = df223["Geneid"].astype(str).str.split(".").str[0]
+        df223 = df223.drop_duplicates("Geneid").set_index("Geneid")
+        pcpg_raw = [c for c in df223.columns if str(c).startswith("PPGL_")]
+        tpm223 = _counts_to_tpm(df223[pcpg_raw].astype(float), df223["Length"].astype(float))
+        pcpg_cols = _qc_cols(tpm223, pcpg_raw, raw_counts=df223[pcpg_raw].astype(float))
+        peg223 = _project_peg_matrix(tpm223[pcpg_cols], groups_df)
+        cohort_matrices.append(
+            ("gse223526", "PCPG", pcpg_cols, [f"GSE223526:{c}" for c in pcpg_cols], peg223)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "PCPG",
+                "label": "Spontaneous canine pheochromocytoma and paraganglioma (van den Berg 2023)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE223526",
+                "n_samples": len(pcpg_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from featureCounts and Length",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()
@@ -3138,7 +3178,7 @@ def build_all(
         with normal_cache.open("rb") as fh:
             cached = pickle.load(fh)
         (
-            ref,
+            ref_dict,
             groups_df,
             seq_df,
             exonic_bp,
@@ -3161,6 +3201,7 @@ def build_all(
             umi_df,
             umi_sources,
         ) = cached
+        ref = ReferenceIdentity.from_dict(ref_dict)
     else:
         print(
             "1/6 Qualifying Ensembl 98 CanFam3.1 proteome & 31-mer cDNA mapping risk...", flush=True
@@ -3232,10 +3273,11 @@ def build_all(
             import pickle
 
             normal_cache.parent.mkdir(parents=True, exist_ok=True)
-            with normal_cache.open("wb") as fh:
+            tmp_cache = normal_cache.with_suffix(normal_cache.suffix + ".tmp")
+            with tmp_cache.open("wb") as fh:
                 pickle.dump(
                     (
-                        ref,
+                        ref.as_dict(),
                         groups_df,
                         seq_df,
                         exonic_bp,
@@ -3261,6 +3303,7 @@ def build_all(
                     fh,
                     protocol=pickle.HIGHEST_PROTOCOL,
                 )
+            tmp_cache.replace(normal_cache)
 
     all_gates = pd.concat([rna_gates, prot_gates, imm_gates], ignore_index=True)
     unsafe_eids = set(all_gates.loc[all_gates["unsafe"].astype(bool), "entity_id"].astype(str))
