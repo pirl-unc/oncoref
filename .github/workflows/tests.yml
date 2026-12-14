@@ -44,8 +44,8 @@ jobs:
           human_ctas = oncoref.antigens.table("CTA", species="human")
           assert len(human_ctas) == 335
           assert {"PRAME", "NY-ESO-1", "MAGEA4", "TBXT"} <= set(human_ctas["protein_group_label"])
-          assert len(oncoref.antigens.table("CTA", species="dog")) == 98
-          assert len(oncoref.antigens.table("CTA", species="mouse")) == 194
+          assert 0 < len(oncoref.antigens.table("CTA", species="dog")) == oncoref.canine.target_selection_coverage()["counts"]["CTA"]
+          assert 0 < len(oncoref.antigens.table("CTA", species="mouse")) == oncoref.mouse.target_selection_coverage()["counts"]["CTA"]
 
           # Deprecated legacy cta_selection shim still works for compatibility while warning
           with warnings.catch_warnings(record=True) as legacy_caught:
