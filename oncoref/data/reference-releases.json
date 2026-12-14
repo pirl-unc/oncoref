@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-pcpg",
+      "default_version": "2026-12-14-prad",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2276,6 +2276,13 @@
           "sha256": "9bf973955a4051fb6aa953dd6c5c76d3c4103a18085ea37f3c5ed643e16289c4",
           "archive_sha256": "9bf973955a4051fb6aa953dd6c5c76d3c4103a18085ea37f3c5ed643e16289c4",
           "bytes": 4327686,
+          "taxon_id": 9615
+        },
+        "2026-12-14-prad": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-prad/dog-target-selection.csv.gz",
+          "sha256": "a8a181a81a85b7d1b4807bba1984a475da0778df9b88df9e11c52b6e2ec524da",
+          "archive_sha256": "a8a181a81a85b7d1b4807bba1984a475da0778df9b88df9e11c52b6e2ec524da",
+          "bytes": 4328226,
           "taxon_id": 9615
         }
       }
@@ -2428,6 +2435,44 @@
           "unit": "counts",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE223526"
+        }
+      }
+    },
+    "ensembl85_dog_gtf": {
+      "description": "Ensembl release 85 CanFam3.1 gene annotation GTF for exact merged exonic gene lengths on Ensembl-85 HTSeq-quantified canine cohorts (GSE122916, GSE112474)",
+      "filename": "Canis_familiaris.CanFam3.1.85.gtf.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "85",
+      "versions": {
+        "85": {
+          "url": "https://ftp.ensembl.org/pub/release-85/gtf/canis_familiaris/Canis_familiaris.CanFam3.1.85.gtf.gz",
+          "sha256": "6dd16abe386f59fb336c1f9bb3223a75a7e0b6864122cc6793f6a9689214ae20",
+          "archive_sha256": "6dd16abe386f59fb336c1f9bb3223a75a7e0b6864122cc6793f6a9689214ae20",
+          "bytes": 10282996,
+          "taxon_id": 9615,
+          "reference": "CanFam3.1"
+        }
+      }
+    },
+    "gse122916_dog_prad_raw_tar": {
+      "description": "Packeiser et al. 2019 / Thiemeyer et al. 2019 (GSE122916): spontaneous canine prostate carcinoma CanFam3.1.85 HTSeq raw counts (11 malignant carcinomas across 9 tissue + 2 FNA dogs; excludes 14 non-malignant/BPH controls)",
+      "filename": "GSE122916_RAW.tar",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2019",
+      "versions": {
+        "2019": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE122nnn/GSE122916/suppl/GSE122916_RAW.tar",
+          "sha256": "7549b4f2136980b5c1eb58eaecc07997a8f40155a7d0d136074083b5c78a366b",
+          "archive_sha256": "7549b4f2136980b5c1eb58eaecc07997a8f40155a7d0d136074083b5c78a366b",
+          "bytes": 2979840,
+          "taxon_id": 9615,
+          "unit": "counts",
+          "reference": "CanFam3.1.85",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122916"
         }
       }
     },
