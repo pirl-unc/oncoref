@@ -2244,9 +2244,19 @@ def load_dog_tumor_cohorts(
     cohort_matrices: list[tuple[str, str, list[str], list[str], pd.DataFrame]] = []
     cell_line_matrices: list[tuple[str, str, str, list[str], pd.DataFrame]] = []
 
-    def _qc_cols(tpm_frame: pd.DataFrame, cols: list[str]) -> list[str]:
+    MIN_MAPPED_COUNTS = 2_000_000.0
+
+    def _qc_cols(
+        tpm_frame: pd.DataFrame,
+        cols: list[str],
+        raw_counts: pd.DataFrame | None = None,
+    ) -> list[str]:
         sh = _or_share_ge5(tpm_frame[cols], or_gids)
-        return [c for c in cols if _passes_or_qc(sh, c)]
+        kept = [c for c in cols if _passes_or_qc(sh, c)]
+        if raw_counts is not None and kept:
+            depths = raw_counts[kept].sum(axis=0)
+            kept = [c for c in kept if float(depths[c]) >= MIN_MAPPED_COUNTS]
+        return kept
 
     # 1. OSA_NCI (GSE238110, primary & metastatic canine osteosarcoma, SYM_3 raw counts -> TPM)
     p238 = dog_in / "GSE238110_RawCountFile_combined.csv.gz"
@@ -2273,11 +2283,15 @@ def load_dog_tumor_cohorts(
         if c != "gene_id" and re.search(r"(?:_tumor$|__Tumor$|_Met_|_Me_T_)", str(c), re.IGNORECASE)
     ]
     tpm238 = _counts_to_tpm(df238[osa238_raw], exonic_series)
-    osa238_cols = _qc_cols(tpm238, osa238_raw)
+    osa238_cols = _qc_cols(tpm238, osa238_raw, raw_counts=df238)
     peg238 = _project_peg_matrix(tpm238[osa238_cols], groups_df)
     osa238_pids = [
         "GSE238110:"
-        + re.sub(r"(?:__|_)(?:tumor|Met.*|Me_T.*|Primary.*)$", "", str(c), flags=re.IGNORECASE)
+        + re.sub(
+            r"^\d+_",
+            "",
+            re.sub(r"(?:__|_)(?:tumor|Met.*|Me_T.*|Primary.*)$", "", str(c), flags=re.IGNORECASE),
+        )
         for c in osa238_cols
     ]
     cohort_matrices.append(
@@ -2491,7 +2505,7 @@ def load_dog_tumor_cohorts(
     gli_raw = [c for c in df284.columns if c not in {"NewName", "_gid"}]
     df284 = df284[df284["_gid"].str.startswith("ENSCAFG")].drop_duplicates("_gid").set_index("_gid")
     tpm284 = _counts_to_tpm(df284[gli_raw].astype(float), exonic_series)
-    gli_cols = _qc_cols(tpm284, gli_raw)
+    gli_cols = _qc_cols(tpm284, gli_raw, raw_counts=df284[gli_raw].astype(float))
     peg284 = _project_peg_matrix(tpm284[gli_cols], groups_df)
     cohort_matrices.append(
         ("gse284559", "GLIOMA", gli_cols, [f"GSE284559:{c}" for c in gli_cols], peg284)
@@ -2530,7 +2544,7 @@ def load_dog_tumor_cohorts(
             df130 = df130[~df130.index.duplicated(keep="first")]
             lym130_raw = list(df130.columns)
             tpm130 = _counts_to_tpm(df130[lym130_raw], exonic_series)
-            lym130_cols = _qc_cols(tpm130, lym130_raw)
+            lym130_cols = _qc_cols(tpm130, lym130_raw, raw_counts=df130)
             peg130 = _project_peg_matrix(tpm130[lym130_cols], groups_df)
             cohort_matrices.append(
                 (
@@ -2578,7 +2592,7 @@ def load_dog_tumor_cohorts(
                 c for c in od_all if ("_FF_od.bam" in c) or (c.split("_")[0] not in ff_dogs)
             ]
             tpm160 = _counts_to_tpm(df160[od_dedup], df160["Length"].astype(float))
-            od_cols = _qc_cols(tpm160, od_dedup)
+            od_cols = _qc_cols(tpm160, od_dedup, raw_counts=df160)
             peg160 = _project_peg_matrix(tpm160[od_cols], groups_df)
             cohort_matrices.append(
                 (
@@ -2622,7 +2636,7 @@ def load_dog_tumor_cohorts(
             df199 = df199.drop_duplicates("Gene_ID").set_index("Gene_ID")
             uro_raw = list(df199.columns)
             tpm199 = _counts_to_tpm(df199[uro_raw], exonic_series)
-            uro_cols = _qc_cols(tpm199, uro_raw)
+            uro_cols = _qc_cols(tpm199, uro_raw, raw_counts=df199)
             peg199 = _project_peg_matrix(tpm199[uro_cols], groups_df)
             cohort_matrices.append(
                 ("gse199292", "URO", uro_cols, [f"GSE199292:{c}" for c in uro_cols], peg199)
@@ -2660,7 +2674,7 @@ def load_dog_tumor_cohorts(
             df214 = df214.drop_duplicates("ensembl_gene_id").set_index("ensembl_gene_id")
             sts_raw = [c for c in df214.columns if c != "Hugo_Symbol"]
             tpm214 = _counts_to_tpm(df214[sts_raw], exonic_series)
-            sts_cols = _qc_cols(tpm214, sts_raw)
+            sts_cols = _qc_cols(tpm214, sts_raw, raw_counts=df214)
             peg214 = _project_peg_matrix(tpm214[sts_cols], groups_df)
             cohort_matrices.append(
                 ("gse214154", "STS", sts_cols, [f"GSE214154:{c}" for c in sts_cols], peg214)
@@ -2707,7 +2721,7 @@ def load_dog_tumor_cohorts(
             ):
                 o_raw = [c for c in df317.columns if str(c).startswith(o_pfx)]
                 tpm317 = _counts_to_tpm(df317[o_raw], exonic_series)
-                o_cols = _qc_cols(tpm317, o_raw)
+                o_cols = _qc_cols(tpm317, o_raw, raw_counts=df317)
                 peg317 = _project_peg_matrix(tpm317[o_cols], groups_df)
                 cohort_matrices.append(
                     ("gse317244", o_code, o_cols, [f"GSE317244:{c}" for c in o_cols], peg317)
@@ -2753,7 +2767,7 @@ def load_dog_tumor_cohorts(
             }
             hs_raw = [c for c in df288.columns if c not in norm_288_set]
             tpm288 = _counts_to_tpm(df288[hs_raw], exonic_series)
-            hs_cols = _qc_cols(tpm288, hs_raw)
+            hs_cols = _qc_cols(tpm288, hs_raw, raw_counts=df288)
             peg288 = _project_peg_matrix(tpm288[hs_cols], groups_df)
             cohort_matrices.append(
                 ("gse288068", "HS", hs_cols, [f"GSE288068:{c}" for c in hs_cols], peg288)
@@ -2836,7 +2850,7 @@ def load_dog_tumor_cohorts(
             df289 = df289.drop_duplicates("ensembl_gene_id").set_index("ensembl_gene_id")
             thca_raw = [c for c in df289.columns if c != "Hugo_Symbol"]
             tpm289 = _counts_to_tpm(df289[thca_raw], exonic_series)
-            thca_cols = _qc_cols(tpm289, thca_raw)
+            thca_cols = _qc_cols(tpm289, thca_raw, raw_counts=df289)
             peg289 = _project_peg_matrix(tpm289[thca_cols], groups_df)
             cohort_matrices.append(
                 ("gse289443", "THCA", thca_cols, [f"GSE289443:{c}" for c in thca_cols], peg289)
@@ -2874,7 +2888,7 @@ def load_dog_tumor_cohorts(
             df345 = df345.drop_duplicates("Geneid").set_index("Geneid")
             al_raw = [c for c in df345.columns[5:] if str(c).startswith("AL")]
             tpm345 = _counts_to_tpm(df345[al_raw], df345["Length"].astype(float))
-            al_cols = _qc_cols(tpm345, al_raw)
+            al_cols = _qc_cols(tpm345, al_raw, raw_counts=df345)
             peg345 = _project_peg_matrix(tpm345[al_cols], groups_df)
             cohort_matrices.append(
                 ("gse345838", "LEUK", al_cols, [f"GSE345838:{c}" for c in al_cols], peg345)
@@ -3109,63 +3123,144 @@ def build_all(
     out_root: Path,
     extra_dir: Path | None = None,
     dog_sc_dir: Path | None = None,
+    normal_cache: Path | None = None,
 ) -> dict:
     dog_in = scratch_dir / "dog_inputs"
     eff_extra = extra_dir if extra_dir is not None else DEFAULT_EXTRA_DIR
     eff_dog_sc = dog_sc_dir if dog_sc_dir is not None else DEFAULT_DOG_SC_DIR
-    print("1/6 Qualifying Ensembl 98 CanFam3.1 proteome & 31-mer cDNA mapping risk...", flush=True)
-    (
-        ref,
-        groups_df,
-        seq_df,
-        exonic_bp,
-        symbol_by_gene,
-        or_gids,
-        single_exon_gids,
-        mapping_risk_df,
-        sym_index_df,
-        ens_sources,
-    ) = load_ensembl98_dog_reference(dog_in)
-    print(
-        f"    PEGs={len(groups_df):,}, sequences={len(seq_df):,}, coding_genes={len(symbol_by_gene):,}, OR_genes={len(or_gids)}",
-        flush=True,
-    )
+    if normal_cache is not None and normal_cache.is_file():
+        import pickle
 
-    risk_gids = set(
-        mapping_risk_df.loc[mapping_risk_df["mapping_risk"].astype(bool), "gene_id"].astype(str)
-    )
-    print(
-        "2/6 Aggregating Bgee 15.2, GSE219045 & companion-dog normal/reproductive TPM panels...",
-        flush=True,
-    )
-    comp_normals, comp_repro, rna_gates, confirmed_organs, _male_skin_p95, norm_sources = (
-        load_dog_normal_and_repro_panels(
-            scratch_dir, dog_in, eff_extra, groups_df, exonic_bp, symbol_by_gene, or_gids, risk_gids
+        print(
+            f"1-3/6 Loading cached normal/repro/proteomics/scRNA panels from {normal_cache}...",
+            flush=True,
         )
-    )
-    print(
-        f"    normal_obs={len(comp_normals):,}, repro_obs={len(comp_repro):,}, rna_gates={len(rna_gates):,}",
-        flush=True,
-    )
+        with normal_cache.open("rb") as fh:
+            cached = pickle.load(fh)
+        (
+            ref,
+            groups_df,
+            seq_df,
+            exonic_bp,
+            symbol_by_gene,
+            or_gids,
+            single_exon_gids,
+            mapping_risk_df,
+            sym_index_df,
+            ens_sources,
+            risk_gids,
+            comp_normals,
+            comp_repro,
+            rna_gates,
+            confirmed_organs,
+            norm_sources,
+            prot_gates,
+            repro_prot_status,
+            prot_sources,
+            imm_gates,
+            umi_df,
+            umi_sources,
+        ) = cached
+    else:
+        print(
+            "1/6 Qualifying Ensembl 98 CanFam3.1 proteome & 31-mer cDNA mapping risk...", flush=True
+        )
+        (
+            ref,
+            groups_df,
+            seq_df,
+            exonic_bp,
+            symbol_by_gene,
+            or_gids,
+            single_exon_gids,
+            mapping_risk_df,
+            sym_index_df,
+            ens_sources,
+        ) = load_ensembl98_dog_reference(dog_in)
+        print(
+            f"    PEGs={len(groups_df):,}, sequences={len(seq_df):,}, coding_genes={len(symbol_by_gene):,}, OR_genes={len(or_gids)}",
+            flush=True,
+        )
 
-    print(
-        "3/6 Evaluating Pfizer 38-tissue proteomics & 6 healthy canine 10x scRNA-seq atlases...",
-        flush=True,
-    )
-    prot_gates, repro_prot_status, prot_sources = load_pfizer_dog_proteomics_gates(
-        dog_in, groups_df, seq_df, confirmed_organs
-    )
-    imm_gates, imm_sources = load_dog_immune_panels(dog_in, groups_df, exonic_bp, symbol_by_gene)
-    pbmc_umi_df, pbmc_umi_sources = load_dog_healthy_pbmc_scrna_umi(eff_extra, set(symbol_by_gene))
-    exp_umi_df, exp_umi_sources = load_dog_expanded_scrna_umi(eff_dog_sc, set(symbol_by_gene))
-    umi_df = _merge_dog_rare_cell_umi([pbmc_umi_df, exp_umi_df])
-    umi_sources = pbmc_umi_sources + exp_umi_sources + imm_sources
-    print(
-        f"    prot_gates={len(prot_gates):,}, imm_gates={len(imm_gates):,}, "
-        f"repro_prot_positives={len(repro_prot_status):,}, "
-        f"pbmc_umi={len(pbmc_umi_df):,}, expanded_sc_umi={len(exp_umi_df):,}, merged_umi={len(umi_df):,}",
-        flush=True,
-    )
+        risk_gids = set(
+            mapping_risk_df.loc[mapping_risk_df["mapping_risk"].astype(bool), "gene_id"].astype(str)
+        )
+        print(
+            "2/6 Aggregating Bgee 15.2, GSE219045 & companion-dog normal/reproductive TPM panels...",
+            flush=True,
+        )
+        comp_normals, comp_repro, rna_gates, confirmed_organs, _male_skin_p95, norm_sources = (
+            load_dog_normal_and_repro_panels(
+                scratch_dir,
+                dog_in,
+                eff_extra,
+                groups_df,
+                exonic_bp,
+                symbol_by_gene,
+                or_gids,
+                risk_gids,
+            )
+        )
+        print(
+            f"    normal_obs={len(comp_normals):,}, repro_obs={len(comp_repro):,}, rna_gates={len(rna_gates):,}",
+            flush=True,
+        )
+
+        print(
+            "3/6 Evaluating Pfizer 38-tissue proteomics & 6 healthy canine 10x scRNA-seq atlases...",
+            flush=True,
+        )
+        prot_gates, repro_prot_status, prot_sources = load_pfizer_dog_proteomics_gates(
+            dog_in, groups_df, seq_df, confirmed_organs
+        )
+        imm_gates, imm_sources = load_dog_immune_panels(
+            dog_in, groups_df, exonic_bp, symbol_by_gene
+        )
+        pbmc_umi_df, pbmc_umi_sources = load_dog_healthy_pbmc_scrna_umi(
+            eff_extra, set(symbol_by_gene)
+        )
+        exp_umi_df, exp_umi_sources = load_dog_expanded_scrna_umi(eff_dog_sc, set(symbol_by_gene))
+        umi_df = _merge_dog_rare_cell_umi([pbmc_umi_df, exp_umi_df])
+        umi_sources = pbmc_umi_sources + exp_umi_sources + imm_sources
+        print(
+            f"    prot_gates={len(prot_gates):,}, imm_gates={len(imm_gates):,}, "
+            f"repro_prot_positives={len(repro_prot_status):,}, "
+            f"pbmc_umi={len(pbmc_umi_df):,}, expanded_sc_umi={len(exp_umi_df):,}, merged_umi={len(umi_df):,}",
+            flush=True,
+        )
+        if normal_cache is not None:
+            import pickle
+
+            normal_cache.parent.mkdir(parents=True, exist_ok=True)
+            with normal_cache.open("wb") as fh:
+                pickle.dump(
+                    (
+                        ref,
+                        groups_df,
+                        seq_df,
+                        exonic_bp,
+                        symbol_by_gene,
+                        or_gids,
+                        single_exon_gids,
+                        mapping_risk_df,
+                        sym_index_df,
+                        ens_sources,
+                        risk_gids,
+                        comp_normals,
+                        comp_repro,
+                        rna_gates,
+                        confirmed_organs,
+                        norm_sources,
+                        prot_gates,
+                        repro_prot_status,
+                        prot_sources,
+                        imm_gates,
+                        umi_df,
+                        umi_sources,
+                    ),
+                    fh,
+                    protocol=pickle.HIGHEST_PROTOCOL,
+                )
 
     all_gates = pd.concat([rna_gates, prot_gates, imm_gates], ignore_index=True)
     unsafe_eids = set(all_gates.loc[all_gates["unsafe"].astype(bool), "entity_id"].astype(str))
@@ -3542,8 +3637,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--extra-dir", type=Path, default=DEFAULT_EXTRA_DIR)
     parser.add_argument("--dog-sc-dir", type=Path, default=DEFAULT_DOG_SC_DIR)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--normal-cache", type=Path, default=None)
     args = parser.parse_args(argv)
-    build_all(args.scratch_dir, args.root, args.extra_dir, args.dog_sc_dir)
+    build_all(args.scratch_dir, args.root, args.extra_dir, args.dog_sc_dir, args.normal_cache)
     return 0
 
 

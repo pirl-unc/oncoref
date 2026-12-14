@@ -49,7 +49,7 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
     assert int(cta.sum()) == 98
-    assert int((ca & ~ra).sum()) == 89
+    assert int((ca & ~ra).sum()) == 88
     assert int((ra & ~ca).sum()) == 375
     assert int(cat.category.eq("Unsafe").sum()) == 17226
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
@@ -87,7 +87,14 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "MNG",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 706
+    assert int(cohorts.n_samples.sum()) == 705
+    assert int(cohorts.set_index("cancer_code").loc["GLIOMA_G23", "n_samples"]) == 11
+    # Low-depth FFPE library 43917_FFPE_od.bam (<2M mapped counts) is excluded from GLIOMA_G23
+    assert (
+        canine.target_selection("ENSCAFG00000031694").iloc[0].classification == "Other:Expression"
+    )
+    # Paired primary+metastasis dogs (0620, 0621, 1022) in GSE238110 are collapsed per dog
+    assert int(canine.target_selection("HORMAD1").iloc[0].independent_patients_at_tenfold) == 56
 
     # GSE95048 intracranial meningioma (MNG) lifts genuine canine CTAs
     for mng_cta in ("TDRD9", "WFDC10B", "TEX47"):
@@ -240,8 +247,10 @@ def test_dog_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         assert not bool(audit.loc[stem, "shipped_in_wheel"])
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
-        assert "reference-dog-20261210" in prov["url"] or (
-            stem == "dog-proteome-sequences" and "reference-dog-20261205-2" in prov["url"]
+        assert (
+            (stem == "dog-target-selection" and "reference-dog-20261214" in prov["url"])
+            or (stem == "dog-host-exposure" and "reference-dog-20261210" in prov["url"])
+            or (stem == "dog-proteome-sequences" and "reference-dog-20261205-2" in prov["url"])
         )
         p = data_dir / f"{stem}.csv.gz"
         if p.exists():

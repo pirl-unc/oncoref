@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-10",
+      "default_version": "2026-12-14",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2262,6 +2262,13 @@
           "sha256": "3db56f062c10b0684ed0846045ac32c5d8ba65af825303a56a19f564f60f6fbd",
           "archive_sha256": "3db56f062c10b0684ed0846045ac32c5d8ba65af825303a56a19f564f60f6fbd",
           "bytes": 4302209,
+          "taxon_id": 9615
+        },
+        "2026-12-14": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214/dog-target-selection.csv.gz",
+          "sha256": "11b0588939ef07b8f90bee26b4e28574c9dbcdb6a76bd68790590e9bea55ccb4",
+          "archive_sha256": "11b0588939ef07b8f90bee26b4e28574c9dbcdb6a76bd68790590e9bea55ccb4",
+          "bytes": 4326755,
           "taxon_id": 9615
         }
       }
