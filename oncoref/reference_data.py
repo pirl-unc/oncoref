@@ -44,6 +44,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import datacache
 from filelock import FileLock
 
 from . import _downloads
@@ -397,54 +398,68 @@ def download(
     pin = spec.get("pins", {}).get(version)
 
     dest.parent.mkdir(parents=True, exist_ok=True)
+    safe_url = datacache.redact_url(url)
     with FileLock(str(dest.with_name(f".{dest.name}.oncoref.lock"))):
         # Recheck after waiting: another caller may have populated this cache.
         if dest.exists() and not force and _cached_file_ok(name, version, dest):
             _downloads.report_cached(f"{name} ({version})", dest, verbose=verbose)
             return dest
 
+        is_raw_file = spec.get("archive_format") == "file"
         try:
             with tempfile.TemporaryDirectory(prefix=".hpa-", dir=dest.parent) as staging:
                 tmp_zip = Path(staging) / (spec["filename"] + ".zip.part")
                 tmp_tsv = Path(staging) / (spec["filename"] + ".part")
-                _downloads.fetch_file(
-                    url,
-                    tmp_zip,
-                    label=f"{name} ({version})",
-                    force=True,
-                    verbose=verbose,
-                    display_path=dest,
-                )
+                try:
+                    _downloads.fetch_file(
+                        url,
+                        tmp_zip,
+                        label=f"{name} ({version})",
+                        force=True,
+                        verbose=verbose,
+                        display_path=dest,
+                        expected_sha256=pin["archive_sha256"] if pin else None,
+                        expected_size=int(pin["bytes"]) if (pin and is_raw_file) else None,
+                    )
+                except datacache.FileValidationError as err:
+                    raise ReferenceDataError(
+                        f"archive checksum/size does not match the pinned source ({err.reason})"
+                    ) from err
                 if pin:
                     _downloads.report(f"verifying {name} ({version}) archive", verbose=verbose)
-                archive_sha256 = _sha256(tmp_zip)
-                if pin and archive_sha256 != pin["archive_sha256"]:
-                    raise ReferenceDataError("archive checksum does not match the pinned source")
-                if spec.get("archive_format") == "file":
+                archive_sha256 = pin["archive_sha256"] if pin else _sha256(tmp_zip)
+                if is_raw_file:
                     os.replace(tmp_zip, tmp_tsv)
+                    content_bytes = tmp_tsv.stat().st_size
+                    content_sha256 = archive_sha256
                 else:
                     _downloads.report(f"extracting {name} ({version})", verbose=verbose)
                     with zipfile.ZipFile(tmp_zip) as zf:
                         member = _zip_member(zf, spec["filename"])
                         with zf.open(member) as src, tmp_tsv.open("wb") as out:
                             shutil.copyfileobj(src, out, length=1024 * 1024)
-                if pin and not _matches_pin(tmp_tsv, pin):
+                    content_bytes = tmp_tsv.stat().st_size
+                    content_sha256 = _sha256(tmp_tsv)
+                if pin and (content_bytes != pin["bytes"] or content_sha256 != pin["sha256"]):
                     raise ReferenceDataError(
-                        "content checksum/size does not match the pinned source"
+                        "content checksum/size does not match the pinned source "
+                        f"(received {content_bytes} bytes, expected {pin['bytes']} bytes; "
+                        f"sha256={content_sha256}, expected_sha256={pin['sha256']})"
                     )
                 # A prior good copy survives a failed download or extraction.
                 os.replace(tmp_tsv, dest)
                 _downloads.report(f"{name} ({version}) ready at {dest}", verbose=verbose)
         except Exception as e:  # network / zip / IO — surface uniformly
-            raise ReferenceDataError(f"failed to download {name} ({url}): {e}") from e
+            msg = datacache.redact_urls_in_text(str(e))
+            raise ReferenceDataError(f"failed to download {name} ({safe_url}): {msg}") from e
 
         record = {
             "name": name,
             "version": version,
             "url": url,
             "path": str(dest),
-            "bytes": dest.stat().st_size,
-            "sha256": _sha256(dest),
+            "bytes": content_bytes,
+            "sha256": content_sha256,
             "archive_sha256": archive_sha256,
             "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }

@@ -940,9 +940,10 @@ def _download_and_extract(
     ``.oncoref-bundle-complete.json`` inside the same transaction, and prunes superseded
     generations via ``datacache.prune_bundles``.
     """
+    safe_url = datacache.redact_url(url)
     if _downloads.is_offline():
         raise FileNotFoundError(
-            f"Offline mode is enabled; refusing to download expression bundle v{data_version} from {url}"
+            f"Offline mode is enabled; refusing to download expression bundle v{data_version} from {safe_url}"
         )
     verbose = _downloads.is_verbose(verbose)
     tarball = (release_manifest or {}).get("tarball") or {}
@@ -977,7 +978,7 @@ def _download_and_extract(
     root.mkdir(parents=True, exist_ok=True)
     _clear_legacy_flat_store(root)
     _downloads.report(
-        f"installing expression bundle v{data_version}\n  from {url}\n  to   {root}",
+        f"installing expression bundle v{data_version}\n  from {safe_url}\n  to   {root}",
         verbose=verbose,
     )
     try:
@@ -1002,17 +1003,18 @@ def _download_and_extract(
     except datacache.FileValidationError as error:
         if isinstance(error.__cause__, tarfile.TarError):
             raise error.__cause__ from error
-        msg = str(error)
+        msg = datacache.redact_urls_in_text(str(error))
         low = msg.lower()
         if "size" in low and ("mismatch" in low or "expected" in low):
-            raise BundleIntegrityError(f"{url} size mismatch: {msg}") from error
+            raise BundleIntegrityError(f"{safe_url} size mismatch: {msg}") from error
         if "sha-256" in low or "sha256" in low or "digest" in low or "hash" in low:
-            raise BundleIntegrityError(f"{url} sha256 mismatch: {msg}") from error
+            raise BundleIntegrityError(f"{safe_url} sha256 mismatch: {msg}") from error
         if "tar archive" in low or "archive is empty" in low or "no regular files" in low:
             raise tarfile.ReadError(msg) from error
-        raise BundleIntegrityError(f"{url} validation failed: {msg}") from error
+        raise BundleIntegrityError(f"{safe_url} validation failed: {msg}") from error
     except requests.HTTPError as error:
         response = error.response
+        err_msg = datacache.redact_urls_in_text(str(error))
         if response is not None:
             from email.message import Message
 
@@ -1020,11 +1022,11 @@ def _download_and_extract(
             for key, value in response.headers.items():
                 headers[key] = value
             raise urllib.error.HTTPError(
-                url, response.status_code, str(error), headers, None
+                safe_url, response.status_code, err_msg, headers, None
             ) from error
-        raise urllib.error.URLError(str(error)) from error
+        raise urllib.error.URLError(err_msg) from error
     except requests.RequestException as error:
-        raise urllib.error.URLError(str(error)) from error
+        raise urllib.error.URLError(datacache.redact_urls_in_text(str(error))) from error
 
 
 def _link_or_copy(source: str, destination: str) -> str:
@@ -1062,32 +1064,29 @@ def _download_and_apply_overlay(
 ) -> None:
     """Compose a complete cache from a verified base and a small overlay archive."""
     verbose = _downloads.is_verbose(verbose)
+    safe_url = datacache.redact_url(url)
+    tarball = release_manifest["tarball"]
+    raw_expected_bytes = tarball.get("bytes")
+    expected_bytes = int(raw_expected_bytes) if raw_expected_bytes is not None else None
     with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as tmp:
         tmp_path = Path(tmp.name)
     overlay_staging = Path(tempfile.mkdtemp(prefix=".overlay-", dir=root.parent))
     composition = Path(tempfile.mkdtemp(prefix=".composition-", dir=root.parent))
     try:
-        _downloads.fetch_file(
-            url,
-            tmp_path,
-            label=f"expression overlay v{data_version}",
-            force=True,
-            verbose=verbose,
-            display_path=root,
-        )
+        try:
+            _downloads.fetch_file(
+                url,
+                tmp_path,
+                label=f"expression overlay v{data_version}",
+                force=True,
+                verbose=verbose,
+                display_path=root,
+                expected_sha256=tarball["sha256"],
+                expected_size=expected_bytes,
+            )
+        except datacache.FileValidationError as error:
+            raise BundleIntegrityError(f"{safe_url} integrity mismatch: {error}") from error
         _downloads.report(f"verifying expression overlay v{data_version}", verbose=verbose)
-        tarball = release_manifest["tarball"]
-        expected_bytes = tarball.get("bytes")
-        if expected_bytes is not None and tmp_path.stat().st_size != int(expected_bytes):
-            raise BundleIntegrityError(
-                f"{url} size mismatch: got {tmp_path.stat().st_size} bytes, "
-                f"expected {expected_bytes}"
-            )
-        actual_sha256 = _sha256_file(tmp_path)
-        if actual_sha256 != tarball["sha256"]:
-            raise BundleIntegrityError(
-                f"{url} sha256 mismatch: got {actual_sha256}, expected {tarball['sha256']}"
-            )
         if verbose:
             sys.stderr.write("oncoref: composing verified base bundle and overlay...\n")
             sys.stderr.flush()
@@ -1096,7 +1095,7 @@ def _download_and_apply_overlay(
             declared_paths = release_manifest["overlay"]["paths"]
             if archived_paths != declared_paths:
                 raise BundleIntegrityError(
-                    f"{url} archive paths do not match the release overlay manifest"
+                    f"{safe_url} archive paths do not match the release overlay manifest"
                 )
             try:
                 archive.extractall(overlay_staging, filter="data")
@@ -1122,7 +1121,7 @@ def _download_and_apply_overlay(
         for relative in release_manifest["overlay"]["paths"]:
             source = overlay_staging / relative
             if not source.is_file():
-                raise BundleIntegrityError(f"{url} is missing overlay file {relative!r}")
+                raise BundleIntegrityError(f"{safe_url} is missing overlay file {relative!r}")
             destination = composition / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.unlink(missing_ok=True)
@@ -1135,6 +1134,15 @@ def _download_and_apply_overlay(
             )
 
         root.mkdir(parents=True, exist_ok=True)
+        # Clear any prior datacache generation store metadata so _active_bundle_tree(root)
+        # resolves directly to the freshly composed flat overlay tree instead of a stale generation.
+        if (root / _bundle_store.MARKER).exists():
+            for name in (_bundle_store.MARKER, "bundles"):
+                stale = root / name
+                if stale.is_dir() and not stale.is_symlink():
+                    shutil.rmtree(stale)
+                else:
+                    stale.unlink(missing_ok=True)
         _completion_marker_path(root).unlink(missing_ok=True)
         for relative in DOWNLOADABLE_PATHS:
             destination = root / relative
@@ -1145,7 +1153,7 @@ def _download_and_apply_overlay(
             shutil.move(str(composition / relative), str(destination))
         _write_completion_marker(
             root,
-            source_url=url,
+            source_url=safe_url,
             release_manifest=release_manifest,
             data_version=data_version,
         )

@@ -201,24 +201,33 @@ def fetch_file(
     verbose: bool = True,
     timeout: float = 180,
     display_path: Path | None = None,
+    expected_sha256: str | None = None,
+    expected_size: int | None = None,
+    max_bytes: int | None = None,
 ) -> Path:
     """Fetch raw bytes directly via ``datacache.fetch_file(..., raw=True)``.
 
     Preserves archive bytes regardless of output suffix, leaves an existing
-    destination intact on transfer failure, honors offline mode, and converts
-    HTTP errors to ``urllib.error`` for compatibility with source callers.
+    destination intact on transfer or integrity failure, honors offline mode,
+    redacts URLs via ``datacache.redact_url`` / ``datacache.redact_urls_in_text``,
+    forwards pinned ``expected_sha256`` / ``expected_size`` / ``max_bytes`` to
+    ``datacache.fetch_file``, and converts HTTP errors to ``urllib.error`` for
+    compatibility with source callers.
     """
     destination = Path(destination)
+    safe_url = datacache.redact_url(url)
     if destination.is_file() and not force:
         report_cached(label, destination, verbose=verbose)
         return destination
     if is_offline():
-        raise FileNotFoundError(f"Offline mode is enabled; refusing to download {label} from {url}")
+        raise FileNotFoundError(
+            f"Offline mode is enabled; refusing to download {label} from {safe_url}"
+        )
     show_progress = _show_progress(verbose)
     destination.parent.mkdir(parents=True, exist_ok=True)
     prior_mode = stat.S_IMODE(destination.stat().st_mode) if destination.exists() else None
     report(
-        f"downloading {label}\n  from {url}\n  to   {display_path or destination}",
+        f"downloading {label}\n  from {safe_url}\n  to   {display_path or destination}",
         verbose=verbose,
     )
     started = time.monotonic()
@@ -229,6 +238,9 @@ def fetch_file(
             raw=True,
             force=True,
             timeout=timeout,
+            expected_sha256=expected_sha256,
+            expected_size=expected_size,
+            max_bytes=max_bytes,
             max_retries=2,
             show_progress=show_progress,
         )
@@ -236,16 +248,17 @@ def fetch_file(
             destination.chmod(prior_mode)
     except requests.HTTPError as error:
         response = error.response
+        err_msg = datacache.redact_urls_in_text(str(error))
         if response is not None:
             headers = Message()
             for key, value in response.headers.items():
                 headers[key] = value
             raise urllib.error.HTTPError(
-                url, response.status_code, str(error), headers, None
+                safe_url, response.status_code, err_msg, headers, None
             ) from error
-        raise urllib.error.URLError(str(error)) from error
+        raise urllib.error.URLError(err_msg) from error
     except requests.RequestException as error:
-        raise urllib.error.URLError(str(error)) from error
+        raise urllib.error.URLError(datacache.redact_urls_in_text(str(error))) from error
     elapsed = max(time.monotonic() - started, 0.001)
     size = destination.stat().st_size / (1024 * 1024)
     report(

@@ -49,7 +49,7 @@ from .species_target_selection import (
     re_evaluate_packaged_species,
 )
 
-_AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWY*")
+_AMINO_ACIDS = frozenset("ACDEFGHIKLMNPQRSTVWYU*")
 
 
 def _build_host_context(

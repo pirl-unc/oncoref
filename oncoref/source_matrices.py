@@ -34,6 +34,7 @@ new release. Cache layout:
 
 from __future__ import annotations
 
+import inspect
 import re
 import shutil
 import tempfile
@@ -46,6 +47,7 @@ from http.client import HTTPException
 from pathlib import Path
 from typing import Any
 
+import datacache
 import pandas as pd
 from filelock import FileLock
 
@@ -419,9 +421,10 @@ def fetch(
         _downloads.report_cached(label, dest, verbose=verbose)
         return dest
     url = release_url(code, version)
+    safe_url = datacache.redact_url(url)
     if _downloads.is_offline():
         raise SourceMatrixError(
-            f"offline mode is enabled; refusing to download per-sample matrix for {code!r} ({url})"
+            f"offline mode is enabled; refusing to download per-sample matrix for {code!r} ({safe_url})"
         )
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -431,7 +434,7 @@ def fetch(
                 _downloads.report_cached(label, dest, verbose=verbose)
                 return dest
             _downloads.report(
-                f"downloading {label}\n  from {url}\n  to   {dest}",
+                f"downloading {label}\n  from {safe_url}\n  to   {dest}",
                 verbose=verbose,
             )
             started = time.monotonic()
@@ -441,7 +444,13 @@ def fetch(
                     dir=dest.parent, prefix=f".{dest.name}.", suffix=".part", delete=False
                 ) as handle:
                     tmp = Path(handle.name)
-                    with urllib.request.urlopen(url) as response:
+                    urlopen_fn = urllib.request.urlopen
+                    try:
+                        has_timeout = "timeout" in inspect.signature(urlopen_fn).parameters
+                    except (TypeError, ValueError):
+                        has_timeout = False
+                    response_cm = urlopen_fn(url, timeout=180) if has_timeout else urlopen_fn(url)
+                    with response_cm as response:
                         expected_size = getattr(response, "headers", {}).get("Content-Length")
                         if expected_size is not None and not getattr(response, "chunked", False):
                             try:
@@ -472,8 +481,9 @@ def fetch(
                 if tmp is not None:
                     tmp.unlink(missing_ok=True)
     except (urllib.error.URLError, OSError, HTTPException) as e:
+        msg = datacache.redact_urls_in_text(str(e))
         raise SourceMatrixError(
-            f"failed to download per-sample matrix for {code!r} ({url}): {e}"
+            f"failed to download per-sample matrix for {code!r} ({safe_url}): {msg}"
         ) from e
     return dest
 

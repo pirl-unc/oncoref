@@ -14,6 +14,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import datacache
 from filelock import FileLock
 
 from . import _downloads, reference_data
@@ -75,10 +76,19 @@ def ensure(relative: str, version: str) -> Path:
         wheel = wheels[0]
         with tempfile.TemporaryDirectory(dir=dest.parent) as directory:
             archive = Path(directory) / "source.whl"
-            _downloads.fetch_file(wheel["url"], archive, label=concrete, force=True)
             expected = wheel["digests"]["sha256"]
-            if reference_data._sha256(archive) != expected:
-                raise ValueError(f"Wheel checksum mismatch for {concrete}")
+            expected_size = wheel.get("size")
+            try:
+                _downloads.fetch_file(
+                    wheel["url"],
+                    archive,
+                    label=concrete,
+                    force=True,
+                    expected_sha256=expected,
+                    expected_size=int(expected_size) if expected_size is not None else None,
+                )
+            except datacache.FileValidationError as error:
+                raise ValueError(f"Wheel checksum mismatch for {concrete}: {error}") from error
             member = "oncoref/data/" + Path(relative).as_posix()
             with zipfile.ZipFile(archive) as zipped:
                 if member not in zipped.namelist():
