@@ -33,7 +33,7 @@
     "oncoref/antigen_criteria.py": "016ff0ba99586a3c44fa4a9a8aa90bfd11e6337af1c772bbc5a0fd8d7453ac7c",
     "oncoref/antigen_data.py": "ab0bc1b03ce56676fa3b13e76005c43d1641312e7549b66dba73cfc85da019d8",
     "oncoref/antigen_sets.py": "6cf22d4d21ce96e076bd21b63f7f254a4580f261ad03519ab5588d34efcf7a6d",
-    "oncoref/antigens.py": "65923572f812c68d1e36e39526f63281c4fb96186c7dde29477b24632c4e6702",
+    "oncoref/antigens.py": "1ed9dcf7d6d560545213c01dcdc49197d01af85d5cb288ccdcbce42779f731b3",
     "oncoref/catalog.py": "e6dfb90deb383abe431100e7fa46a1f9536b1ac239a7020509b1190d0f001d18",
     "oncoref/clinical_organ_clearance.py": "4544b1964145f5fc44b7c0f3ab2435f194f9e3fcedca56d33377fcdbb9f4809e",
     "oncoref/cta_literature.py": "0f53f5bc50ce44f2876f08c7fae9e3720f90d6556e1b576a1576bc0b79c358ff",
@@ -56,7 +56,7 @@
     "oncoref/data/normal-cell-sources.json": "b471f0c37257fed9bf8f68b5f2f8aab748efb052893f8d42e13ff6d04c9f9c76",
     "oncoref/data/pediatric-cautions.json": "6a042360ce2551d47e12c03eb35d9ac57dc7baabab9104fadc2927cb264d8168",
     "oncoref/data/rare-cell-attribution-reviews.json": "bc0e0d5dd53d03866f02656d3c64a5aa84d4b3ef8f3c1f1a391645d037bdab75",
-    "oncoref/data/reference-releases.json": "a7fa1200c11c7ac190e2d618efd517cca6f9f5afb5ccebffb333886f386834fd",
+    "oncoref/data/reference-releases.json": "197dc486e25373ad8f6a3c89669116a8ccde79f4c7e983f7cb57fad1a3998e13",
     "oncoref/data/tcr-clinical-gold-standard.csv": "5cf7a6a66147ace8b63888d3eb017868ee239d41e210a45387fb0dcd2d8931bb",
     "oncoref/data/tumor-gdna-background-deltas.csv": "b2c1a743ec11914b53cf10c96138ab8d647d223788bc891a171c773327037598",
     "oncoref/data/tumor-gdna-background-deltas.json": "1c0741e3782f6ab482c10ce5cdb6ec18084c170277a467099b9d0b5af276a3c3",
@@ -76,7 +76,7 @@
     "oncoref/reproductive_age_female.py": "77aa46ed6a4cd2038b0272d43a961cc1684f49285c1ec564a391236d3a24ca84",
     "oncoref/samples.py": "d7bbc28bf0c8a9930e788b4a30071e9002a7ca589f0282b9a9d84146350d7cd7",
     "oncoref/species_policies.py": "92d05bc8a867630391302fd31e4856a95cbd3fb5a4660da123668733170a87c7",
-    "oncoref/species_target_selection.py": "0553941377ff8b0a8177a62e3b9c9410bf8a45f533a4bce480ecb9219afb480d",
+    "oncoref/species_target_selection.py": "f41148d63f63a6f68f00e2b337d4f7392bc36da85d4ad03c560c6fec6bb90844",
     "oncoref/target_filters.py": "70d970d02121cf4ff56b9076859cd11f798dd9f43a783e8103352a0acd151129",
     "oncoref/target_selection.py": "f5b285cdbedd1e585863b6824fc6ad922ee7321355b83fd6013a2ac16ee8545e",
     "oncoref/tcr_trials.py": "df7760c478c62bef6b7e3a8c6a01d294ec66593d111490798d3d4a4790f71940",
@@ -445,11 +445,11 @@
     "docs/target-selection.md": "c83bb9f3b0c5dec364843bf6d2f771684466395083806f2384074b93147c55de",
     "docs/tissue-hierarchy.md": "798803ffe5bb5944a080966baab00089fb92aac1c66564e3024b9c0332951425",
     "oncoref/data/host-exposure.csv.gz": "c796c0fd1750353e45a9c0d74cfb6aff6b6d374cca299b07cffe979a21715f05",
-    "oncoref/data/host-exposure.json": "aac4e593f09174b3fa0f1d3a74851c6b1239a2d2641c005187af4b644f541d10",
+    "oncoref/data/host-exposure.json": "30c99463f8f0a10599b0e80c1dd468d33b1d2326ff5085d6fc1d0b569e6917ee",
     "oncoref/data/rare-cell-evidence.csv.gz": "cdfa7cef0fcf0c40f0ae9257f8a8b8725a09bae2425c463232f0d27a9272b6a3",
     "oncoref/data/rare-cell-evidence.json": "361411e7d634f9e9ff270516c5a7d3e4fd21881a99c6c805faf64adcd6a48fec",
     "oncoref/data/species/human/cta-nomination-adjudication-ledger.json.gz": "0428e40159e6b481d933317d0cb588301c6d8a14ce30a7a9c705da5f8fe6b0ef",
-    "oncoref/data/target-selection.csv.gz": "962cdbf11964ae522d4998e95d0746d5c14f3d6546ce716e340bbd5f2f7f6d89",
-    "oncoref/data/target-selection.json": "6f6faa7d1af75abd4ce61452b3448adb337664c09f86e060a9328d882250dfe9"
+    "oncoref/data/target-selection.csv.gz": "2fdce194f7cb5e27559b2f311d6be7d3ab1638cfdd082fa39afb864ced9eacbc",
+    "oncoref/data/target-selection.json": "6864364b4d5d118fed546ceb644dcef74f770225da73ae1684ccb8cf95c02cb2"
   }
 }

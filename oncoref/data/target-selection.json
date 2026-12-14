@@ -947,8 +947,8 @@
     ],
     "tumor_matrix_cache_sha256": "8f0bb3074e1b3c3ccfe53a3037242f9cffc28dfb07828c562d28393e8b7eec4b"
   },
-  "data_sha256": "962cdbf11964ae522d4998e95d0746d5c14f3d6546ce716e340bbd5f2f7f6d89",
+  "data_sha256": "2fdce194f7cb5e27559b2f311d6be7d3ab1638cfdd082fa39afb864ced9eacbc",
   "report_url": "https://pirl-unc.github.io/oncoref/audits/target-selection-20261110/rebuild/report.html",
   "policy_id": "oncoref.target-selection.2026-12-08.2",
-  "data_bytes": 3958515
+  "data_bytes": 3959721
 }

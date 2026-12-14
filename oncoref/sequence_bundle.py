@@ -411,6 +411,15 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
     coverage = json.loads(payloads["coverage.json"])
     if coverage.get("reference_id") != manifest["reference"]["reference_id"]:
         raise ValueError("Coverage reference mismatch")
+    bundle_alphabet = str(manifest.get("alphabet") or "AA20").upper()
+    if bundle_alphabet not in {"AA20", "AA21"}:
+        raise ValueError(f"Unsupported sequence bundle alphabet: {bundle_alphabet!r}")
+    allowed_residues = (
+        set("ACDEFGHIKLMNPQRSTVWYU") if bundle_alphabet == "AA21" else set("ACDEFGHIKLMNPQRSTVWY")
+    )
+    seg_pattern = (
+        r"[ACDEFGHIKLMNPQRSTVWYU]+" if bundle_alphabet == "AA21" else r"[ACDEFGHIKLMNPQRSTVWY]+"
+    )
     ids, occurrences = set(), set()
     for record in _decode_records(payloads["records.jsonl.gz"]):
         rid = record["record_id"]
@@ -430,16 +439,14 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
             value = sequence[start:end]
             if (
                 value != segment["sequence"]
-                or set(value) - set("ACDEFGHIKLMNPQRSTVWY")
+                or set(value) - allowed_residues
                 or digest(value.encode()) != segment["sha256"]
             ):
                 raise ValueError("Invalid segment sequence")
             previous = end
-        expected_segments = [
-            (m.start(), m.end()) for m in re.finditer(r"[ACDEFGHIKLMNPQRSTVWY]+", sequence)
-        ]
+        expected_segments = [(m.start(), m.end()) for m in re.finditer(seg_pattern, sequence)]
         if [(s["start"], s["end"]) for s in record["valid_segments"]] != expected_segments:
-            raise ValueError("Valid segments do not preserve every complete AA20 run")
+            raise ValueError(f"Valid segments do not preserve every complete {bundle_alphabet} run")
         for occurrence in record["occurrences"]:
             oid = occurrence["occurrence_id"]
             if oid in occurrences:

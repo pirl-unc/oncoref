@@ -20,21 +20,57 @@ undefined overlap and is never contained.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Sequence
+import re
+from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 import pandas as pd
 
 K = 9
 ENSEMBL_RELEASE = 115
+_AA21_SEGMENTS = re.compile(r"[ACDEFGHIKLMNPQRSTVWYU]+")
+_AA20_SEGMENTS = re.compile(r"[ACDEFGHIKLMNPQRSTVWY]+")
 
 
-def gene_ninemers(gene_ids: Sequence[str], release: int = ENSEMBL_RELEASE) -> dict[str, frozenset]:
-    """9-mer set per gene across all protein-coding transcripts of ``release``."""
+def sequence_ninemers(
+    sequences: Iterable[str],
+    *,
+    k: int = K,
+    aa20_only: bool = False,
+) -> frozenset[str]:
+    """Extract all valid k-mers from AA21 (or AA20) segments across ``sequences``.
+
+    Never bridges ambiguity/stop symbols (``X``, ``B``, ``Z``, ``J``, ``O``, ``*``).
+    With ``aa20_only=False`` (default), selenocysteine ``U`` stays intact so selenoproteins
+    retain full k-mer blacklisting coverage; with ``aa20_only=True``, segments break at ``U``
+    for strict AA20 pMHC predictors while preserving ~99% of AA20 k-mers.
+    """
+    pattern = _AA20_SEGMENTS if aa20_only else _AA21_SEGMENTS
+    out: set[str] = set()
+    for raw in sequences:
+        if not raw or not isinstance(raw, str):
+            continue
+        seq = raw.upper()
+        for match in pattern.finditer(seq):
+            seg = match.group()
+            if len(seg) >= k:
+                for i in range(len(seg) - k + 1):
+                    out.add(seg[i : i + k])
+    return frozenset(out)
+
+
+def gene_ninemers(
+    gene_ids: Sequence[str],
+    release: int = ENSEMBL_RELEASE,
+    *,
+    species: str = "homo_sapiens",
+    aa20_only: bool = False,
+) -> dict[str, frozenset[str]]:
+    """9-mer set per gene across all protein-coding transcripts of ``release``/``species``."""
     from pyensembl import EnsemblRelease
 
-    genome = EnsemblRelease(release)
-    result = {}
+    genome = EnsemblRelease(release, species=species)
+    result: dict[str, frozenset[str]] = {}
     for gene_id in dict.fromkeys(gene_ids):
         sequences = set()
         try:
@@ -43,16 +79,25 @@ def gene_ninemers(gene_ids: Sequence[str], release: int = ENSEMBL_RELEASE) -> di
                     sequences.add(transcript.protein_sequence)
         except ValueError:  # gene id absent from this release
             pass
-        result[gene_id] = frozenset(
-            seq[i : i + K] for seq in sequences for i in range(len(seq) - K + 1)
-        )
+        result[gene_id] = sequence_ninemers(sequences, k=K, aa20_only=aa20_only)
     return result
 
 
-def group_ninemers(member_gene_ids: pd.Series, release: int = ENSEMBL_RELEASE) -> list[frozenset]:
+def group_ninemers(
+    member_gene_ids: pd.Series,
+    release: int = ENSEMBL_RELEASE,
+    *,
+    species: str = "homo_sapiens",
+    aa20_only: bool = False,
+) -> list[frozenset[str]]:
     """9-mer set for each protein group, given JSON lists of member gene IDs."""
     members = [json.loads(ids) for ids in member_gene_ids]
-    per_gene = gene_ninemers([g for ids in members for g in ids], release)
+    per_gene = gene_ninemers(
+        [g for ids in members for g in ids],
+        release,
+        species=species,
+        aa20_only=aa20_only,
+    )
     return [frozenset().union(*(per_gene[g] for g in ids)) for ids in members]
 
 

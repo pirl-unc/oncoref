@@ -34,8 +34,24 @@ def _recorded(folder: Path) -> dict:
     return receipt["sha256"]
 
 
+def _managed_reference_path(name: str, expected: str) -> Path | None:
+    """Resolve a superseded managed reference asset via its pinned version in reference-releases.json."""
+    from oncoref import reference_data
+
+    filename = Path(name).name
+    for source_name, spec in reference_data.REFERENCE_SOURCES.items():
+        if spec.get("filename") != filename:
+            continue
+        for version, pin in spec.get("pins", {}).items():
+            if pin.get("sha256") == expected:
+                candidate = reference_data.ensure(source_name, version)
+                if hashlib.sha256(candidate.read_bytes()).hexdigest() == expected:
+                    return candidate
+    return None
+
+
 def path(name: str, expected: str) -> Path:
-    """Live path if it still has the bound hash, else the archived or frozen copy that does."""
+    """Live path if it still has the bound hash, else the archived, frozen, or managed copy."""
     current = audit_archive.resolve_path(ROOT, name)
     if current.is_file() and hashlib.sha256(current.read_bytes()).hexdigest() == expected:
         return current
@@ -44,6 +60,9 @@ def path(name: str, expected: str) -> Path:
             frozen = folder / name
             assert hashlib.sha256(frozen.read_bytes()).hexdigest() == expected, name
             return frozen
+    managed = _managed_reference_path(name, expected)
+    if managed is not None:
+        return managed
     raise AssertionError(f"{name} no longer has the bound hash and no frozen copy records it")
 
 

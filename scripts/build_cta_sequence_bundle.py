@@ -28,7 +28,7 @@ from oncoref.sequence_bundle import (  # noqa: E402
     target_selection_dispositions,
 )
 
-AUDIT_DIR = ROOT / "docs/audits/sequence-bundle-20261121"
+AUDIT_DIR = ROOT / "docs/audits/sequence-bundle-20261213"
 
 
 def _resolve_source_inputs(source: Path) -> tuple[dict, str, Path]:
@@ -138,7 +138,7 @@ def build(source: Path, output: Path, release: str, *, asset_tag: str | None = N
                     }
                 )
             role = max((o["shared_sequence"] for o in occurrences), key=ROLE_ORDER.get)
-            segments = translation_qualification.valid_segments(sequence)
+            segments = translation_qualification.valid_segments(sequence, allow_selenocysteine=True)
             if not segments:
                 no_segments.append(accession)
             direct = role == "allow" and any(o["direct_target_candidate"] for o in occurrences)
@@ -188,6 +188,7 @@ def build(source: Path, output: Path, release: str, *, asset_tag: str | None = N
             universe.protein_source.eq("nc_orf")
         ].to_dict("records"),
         "records_without_aa20_segments": no_segments,
+        "records_without_aa21_segments": no_segments,
         "limitations": [
             "No empirical ncORF peptide inventory is supplied by this Ensembl peptide bundle; gene-level ncORF evidence cannot validate an unrelated reference peptide.",
             "Nonrepresentative isoforms require review unless applicable gene-level evidence excludes them.",
@@ -222,6 +223,7 @@ def build(source: Path, output: Path, release: str, *, asset_tag: str | None = N
     manifest = {
         "schema": SCHEMA,
         "schema_version": 1,
+        "alphabet": "AA21",
         "release": release,
         "reference": reference,
         "selection_policy_id": target_selection.POLICY_ID,

@@ -444,7 +444,7 @@ def group_reference_proteins(
     else:
         frame["is_qualified"] = frame["is_qualified"].astype(bool) & frame.sequence.str.len().gt(0)
 
-    rep_by_gene: dict[str, tuple[str, str, str, bool]] = {}
+    rep_by_gene: dict[str, tuple[str, str, str, bool, int, bool]] = {}
     symbols_by_gene: dict[str, str] = {}
     for gid, group in frame.groupby("gene_id", sort=True):
         if not isinstance(gid, str) or not gid.strip():
@@ -453,7 +453,7 @@ def group_reference_proteins(
         symbols_by_gene[gid] = sym
         qual = group[group.is_qualified].copy()
         if qual.empty:
-            rep_by_gene[gid] = ("", "", "", False)
+            rep_by_gene[gid] = ("", "", "", False, 0, False)
         else:
             qual["_seq_len"] = qual.sequence.str.len()
             best = qual.sort_values(
@@ -461,25 +461,33 @@ def group_reference_proteins(
             ).iloc[0]
             digest = hashlib.sha256(best.sequence.encode("utf-8")).hexdigest()
             rep_tid = str(best.transcript_id or gid)
-            rep_by_gene[gid] = (best.sequence, digest, rep_tid, True)
+            distinct_alt = max(0, int(qual.sequence.nunique()) - 1)
+            has_u = bool(qual.sequence.str.contains("U", regex=False).any())
+            rep_by_gene[gid] = (best.sequence, digest, rep_tid, True, distinct_alt, has_u)
 
     grouped_genes: dict[str, list[str]] = {}
     rep_digest_by_entity: dict[str, list[str]] = {}
     rep_tx_by_entity: dict[str, list[str]] = {}
     qual_by_entity: dict[str, bool] = {}
-    for gid, (_seq, digest, rep_tid, ok) in sorted(rep_by_gene.items()):
+    alt_isoforms_by_entity: dict[str, int] = {}
+    has_u_by_entity: dict[str, bool] = {}
+    for gid, (_seq, digest, rep_tid, ok, distinct_alt, has_u) in sorted(rep_by_gene.items()):
         if ok:
             eid = "PEG:" + digest[:20]
             grouped_genes.setdefault(eid, []).append(gid)
             rep_digest_by_entity[eid] = [digest]
             rep_tx_by_entity.setdefault(eid, []).append(rep_tid)
             qual_by_entity[eid] = True
+            alt_isoforms_by_entity[eid] = max(alt_isoforms_by_entity.get(eid, 0), distinct_alt)
+            has_u_by_entity[eid] = has_u_by_entity.get(eid, False) or has_u
         else:
             eid = f"UNTRANSLATED:{resolved.taxon_id}:{gid}"
             grouped_genes[eid] = [gid]
             rep_digest_by_entity[eid] = []
             rep_tx_by_entity[eid] = []
             qual_by_entity[eid] = False
+            alt_isoforms_by_entity[eid] = 0
+            has_u_by_entity[eid] = False
 
     gene_to_entity = {gid: eid for eid, gids in grouped_genes.items() for gid in gids}
     group_rows = []
@@ -498,6 +506,8 @@ def group_reference_proteins(
                 "member_count": len(gids),
                 "representative_sequence_sha256s": json.dumps(rep_digest_by_entity[eid]),
                 "representative_transcripts": json.dumps(sorted(set(rep_tx_by_entity[eid]))),
+                "alternative_isoform_count": alt_isoforms_by_entity[eid],
+                "has_selenocysteine": has_u_by_entity[eid],
                 "identity_translation_pass": qual_by_entity[eid],
             }
         )
@@ -1777,12 +1787,10 @@ def evaluate_species_catalog(
     )
     if not seq_df.empty:
         seqs_by_entity = seq_df.groupby("entity_id")["sequence"].agg(set).to_dict()
+        # All-isoform AA21 k-mer extraction matching human cta_sequence_overlap (#837):
+        # never bridge ambiguity/stop characters while retaining selenocysteine (U).
         ninemers = [
-            frozenset(
-                seq[i : i + cta_sequence_overlap.K]
-                for seq in seqs_by_entity.get(eid, ())
-                for i in range(len(seq) - cta_sequence_overlap.K + 1)
-            )
+            cta_sequence_overlap.sequence_ninemers(seqs_by_entity.get(eid, ()))
             for eid in d.entity_id
         ]
         overlap_fn = cta_sequence_overlap.unsafe_overlap(ninemers, d.index)

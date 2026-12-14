@@ -1770,18 +1770,25 @@
       "default_version": "4a52f16362d3"
     },
     "translation-qualification": {
-      "description": "Pinned Ensembl peptide records with primary-locus CDS and sequence qualification, source identities and review reasons",
+      "description": "Pinned Ensembl peptide records with primary-locus CDS and AA21 sequence qualification, source identities and review reasons",
       "filename": "translation-qualification.csv.gz",
       "archive_format": "file",
       "kind": "reference",
       "category": "protein",
-      "default_version": "2026-11-22",
+      "default_version": "2026-12-13",
       "versions": {
         "2026-11-22": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-archival-20261122/translation-qualification.csv.gz",
           "sha256": "82c53048bc40e161e8c0f2df1ff5a44e071f4d42035d41bd6646f9bd0dc43303",
           "archive_sha256": "82c53048bc40e161e8c0f2df1ff5a44e071f4d42035d41bd6646f9bd0dc43303",
           "bytes": 17934470,
+          "taxon_id": 9606
+        },
+        "2026-12-13": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-aa21-20261213/translation-qualification.csv.gz",
+          "sha256": "40d88d3dca4d618984d69f7e9a6a870e5d17518853819c795d550f2fdba3392c",
+          "archive_sha256": "40d88d3dca4d618984d69f7e9a6a870e5d17518853819c795d550f2fdba3392c",
+          "bytes": 18008041,
           "taxon_id": 9606
         }
       }

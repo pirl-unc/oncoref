@@ -1,0 +1,48 @@
+{
+  "schema": "oncoref.translation-qualification",
+  "schema_version": 1,
+  "policy_id": "oncoref.translation-qualification.2026-11-04.1",
+  "reference": {
+    "schema": "openvax.reference",
+    "schema_version": 1,
+    "taxon_id": 9606,
+    "assembly_accession": "GCA_000001405.29",
+    "annotation_source": "Ensembl",
+    "annotation_release": "115",
+    "source_version": "Ensembl-115",
+    "identifier_namespaces": {
+      "gene": "Ensembl gene",
+      "protein": "Ensembl protein",
+      "transcript": "Ensembl transcript"
+    },
+    "content_provenance": {
+      "gtf": "02df5a2a8c7a41e513209e0780c56cf197941b6b35ef8bab3e9a6317eecd17ef",
+      "ncrna": "7825db09257902df82172928537c1da16cfe79edcca56425556f74f1507437a0",
+      "protein": "7991ab37d09986eefdb5c77032b15370ab0e99918b78f235f3230c0302851c96",
+      "rna": "93af088ed22a46daa9645fc6292fb120c1e4ffe791d24abbcbd35062666c03f1"
+    },
+    "reference_id": "openvax:reference:v1:sha256:ba6f6186a301a3ef9217ea0199ec3b851f9da2eb43558b7ba7e0d6fcd9cd85e9"
+  },
+  "orfdata_identity": "dbd1dd752e24ea08f4d787e48fe04e3464ebce248190572782d6e356e010822f",
+  "records_sha256": "82c53048bc40e161e8c0f2df1ff5a44e071f4d42035d41bd6646f9bd0dc43303",
+  "records": 245535,
+  "qualified_records": 185993,
+  "reason_counts": {
+    "nonqualifying_transcript_biotype": 23275,
+    "incomplete_start": 14767,
+    "incomplete_annotation_tag": 33928,
+    "ambiguous_or_interrupted_sequence": 9283,
+    "noncanonical_start_residue": 14372,
+    "incomplete_stop": 22283,
+    "alternate_or_unplaced_locus": 11540
+  },
+  "inputs": {
+    "scripts/build_cta_translation_qualification.py": "2fdcc911eaacd905b84f3f70d38ada9ede620dff7873a36b77121eb53c36c207",
+    "oncoref/translation_qualification.py": "968f579cfc9a0872e61298187b9b435033bc846ae4c072207ca2ccb0bc7ad517"
+  },
+  "limitations": [
+    "Annotated translation competence, not experimental protein production",
+    "ncORF support is not transferred to a different reference CDS",
+    "Alternate loci retained but cannot rescue primary candidates"
+  ]
+}

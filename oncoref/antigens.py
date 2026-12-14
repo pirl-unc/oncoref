@@ -40,6 +40,13 @@ from .antigen_criteria import (
 from .host_context import SEX_RESTRICTION_CODES
 from .load_dataset import _register_derived_cache
 from .protein_groups import ProteinGroup, resolve, resolve_many
+from .proteoform_graph import (
+    ProteoformGraph,
+    build_proteoform_graph,
+    contains_selenocysteine,
+    filter_aa20_peptides,
+    proteoform_graph,
+)
 from .scalars import clean_text, finite_number
 from .species import available_species, resolve_species
 from .species_target_selection import (
@@ -1121,15 +1128,20 @@ __all__ = [
     "SEX_RESTRICTION_CODES",
     "AntigenCriteria",
     "ProteinGroup",
+    "ProteoformGraph",
     "annotate_antigens",
+    "build_proteoform_graph",
+    "contains_selenocysteine",
     "default_criteria",
     "evaluate",
     "explain",
+    "filter_aa20_peptides",
     "filter_tumor_activation",
     "funnel",
     "gene_ids",
     "origin_summary",
     "pediatric_cautions",
+    "proteoform_graph",
     "resolve",
     "resolve_many",
     "sensory_niche_cautions",

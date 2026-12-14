@@ -1,0 +1,79 @@
+{
+  "schema": "oncoref.sequence-bundle",
+  "schema_version": 1,
+  "alphabet": "AA21",
+  "release": "1.67.0",
+  "reference": {
+    "schema": "openvax.reference",
+    "schema_version": 1,
+    "taxon_id": 9606,
+    "assembly_accession": "GCA_000001405.29",
+    "annotation_source": "Ensembl",
+    "annotation_release": "115",
+    "source_version": "Ensembl-115",
+    "identifier_namespaces": {
+      "gene": "Ensembl gene",
+      "protein": "Ensembl protein",
+      "transcript": "Ensembl transcript"
+    },
+    "content_provenance": {
+      "gtf": "02df5a2a8c7a41e513209e0780c56cf197941b6b35ef8bab3e9a6317eecd17ef",
+      "ncrna": "7825db09257902df82172928537c1da16cfe79edcca56425556f74f1507437a0",
+      "protein": "7991ab37d09986eefdb5c77032b15370ab0e99918b78f235f3230c0302851c96",
+      "rna": "93af088ed22a46daa9645fc6292fb120c1e4ffe791d24abbcbd35062666c03f1"
+    },
+    "reference_id": "openvax:reference:v1:sha256:ba6f6186a301a3ef9217ea0199ec3b851f9da2eb43558b7ba7e0d6fcd9cd85e9"
+  },
+  "selection_policy_id": "oncoref.target-selection.2026-12-08.2",
+  "role_policy_id": "oncoref.target-selection-sequence-roles.2026-11-21.1",
+  "translation_policy_id": "oncoref.translation-qualification.2026-12-13.1",
+  "representative_selection_policy_id": "oncoref.transcript-selection.2026-11-08.1",
+  "orfdata_identity": "dbd1dd752e24ea08f4d787e48fe04e3464ebce248190572782d6e356e010822f",
+  "record_count": 245535,
+  "occurrence_count": 245535,
+  "record_roles": {
+    "exclude": 230591,
+    "allow": 1144,
+    "review": 13800
+  },
+  "direct_target_records": 589,
+  "cancer_antigen_records": 640,
+  "reproductive_antigen_records": 805,
+  "package_dependencies": {
+    "target-selection.json": "6864364b4d5d118fed546ceb644dcef74f770225da73ae1684ccb8cf95c02cb2",
+    "target-selection.csv.gz": "2fdce194f7cb5e27559b2f311d6be7d3ab1638cfdd082fa39afb864ced9eacbc",
+    "gene-knowledge.json": "b230ceda243bc77c5ca926abe394d3aa9400b1e174561bcd5dee744fac95305f",
+    "gene-knowledge-updates.json": "738869ee4c179eaa8fec5c3ba11c9d7d3ae8fa82f94d2a701f81fb1eebf584e3",
+    "rare-cell-attribution-reviews.json": "bc0e0d5dd53d03866f02656d3c64a5aa84d4b3ef8f3c1f1a391645d037bdab75",
+    "normal-expression-literature.json": "84aca72d34897bc01783a55fe66cb5e8e11871ca1e3708f056694c420b355f00",
+    "readthrough-loci.csv": "666ea7eeafa962d39018d39be77ff148da58bffb3f7267d3505cd36069ba3a65",
+    "normal-tissue-tiers.yaml": "e037686787707fa1c9e8f5379e66198acde168fce7d5cb9f234a302c7edad6cd",
+    "normal-tissue-tier-updates.yaml": "adc1bd3a65ba605cd0937363682c1dfcb7eeabc7979b4388efcf1f1be4ce49b1",
+    "normal-tissue-taxonomy.yaml": "c2a9d7d161fef7ec34b6eb6afc5411090c35cbbbd854954c6d4486c9600aa553",
+    "translation-qualification.json": "f288602069d0ba9040d130e6067516525b211c7246cc995093045d969dbf6ecb",
+    "translation-qualification.csv.gz": "40d88d3dca4d618984d69f7e9a6a870e5d17518853819c795d550f2fdba3392c",
+    "transcript-selection.json": "b6b7b3116d123c826994deec98eaa99a4950202463cf3a52bc3daae05c9e8960",
+    "transcript-selection.csv.gz": "bf6833fbc4c55d5811777bc05d8f39372aed6c521887f15b020c4da60f573d64",
+    "transcript-evidence.json": "de9efbe6cbacec4bed04bf18cd8c96341d9c83f8f8b250670b90686f7a00f1bc"
+  },
+  "builder_sha256": "c206632aacbe7f3bcf872b8047f8229b467e17ee0e455ad12b73984960b41403",
+  "payloads": {
+    "coverage.json": {
+      "bytes": 249744,
+      "sha256": "e0d76337f664106e196ed4bf6eae6c071954a5b8b2953e5b68c46d89299dee26"
+    },
+    "decisions.csv.gz": {
+      "bytes": 3959721,
+      "sha256": "2fdce194f7cb5e27559b2f311d6be7d3ab1638cfdd082fa39afb864ced9eacbc"
+    },
+    "orfdata-proteome.json.gz": {
+      "bytes": 44691817,
+      "sha256": "efdc40cd73c1af9c8aad5f15901d143a3a117a595555d6b008b640370296dad9"
+    },
+    "records.jsonl.gz": {
+      "bytes": 82225895,
+      "sha256": "fef75a580646caa1e0871b1c2f88a27f6fc5889873c4c8c743c9b05b17e5b0ef"
+    }
+  },
+  "bundle_id": "oncoref:sequence-bundle:v1:sha256:fe124bbb6d56cc5a791a4e567ec9c4d914cfa14c68e3ebf07e75a6e06acfa491"
+}
