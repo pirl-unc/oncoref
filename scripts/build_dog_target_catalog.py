@@ -3038,6 +3038,93 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # Ensembl 85 CanFam3.1 merged exonic lengths for HTSeq cohorts quantified on CanFam3.1.85
+    def _exonic_bp_from_gtf(gtf_path: Path) -> pd.Series:
+        attr_re = re.compile(r'(\w+)\s+"([^"]+)"')
+        exons_by_gene: dict[str, list[tuple[int, int]]] = defaultdict(list)
+        with gzip.open(gtf_path, "rt", errors="replace") as fh:
+            for line in fh:
+                if not line or line.startswith("#"):
+                    continue
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) < 9 or parts[2] != "exon":
+                    continue
+                attrs = dict(attr_re.findall(parts[8]))
+                gid = attrs.get("gene_id", "").split(".")[0]
+                if gid:
+                    exons_by_gene[gid].append((int(parts[3]), int(parts[4])))
+        return pd.Series(
+            {
+                gid: float(sum(e - s + 1 for s, e in _merge_intervals(ivs)))
+                for gid, ivs in exons_by_gene.items()
+            },
+            dtype=float,
+        )
+
+    ens85_exonic: pd.Series | None = None
+
+    def _get_ens85_exonic() -> pd.Series:
+        nonlocal ens85_exonic
+        if ens85_exonic is None:
+            p_gtf85 = reference_data.ensure("ensembl85_dog_gtf")
+            ens85_exonic = _exonic_bp_from_gtf(p_gtf85)
+        return ens85_exonic
+
+    # 16. PRAD (GSE122916, Thiemeyer/Packeiser 2019: 11 malignant spontaneous canine prostate
+    # carcinomas across 9 tissue + 2 FNA independent companion dogs on CanFam3.1.85 HTSeq counts;
+    # strictly excludes 14 non-malignant/BPH controls)
+    p122916 = reference_data.ensure("gse122916_dog_prad_raw_tar")
+    if p122916.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse122916-prad",
+                "pillar": "tumor_rna",
+                "filename": p122916.name,
+                "unit": "TPM (from CanFam3.1.85 HTSeq counts)",
+                "strain": "multi-breed companion dogs (prostate carcinoma)",
+                "bytes": p122916.stat().st_size,
+                "sha256": _sha256(p122916),
+            }
+        )
+        prad_gsms = {f"GSM34880{i}" for i in range(20, 29)} | {"GSM3488041", "GSM3488042"}
+        prad_series: dict[str, pd.Series] = {}
+        with tarfile.open(p122916, "r:*") as tf:
+            for member in sorted(tf.getmembers(), key=lambda m: m.name):
+                if not member.isfile():
+                    continue
+                gsm = Path(member.name).name.split("_", 1)[0]
+                if gsm not in prad_gsms:
+                    continue
+                fh = tf.extractfile(member)
+                if fh is None:
+                    continue
+                with gzip.open(fh, "rt", errors="replace") as gfh:
+                    s_df = pd.read_csv(gfh, sep="\t", header=None, names=["gid", "cnt"])
+                s_df["gid"] = s_df["gid"].astype(str).str.split(".").str[0]
+                s_df = s_df[s_df["gid"].str.startswith("ENSCAFG")].drop_duplicates("gid")
+                prad_series[gsm] = s_df.set_index("gid")["cnt"].astype(float)
+        df122916 = pd.DataFrame(prad_series).fillna(0.0)
+        prad_raw = sorted(df122916.columns.tolist())
+        tpm122916 = _counts_to_tpm(df122916[prad_raw], _get_ens85_exonic())
+        prad_cols = _qc_cols(tpm122916, prad_raw, raw_counts=df122916[prad_raw])
+        peg122916 = _project_peg_matrix(tpm122916[prad_cols], groups_df)
+        cohort_matrices.append(
+            ("gse122916", "PRAD", prad_cols, [f"GSE122916:{c}" for c in prad_cols], peg122916)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "PRAD",
+                "label": "Spontaneous canine prostate carcinoma (Thiemeyer 2019)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE122916",
+                "n_samples": len(prad_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from CanFam3.1.85 HTSeq counts and Ensembl 85 exonic_bp",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()

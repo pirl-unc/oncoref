@@ -14,3 +14,4 @@ THCA,Spontaneous follicular & compact thyroid gland carcinoma,spontaneous_patien
 LEUK,Spontaneous canine acute myeloid & lymphoid leukemia,spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE345838,110,Ensembl gene (ENSCAFG),linear TPM from featureCounts and Length
 MNG,Spontaneous primary canine intracranial meningioma (Grenier 2017),spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE95048,13,Ensembl gene (ENSCAFG),within-sample linear TPM from Cufflinks FPKM (paralog-masked)
 PCPG,Spontaneous canine pheochromocytoma and paraganglioma (van den Berg 2023),spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE223526,19,Ensembl gene (ENSCAFG),linear TPM from featureCounts and Length
+PRAD,Spontaneous canine prostate carcinoma (Thiemeyer 2019),spontaneous_patient_tumor,multi-breed companion dogs,diverse DLA,GSE122916,11,Ensembl gene (ENSCAFG),linear TPM from CanFam3.1.85 HTSeq counts and Ensembl 85 exonic_bp

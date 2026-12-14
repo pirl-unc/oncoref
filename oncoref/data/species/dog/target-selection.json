@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "9bf973955a4051fb6aa953dd6c5c76d3c4103a18085ea37f3c5ed643e16289c4",
-  "data_bytes": 4327686,
+  "data_sha256": "a8a181a81a85b7d1b4807bba1984a475da0778df9b88df9e11c52b6e2ec524da",
+  "data_bytes": 4328226,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -92,9 +92,10 @@
     "THCA",
     "LEUK",
     "MNG",
-    "PCPG"
+    "PCPG",
+    "PRAD"
   ],
-  "tumor_samples": 724,
+  "tumor_samples": 735,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -115,31 +116,31 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 99,
-      "Cancer Antigen only": 94,
-      "Reproductive Antigen only": 374,
-      "Other": 2289,
+      "CTA": 100,
+      "Cancer Antigen only": 97,
+      "Reproductive Antigen only": 373,
+      "Other": 2286,
       "Unsafe": 17226
     },
     "classifications": {
-      "CTA": 99,
-      "Cancer Antigen only": 94,
-      "Other:Expression": 722,
+      "CTA": 100,
+      "Cancer Antigen only": 97,
+      "Other:Expression": 719,
       "Other:Review": 1552,
       "Other:Sequence": 3,
       "Other:Unscreened tissue": 12,
-      "Reproductive Antigen only": 374,
+      "Reproductive Antigen only": 373,
       "Unsafe": 17226
     },
     "sex_restriction_codes": {
       "CTA-F": 4,
       "CTA-M": 63,
       "CTA-MF": 24,
-      "CTA-P": 8,
+      "CTA-P": 9,
       "RA-F-only": 19,
       "RA-M-only": 319,
       "RA-MF-only": 29,
-      "RA-P-only": 7
+      "RA-P-only": 6
     },
     "sex_restriction_classes": {
       "Female-restricted": 23,
@@ -148,9 +149,9 @@
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 93,
-      "ectopic_and_lineage_retained": 1,
-      "lineage_retained": 5
+      "ectopic": 94,
+      "ectopic_and_lineage_retained": 2,
+      "lineage_retained": 4
     }
   }
 }
