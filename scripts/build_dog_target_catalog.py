@@ -3327,6 +3327,66 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # 19. NRSTS (GSE142775, Kirsch / Somarelli et al. 2020: spontaneous canine primary
+    # non-rhabdomyosarcoma soft-tissue sarcomas on CanFam3.1 STAR+RSEM genes.results native
+    # linear TPM + expected_count; strictly excludes the 9 mouse GEMM/C2C12 files and enforces
+    # MIN_MAPPED_COUNTS >= 2M via expected_count, retaining 9 primary canine tumors)
+    p142775 = reference_data.ensure("gse142775_dog_nrsts_raw_tar")
+    if p142775.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse142775-nrsts",
+                "pillar": "tumor_rna",
+                "filename": p142775.name,
+                "unit": "TPM (native RSEM linear TPM)",
+                "strain": "multi-breed companion dogs (non-rhabdomyosarcoma soft-tissue sarcoma)",
+                "bytes": p142775.stat().st_size,
+                "sha256": _sha256(p142775),
+            }
+        )
+        nrsts_tpm_series: dict[str, pd.Series] = {}
+        nrsts_cnt_series: dict[str, pd.Series] = {}
+        with tarfile.open(p142775, "r:*") as tf:
+            for member in sorted(tf.getmembers(), key=lambda m: m.name):
+                if not member.isfile():
+                    continue
+                gsm = Path(member.name).name.split("_", 1)[0]
+                fh = tf.extractfile(member)
+                if fh is None:
+                    continue
+                with gzip.open(fh, "rt", errors="replace") as gfh:
+                    s_df = pd.read_csv(gfh, sep="\t", usecols=["gene_id", "expected_count", "TPM"])
+                s_df["gid"] = (
+                    s_df["gene_id"].astype(str).str.split("_", n=1).str[0].str.split(".").str[0]
+                )
+                s_df = s_df[s_df["gid"].str.startswith("ENSCAFG")].drop_duplicates("gid")
+                if s_df.empty:
+                    continue
+                s_idx = s_df.set_index("gid")
+                nrsts_tpm_series[gsm] = s_idx["TPM"].astype(float)
+                nrsts_cnt_series[gsm] = s_idx["expected_count"].astype(float)
+        tpm142775 = pd.DataFrame(nrsts_tpm_series).fillna(0.0)
+        cnt142775 = pd.DataFrame(nrsts_cnt_series).fillna(0.0)
+        nrsts_raw = sorted(tpm142775.columns.tolist())
+        nrsts_cols = _qc_cols(tpm142775, nrsts_raw, raw_counts=cnt142775[nrsts_raw])
+        peg142775 = _project_peg_matrix(tpm142775[nrsts_cols], groups_df)
+        cohort_matrices.append(
+            ("gse142775", "NRSTS", nrsts_cols, [f"GSE142775:{c}" for c in nrsts_cols], peg142775)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "NRSTS",
+                "label": "Spontaneous canine non-rhabdomyosarcoma soft-tissue sarcoma (GSE142775)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE142775",
+                "n_samples": len(nrsts_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "native STAR+RSEM linear TPM (depth >= 2M expected_count filter)",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()
