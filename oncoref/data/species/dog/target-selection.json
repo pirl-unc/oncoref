@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "8b78c33c6c2ff7011913183ac5c271cbe481ea023c33613a89945f33c35bbd6e",
-  "data_bytes": 4328372,
+  "data_sha256": "e64bbe05edd7424c5887de1de57f09e63d607cd526ecc676f619c28bc35dd169",
+  "data_bytes": 4330097,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -96,9 +96,10 @@
     "PRAD",
     "PTCL",
     "BCL",
-    "NRSTS"
+    "NRSTS",
+    "CMT_2026"
   ],
-  "tumor_samples": 757,
+  "tumor_samples": 776,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -111,24 +112,26 @@
     "MGT_421",
     "MGT_506",
     "MGT_612",
-    "MGT_703"
+    "MGT_703",
+    "CMT-U27",
+    "CF41.Mg"
   ],
-  "cell_line_samples": 20,
+  "cell_line_samples": 22,
   "summary": {
     "proteins": 20082,
     "loci": 20199,
     "sequences": 45036,
     "categories": {
       "CTA": 101,
-      "Cancer Antigen only": 100,
+      "Cancer Antigen only": 101,
       "Reproductive Antigen only": 372,
-      "Other": 2283,
+      "Other": 2282,
       "Unsafe": 17226
     },
     "classifications": {
       "CTA": 101,
-      "Cancer Antigen only": 100,
-      "Other:Expression": 715,
+      "Cancer Antigen only": 101,
+      "Other:Expression": 714,
       "Other:Review": 1552,
       "Other:Sequence": 3,
       "Other:Unscreened tissue": 13,
@@ -152,8 +155,8 @@
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 95,
-      "ectopic_and_lineage_retained": 2,
+      "ectopic": 93,
+      "ectopic_and_lineage_retained": 4,
       "lineage_retained": 4
     }
   }

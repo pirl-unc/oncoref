@@ -11,3 +11,5 @@ MGT_421,CMT,Canine mammary gland tumor cell line MGT 421#1,companion dog mammary
 MGT_506,CMT,Canine mammary gland tumor cell line MGT 506#3,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
 MGT_612,CMT,Canine mammary gland tumor cell line MGT 612,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
 MGT_703,CMT,Canine mammary gland tumor cell line MGT 703#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
+CMT-U27,CMT,Canine mammary carcinoma cell line CMT-U27,companion dog mammary line,DLA,GSE308838,1,Ensembl gene (ENSCAFG),linear TPM from raw counts and gene_length
+CF41.Mg,CMT,Canine mammary carcinoma cell line CF41.Mg,companion dog mammary line,DLA,GSE308838,1,Ensembl gene (ENSCAFG),linear TPM from raw counts and gene_length

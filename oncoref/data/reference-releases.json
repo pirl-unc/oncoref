@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-nrsts",
+      "default_version": "2026-12-14-cmt26",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2304,6 +2304,13 @@
           "sha256": "8b78c33c6c2ff7011913183ac5c271cbe481ea023c33613a89945f33c35bbd6e",
           "archive_sha256": "8b78c33c6c2ff7011913183ac5c271cbe481ea023c33613a89945f33c35bbd6e",
           "bytes": 4328372,
+          "taxon_id": 9615
+        },
+        "2026-12-14-cmt26": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-cmt26/dog-target-selection.csv.gz",
+          "sha256": "e64bbe05edd7424c5887de1de57f09e63d607cd526ecc676f619c28bc35dd169",
+          "archive_sha256": "e64bbe05edd7424c5887de1de57f09e63d607cd526ecc676f619c28bc35dd169",
+          "bytes": 4330097,
           "taxon_id": 9615
         }
       }
@@ -2554,6 +2561,26 @@
           "unit": "TPM",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142775"
+        }
+      }
+    },
+    "gse308838_dog_cmt_counts": {
+      "description": "GSE308838 (PRJNA1332789): spontaneous canine mammary gland carcinoma CanFam3.1 raw counts with gene_length (19 primary tumors *_T; 2 pure cell lines CMT-U27 [CMC18_C] & CF41.Mg [CMC19_C] routed to cell-lines.csv; excludes 8 normal mammary glands *_N)",
+      "filename": "GSE308838_gene_count.txt.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2026",
+      "versions": {
+        "2026": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE308nnn/GSE308838/suppl/GSE308838_gene_count.txt.gz",
+          "sha256": "7b7521c4fec1186181988189b93fed5a13c1ea5dddffa27f6fb83340ec9ef0eb",
+          "archive_sha256": "7b7521c4fec1186181988189b93fed5a13c1ea5dddffa27f6fb83340ec9ef0eb",
+          "bytes": 2374076,
+          "taxon_id": 9615,
+          "unit": "counts",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308838"
         }
       }
     },
