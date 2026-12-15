@@ -33,7 +33,7 @@ def test_antigens_top_level_export_and_summary():
         == 335
     )
     assert by_sp.loc["dog", "CTA"] == 101
-    assert by_sp.loc["dog", "tumor_cohorts"] == 17
+    assert by_sp.loc["dog", "tumor_cohorts"] == 18
     assert by_sp.loc["dog", "cell_lines"] == 12
     assert by_sp.loc["mouse", "CTA"] == 194
     assert by_sp.loc["mouse", "tumor_cohorts"] == 32
