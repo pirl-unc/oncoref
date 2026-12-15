@@ -3387,6 +3387,71 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # 20. CMT_2026 (GSE308838 / PRJNA1332789: 19 spontaneous canine mammary gland carcinomas *_T
+    # on CanFam3.1 raw counts + gene_length; strictly excludes 8 normal mammary tissues *_N and
+    # routes the 2 pure mammary cancer cell lines CMT-U27 [CMC18_C] and CF41.Mg [CMC19_C] to the
+    # non-promoting cell_line_matrices / cell-lines.csv track)
+    p308 = reference_data.ensure("gse308838_dog_cmt_counts")
+    if p308.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse308838-cmt",
+                "pillar": "tumor_rna",
+                "filename": p308.name,
+                "unit": "TPM (from native ENSCAFG counts + gene_length)",
+                "strain": "multi-breed female companion dogs (mammary gland carcinoma)",
+                "bytes": p308.stat().st_size,
+                "sha256": _sha256(p308),
+            }
+        )
+        df308 = pd.read_csv(p308, sep="\t")
+        df308["gene_id"] = df308["gene_id"].astype(str).str.split(".").str[0]
+        df308 = df308[df308["gene_id"].str.startswith("ENSCAFG")].drop_duplicates("gene_id")
+        df308 = df308.set_index("gene_id")
+        cmt26_raw = [c for c in df308.columns if str(c).endswith("_T")]
+        cmt26_cl_map = {"CMC18_C": "CMT-U27", "CMC19_C": "CF41.Mg"}
+        cmt26_cl_raw = [c for c in cmt26_cl_map if c in df308.columns]
+        len308 = pd.to_numeric(df308["gene_length"], errors="coerce")
+        tpm308 = _counts_to_tpm(df308[cmt26_raw + cmt26_cl_raw].astype(float), len308)
+        cmt26_cols = _qc_cols(tpm308, cmt26_raw, raw_counts=df308[cmt26_raw].astype(float))
+        peg308 = _project_peg_matrix(tpm308[cmt26_cols], groups_df)
+        cohort_matrices.append(
+            ("gse308838", "CMT_2026", cmt26_cols, [f"GSE308838:{c}" for c in cmt26_cols], peg308)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "CMT_2026",
+                "label": "Spontaneous canine mammary gland carcinoma (GSE308838)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed female companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE308838",
+                "n_samples": len(cmt26_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from raw counts and gene_length",
+            }
+        )
+        for raw_col in cmt26_cl_raw:
+            cl_cols = _qc_cols(tpm308, [raw_col], raw_counts=df308[[raw_col]].astype(float))
+            if not cl_cols:
+                continue
+            model_id = cmt26_cl_map[raw_col]
+            peg_cl = _project_peg_matrix(tpm308[cl_cols], groups_df)
+            cell_line_matrices.append(("gse308838", model_id, "CMT", cl_cols, peg_cl))
+            cell_line_registry.append(
+                {
+                    "model_id": model_id,
+                    "cancer_code": "CMT",
+                    "label": f"Canine mammary carcinoma cell line {model_id}",
+                    "strain": "companion dog mammary line",
+                    "mhc_haplotype": "DLA",
+                    "source_accession": "GSE308838",
+                    "n_samples": len(cl_cols),
+                    "native_feature_space": "Ensembl gene (ENSCAFG)",
+                    "quantification": "linear TPM from raw counts and gene_length",
+                }
+            )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()

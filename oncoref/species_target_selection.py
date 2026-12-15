@@ -136,24 +136,46 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
         }
     ),
     "resting_mammary": frozenset(
-        {"CMT", "EMT6", "4T1", "EO771", "MAMMARY_PYMT", "MAMMARY_MULTI", "MAMMARY_MM9"}
+        {
+            "CMT",
+            "CMT_2026",
+            "CMT_CPMV",
+            "EMT6",
+            "4T1",
+            "EO771",
+            "MAMMARY_PYMT",
+            "MAMMARY_MULTI",
+            "MAMMARY_MM9",
+        }
     ),
     "lactating_mammary": frozenset(
-        {"CMT", "EMT6", "4T1", "EO771", "MAMMARY_PYMT", "MAMMARY_MULTI", "MAMMARY_MM9"}
+        {
+            "CMT",
+            "CMT_2026",
+            "CMT_CPMV",
+            "EMT6",
+            "4T1",
+            "EO771",
+            "MAMMARY_PYMT",
+            "MAMMARY_MULTI",
+            "MAMMARY_MM9",
+        }
     ),
     "cutaneous_melanocyte": frozenset(
         {"SKCM", "UVM", "B16F10", "B78_MEL", "MEL_BP_GEMM", "MEL_M1M4"}
     ),
     "thyroid gland": frozenset({"THCA"}),
     "hair follicle": frozenset({"BCC", "cSCC", "CSCC_GEMM"}),
-    "bone": frozenset({"SARC_OS", "OSA", "OSA_GEMM"}),
+    "bone": frozenset({"SARC_OS", "OSA", "OSA_GEMM", "OSA_NCI", "OSA_PM", "OSA_GR", "OSA_BON"}),
     "dental pulp": frozenset(),
     "taste bud": frozenset({"HNSC", "OSCC_4NQO"}),
-    "buccal mucosa": frozenset({"HNSC", "OSCC_4NQO"}),
+    "buccal mucosa": frozenset({"HNSC", "OSCC_4NQO", "COSCC"}),
     "olfactory epithelium": frozenset(),
     "nasal mucosa": frozenset({"HNSC", "OSCC_4NQO"}),
-    "urinary bladder": frozenset({"BLCA", "UC", "MB49", "BLCA_BBN"}),
-    "brain": frozenset({"GBM", "LGG", "MBL", "EPN", "DIPG", "GL261", "CANINE_GLIOMA"}),
+    "urinary bladder": frozenset({"BLCA", "UC", "URO", "MB49", "BLCA_BBN"}),
+    "brain": frozenset(
+        {"GBM", "LGG", "MBL", "EPN", "DIPG", "GL261", "CANINE_GLIOMA", "GLIOMA", "GLIOMA_G23"}
+    ),
     "liver": frozenset({"LIHC", "HEPA1_6"}),
     "lung": frozenset({"LUAD", "LUSC", "LLC"}),
     "colon": frozenset({"COAD", "READ", "MC38", "CT26"}),
