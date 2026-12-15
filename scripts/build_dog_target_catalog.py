@@ -3062,6 +3062,7 @@ def load_dog_tumor_cohorts(
         )
 
     ens85_exonic: pd.Series | None = None
+    opp_strand_overlap_gids: set[str] | None = None
 
     def _get_ens85_exonic() -> pd.Series:
         nonlocal ens85_exonic
@@ -3070,9 +3071,57 @@ def load_dog_tumor_cohorts(
             ens85_exonic = _exonic_bp_from_gtf(p_gtf85)
         return ens85_exonic
 
+    def _get_opposite_strand_overlap_gids() -> set[str]:
+        """Protein-coding loci with direct opposite-strand gene-body overlap (CanFam3.1 98 U 85).
+
+        Unstranded HTSeq cohorts (dNTP poly(A) / TopHat2 + HTSeq -s no) bleed antisense reads
+        across overlapping opposite-strand protein-coding loci (e.g. FANCD2->FANCD2OS,
+        GLMN->C6H1orf146, AMDHD1->CCDC38). Masking these loci on unstranded cohorts prevents
+        antisense read-bleed false positives without per-gene exclusion lists.
+        """
+        nonlocal opp_strand_overlap_gids
+        if opp_strand_overlap_gids is not None:
+            return opp_strand_overlap_gids
+        attr_re = re.compile(r'(\w+)\s+"([^"]+)"')
+        gtf_paths = [
+            dog_in / "Canis_familiaris.CanFam3.1.98.gtf.gz",
+            reference_data.ensure("ensembl85_dog_gtf"),
+        ]
+        opp: set[str] = set()
+        for gtf_p in gtf_paths:
+            if not gtf_p.is_file():
+                continue
+            by_chr: dict[str, list[tuple[int, int, str, str]]] = defaultdict(list)
+            with gzip.open(gtf_p, "rt", errors="replace") as fh:
+                for line in fh:
+                    if not line or line.startswith("#"):
+                        continue
+                    parts = line.rstrip("\n").split("\t")
+                    if len(parts) < 9 or parts[2] != "gene":
+                        continue
+                    attrs = dict(attr_re.findall(parts[8]))
+                    if attrs.get("gene_biotype") != "protein_coding":
+                        continue
+                    gid = attrs.get("gene_id", "").split(".")[0]
+                    if gid:
+                        by_chr[parts[0]].append((int(parts[3]), int(parts[4]), parts[6], gid))
+            for ivs in by_chr.values():
+                ivs.sort()
+                for i, (_s1, e1, st1, g1) in enumerate(ivs):
+                    for j in range(i + 1, len(ivs)):
+                        s2, _e2, st2, g2 = ivs[j]
+                        if s2 > e1:
+                            break
+                        if st1 != st2 and g1 != g2:
+                            opp.add(g1)
+                            opp.add(g2)
+        opp_strand_overlap_gids = opp
+        return opp_strand_overlap_gids
+
     # 16. PRAD (GSE122916, Thiemeyer/Packeiser 2019: 11 malignant spontaneous canine prostate
-    # carcinomas across 9 tissue + 2 FNA independent companion dogs on CanFam3.1.85 HTSeq counts;
-    # strictly excludes 14 non-malignant/BPH controls)
+    # carcinomas across 9 tissue + 2 FNA independent companion dogs on CanFam3.1.85 unstranded
+    # TopHat2/HTSeq counts; strictly excludes 14 non-malignant/BPH controls and masks
+    # opposite-strand overlapping protein-coding loci against unstranded antisense bleed)
     p122916 = reference_data.ensure("gse122916_dog_prad_raw_tar")
     if p122916.is_file():
         source_rows.append(
@@ -3107,7 +3156,9 @@ def load_dog_tumor_cohorts(
         prad_raw = sorted(df122916.columns.tolist())
         tpm122916 = _counts_to_tpm(df122916[prad_raw], _get_ens85_exonic())
         prad_cols = _qc_cols(tpm122916, prad_raw, raw_counts=df122916[prad_raw])
-        peg122916 = _project_peg_matrix(tpm122916[prad_cols], groups_df)
+        tpm122916_t = tpm122916[prad_cols].copy()
+        tpm122916_t.loc[tpm122916_t.index.isin(_get_opposite_strand_overlap_gids())] = np.nan
+        peg122916 = _project_peg_matrix(tpm122916_t, groups_df)
         cohort_matrices.append(
             ("gse122916", "PRAD", prad_cols, [f"GSE122916:{c}" for c in prad_cols], peg122916)
         )
@@ -3121,7 +3172,80 @@ def load_dog_tumor_cohorts(
                 "source_accession": "GSE122916",
                 "n_samples": len(prad_cols),
                 "native_feature_space": "Ensembl gene (ENSCAFG)",
-                "quantification": "linear TPM from CanFam3.1.85 HTSeq counts and Ensembl 85 exonic_bp",
+                "quantification": "linear TPM from CanFam3.1.85 unstranded HTSeq counts and Ensembl 85 exonic_bp (antisense-overlap-masked)",
+            }
+        )
+
+    # 17. PTCL (GSE122347, Harris et al. 2019: 6 spontaneous canine CD4+ peripheral T-cell
+    # lymphomas PTL1-3_BOX/OTH on CanFam3.1 unstranded TopHat2/DESeq2 size-factor-scaled HTSeq
+    # counts whose constant per-sample scalar cancels identically to linear TPM under
+    # _counts_to_tpm; masks opposite-strand overlapping protein-coding loci against unstranded
+    # antisense bleed and masks genes > 4.0 TPM in the matched healthy sorted CD4+ T-cell
+    # controls CNTRL1-3)
+    p122347 = reference_data.ensure("gse122347_dog_ptcl_raw_tar")
+    if p122347.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse122347-ptcl",
+                "pillar": "tumor_rna",
+                "filename": p122347.name,
+                "unit": "TPM (from DESeq2 size-factor-scaled HTSeq counts)",
+                "strain": "Boxer & multi-breed companion dogs (CD4+ peripheral T-cell lymphoma)",
+                "bytes": p122347.stat().st_size,
+                "sha256": _sha256(p122347),
+            }
+        )
+        ptcl_series: dict[str, pd.Series] = {}
+        ptcl_ctrl_series: dict[str, pd.Series] = {}
+        with tarfile.open(p122347, "r:*") as tf:
+            for member in sorted(tf.getmembers(), key=lambda m: m.name):
+                if not member.isfile():
+                    continue
+                mname = Path(member.name).name
+                if "_PTL" not in mname and "_CNTRL" not in mname:
+                    continue
+                gsm = mname.split("_", 1)[0]
+                fh = tf.extractfile(member)
+                if fh is None:
+                    continue
+                with gzip.open(fh, "rt", errors="replace") as gfh:
+                    s_df = pd.read_csv(
+                        gfh, sep="\t", skiprows=1, header=None, names=["gid", "sym", "cnt"]
+                    )
+                s_df["gid"] = s_df["gid"].astype(str).str.split(".").str[0]
+                s_df = s_df[s_df["gid"].str.startswith("ENSCAFG")].drop_duplicates("gid")
+                ser = s_df.set_index("gid")["cnt"].astype(float)
+                if "_PTL" in mname:
+                    ptcl_series[gsm] = ser
+                else:
+                    ptcl_ctrl_series[gsm] = ser
+        df122347 = pd.DataFrame(ptcl_series).fillna(0.0)
+        ptcl_raw = sorted(df122347.columns.tolist())
+        tpm122347 = _counts_to_tpm(df122347[ptcl_raw], exonic_series)
+        ptcl_cols = _qc_cols(tpm122347, ptcl_raw, raw_counts=df122347[ptcl_raw])
+        tpm122347_t = tpm122347[ptcl_cols].copy()
+        ptcl_mask = set(_get_opposite_strand_overlap_gids())
+        if ptcl_ctrl_series:
+            df122347_ctrl = pd.DataFrame(ptcl_ctrl_series).fillna(0.0)
+            tpm122347_ctrl = _counts_to_tpm(df122347_ctrl, exonic_series)
+            ctrl_high = tpm122347_ctrl.max(axis=1)
+            ptcl_mask.update(ctrl_high[ctrl_high > 4.0].index.astype(str))
+        tpm122347_t.loc[tpm122347_t.index.isin(ptcl_mask)] = np.nan
+        peg122347 = _project_peg_matrix(tpm122347_t, groups_df)
+        cohort_matrices.append(
+            ("gse122347", "PTCL", ptcl_cols, [f"GSE122347:{c}" for c in ptcl_cols], peg122347)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "PTCL",
+                "label": "Spontaneous canine CD4+ peripheral T-cell lymphoma (Harris 2019)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "Boxer & multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE122347",
+                "n_samples": len(ptcl_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from unstranded DESeq2 size-factor-scaled HTSeq counts and CanFam3.1 exonic_bp (antisense-overlap and matched-CD4-control masked)",
             }
         )
 

@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "a8a181a81a85b7d1b4807bba1984a475da0778df9b88df9e11c52b6e2ec524da",
-  "data_bytes": 4328226,
+  "data_sha256": "d318f46aa9f9d89657d734313c0e69102f4051e4c175eb17f86648ac7a71ebb5",
+  "data_bytes": 4328014,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -93,9 +93,10 @@
     "LEUK",
     "MNG",
     "PCPG",
-    "PRAD"
+    "PRAD",
+    "PTCL"
   ],
-  "tumor_samples": 735,
+  "tumor_samples": 741,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -116,29 +117,29 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 100,
-      "Cancer Antigen only": 97,
-      "Reproductive Antigen only": 373,
-      "Other": 2286,
+      "CTA": 101,
+      "Cancer Antigen only": 96,
+      "Reproductive Antigen only": 372,
+      "Other": 2287,
       "Unsafe": 17226
     },
     "classifications": {
-      "CTA": 100,
-      "Cancer Antigen only": 97,
-      "Other:Expression": 719,
+      "CTA": 101,
+      "Cancer Antigen only": 96,
+      "Other:Expression": 720,
       "Other:Review": 1552,
       "Other:Sequence": 3,
       "Other:Unscreened tissue": 12,
-      "Reproductive Antigen only": 373,
+      "Reproductive Antigen only": 372,
       "Unsafe": 17226
     },
     "sex_restriction_codes": {
       "CTA-F": 4,
-      "CTA-M": 63,
+      "CTA-M": 64,
       "CTA-MF": 24,
       "CTA-P": 9,
       "RA-F-only": 19,
-      "RA-M-only": 319,
+      "RA-M-only": 318,
       "RA-MF-only": 29,
       "RA-P-only": 6
     },
@@ -149,7 +150,7 @@
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 94,
+      "ectopic": 95,
       "ectopic_and_lineage_retained": 2,
       "lineage_retained": 4
     }
