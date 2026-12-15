@@ -3249,6 +3249,84 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # 18. BCL (GSE112474, Taher et al. 2018: 7 flow-concordant spontaneous canine primary B-cell
+    # lymphomas on CanFam3.1.85 unstranded TopHat2/HTSeq counts; strictly excludes cell lines,
+    # discordant immunophenotypes, and 3 non-neoplastic lymph-node controls; masks opposite-strand
+    # overlapping protein-coding loci and genes > 8.0 TPM in the 3 matched lymph-node controls)
+    p112474 = reference_data.ensure("gse112474_dog_bcl_raw_tar")
+    if p112474.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse112474-bcl",
+                "pillar": "tumor_rna",
+                "filename": p112474.name,
+                "unit": "TPM (from CanFam3.1.85 HTSeq counts)",
+                "strain": "multi-breed companion dogs (primary B-cell lymphoma)",
+                "bytes": p112474.stat().st_size,
+                "sha256": _sha256(p112474),
+            }
+        )
+        bcl_gsms = {
+            "GSM3070888",
+            "GSM3070893",
+            "GSM3070894",
+            "GSM3070896",
+            "GSM3070898",
+            "GSM3070900",
+            "GSM3070903",
+        }
+        bcl_ctrl_gsms = {"GSM3070897", "GSM3070901", "GSM3070904"}
+        bcl_series: dict[str, pd.Series] = {}
+        bcl_ctrl_series: dict[str, pd.Series] = {}
+        with tarfile.open(p112474, "r:*") as tf:
+            for member in sorted(tf.getmembers(), key=lambda m: m.name):
+                if not member.isfile():
+                    continue
+                gsm = Path(member.name).name.split("_", 1)[0]
+                if gsm not in (bcl_gsms | bcl_ctrl_gsms):
+                    continue
+                fh = tf.extractfile(member)
+                if fh is None:
+                    continue
+                with gzip.open(fh, "rt", errors="replace") as gfh:
+                    s_df = pd.read_csv(gfh, sep="\t", header=None, names=["gid", "cnt"])
+                s_df["gid"] = s_df["gid"].astype(str).str.split(".").str[0]
+                s_df = s_df[s_df["gid"].str.startswith("ENSCAFG")].drop_duplicates("gid")
+                ser = s_df.set_index("gid")["cnt"].astype(float)
+                if gsm in bcl_gsms:
+                    bcl_series[gsm] = ser
+                else:
+                    bcl_ctrl_series[gsm] = ser
+        df112474 = pd.DataFrame(bcl_series).fillna(0.0)
+        bcl_raw = sorted(df112474.columns.tolist())
+        tpm112474 = _counts_to_tpm(df112474[bcl_raw], _get_ens85_exonic())
+        bcl_cols = _qc_cols(tpm112474, bcl_raw, raw_counts=df112474[bcl_raw])
+        tpm112474_t = tpm112474[bcl_cols].copy()
+        bcl_mask = set(_get_opposite_strand_overlap_gids())
+        if bcl_ctrl_series:
+            df112474_ctrl = pd.DataFrame(bcl_ctrl_series).fillna(0.0)
+            tpm112474_ctrl = _counts_to_tpm(df112474_ctrl, _get_ens85_exonic())
+            ctrl_high = tpm112474_ctrl.max(axis=1)
+            bcl_mask.update(ctrl_high[ctrl_high > 8.0].index.astype(str))
+        tpm112474_t.loc[tpm112474_t.index.isin(bcl_mask)] = np.nan
+        peg112474 = _project_peg_matrix(tpm112474_t, groups_df)
+        cohort_matrices.append(
+            ("gse112474", "BCL", bcl_cols, [f"GSE112474:{c}" for c in bcl_cols], peg112474)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "BCL",
+                "label": "Spontaneous canine primary B-cell lymphoma (Taher 2018)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE112474",
+                "n_samples": len(bcl_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from CanFam3.1.85 unstranded HTSeq counts and Ensembl 85 exonic_bp (antisense-overlap and matched-LN-control masked)",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()

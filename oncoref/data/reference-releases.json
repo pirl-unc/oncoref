@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-ptcl",
+      "default_version": "2026-12-14-bcl",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2290,6 +2290,13 @@
           "sha256": "d318f46aa9f9d89657d734313c0e69102f4051e4c175eb17f86648ac7a71ebb5",
           "archive_sha256": "d318f46aa9f9d89657d734313c0e69102f4051e4c175eb17f86648ac7a71ebb5",
           "bytes": 4328014,
+          "taxon_id": 9615
+        },
+        "2026-12-14-bcl": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-bcl/dog-target-selection.csv.gz",
+          "sha256": "84f196a80b97c8ee02af8884176d6b148b4a2d0d096c6ad184ddfdcb24109068",
+          "archive_sha256": "84f196a80b97c8ee02af8884176d6b148b4a2d0d096c6ad184ddfdcb24109068",
+          "bytes": 4328262,
           "taxon_id": 9615
         }
       }
@@ -2500,6 +2507,26 @@
           "unit": "counts",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122347"
+        }
+      }
+    },
+    "gse112474_dog_bcl_raw_tar": {
+      "description": "Taher et al. 2018 (GSE112474): spontaneous canine primary B-cell lymphoma CanFam3.1.85 HTSeq raw counts (7 flow-concordant primary B-cell lymphoma dogs; excludes cell lines, discordant immunophenotypes, and 3 non-neoplastic lymph-node controls)",
+      "filename": "GSE112474_RAW.tar",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2019",
+      "versions": {
+        "2019": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE112nnn/GSE112474/suppl/GSE112474_RAW.tar",
+          "sha256": "44d1847793f3bbd9ad54015520e0b741e9622f90cd00a4db7dc7fd555409750b",
+          "archive_sha256": "44d1847793f3bbd9ad54015520e0b741e9622f90cd00a4db7dc7fd555409750b",
+          "bytes": 4392960,
+          "taxon_id": 9615,
+          "unit": "counts",
+          "reference": "CanFam3.1.85",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE112474"
         }
       }
     },

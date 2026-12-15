@@ -78,3 +78,4 @@ gse95048-mng,tumor_rna,GSE95048_genes.read_group_tracking.txt.gz,TPM (from nativ
 gse223526-pcpg,tumor_rna,GSE223526_GAL6380_exon_featureCounts.raw.txt.gz,TPM (from native ENSCAFG featureCounts),multi-breed companion dogs (pheochromocytoma & paraganglioma),3687232,b7d3117bca5e6aea44d18a6a401a3aca09c968b1d6d64d84e0c50d734ef22096,
 gse122916-prad,tumor_rna,GSE122916_RAW.tar,TPM (from CanFam3.1.85 HTSeq counts),multi-breed companion dogs (prostate carcinoma),2979840,7549b4f2136980b5c1eb58eaecc07997a8f40155a7d0d136074083b5c78a366b,
 gse122347-ptcl,tumor_rna,GSE122347_RAW.tar,TPM (from DESeq2 size-factor-scaled HTSeq counts),Boxer & multi-breed companion dogs (CD4+ peripheral T-cell lymphoma),2109440,b4c372f524132ecc1d846c259eeac07f348f796fc63d812ee5d23d2970280634,
+gse112474-bcl,tumor_rna,GSE112474_RAW.tar,TPM (from CanFam3.1.85 HTSeq counts),multi-breed companion dogs (primary B-cell lymphoma),4392960,44d1847793f3bbd9ad54015520e0b741e9622f90cd00a4db7dc7fd555409750b,
