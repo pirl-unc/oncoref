@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "84f196a80b97c8ee02af8884176d6b148b4a2d0d096c6ad184ddfdcb24109068",
-  "data_bytes": 4328262,
+  "data_sha256": "8b78c33c6c2ff7011913183ac5c271cbe481ea023c33613a89945f33c35bbd6e",
+  "data_bytes": 4328372,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -95,9 +95,10 @@
     "PCPG",
     "PRAD",
     "PTCL",
-    "BCL"
+    "BCL",
+    "NRSTS"
   ],
-  "tumor_samples": 748,
+  "tumor_samples": 757,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -119,15 +120,15 @@
     "sequences": 45036,
     "categories": {
       "CTA": 101,
-      "Cancer Antigen only": 98,
+      "Cancer Antigen only": 100,
       "Reproductive Antigen only": 372,
-      "Other": 2285,
+      "Other": 2283,
       "Unsafe": 17226
     },
     "classifications": {
       "CTA": 101,
-      "Cancer Antigen only": 98,
-      "Other:Expression": 717,
+      "Cancer Antigen only": 100,
+      "Other:Expression": 715,
       "Other:Review": 1552,
       "Other:Sequence": 3,
       "Other:Unscreened tissue": 13,

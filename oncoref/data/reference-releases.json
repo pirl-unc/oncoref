@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-bcl",
+      "default_version": "2026-12-14-nrsts",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2297,6 +2297,13 @@
           "sha256": "84f196a80b97c8ee02af8884176d6b148b4a2d0d096c6ad184ddfdcb24109068",
           "archive_sha256": "84f196a80b97c8ee02af8884176d6b148b4a2d0d096c6ad184ddfdcb24109068",
           "bytes": 4328262,
+          "taxon_id": 9615
+        },
+        "2026-12-14-nrsts": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-nrsts/dog-target-selection.csv.gz",
+          "sha256": "8b78c33c6c2ff7011913183ac5c271cbe481ea023c33613a89945f33c35bbd6e",
+          "archive_sha256": "8b78c33c6c2ff7011913183ac5c271cbe481ea023c33613a89945f33c35bbd6e",
+          "bytes": 4328372,
           "taxon_id": 9615
         }
       }
@@ -2527,6 +2534,26 @@
           "unit": "counts",
           "reference": "CanFam3.1.85",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE112474"
+        }
+      }
+    },
+    "gse142775_dog_nrsts_raw_tar": {
+      "description": "Kirsch / Somarelli et al. 2020 (GSE142775): spontaneous canine primary non-rhabdomyosarcoma soft-tissue sarcoma CanFam3.1 STAR+RSEM genes.results native linear TPM + expected_count (9 depth-passing >=2M canine tumors GSM4240073..GSM4240081; excludes 5 low-depth canine libraries and 9 mouse GEMM/C2C12 libraries)",
+      "filename": "GSE142775_RAW.tar",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2020",
+      "versions": {
+        "2020": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE142nnn/GSE142775/suppl/GSE142775_RAW.tar",
+          "sha256": "1e7f1b432769cba648494d43cc6f7351ccf62c4add76f6d38a145d4c405adb32",
+          "archive_sha256": "1e7f1b432769cba648494d43cc6f7351ccf62c4add76f6d38a145d4c405adb32",
+          "bytes": 23787520,
+          "taxon_id": 9615,
+          "unit": "TPM",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142775"
         }
       }
     },
