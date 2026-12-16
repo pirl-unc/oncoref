@@ -2107,7 +2107,7 @@ def build_biorxiv_preprint_texts(
             f"{orth_2plus} qualify as CTAs in at least two mammals: {orth_3} in all three ({tri_ital}), "
             f"{orth_hm_only} human–mouse only ({orth_hm} total human–mouse, including BTN1A1, PLAC1, "
             f"TBXT, TEX19, ESX1, and HOXB1), {orth_hd_only} human–dog only ({orth_hd} total human–dog, "
-            f"preserving PRAME, PASD1, PRDM14, DPPA5, and KHDC3L, where mice amplified *Pramef*/*Pramel* "
+            f"preserving PRAME, PASD1, PRDM14, DPPA5, and PSMA8, where mice amplified *Pramef*/*Pramel* "
             f"clusters), and {orth_dm_only} dog–mouse only ({dm_ital}). Because {d_unannot_n}/{dc['cta']} "
             f"({100.0 * d_unannot_n / max(int(dc['cta']), 1):.1f}%) canine CTAs and {m_unannot_n}/"
             f"{mc['cta']} ({100.0 * m_unannot_n / max(int(mc['cta']), 1):.1f}%) murine CTAs carry "

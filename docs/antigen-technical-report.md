@@ -2,7 +2,7 @@
 
 Comprehensive multi-assay definitions, adult normal-tissue safety screening, multi-species parameterization (human, dog, mouse), and forensic appendices
 
-**December 2026** · **OncoRef v1.66.6** · [Download Technical Report PDF](antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Readable Preprint & PDF](preprint/index.md) · [Interactive Explorer](antigen-explorer.html)
+**December 2026** · **OncoRef v1.67.15** · [Download Technical Report PDF](antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Readable Preprint & PDF](preprint/index.md) · [Interactive Explorer](antigen-explorer.html)
 
 ## Abstract
 
@@ -243,7 +243,7 @@ Prior CTA and tumor-antigen resources generally focused on bulk biological disco
 | **[TANTIGEN 2.0](https://doi.org/10.1186/s12859-021-03962-7)** (Zhang et al., *BMC Bioinf.* 2021) | Human only (epitope knowledge base) | Literature-compiled; no proteome safety screen | Mixed tumor/self antigens | Known curated epitopes | Literature citations; web DB |
 | **[HLA Ligand Atlas](https://doi.org/10.1136/jitc-2020-002071)** (Marcu et al. 2021) & **[nuORFdb](https://doi.org/10.1038/s41587-021-01021-3)** (Ouspenskaia et al. 2022) | Human benign / tumor MS & Ribo-seq | Bulk MHC-IP MS (complementary, blind to <1% somatic niches) | Organ-level ligandome / ncORFs | Peptide-level MS & unannotated ORFs | Complementary positive MS / somatic ncORF layer |
 | **[Parker et al.](https://doi.org/10.1016/j.cell.2020.08.022)** (*Cell* 2020) & **[Dannenfelser et al.](https://doi.org/10.1016/j.cels.2020.08.002)** (*Cell Syst.* 2020) | Human CAR-T off-tumor / surfaceome | Rare-cell neurotoxicity case (*CD19*) / bulk surfaceome | Extracellular binders only | Surface-protein pairs | Combinatorial CAR-T logic; no pMHC |
-| **OncoRef (this report)** | Human (**335**), Dog (**98**), Mouse (**194**) | Bulk + donor scRNA UMI + cornea + IHC/MS + stimulated immune | Germline + embryo + placenta; `CTA-M`/`F`/`P`/`MF` host routing | Protein groups + 0/1/2-mm canonical & somatic ncORF subtraction | **17** TCR-T trials + **1,037** cell lines; parameterizable Python API |
+| **OncoRef (this report)** | Human (**335**), Dog (**102**), Mouse (**194**) | Bulk + donor scRNA UMI + cornea + IHC/MS + stimulated immune | Germline + embryo + placenta; `CTA-M`/`F`/`P`/`MF` host routing | Protein groups + 0/1/2-mm canonical & somatic ncORF subtraction | **17** TCR-T trials + **1,037** cell lines; parameterizable Python API |
 
 ### The broader literature curation
 
@@ -328,12 +328,12 @@ OncoRef applies one mathematical definition of <span class="cat cat-ca">CA</span
 | Species (taxon) | Pinned references | Comparison unit(s) | Evidence modalities | Packaged catalog status |
 | --- | --- | --- | --- | --- |
 | Homo sapiens (`human`, 9606) | `ensembl115` | `TPM` | 8/8 active | 335 CTA · 40 CA only · 174 RA only · 1,088 Other · 18,256 Unsafe |
-| Canis lupus familiaris (`dog`, 9615) | `ensembl98`, `refseq106` | `TPM`, `TMM-CPM` | 8/8 active | 98 CTA · 89 CA only · 375 RA only · 2,294 Other · 17,226 Unsafe |
+| Canis lupus familiaris (`dog`, 9615) | `ensembl98`, `refseq106` | `TPM`, `TMM-CPM` | 8/8 active | 102 CTA · 99 CA only · 371 RA only · 2,284 Other · 17,226 Unsafe |
 | Mus musculus (`mouse`, 10090) | `ensembl115` | `TPM` | 8/8 active | 194 CTA · 91 CA only · 989 RA only · 2,344 Other · 17,815 Unsafe |
 
 ![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
-*Figure 27.* The released dog catalog includes 706 specimens in 14 cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
+*Figure 27.* The released dog catalog includes 826 specimens in 24 cohorts. The annotations count CTAs whose highest tumor measurement came from each cohort.
 
 ![Tumor specimens in each mouse cohort](antigen-whitepaper/mouse-tumor-cohorts.png)
 
@@ -349,13 +349,13 @@ The human catalog groups **20,099** coding loci into **19,893** protein groups. 
 
 ### *Canis lupus familiaris* (taxon 9615)
 
-The dog catalog includes **706** tumor specimens in **14** cohorts. Of **20,082** protein groups, **98** qualify on both expression routes, **89** only in cancer and **375** only in reproductive tissue. The **12** cultured lines provide a separate comparison. [Dog cohorts and normal-tissue sources (Appendix H)](#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger).
+The dog catalog includes **826** tumor specimens in **24** cohorts. Of **20,082** protein groups, **102** qualify on both expression routes, **99** only in cancer and **371** only in reproductive tissue. The **19** cultured lines provide a separate comparison. [Dog cohorts and normal-tissue sources (Appendix H)](#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger).
 
 ### *Mus musculus* (taxon 10090)
 
 The mouse catalog includes **599** tumors in **32** cohorts and **7** cultured lines. Of **21,433** groups, **194** qualify on both routes, **91** only in cancer and **989** only in reproductive tissue. [Mouse cohorts (Appendix I)](#appendix-i-murine-10090-parameterization-in-vivo-cohorts-cell-lines-and-p1a-audit) · [Cross-species orthology (Appendix J)](#appendix-j-human-malignant-cancer-cell-line-purity-panel-and-cross-species-cta-orthology).
 
-An earlier expansion audit (`2026-12-03`) evaluated 22 additional *in vivo* animal cohorts using OncoRef's shipped AA21 (`U` selenocysteine-aware), all-isoform sequence-anchored cross-assembly synonym indexes (`oncoref.species_synonyms`, spanning `mm9`/`mm10`→`GRCm39` and `CanFam3.1`/`RefSeq 106`/`ROS_Cfam_1.0`→Ensembl 98), strict `≥200` OR/`Olfr` gDNA QC (`NaN` fail-closed on low-OR panels), and zero-fill elimination—motivating the subsequent full catalog promotion and cross-species data-source audit that established the current **194** mouse CTAs (`32` cohorts, `599` tumors) and **98** dog CTAs (`14` malignant cohorts, `706` tumors). [Expansion audit (2026-12-03)](audits/animal-tumor-expansion-20261203/index.md) · [Earlier intake manifests](audits/animal-tumor-intake-20261130/index.md).
+An earlier expansion audit (`2026-12-03`) evaluated 22 additional *in vivo* animal cohorts using OncoRef's shipped AA21 (`U` selenocysteine-aware), all-isoform sequence-anchored cross-assembly synonym indexes (`oncoref.species_synonyms`, spanning `mm9`/`mm10`→`GRCm39` and `CanFam3.1`/`RefSeq 106`/`ROS_Cfam_1.0`→Ensembl 98), strict `≥200` OR/`Olfr` gDNA QC (`NaN` fail-closed on low-OR panels), and zero-fill elimination—motivating the subsequent full catalog promotion and cross-species data-source audit that established the current **194** mouse CTAs (`32` cohorts, `599` tumors) and **102** dog CTAs (`24` malignant cohorts, `826` tumors). [Expansion audit (2026-12-03)](audits/animal-tumor-expansion-20261203/index.md) · [Earlier intake manifests](audits/animal-tumor-intake-20261130/index.md).
 
 ## Methods: protein grouping, sources, and thresholds
 
@@ -363,7 +363,7 @@ An earlier expansion audit (`2026-12-03`) evaluated 22 additional *in vivo* anim
 
 Source gene identifiers across RNA, single-cell, and protein atlases map to human **Ensembl 115** loci. Each locus gets one qualified reference translation—preferring **MANE Select** on the primary assembly, then **Ensembl canonical**—checked for coding biotype, complete start/stop codons, uninterrupted ORF, and absence of translation conflicts ([transcript selection audit](audits/cta-transcript-selection-20261108/index.md)).
 
-Paralogous loci encoding identical proteins (`SPANXA1/2`, `XAGE1A/B`, `VCY/1B`) collapse into one protein group by representative amino-acid sequence even when cDNAs differ. Wherever sample identities exist, member-locus expression is summed within each sample before comparing across cohorts. The **563** records lacking a qualified representative sequence stay visible; missing translation blocks admission even when RNA is measured ([sequence and peptide-subtraction API](antigen-sequences.md)).
+Paralogous loci encoding identical proteins (`SPANXA1/2`, `XAGE1A/B`, `VCY/1B`) collapse into one protein group by representative amino-acid sequence even when cDNAs differ. Wherever sample identities exist, member-locus expression is summed within each sample before comparing across cohorts. The **529** records lacking a qualified representative sequence stay visible; missing translation blocks admission even when RNA is measured ([sequence and peptide-subtraction API](antigen-sequences.md)).
 
 ### Evidence sources and native-TPM coverage
 
@@ -832,7 +832,7 @@ All **27** extended developmental, placental, germline, accessory-tract, and pro
 
 ### Limitations
 
-Cross-cohort tumor matrices come from distinct studies and processing pipelines; OncoRef enforces nonnegative comparable TPM and `≤2.5%` olfactory-receptor gDNA library QC rather than cross-study batch correction. Segregated pure malignant human cancer cell lines (`1,037` HPA v23 / DepMap 24Q4 lines in `human.cell_lines()`, never granting `CA`/`CTA` on their own) corroborate **`122/257` (`47.5%`)** of replicated human CTAs at `≥10× H₀` versus **`6/78` (`7.7%`)** of single-sample CTAs; cell-line-silent bulk tumor peaks still require tumor `scRNA-seq`, `IHC`, or `RNAscope` confirmation to exclude infiltrating normal stromal or immune cells. Under AA20 canonical-isoform qualification, `563` zero-sequence human protein groups (including selenoproteins and non-AUG initiations) remain blocked from admission pending full AA21 bipartite isoform modeling. In rare-cell atlases, count matrices cannot separate paralog cross-mapping from genuine sparse transcription without read-level realignment or locus-specific assays (as in *CTAG2*), and while known consortium collections and integrated-atlas donor overlaps are deduplicated, undocumented donor reuse across unrelated public studies cannot be ruled out. Single-sample RNA peaks do not measure intratumoral clonality, translated protein abundance, peptide–MHC presentation, or receptor-specific structural mimicry (such as *MAGEA3* `a3a → TTN`).
+Cross-cohort tumor matrices come from distinct studies and processing pipelines; OncoRef enforces nonnegative comparable TPM and `≤2.5%` olfactory-receptor gDNA library QC rather than cross-study batch correction. Segregated pure malignant human cancer cell lines (`1,037` HPA v23 / DepMap 24Q4 lines in `human.cell_lines()`, never granting `CA`/`CTA` on their own) corroborate **`122/257` (`47.5%`)** of replicated human CTAs at `≥10× H₀` versus **`6/78` (`7.7%`)** of single-sample CTAs; cell-line-silent bulk tumor peaks still require tumor `scRNA-seq`, `IHC`, or `RNAscope` confirmation to exclude infiltrating normal stromal or immune cells. Under AA20 canonical-isoform qualification, `529` zero-sequence human protein groups (including selenoproteins and non-AUG initiations) remain blocked from admission pending full AA21 bipartite isoform modeling. In rare-cell atlases, count matrices cannot separate paralog cross-mapping from genuine sparse transcription without read-level realignment or locus-specific assays (as in *CTAG2*), and while known consortium collections and integrated-atlas donor overlaps are deduplicated, undocumented donor reuse across unrelated public studies cannot be ruled out. Single-sample RNA peaks do not measure intratumoral clonality, translated protein abundance, peptide–MHC presentation, or receptor-specific structural mimicry (such as *MAGEA3* `a3a → TTN`).
 
 ### Reference and download index
 
@@ -841,7 +841,7 @@ Cross-cohort tumor matrices come from distinct studies and processing pipelines;
 | [Interactive antigen explorer](antigen-explorer.html) | Multi-species interactive browser across human, dog, and mouse with physiological sex presets, ectopic/replication toggles, and CSV export |
 | [Readable Antigen Preprint (`preprint/index.md` & PDF)](preprint/index.md) | Concise, narrative manuscript covering selection rules, flagship CTAs, literature near-CTAs, clinical TCR-T safety & ORR, population burden vs. TMB/ICI, and comparative species summary ([surface topology CSV](preprint/tables/candidate-surface-topology.csv)) |
 | [66-protein `CA only` functional review](audits/ca-only-functional-review-20261127/index.md) | Primary-literature molecular biology and adult human micro-niche resolution across all 66 baseline `CA only` proteins (`7 → Unsafe`, `6 → Other:Review`, `53` retained) |
-| [Canine, murine & ortholog appendices (Appendices H–J)](#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger) | Full dog (`9615`) and mouse (`10090`) dataset bindings, *in vivo* cohorts, pure cell-line panels (`1,037` human / `12` dog / `7` mouse), and `589`-family ortholog ledger |
+| [Canine, murine & ortholog appendices (Appendices H–J)](#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger) | Full dog (`9615`) and mouse (`10090`) dataset bindings, *in vivo* cohorts, pure cell-line panels (`1,037` human / `19` dog / `7` mouse), and `594`-family ortholog ledger |
 | [Near-CTA literature forensic audit (`near-cta-literature-audit.csv`)](antigen-whitepaper/near-cta-literature-audit.csv) | Assay-by-assay somatic evidence, modality notes, and `hitlist` MHC-IP MS audit for 13 iconic literature near-CTAs ([Appendix G](#appendix-g-forensic-audit-of-popular-literature-near-ctas-counterfactual-thresholds-and-mhc-ip-ms-complementarity)) |
 | [Summary figures and distributions](audits/target-selection-20261110/rebuild/summary.md) | Threshold heatmaps, scale distributions, rare-cell plots, and stage breakdowns |
 | [Classification rules](target-selection.md) · [Build guide](curation.md) | Policy contract, CLI commands, and reproducible build instructions |
@@ -854,7 +854,7 @@ Cross-cohort tumor matrices come from distinct studies and processing pipelines;
 | [Clinical TCR gold-standard benchmark (`clinical-tcr-gold-standard.csv`)](antigen-whitepaper/clinical-tcr-gold-standard.csv) | Potency-proven human `TCR-T` and `ImmTAC` target, response, and clinical toxicity curation (**17** regimens) evaluated against OncoRef's safety proxies |
 | [Sex-restricted antigens (`sex-restricted-antigens.csv`)](antigen-whitepaper/sex-restricted-antigens.csv) | Disjoint 4-way `RA-M`/`CTA-M`, `RA-F`/`CTA-F`, `RA-P`/`CTA-P`, and `RA-MF`/`CTA-MF` calls across all **509** human RAs with organ TPMs |
 | [Female-lineage CTA audit (`female-lineage-audit.csv`)](antigen-whitepaper/female-lineage-audit.csv) | Gene-by-gene disposition, BRCA/`TNBC`/OV/UCEC/UCS/CESC tumor peaks, and gating normal/male measurements across **159** canonical mammary, oocyte, meiotic, Müllerian, and placental genes |
-| [Cross-species CTA orthologs (`cross-species-orthologs.csv`)](antigen-whitepaper/cross-species-orthologs.csv) | Ortholog mapping and native catalog calls across **589** mammalian CTA families in human (`9606`), dog (`9615`), and mouse (`10090`) |
+| [Cross-species CTA orthologs (`cross-species-orthologs.csv`)](antigen-whitepaper/cross-species-orthologs.csv) | Ortholog mapping and native catalog calls across **594** mammalian CTA families in human (`9606`), dog (`9615`), and mouse (`10090`) |
 | [Normal RNA coverage](audits/target-selection-20261110/rebuild/normal-rna/index.md) · [Tumor coverage ledger](audits/target-selection-20261110/rebuild/tumor-source-coverage.csv) · [Literature adjudication](audits/target-selection-20261110/rebuild/literature.md) | Audit ledgers for healthy panels, tumor cohorts, and literature reviews |
 
 ## Appendices
@@ -985,9 +985,9 @@ Download the complete machine-readable benchmark: [`clinical-tcr-gold-standard.c
 OncoRef’s prostate adenocarcinoma cohort contains 496 TCGA tumor specimens in the Treehouse poly(A) RNA collection. The downloadable table gives the peak TPM, sample ID and number of measured specimens for each gene. [OncoRef PRAD measurements](audits/cta-expanded-funnel-20261027/tumor-union/cohorts/PRAD.csv.gz) · [Cohort provenance](audits/cta-expanded-funnel-20261027/tumor-union/cohort-availability.csv) · [TCGA-PRAD project](https://portal.gdc.cancer.gov/projects/TCGA-PRAD).
 
 1. **Tumors can keep genes from the organ where they started.** Examples include [*SEMG2*](antigen-explorer.html?gene=SEMG2) in prostate cancer, [*CSN2*](antigen-explorer.html?gene=CSN2) in breast cancer, and *PRDM14* and *KHDC3L* in testicular germ cell tumors. The catalog tracks which tumor types cross the `10×` bar.
-   - Among the **335** human CTAs, **323 (`96.4%`)** turn on **ectopically** outside their normal reproductive or breast organ (**225** pure `"ectopic"` such as *MAGEA4*, *CT83*, *DUX4*, *PLAC1*, `XAGE1A/B` + **98** `"ectopic_and_lineage_retained"` such as *NY-ESO-1*, *PRAME*, *CTAG2*, *LALBA*, *CSN2*). Only **12** (`SEMG2`, `KHDC3L`, `PRDM14`, `CST9L`, `TRIM60`, `ACTL7A`, `ZNF705D`, `TEX44`, `CIMIP4`, `TPD52L3`, `TMEM202`, `GOLGA6D`) are pure `"lineage_retained"` (`93/98` = `94.9%` ectopic in dog; `174/194` = `89.7%` ectopic in mouse).
+   - Among the **335** human CTAs, **323 (`96.4%`)** turn on **ectopically** outside their normal reproductive or breast organ (**225** pure `"ectopic"` such as *MAGEA4*, *CT83*, *DUX4*, *PLAC1*, `XAGE1A/B` + **98** `"ectopic_and_lineage_retained"` such as *NY-ESO-1*, *PRAME*, *CTAG2*, *LALBA*, *CSN2*). Only **12** (`SEMG2`, `KHDC3L`, `PRDM14`, `CST9L`, `TRIM60`, `ACTL7A`, `ZNF705D`, `TEX44`, `CIMIP4`, `TPD52L3`, `TMEM202`, `GOLGA6D`) are pure `"lineage_retained"` (`98/102` = `96.1%` ectopic in dog; `174/194` = `89.7%` ectopic in mouse).
    - What are the **40** human <span class="cat cat-ca">Cancer Antigen only</span> proteins (`CA \ RA`)? A paper-by-paper review of all `66` baseline `CA only` proteins ([full 66-protein review](audits/ca-only-functional-review-20261127/index.md)) first moved **`13` proteins** out of `CA only` (**`7` hidden vital/protected cell proteins moved to `Unsafe`**: *GALP*, *BHLHE23*, *IL36B*, *ZACN*, *HES3*, *OCSTAMP*, *PROKR1*; and **`6` sensory, thyroid C-cell, or close-paralog hits held in `Other:Review`**: *SRMS*, *OCM2*, *CIB3*, *OTOP1*, *GFRA4*, *MRGPRG*), retaining `53` clean `CA only` proteins. Integrating OncoRef's managed spermatogenic, preimplantation ZGA, and fetal organogenesis atlases (`oncoref.developmental`) then promoted **`13` of those `53` proteins to `CTA`** (`PRDM9`, `LIPJ`, `PKDREJ`, `DCAF8L1` via adult spermatogenesis `GSE106487`; `ZNF705D`, `PGAM4`, `PRR23C`, `RBMY1E`, `RBMY1B`, `PRR20A/B/C/D/E`, `FAM90A7` via preimplantation ZGA `GSE36552`/`GSE44183`; `AMELX` [with `pediatric_caution=True`] and `HOXB1` via fetal tooth/organogenesis `UMI-CPM`). Every one of the **40 remaining `CA only` proteins** (`40` ectopic, `0` lineage-retained) fits into five clear groups: *(a)* **15 sub-`10×` male germ-cell and Y/X-chromosome proteins** (*RPS4Y2*, *SLC35G3*, `BPY2/B/C`, *HUS1B*, *CLDN34*, *FUT5*); *(b)* **13 primate pericentromeric repeat arrays and retrogenes** (`USP17L1/4/7`, *TRIM51G*, *TRIM64C*, plus inner-ear `niche_caution` candidates *C1orf232* and *CCDC195*); *(c)* **4 later-fetal homeobox factors silent in adults** (*DBX1* in `74` patients [`niche_caution`], *HOXC12*, *HOXD12*, *EVX2*); *(d)* **4 classic `CT-X` family members below `10×` testis** (*CSAG3* in `401` patients, *CSAG2* in `65` patients, *SSX5*, *MAGEB17*); and *(e)* **4 `Disposable` hair-shaft keratins** (*KRTAP20-3*, *KRTAP21-2*, *KRTAP21-3*, *KRTAP6-2* `≤32 TPM`).
-2. **Keeping real tumors separate from cultured cell lines catches infiltrating immune cells.** Real tumor biopsies and mouse grafts contain both cancer cells and infiltrating host immune cells (`TILs`, NK cells, macrophages), whereas pure cultured cell lines lack immune cells but drift epigenetically in the dish (`CLBL-1`, `4T1`, `P815`). Requiring real *in vivo* tumors (`≥10 × H₀`) for `CA`/`CTA` while tracking pure cell lines (`12` dog lines, `7` mouse lines) separately immediately distinguishes true tumor CTAs (*Esx1*, *Tex19.1*, *Magea13*, *Pramel13* at `20–800 TPM` in both grafts and pure lines) from **infiltrating host killer-cell granzymes (*Gzmd*, *Gzme*, *Gzmf*, *Gzmg*)**, which spike to `443–2,138 TPM` inside mouse `MC38`/`CT26`/`B16F10` grafts yet measure only `0.05–2.26 TPM` in pure cultured cancer cells (`Unsafe` under our activated-NK gate).
+2. **Keeping real tumors separate from cultured cell lines catches infiltrating immune cells.** Real tumor biopsies and mouse grafts contain both cancer cells and infiltrating host immune cells (`TILs`, NK cells, macrophages), whereas pure cultured cell lines lack immune cells but drift epigenetically in the dish (`CLBL-1`, `4T1`, `P815`). Requiring real *in vivo* tumors (`≥10 × H₀`) for `CA`/`CTA` while tracking pure cell lines (`19` dog lines, `7` mouse lines) separately immediately distinguishes true tumor CTAs (*Esx1*, *Tex19.1*, *Magea13*, *Pramel13* at `20–800 TPM` in both grafts and pure lines) from **infiltrating host killer-cell granzymes (*Gzmd*, *Gzme*, *Gzmf*, *Gzmg*)**, which spike to `443–2,138 TPM` inside mouse `MC38`/`CT26`/`B16F10` grafts yet measure only `0.05–2.26 TPM` in pure cultured cancer cells (`Unsafe` under our activated-NK gate).
 3. **Uniform smell and taste receptor guard (`0 CA / 0 CTA` across humans, dogs, and mice).** Mammals have `400–1,500` smell, taste, and pheromone GPCRs (`OR*`, `TAAR*`, `TAS1R*`, `TAS2R*`, `VN1R*` in human; `COR*`/`OR*`/`TAAR*`/`TAS*` in dog; `Olfr*`/`Or*`/`Taar*`/`Tas*`/`Vmn*r*` in mouse). Each sensory neuron turns on just one receptor at `100–500 TPM` inside `~0.1%` of the tissue, so whole-tissue bulk RNA dilutes it `~1,000×` to `<0.5 TPM`, while tumor `gDNA` leakage often creates false hits. Applying the same guard across all three species holds **`29` human `CA only` GPCRs** (*OR8K5*, *TAS1R2*, *OR7C2*, *OR13C9*, *OR2D2*, *OR52E2* → **`46` total `Other:Unscreened tissue`**) and moves **`3` human `CTA` ORs** (*OR1N1* → `RA-F-only`, *OR4M2* → `RA-M-only`, *OR10J1* → `RA-M-only`) out of `CTA`, leaving **`0` unvalidated smell or taste GPCRs in `CA` or `CTA` in any species**.
 
 #### LIPJ and HES3
@@ -1298,7 +1298,7 @@ Many widely cited "ovarian/TNBC" or pan-cancer CTA nominees from unscreened hist
 
 ## Appendix H. Canine (`9615`) parameterization, spontaneous cohorts, cell lines, and nomination ledger
 
-Spontaneous canine cancers—appendicular osteosarcoma, multicentric B- and T-cell lymphoma, visceral hemangiosarcoma, mammary carcinoma, soft-tissue sarcoma, invasive urothelial carcinoma, oral squamous cell carcinoma, acanthomatous ameloblastoma, histiocytic sarcoma, glioma, meningioma, adrenocortical & thyroid carcinoma, and acute leukemia—develop in outbred, immunocompetent companion dogs sharing human environmental exposures. Canine target selection is evaluated genome-wide across **20,082** Ensembl 98 `CanFam3.1` (`GCA_000002285.2`, cross-referenced to NCBI `RefSeq 106` `UU_Cfam_GSD_1.0`) protein groups (**20,199** coding loci, with all species-native normal, immune, single-cell, proteomic, developmental, and tumor screens active): **98** <span class="cat cat-cta">CTA</span> (`93/98 = 94.9%` with ectopic activation; `10` also ≥10× in pure canine cell lines), **89** <span class="cat cat-ca">CA only</span>, **375** <span class="cat cat-ra">RA only</span> (**562** total candidates), **2,294** <span class="cat cat-other">Other</span>, and **17,226** <span class="cat cat-unsafe">Unsafe</span>. Across the **473** canine Reproductive Antigens (**98** CTAs), comparative canine `HostContext` partitioning yields **382** `RA-M` (**63** `CTA-M`), **15** `RA-P` (**7** `CTA-P`), **23** `RA-F` (**4** `CTA-F`), and **53** `RA-MF` (**24** `CTA-MF`).
+Spontaneous canine cancers—appendicular osteosarcoma, multicentric B- and T-cell lymphoma, visceral hemangiosarcoma, mammary carcinoma, soft-tissue sarcoma, invasive urothelial carcinoma, oral squamous cell carcinoma, acanthomatous ameloblastoma, histiocytic sarcoma, glioma, meningioma, adrenocortical & thyroid carcinoma, and acute leukemia—develop in outbred, immunocompetent companion dogs sharing human environmental exposures. Canine target selection is evaluated genome-wide across **20,082** Ensembl 98 `CanFam3.1` (`GCA_000002285.2`, cross-referenced to NCBI `RefSeq 106` `UU_Cfam_GSD_1.0`) protein groups (**20,199** coding loci, with all species-native normal, immune, single-cell, proteomic, developmental, and tumor screens active): **102** <span class="cat cat-cta">CTA</span> (`98/102 = 96.1%` with ectopic activation; `12` also ≥10× in pure canine cell lines), **99** <span class="cat cat-ca">CA only</span>, **371** <span class="cat cat-ra">RA only</span> (**572** total candidates), **2,284** <span class="cat cat-other">Other</span>, and **17,226** <span class="cat cat-unsafe">Unsafe</span>. Across the **473** canine Reproductive Antigens (**102** CTAs), comparative canine `HostContext` partitioning yields **382** `RA-M` (**65** `CTA-M`), **15** `RA-P` (**9** `CTA-P`), **23** `RA-F` (**3** `CTA-F`), and **53** `RA-MF` (**25** `CTA-MF`).
 
 ### Canine dataset and threshold parameterization
 
@@ -1310,7 +1310,7 @@ Spontaneous canine cancers—appendicular osteosarcoma, multicentric B- and T-ce
 | Single-cell cluster & donor-resolved rare-cell UMI safety screens | `gse225599_pbmc + emtab14296_lung + gse254005_duodenum + gse291209_marrow + gse301630_pbmc2 + gse218355_tcells + gse271945_retina + gse313451_pbmc3` — 8 healthy adult canine whole-cell 10x scRNA-seq UMI atlases across 5 organs: E-MTAB-14296 lung (4 dogs), GSE254005 healthy duodenum controls (3 dogs), GSE291209 bone marrow + separated CD34+ HSPCs (3 dogs), GSE271945 neuroretina (2 dogs, intersected CanFam3.1 universe), GSE225599 PBMC #1 (7 dogs), GSE301630 PBMC #2 (6 dogs), GSE313451 PBMC #3 (3 healthy controls), and GSE218355 Beagle T cells (3 verified dogs) | UMI counts | `active_in_catalog` | Evaluates donor-resolved biological lineages (Vital parenchymal/neuroretina/HSPC/platelet and Protected immune/ciliated/epithelial populations, excluding Manageable B/plasma lineages, CanFam3.1 CD79A/RPS19 readthrough, snRNA-seq, and umi_per_gene < 1.25 gDNA droplets) on CanFam3.1 ENSCAFG IDs via assess_rare_cell_rna (8,916 established PEGs) |
 | Normal-tissue protein staining (IHC) or mass-spectrometry proteomics | `pfizer-dog-protein` — Pfizer 38-tissue canine quantitative proteomics (MSV000099744, 9,929 protein groups) | within-plex bleed-corrected molar ppm (from rIBAQ) | `active_in_catalog` | Sequence-reconciled Vital (>25 ppm Unsafe, 10-25 ppm hold) & Protected (>50 ppm Unsafe, 20-50 ppm hold) tissue-pool protein gates after 10% same-plex reproductive TMT bleed subtraction; never grants negative-IHC RNA multipliers |
 | Adult reproductive & embryonic/placental enrichment (RA) and host exposure | `bgee_repro_embryo + gse219045_dog_repro + gse119810_normal_mammary + gse126031_gse79121_placenta + pfizer_fallopian_endometrium` — Bgee 15.2 testis/ovary/d33-d44 embryos, GSE219045 male/female reproductive tract, GSE119810 normal resting/lactating mammary, GSE126031 (6 mid-gestation/prepartum) + GSE79121 (1 term) healthy canine placentas & Pfizer Fallopian_Tube/Endometrium proteomics | TPM; molar ppm (Fallopian_Tube) | `active_in_catalog` | RA qualifies at >=10 x H0 across canine compartments (uterine_horn, absent seminal vesicle, 7 healthy placentas covering 17,494 PEGs, milk-operon secretory separation) and populates canine HostContext |
-| QC-passing tumor cohorts for cancer enrichment (CA) | `dog_14_malignant_spontaneous_cohorts_plus_12_cell_lines` — 14 malignant spontaneous companion-dog patient tumor cohorts across 12 histologies (OSA, CMT, HSA, LYM, GLIOMA, URO, STS, COSCC, HS, THCA, LEUK, MNG [GSE95048]; 706 samples) + 12 canine cancer cell lines (CLBL-1, 8 MGT, 3 HS) | TPM | `active_in_catalog` | CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA) malignant spontaneous in-vivo patient tumor at >=10 x H0 (excluding benign tumors, 3'-tag CEL-seq, quantile-floor matrices, and ultra-low-depth FFPE libraries); cell lines populate cell_line_* model-selection reference only |
+| QC-passing tumor cohorts for cancer enrichment (CA) | `dog_24_malignant_spontaneous_cohorts_plus_19_cell_lines` — 24 malignant spontaneous companion-dog patient tumor cohorts across 15 histologies (OSA, CMT, HSA, LYM, PTCL, BCL, GLIOMA, URO, STS, NRSTS, COSCC, HS, THCA, LEUK, MNG, PCPG, PRAD; 826 samples) + 19 pure canine cancer cell lines (CLBL-1, 8 MGT, 3 HS, CMT-U27, CF41.Mg, OSCA.78, OSCA.8, CMM2, CMM12, CMM10) | TPM (direct CPM for 3'-tag QuantSeq GSE242689) | `active_in_catalog` | CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA, >=2M mapped counts) malignant spontaneous in-vivo patient tumor at >=10 x H0 with Unsafe-scoped opposite-strand antisense masking on unstranded count cohorts (excluding benign tumors, 3'-tag CEL-seq, quantile-floor matrices, and ultra-low-depth FFPE libraries); cell lines populate cell_line_* model-selection reference only |
 | Curated normal counterevidence, unscreened adult homes & published nominations | `hindriks2025 + nemec2019` — Curated canine CTA nominations (14 candidates) preserved as structured literature provenance (activated canine immune effectors gated holistically via GSE226767 PHA-stimulated PBMCs & GSE247355 untransduced activated T cells) | curated RT-qPCR & cross-reference index | `active_in_catalog` | Reconciles all 14 published canine nominations onto CanFam3.1 as structured provenance annotations without hardcoded per-gene overrides, and enforces zero cross-species CTA transfer |
 
 Key canine methodological rules enforced in code (`oncoref.canine`, `oncoref.species_target_selection`, `scripts/build_dog_target_catalog.py`):
@@ -1321,9 +1321,9 @@ Key canine methodological rules enforced in code (`oncoref.canine`, `oncoref.spe
 
 ![Tumor specimens in each dog cohort](antigen-whitepaper/dog-tumor-cohorts.png)
 
-*Appendix figure H1.* Spontaneous canine tumor cohorts (`706` specimens across `14` cohorts).
+*Appendix figure H1.* Spontaneous canine tumor cohorts (`826` specimens across `24` cohorts).
 
-### Spontaneous canine patient tumor cohorts (14 *in vivo* cohorts, 706 samples)
+### Spontaneous canine patient tumor cohorts (24 *in vivo* cohorts, 826 samples)
 
 | Cohort | Model | Breeds / DLA | Accession | Samples | Quantification |
 | --- | --- | --- | --- | --- | --- |
@@ -1333,7 +1333,7 @@ Key canine methodological rules enforced in code (`oncoref.canine`, `oncoref.spe
 | `LYM` — Spontaneous canine multicentric B- and T-cell lymphoma | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE95184` | 76 | within-sample linear TPM from FPKM |
 | `GLIOMA` — Spontaneous prosencephalic high-grade oligodendroglioma | spontaneous_patient_tumor | French Bulldog, Boxer & Boston Terrier (`diverse DLA`) | `GSE284559` | 18 | linear TPM from raw counts and CanFam3.1 exonic_bp |
 | `LYM_CHOP` — Spontaneous de novo multicentric B- and T-cell lymphoma (CHOP cohort) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE130874` | 25 | linear TPM from raw counts and CanFam3.1 exonic_bp |
-| `GLIOMA_G23` — Spontaneous Grade II/III oligodendroglioma | spontaneous_patient_tumor | Boxer, French Bulldog & companion breeds (`diverse DLA`) | `GSE160124` | 12 | linear TPM from featureCounts and Length |
+| `GLIOMA_G23` — Spontaneous Grade II/III oligodendroglioma | spontaneous_patient_tumor | Boxer, French Bulldog & companion breeds (`diverse DLA`) | `GSE160124` | 11 | linear TPM from featureCounts and Length |
 | `URO` — Spontaneous invasive urinary bladder urothelial carcinoma | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE199292` | 8 | linear TPM from raw/expected counts and CanFam3.1 exonic_bp |
 | `STS` — Spontaneous subcutaneous & oral soft-tissue sarcoma | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE214154` | 29 | linear TPM from raw counts and CanFam3.1 exonic_bp |
 | `COSCC` — Spontaneous canine oral squamous cell carcinoma | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE317244` | 11 | linear TPM from raw counts and CanFam3.1 exonic_bp |
@@ -1341,8 +1341,18 @@ Key canine methodological rules enforced in code (`oncoref.canine`, `oncoref.spe
 | `THCA` — Spontaneous follicular & compact thyroid gland carcinoma | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE289443` | 30 | linear TPM from raw counts and CanFam3.1 exonic_bp |
 | `LEUK` — Spontaneous canine acute myeloid & lymphoid leukemia | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE345838` | 110 | linear TPM from featureCounts and Length |
 | `MNG` — Spontaneous primary canine intracranial meningioma (Grenier 2017) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE95048` | 13 | within-sample linear TPM from Cufflinks FPKM (paralog-masked) |
+| `PCPG` — Spontaneous canine pheochromocytoma and paraganglioma (van den Berg 2023) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE223526` | 19 | linear TPM from featureCounts and Length |
+| `PRAD` — Spontaneous canine prostate carcinoma (Thiemeyer 2019) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE122916` | 11 | linear TPM from CanFam3.1.85 unstranded HTSeq counts and Ensembl 85 exonic_bp (antisense-overlap-masked) |
+| `PTCL` — Spontaneous canine CD4+ peripheral T-cell lymphoma (Harris 2019) | spontaneous_patient_tumor | Boxer & multi-breed companion dogs (`diverse DLA`) | `GSE122347` | 6 | linear TPM from unstranded DESeq2 size-factor-scaled HTSeq counts and CanFam3.1 exonic_bp (antisense-overlap and matched-CD4-control masked) |
+| `BCL` — Spontaneous canine primary B-cell lymphoma (Taher 2018) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE112474` | 7 | linear TPM from CanFam3.1.85 unstranded HTSeq counts and Ensembl 85 exonic_bp (antisense-overlap and matched-LN-control masked) |
+| `NRSTS` — Spontaneous canine non-rhabdomyosarcoma soft-tissue sarcoma (GSE142775) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE142775` | 9 | native STAR+RSEM linear TPM (depth >= 2M expected_count filter) |
+| `CMT_2026` — Spontaneous canine mammary gland carcinoma (GSE308838) | spontaneous_patient_tumor | multi-breed female companion dogs (`diverse DLA`) | `GSE308838` | 19 | linear TPM from raw counts and gene_length |
+| `CMT_CPMV` — Spontaneous canine mammary carcinoma pre-treatment D0 (GSE242689) | spontaneous_patient_tumor | multi-breed female companion dogs (`diverse DLA`) | `GSE242689` | 11 | direct linear CPM from Lexogen QuantSeq 3' Rev counts (pre-treatment D0 only) |
+| `OSA_PM` — Spontaneous primary canine osteosarcoma paired-normal study (GSE199489) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE199489` | 7 | linear TPM from raw counts and CanFam3.1 exonic_bp |
+| `OSA_GR` — Spontaneous Golden Retriever primary osteosarcoma (Scott/Modiano 2017) | spontaneous_patient_tumor | Golden Retriever companion dogs (`diverse DLA`) | `GSE87649` | 29 | within-sample linear TPM from Cufflinks v2.2.1 FPKM |
+| `OSA_BON` — Spontaneous primary canine osteosarcoma bone-control study (GSE155646) | spontaneous_patient_tumor | multi-breed companion dogs (`diverse DLA`) | `GSE155646` | 3 | within-sample linear TPM from FPKM |
 
-### Pure *in vitro* canine cancer cell-line purity & model-selection panel (12 lines)
+### Pure *in vitro* canine cancer cell-line purity & model-selection panel (19 lines)
 
 | Cell line | Histology | Origin / breed | Accession | Samples | Quantification |
 | --- | --- | --- | --- | --- | --- |
@@ -1358,26 +1368,33 @@ Key canine methodological rules enforced in code (`oncoref.canine`, `oncoref.spe
 | `MGT_506` — Canine mammary gland tumor cell line MGT 506#3 | `CMT` | companion dog mammary line (`DLA`) | `GSE230271` | 1 | within-sample linear TPM from FPKM |
 | `MGT_612` — Canine mammary gland tumor cell line MGT 612 | `CMT` | companion dog mammary line (`DLA`) | `GSE230271` | 1 | within-sample linear TPM from FPKM |
 | `MGT_703` — Canine mammary gland tumor cell line MGT 703#2 | `CMT` | companion dog mammary line (`DLA`) | `GSE230271` | 1 | within-sample linear TPM from FPKM |
+| `CMT-U27` — Canine mammary carcinoma cell line CMT-U27 | `CMT` | companion dog mammary line (`DLA`) | `GSE308838` | 1 | linear TPM from raw counts and gene_length |
+| `CF41.Mg` — Canine mammary carcinoma cell line CF41.Mg | `CMT` | companion dog mammary line (`DLA`) | `GSE308838` | 1 | linear TPM from raw counts and gene_length |
+| `OSCA.78` — Canine Golden Retriever osteosarcoma cell line OSCA.78 | `OSA` | Golden Retriever (`DLA`) | `GSE87649` | 1 | within-sample linear TPM from Cufflinks v2.2.1 FPKM |
+| `OSCA.8` — Canine Golden Retriever osteosarcoma cell line OSCA.8 | `OSA` | Golden Retriever (`DLA`) | `GSE87649` | 1 | within-sample linear TPM from Cufflinks v2.2.1 FPKM |
+| `CMM2` — Canine malignant melanoma cell line CMM2 (WT control) | `MEL` | companion dog melanoma line (`DLA`) | `GSE208269` | 1 | native RSEM linear TPM |
+| `CMM12` — Canine malignant melanoma cell line CMM12 (WT control) | `MEL` | companion dog melanoma line (`DLA`) | `GSE208269` | 1 | native RSEM linear TPM |
+| `CMM10` — Canine malignant melanoma cell line CMM10 (normoxia) | `MEL` | companion dog melanoma line (`DLA`) | `GSE255845` | 3 | native linear TPM (normoxia replicates) |
 
 ### Top canine CTAs by peak *in vivo* tumor expression
 
 | Rank | Protein | Sex subset | Mode | Cancer type at peak | Tumor TPM | N TPM | RA peak TPM | Cell lines ≥10× | Qualifying reproductive compartments |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | *CSN3* | `CTA-MF` | `lineage_retained` | `CMT` | 9,875.06 | 5 | 60,012.11 | — | lactating_mammary  /  resting_mammary |
-| 2 | *CSN2* | `CTA-MF` | `lineage_retained` | `CMT` | 9,307.72 | 5.43 | 28,450.54 | — | lactating_mammary  /  resting_mammary |
-| 3 | *CSN1S1* | `CTA-MF` | `ectopic_and_lineage_retained` | `CMT` | 3,418 | 2.51 | 16,753.21 | — | testis  /  lactating_mammary  /  resting_mammary |
-| 4 | *MYF5* | `CTA-P` | `ectopic` | `STS` | 1,216.91 | 1.52 | 25.1 | — | embryo |
-| 5 | *ENSCAFG00000019160* | `CTA-M` | `ectopic` | `OSA_NCI` | 673.44 | 0.08 | 53.62 | `HS_BD`, `HS_OD` | testis |
-| 6 | *RFPL4B* | `CTA-F` | `ectopic` | `STS` | 520.29 | 1.02 | 60.42 | — | ovary |
-| 7 | *ENSCAFG00000023585* | `CTA-M` | `ectopic` | `COSCC` | 238.77 | 4.67 | 94.6 | — | testis |
-| 8 | *ENSCAFG00000012690* | `CTA-MF` | `ectopic` | `HS` | 194.18 | 2.85 | 522.03 | — | testis  /  ovary |
-| 9 | *ENSCAFG00000003142* | `CTA-MF` | `ectopic` | `LEUK` | 193.6 | 0.97 | 1,592.07 | — | resting_mammary |
-| 10 | *CHRNG* | `CTA-P` | `ectopic` | `STS` | 167.82 | 2.41 | 106.73 | — | embryo |
-| 11 | *GPC2* | `CTA-M` | `ectopic` | `HSA` | 152.12 | 10.25 | 126.44 | — | embryo  /  testis |
-| 12 | *HORMAD1* | `CTA-M` | `ectopic` | `OSA_NCI` | 150.31 | 3.47 | 351.1 | `HS_PJ` | placenta  /  testis |
-| 13 | *ENSCAFG00000032105* | `CTA-M` | `ectopic` | `STS` | 145.48 | 0.1 | 104.27 | — | testis |
-| 14 | *PLD6* | `CTA-M` | `ectopic` | `OSA_NCI` | 139.07 | 1.5 | 96.42 | — | testis |
-| 15 | *ENSCAFG00000031663* | `CTA-M` | `ectopic` | `OSA_NCI` | 135.95 | 0.06 | 29.44 | — | testis |
+| 1 | *CSN3* | `CTA-MF` | `lineage_retained` | `CMT_2026` | 17,457.45 | 5 | 60,012.11 | — | lactating_mammary  /  resting_mammary |
+| 2 | *CSN2* | `CTA-MF` | `lineage_retained` | `CMT_2026` | 12,136.16 | 5.43 | 28,450.54 | — | lactating_mammary  /  resting_mammary |
+| 3 | *CSN1S1* | `CTA-MF` | `ectopic_and_lineage_retained` | `CMT_2026` | 5,387.81 | 2.51 | 16,753.21 | — | testis  /  lactating_mammary  /  resting_mammary |
+| 4 | *ENSCAFG00000003142* | `CTA-MF` | `ectopic_and_lineage_retained` | `CMT_CPMV` | 3,246.48 | 0.97 | 1,592.07 | — | resting_mammary |
+| 5 | *ENSCAFG00000010638* | `CTA-MF` | `lineage_retained` | `CMT_2026` | 2,607.55 | 1.86 | 3,131.63 | — | placenta  /  lactating_mammary |
+| 6 | *MYF5* | `CTA-P` | `ectopic` | `STS` | 1,216.91 | 1.52 | 25.1 | — | embryo |
+| 7 | *ENSCAFG00000019160* | `CTA-M` | `ectopic` | `OSA_NCI` | 673.44 | 0.08 | 53.62 | `HS_BD`, `HS_OD` | testis |
+| 8 | *RFPL4B* | `CTA-F` | `ectopic` | `STS` | 520.29 | 1.02 | 60.42 | — | ovary |
+| 9 | *DAZL* | `CTA-MF` | `ectopic` | `CMT_2026` | 435.82 | 0.35 | 242.33 | — | testis  /  ovary |
+| 10 | *OXTR* | `CTA-MF` | `ectopic_and_lineage_retained` | `CMT_CPMV` | 312.56 | 2.23 | 72.07 | `MGT_122`, `MGT_316` | testis  /  lactating_mammary |
+| 11 | *ENSCAFG00000023585* | `CTA-M` | `ectopic` | `COSCC` | 238.77 | 4.67 | 94.6 | — | testis |
+| 12 | *ENSCAFG00000012690* | `CTA-MF` | `ectopic` | `HS` | 194.18 | 2.85 | 522.03 | — | testis  /  ovary |
+| 13 | *CHRNG* | `CTA-P` | `ectopic` | `STS` | 167.82 | 2.41 | 106.73 | — | embryo |
+| 14 | *GPC2* | `CTA-M` | `ectopic` | `HSA` | 152.12 | 10.25 | 126.44 | — | embryo  /  testis |
+| 15 | *HORMAD1* | `CTA-M` | `ectopic` | `OSA_NCI` | 150.31 | 3.47 | 351.1 | `HS_PJ` | placenta  /  testis |
 
 ### Packaged canine nomination ledger (14 literature RT-PCR candidates)
 
@@ -1511,7 +1528,7 @@ Key murine methodological rules enforced in code (`oncoref.mouse`, `oncoref.spec
 
 ### Segregated human malignant cancer cell-line panel (1,037 verified lines)
 
-To establish full three-species purity parity alongside canine (`12` lines) and murine (`7` lines) panels without allowing culture drift to grant `CA`/`CTA` admission, OncoRef packages **1,037** verified malignant human cancer cell lines (`human.cell_lines()`, `oncoref/data/species/human/cell-lines.csv`) built by intersecting SHA-256-pinned **HPA v23 `rna_celline.tsv.zip`** (native linear `TPM`) against **DepMap 24Q4 Public `Model.csv`**. All non-cancerous, fibroblast, and normal immortalized lines (`BJ`, `HaCaT`, `HEK293`, `HUVEC/TERT2`, `MCF-10A`, `RPTEC/TERT1`, `hTERT-RPE1`) are strictly excluded, every retained line passes OncoRef's uniform `≤ 2.5%` ectopic OR-share gDNA QC, and multi-copy protein groups are summed canonically inside each cell line.
+To establish full three-species purity parity alongside canine (`19` lines) and murine (`7` lines) panels without allowing culture drift to grant `CA`/`CTA` admission, OncoRef packages **1,037** verified malignant human cancer cell lines (`human.cell_lines()`, `oncoref/data/species/human/cell-lines.csv`) built by intersecting SHA-256-pinned **HPA v23 `rna_celline.tsv.zip`** (native linear `TPM`) against **DepMap 24Q4 Public `Model.csv`**. All non-cancerous, fibroblast, and normal immortalized lines (`BJ`, `HaCaT`, `HEK293`, `HUVEC/TERT2`, `MCF-10A`, `RPTEC/TERT1`, `hTERT-RPE1`) are strictly excluded, every retained line passes OncoRef's uniform `≤ 2.5%` ectopic OR-share gDNA QC, and multi-copy protein groups are summed canonically inside each cell line.
 
 - **6.2× malignant-cell purity separation:** **`122/257` (`47.5%`)** of replicated human CTAs qualify at `≥ 10× H₀` in pure malignant human cell lines versus **`6/78` (`7.7%`)** of single-sample CTAs (`128/335` total CTAs).
 
@@ -1535,23 +1552,23 @@ To establish full three-species purity parity alongside canine (`12` lines) and 
 
 ### Cross-species CTA orthology across human, dog, and mouse
 
-With independent genome-wide catalogs evaluated natively across **human (`335` CTAs)**, **dog (`98` CTAs)**, and **mouse (`194` CTAs)**, OncoRef quantifies directly how often a `CTA` in one mammal maps to a `CTA` in another ([download full `589`-family ortholog concordance CSV](antigen-whitepaper/cross-species-orthologs.csv)):
+With independent genome-wide catalogs evaluated natively across **human (`335` CTAs)**, **dog (`102` CTAs)**, and **mouse (`194` CTAs)**, OncoRef quantifies directly how often a `CTA` in one mammal maps to a `CTA` in another ([download full `594`-family ortholog concordance CSV](antigen-whitepaper/cross-species-orthologs.csv)):
 
 | Cross-species orthology regime (union of human, dog & mouse CTAs) | Ortholog families | Biological mechanism |
 | --- | --- | --- |
-| **Conserved multi-species CTA** | 34 | Independently passes Stage 1 somatic safety AND 10× cancer + reproductive enrichment in ≥2 species (`ANTXRL`, `BTN1A1`/`Btn1a1`, `CCDC182`/`Ccdc182`, `CER1`/`Cer1`, `CHRNG`/`Chrng`, `CSN2`/`Csn2`, `DDI1`/`Ddi1`, `DMRT1`/`Dmrt1`, `DPPA5`, `ENTHD1`/`Enthd1`, `ESX1`/`Esx1`, `FOXL3`/`Foxl3`, `FSCN3`/`Fscn3`, `GK2`/`Gk2`, `H2AP`/`H2ap`, `H2BC1`/`H2bc1`, `HOXB1`/`Hoxb1`, `KHDC3L`, `LUZP4`/`Luzp4`, `MAGEA8`/`Magea8`, `MAGEA9/B`/`Magea9`, `ODF4`/`Odf4`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `RFPL4B`, `TBC1D21`, `TBXT`/`T`, `TCP11X2`/`Tcp11x2`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIML1`) |
-| **CTA + conserved RA-only ortholog** | 115 | Conserved germline/reproductive restriction (`RA`) in ≥2 species, with ≥10× tumor reactivation observed in the broader cohort panel of one species (`DPPA5`, `MAGEB18`, `CYLC1`, `ACTL8`, `ADAM2`, `AKAP4`) |
-| **Divergent somatic / review gate** | 164 | 1:1 ortholog exists across species, but somatic expression diverges evolutionary or is caught by deeper human single-cell/IHC screens (`HORMAD1`, `DDX43`, `CLDN6`, `IGF2BP1`) |
+| **Conserved multi-species CTA** | 33 | Independently passes Stage 1 somatic safety AND 10× cancer + reproductive enrichment in ≥2 species (`ANTXRL`, `BTN1A1`/`Btn1a1`, `CCDC182`/`Ccdc182`, `CER1`/`Cer1`, `CHRNG`/`Chrng`, `CSN2`/`Csn2`, `DDI1`/`Ddi1`, `DMRT1`/`Dmrt1`, `DPPA5`, `ENTHD1`/`Enthd1`, `ESX1`/`Esx1`, `FOXL3`/`Foxl3`, `FSCN3`/`Fscn3`, `GK2`/`Gk2`, `H2AP`/`H2ap`, `H2BC1`/`H2bc1`, `HOXB1`/`Hoxb1`, `LUZP4`/`Luzp4`, `MAGEA8`/`Magea8`, `MAGEA9/B`/`Magea9`, `ODF4`/`Odf4`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `RFPL4B`, `TBC1D21`, `TBXT`/`T`, `TCP11X2`/`Tcp11x2`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIML1`) |
+| **CTA + conserved RA-only ortholog** | 116 | Conserved germline/reproductive restriction (`RA`) in ≥2 species, with ≥10× tumor reactivation observed in the broader cohort panel of one species (`DPPA5`, `MAGEB18`, `CYLC1`, `ACTL8`, `ADAM2`, `AKAP4`) |
+| **Divergent somatic / review gate** | 169 | 1:1 ortholog exists across species, but somatic expression diverges evolutionary or is caught by deeper human single-cell/IHC screens (`HORMAD1`, `DDX43`, `CLDN6`, `IGF2BP1`) |
 | **Lineage-specific / paralog-diverged CTA** | 276 | Primate-amplified CT-X/subtelomeric families (`NY-ESO-1`, `SPANX*`, `VCX/Y`, `GAGE*`, `XAGE*`, `CT45A*`, `CT47A*`, `PRAMEF*`, `DUX4`), canine-specific loci, or murine `Gm*`/`Pramel*`/`Mageb*`/`Pbsn`/`Sbp` expansions |
 
 1. **Rapid mammalian lineage amplification of CT-X and ZGA arrays:** Nearly half of human CTAs (`NY-ESO-1`, `SPANX*`, `VCX/Y`, `GAGE*`, `XAGE1A/B`, `CT45A*`, `CT47A*`, `DUX4`, `PRAMEF*`) amplified after primate divergence (`human_cta_with_dog_orth_n = 134 / 335`, `human_cta_with_mouse_orth_n = 164 / 335`), while rodents expanded `Pramel*`, `Mageb*`, and `Sbp`/`Pbsn`.
-2. **Conserved boreoeutherian germline/lactation core (`149` families):** Single-copy autosomal and ancient X-linked germline, placental, and milk genes yield **34** conserved multi-species CTAs (`ANTXRL`, `BTN1A1`/`Btn1a1`, `CCDC182`/`Ccdc182`, `CER1`/`Cer1`, `CHRNG`/`Chrng`, `CSN2`/`Csn2`, `DDI1`/`Ddi1`, `DMRT1`/`Dmrt1`, `DPPA5`, `ENTHD1`/`Enthd1`, `ESX1`/`Esx1`, `FOXL3`/`Foxl3`, `FSCN3`/`Fscn3`, `GK2`/`Gk2`, `H2AP`/`H2ap`, `H2BC1`/`H2bc1`, `HOXB1`/`Hoxb1`, `KHDC3L`, `LUZP4`/`Luzp4`, `MAGEA8`/`Magea8`, `MAGEA9/B`/`Magea9`, `ODF4`/`Odf4`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `RFPL4B`, `TBC1D21`, `TBXT`/`T`, `TCP11X2`/`Tcp11x2`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIML1`).
+2. **Conserved boreoeutherian germline/lactation core (`149` families):** Single-copy autosomal and ancient X-linked germline, placental, and milk genes yield **33** conserved multi-species CTAs (`ANTXRL`, `BTN1A1`/`Btn1a1`, `CCDC182`/`Ccdc182`, `CER1`/`Cer1`, `CHRNG`/`Chrng`, `CSN2`/`Csn2`, `DDI1`/`Ddi1`, `DMRT1`/`Dmrt1`, `DPPA5`, `ENTHD1`/`Enthd1`, `ESX1`/`Esx1`, `FOXL3`/`Foxl3`, `FSCN3`/`Fscn3`, `GK2`/`Gk2`, `H2AP`/`H2ap`, `H2BC1`/`H2bc1`, `HOXB1`/`Hoxb1`, `LUZP4`/`Luzp4`, `MAGEA8`/`Magea8`, `MAGEA9/B`/`Magea9`, `ODF4`/`Odf4`, `PASD1`, `PLAC1`/`Plac1`, `PRAME`, `PRDM14`, `PSMA8`, `RFPL4B`, `TBC1D21`, `TBXT`/`T`, `TCP11X2`/`Tcp11x2`, `TEX19`/`Tex19.1`, `TRIM42`, `TRIML1`).
 3. **Divergent somatic regulation:** Even among clean 1:1 orthologs, normal-tissue safety diverges in both directions (`HORMAD1`, `DDX43`, `CLDN6`, `IGF2BP1` fail human ultra-deep scRNA/IHC gates while `Sycp1` passes human yet fails adult mouse cerebellar Purkinje cells)—confirming that safety must always be evaluated natively in each species.
 
 <details markdown="1">
 <summary>Conserved multi-species CTA and RA-ortholog concordance table (149 families; download full CSV)</summary>
 
-Download all `589` ortholog families: [`cross-species-orthologs.csv`](antigen-whitepaper/cross-species-orthologs.csv).
+Download all `594` ortholog families: [`cross-species-orthologs.csv`](antigen-whitepaper/cross-species-orthologs.csv).
 
 | Ortholog family | Human call (subset) | Dog call (subset) | Mouse call (subset) | Regime |
 | --- | --- | --- | --- | --- |
@@ -1622,7 +1639,7 @@ Download all `589` ortholog families: [`cross-species-orthologs.csv`](antigen-wh
 | `IQCA1L` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `IQCF6` | `Reproductive Antigen only` (`RA-M-only`) | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `IZUMO3` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
-| `KHDC3L` | `CTA` (`CTA-F`) | `CTA` (`CTA-F`) | `absent` | Conserved multi-species CTA |
+| `KHDC3L` | `CTA` (`CTA-F`) | `Reproductive Antigen only` (`RA-F-only`) | `absent` | CTA + conserved RA-only ortholog |
 | `LCN9` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `LELP1` | `CTA` (`CTA-M`) | `Unsafe` | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
 | `LIPI` | `Unsafe` | `CTA` (`CTA-M`) | `Reproductive Antigen only` (`RA-M-only`) | CTA + conserved RA-only ortholog |
@@ -1712,7 +1729,7 @@ Download all `589` ortholog families: [`cross-species-orthologs.csv`](antigen-wh
 ```python
 from oncoref import antigens, canine, human, mouse
 
-antigens.summary()  # human (335 CTAs, 1,037 lines), dog (98, 12), mouse (194, 7)
+antigens.summary()  # human (335 CTAs, 1,037 lines), dog (102, 19), mouse (194, 7)
 female_safe_ctas = antigens.table("CTA", sex="female", ectopic_only=True)
 pregnancy_only = antigens.table("CTA-P")
 dog_ctas = antigens.table("CTA", species="dog", ectopic_only=True, replicated_only=True)
