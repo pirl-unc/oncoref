@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-osa-mel",
+      "default_version": "2026-12-16-homogeneity",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2339,6 +2339,13 @@
           "sha256": "4a14cad900afa793e8d309968153e81ae3546efa5d974f048570e4c243871586",
           "archive_sha256": "4a14cad900afa793e8d309968153e81ae3546efa5d974f048570e4c243871586",
           "bytes": 4331251,
+          "taxon_id": 9615
+        },
+        "2026-12-16-homogeneity": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261216-homogeneity/dog-target-selection.csv.gz",
+          "sha256": "c6617baeff4604432199e23aa368375b8795a97e7765f1003a6d19f50e52e9df",
+          "archive_sha256": "c6617baeff4604432199e23aa368375b8795a97e7765f1003a6d19f50e52e9df",
+          "bytes": 4330753,
           "taxon_id": 9615
         }
       }

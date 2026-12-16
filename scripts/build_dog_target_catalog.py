@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from oncoref import canine, developmental, reference_data, target_selection  # noqa: E402
+from oncoref import bulk_qc, canine, developmental, reference_data, target_selection  # noqa: E402
 from oncoref.reference_identity import ReferenceIdentity  # noqa: E402
 from oncoref.species_policies import POLICY_SCHEMA_ID  # noqa: E402
 from oncoref.species_target_selection import (  # noqa: E402
@@ -2134,7 +2134,7 @@ def load_dog_immune_panels(
                 "pillar": "normal_bulk_and_immune_safety",
                 "filename": p226.name,
                 "unit": "TPM (1M-normalized native ENSCAFG, resting & PHA-stimulated PBMC)",
-                "cohort": "4 healthy donor dogs (c1128, c1646, c1829, c1962), paired resting vs PHA",
+                "strain": "4 healthy donor dogs (c1128, c1646, c1829, c1962), paired resting vs PHA",
                 "bytes": p226.stat().st_size,
                 "sha256": _sha256(p226),
             }
@@ -2167,7 +2167,7 @@ def load_dog_immune_panels(
                 "pillar": "normal_bulk_and_immune_safety",
                 "filename": p247.name,
                 "unit": "TPM (length-adjusted from 1M CPM, untransduced activated canine T cells)",
-                "cohort": "3 healthy mixed-breed dogs (B/E/M untransduced activated T cells; PMID:38554158)",
+                "strain": "3 healthy mixed-breed dogs (B/E/M untransduced activated T cells; PMID:38554158)",
                 "bytes": p247.stat().st_size,
                 "sha256": _sha256(p247),
             }
@@ -2257,6 +2257,70 @@ def load_dog_tumor_cohorts(
             depths = raw_counts[kept].sum(axis=0)
             kept = [c for c in kept if float(depths[c]) >= MIN_MAPPED_COUNTS]
         return kept
+
+    opp_strand_overlap_gids: set[str] | None = None
+    unsafe_gids: set[str] = {
+        gid
+        for eid, mids in zip(
+            groups_df["entity_id"].astype(str),
+            groups_df["member_gene_ids"].astype(str),
+            strict=False,
+        )
+        if eid in unsafe_eids
+        for gid in json.loads(mids)
+    }
+
+    def _get_opposite_strand_overlap_gids() -> set[str]:
+        """Protein-coding loci overlapping an Unsafe (somatic) opposite-strand gene (CanFam3.1 98 U 85).
+
+        Unstranded count cohorts (GSE122916 PRAD, GSE122347 PTCL, GSE112474 BCL, GSE199292 URO,
+        GSE130874 LYM_CHOP) bleed antisense reads from expressed somatic (Unsafe) genes into
+        overlapping opposite-strand candidates (e.g. FANCD2->FANCD2OS, DTL->ENSCAFG00000012296,
+        CEP192->ENSCAFG00000031370, OOEP->KHDC3L, FUT8->ENSCAFG00000016729, GLMN->C6H1orf146,
+        AMDHD1->CCDC38). Restricting the mask to loci whose opposite-strand partner is Unsafe
+        blocks somatic antisense bleed while preserving genuine bidirectional germline pairs
+        whose partner is somatic-silent (e.g. CAPZA3/PLCZ1) (#900).
+        """
+        nonlocal opp_strand_overlap_gids
+        if opp_strand_overlap_gids is not None:
+            return opp_strand_overlap_gids
+        attr_re = re.compile(r'(\w+)\s+"([^"]+)"')
+        gtf_paths = [
+            dog_in / "Canis_familiaris.CanFam3.1.98.gtf.gz",
+            reference_data.ensure("ensembl85_dog_gtf"),
+        ]
+        opp: set[str] = set()
+        for gtf_p in gtf_paths:
+            if not gtf_p.is_file():
+                continue
+            by_chr: dict[str, list[tuple[int, int, str, str]]] = defaultdict(list)
+            with gzip.open(gtf_p, "rt", errors="replace") as fh:
+                for line in fh:
+                    if not line or line.startswith("#"):
+                        continue
+                    parts = line.rstrip("\n").split("\t")
+                    if len(parts) < 9 or parts[2] != "gene":
+                        continue
+                    attrs = dict(attr_re.findall(parts[8]))
+                    if attrs.get("gene_biotype") != "protein_coding":
+                        continue
+                    gid = attrs.get("gene_id", "").split(".")[0]
+                    if gid:
+                        by_chr[parts[0]].append((int(parts[3]), int(parts[4]), parts[6], gid))
+            for ivs in by_chr.values():
+                ivs.sort()
+                for i, (_s1, e1, st1, g1) in enumerate(ivs):
+                    for j in range(i + 1, len(ivs)):
+                        s2, _e2, st2, g2 = ivs[j]
+                        if s2 > e1:
+                            break
+                        if st1 != st2 and g1 != g2:
+                            if g2 in unsafe_gids:
+                                opp.add(g1)
+                            if g1 in unsafe_gids:
+                                opp.add(g2)
+        opp_strand_overlap_gids = opp
+        return opp_strand_overlap_gids
 
     # 1. OSA_NCI (GSE238110, primary & metastatic canine osteosarcoma, SYM_3 raw counts -> TPM)
     p238 = dog_in / "GSE238110_RawCountFile_combined.csv.gz"
@@ -2545,7 +2609,9 @@ def load_dog_tumor_cohorts(
             lym130_raw = list(df130.columns)
             tpm130 = _counts_to_tpm(df130[lym130_raw], exonic_series)
             lym130_cols = _qc_cols(tpm130, lym130_raw, raw_counts=df130)
-            peg130 = _project_peg_matrix(tpm130[lym130_cols], groups_df)
+            tpm130_m = tpm130[lym130_cols].copy()
+            tpm130_m.loc[tpm130_m.index.isin(_get_opposite_strand_overlap_gids())] = np.nan
+            peg130 = _project_peg_matrix(tpm130_m, groups_df)
             cohort_matrices.append(
                 (
                     "gse130874",
@@ -2637,7 +2703,9 @@ def load_dog_tumor_cohorts(
             uro_raw = list(df199.columns)
             tpm199 = _counts_to_tpm(df199[uro_raw], exonic_series)
             uro_cols = _qc_cols(tpm199, uro_raw, raw_counts=df199)
-            peg199 = _project_peg_matrix(tpm199[uro_cols], groups_df)
+            tpm199_m = tpm199[uro_cols].copy()
+            tpm199_m.loc[tpm199_m.index.isin(_get_opposite_strand_overlap_gids())] = np.nan
+            peg199 = _project_peg_matrix(tpm199_m, groups_df)
             cohort_matrices.append(
                 ("gse199292", "URO", uro_cols, [f"GSE199292:{c}" for c in uro_cols], peg199)
             )
@@ -3062,7 +3130,6 @@ def load_dog_tumor_cohorts(
         )
 
     ens85_exonic: pd.Series | None = None
-    opp_strand_overlap_gids: set[str] | None = None
 
     def _get_ens85_exonic() -> pd.Series:
         nonlocal ens85_exonic
@@ -3070,53 +3137,6 @@ def load_dog_tumor_cohorts(
             p_gtf85 = reference_data.ensure("ensembl85_dog_gtf")
             ens85_exonic = _exonic_bp_from_gtf(p_gtf85)
         return ens85_exonic
-
-    def _get_opposite_strand_overlap_gids() -> set[str]:
-        """Protein-coding loci with direct opposite-strand gene-body overlap (CanFam3.1 98 U 85).
-
-        Unstranded HTSeq cohorts (dNTP poly(A) / TopHat2 + HTSeq -s no) bleed antisense reads
-        across overlapping opposite-strand protein-coding loci (e.g. FANCD2->FANCD2OS,
-        GLMN->C6H1orf146, AMDHD1->CCDC38). Masking these loci on unstranded cohorts prevents
-        antisense read-bleed false positives without per-gene exclusion lists.
-        """
-        nonlocal opp_strand_overlap_gids
-        if opp_strand_overlap_gids is not None:
-            return opp_strand_overlap_gids
-        attr_re = re.compile(r'(\w+)\s+"([^"]+)"')
-        gtf_paths = [
-            dog_in / "Canis_familiaris.CanFam3.1.98.gtf.gz",
-            reference_data.ensure("ensembl85_dog_gtf"),
-        ]
-        opp: set[str] = set()
-        for gtf_p in gtf_paths:
-            if not gtf_p.is_file():
-                continue
-            by_chr: dict[str, list[tuple[int, int, str, str]]] = defaultdict(list)
-            with gzip.open(gtf_p, "rt", errors="replace") as fh:
-                for line in fh:
-                    if not line or line.startswith("#"):
-                        continue
-                    parts = line.rstrip("\n").split("\t")
-                    if len(parts) < 9 or parts[2] != "gene":
-                        continue
-                    attrs = dict(attr_re.findall(parts[8]))
-                    if attrs.get("gene_biotype") != "protein_coding":
-                        continue
-                    gid = attrs.get("gene_id", "").split(".")[0]
-                    if gid:
-                        by_chr[parts[0]].append((int(parts[3]), int(parts[4]), parts[6], gid))
-            for ivs in by_chr.values():
-                ivs.sort()
-                for i, (_s1, e1, st1, g1) in enumerate(ivs):
-                    for j in range(i + 1, len(ivs)):
-                        s2, _e2, st2, g2 = ivs[j]
-                        if s2 > e1:
-                            break
-                        if st1 != st2 and g1 != g2:
-                            opp.add(g1)
-                            opp.add(g2)
-        opp_strand_overlap_gids = opp
-        return opp_strand_overlap_gids
 
     # 16. PRAD (GSE122916, Thiemeyer/Packeiser 2019: 11 malignant spontaneous canine prostate
     # carcinomas across 9 tissue + 2 FNA independent companion dogs on CanFam3.1.85 unstranded
@@ -3481,7 +3501,11 @@ def load_dog_tumor_cohorts(
         cpmv_raw_cols = sorted(cpmv_col_map.keys(), key=lambda c: cpmv_col_map[c])
         mat242 = df242[cpmv_raw_cols].rename(columns=cpmv_col_map).astype(float)
         cpmv_raw = list(mat242.columns)
-        tpm242 = _counts_to_tpm(mat242, df242["Length"].astype(float))
+        # Lexogen QuantSeq 3' Rev is a 3'-end tag assay (slope log2(count) vs log2(Length) < 0.05);
+        # direct within-sample CPM avoids length-division distortion on long transcripts (#900).
+        slope242 = bulk_qc.estimate_count_length_slope(mat242, df242["Length"].astype(float))
+        assert slope242 < 0.05, f"Unexpected full-length slope {slope242:.3f} on QuantSeq GSE242689"
+        tpm242 = bulk_qc.counts_to_3prime_cpm(mat242)
         cpmv_cols = _qc_cols(tpm242, cpmv_raw, raw_counts=mat242)
         peg242 = _project_peg_matrix(tpm242[cpmv_cols], groups_df)
         cohort_matrices.append(
@@ -3497,7 +3521,7 @@ def load_dog_tumor_cohorts(
                 "source_accession": "GSE242689",
                 "n_samples": len(cpmv_cols),
                 "native_feature_space": "Ensembl gene (ENSCAFG)",
-                "quantification": "linear TPM from featureCounts and Length (pre-treatment D0 only)",
+                "quantification": "direct linear CPM from Lexogen QuantSeq 3' Rev counts (pre-treatment D0 only)",
             }
         )
 
@@ -3908,6 +3932,54 @@ def load_dog_tumor_cohorts(
                     "identity_resolved": True,
                 }
             )
+
+    # Structured GEO/paper-verified assay provenance metadata (#900)
+    dog_assay_meta: dict[str, tuple[str, str, str, str, str]] = {
+        # accession: (library_selection, strandedness, preservation, quantifier, source_pmid)
+        "GSE238110": ("polyA", "stranded", "fresh_frozen", "STAR_RSEM", "37591946;38659878;39412757"),
+        "GSE119810": ("polyA", "stranded", "fresh_frozen", "Cufflinks", "32680987"),
+        "GSE95183": ("polyA", "unstranded", "fresh_frozen", "Cufflinks", "28193671"),
+        "GSE95184": ("polyA", "unstranded", "fresh_frozen", "Cufflinks", "28193671"),
+        "GSE284559": ("ribo_depleted", "stranded", "ffpe", "HISAT2_counts", ""),
+        "GSE130874": ("polyA", "unstranded", "fresh_frozen", "HISAT2_StringTie", "35317846"),
+        "GSE160124": ("ribo_depleted", "stranded", "mixed", "featureCounts", ""),
+        "GSE199292": ("polyA", "unstranded", "fresh_frozen", "Strand_NGS", ""),
+        "GSE214154": ("polyA", "stranded", "fresh_frozen", "STAR_GeneCounts", "37369741"),
+        "GSE317244": ("polyA", "stranded", "fresh_frozen", "STAR_GeneCounts", "42602547"),
+        "GSE288068": ("ribo_depleted", "stranded", "fresh_frozen", "HTSeq", "40149290"),
+        "GSE289443": ("ribo_depleted", "stranded", "fresh_frozen", "STAR_GeneCounts", "41353477"),
+        "GSE345838": ("polyA", "stranded", "fresh_frozen", "featureCounts", ""),
+        "GSE95048": ("ribo_depleted", "stranded", "ffpe", "Cufflinks", "29073243"),
+        "GSE223526": ("polyA", "stranded", "fresh_frozen", "featureCounts", "37691636"),
+        "GSE122916": ("polyA", "unstranded", "fresh_frozen", "HTSeq", "31519932;34768937"),
+        "GSE122347": ("polyA", "unstranded", "fresh_frozen", "HTSeq", ""),
+        "GSE112474": ("polyA", "unstranded", "fresh_frozen", "HTSeq", ""),
+        "GSE142775": ("polyA", "stranded", "fresh_frozen", "STAR_RSEM", "32014859;32238403;33708626"),
+        "GSE308838": ("polyA", "stranded", "fresh_frozen", "featureCounts", "42218196"),
+        "GSE242689": ("3prime_tag", "stranded", "fresh_frozen", "featureCounts", "37759464"),
+        "GSE199489": ("polyA", "stranded", "fresh_frozen", "HISAT2_counts", "35456486;36217551"),
+        "GSE87649": ("polyA", "unstranded", "fresh_frozen", "Cufflinks", "28193671"),
+        "GSE155646": ("polyA", "stranded", "fresh_frozen", "Cufflinks", "32854182"),
+        "GSE287971": ("polyA", "stranded", "fresh_cell_line", "STAR_GeneCounts", "40351764"),
+        "GSE230271": ("polyA", "stranded", "fresh_cell_line", "Cufflinks", ""),
+        "GSE208269": ("polyA", "stranded", "fresh_cell_line", "STAR_RSEM", ""),
+        "GSE255845": ("polyA", "stranded", "fresh_cell_line", "CLC_Genomics", ""),
+    }
+
+    for rec in cohort_registry:
+        lib, strand, pres, quant, pmid = dog_assay_meta[rec["source_accession"]]
+        rec["library_selection"] = lib
+        rec["strandedness"] = strand
+        rec["preservation"] = pres
+        rec["quantifier"] = quant
+        rec["source_pmid"] = pmid
+    for rec in cell_line_registry:
+        lib, strand, _pres, quant, pmid = dog_assay_meta[rec["source_accession"]]
+        rec["library_selection"] = lib
+        rec["strandedness"] = strand
+        rec["preservation"] = "fresh_cell_line"
+        rec["quantifier"] = quant
+        rec["source_pmid"] = pmid
 
     return (
         pd.DataFrame(tumor_rows),
@@ -4341,6 +4413,12 @@ def build_all(
     all_sources_df = pd.DataFrame(
         ens_sources + norm_sources + prot_sources + umi_sources + tumor_sources
     ).drop_duplicates("source_id")
+    if "cohort" in all_sources_df.columns:
+        all_sources_df["strain"] = all_sources_df["strain"].fillna(all_sources_df["cohort"])
+        all_sources_df = all_sources_df.drop(columns=["cohort"])
+    all_sources_df = all_sources_df[
+        ["source_id", "pillar", "filename", "unit", "strain", "bytes", "sha256"]
+    ]
     all_sources_df.to_csv(dog_dir / "screening-sources.csv", index=False, lineterminator="\n")
     cohort_df.to_csv(dog_dir / "tumor-cohorts.csv", index=False, lineterminator="\n")
     cell_line_df.to_csv(dog_dir / "cell-lines.csv", index=False, lineterminator="\n")
