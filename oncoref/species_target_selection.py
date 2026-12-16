@@ -102,22 +102,60 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
     "testis": frozenset({"TGCT"}),
     "embryo": frozenset({"TGCT"}),
     "placenta": frozenset({"TGCT"}),
-    "ovary": frozenset({"OV", "HGSOC_INVIVO"}),
-    "fallopian tube": frozenset({"OV", "HGSOC_INVIVO"}),
-    "uterus": frozenset({"UCEC", "UCS"}),
-    "uterine_horn": frozenset({"UCEC", "UCS"}),
-    "endometrium": frozenset({"UCEC", "UCS"}),
-    "cervix": frozenset({"CESC"}),
+    "ovary": frozenset(
+        {"OV", "FTC", "PPC", "GCT_OV", "GCT_OV_DYS", "GCT_OV_IMT", "GCT_OV_YST", "HGSOC_INVIVO"}
+    ),
+    "fallopian tube": frozenset({"OV", "FTC", "PPC", "HGSOC_INVIVO"}),
+    "uterus": frozenset(
+        {
+            "UCEC",
+            "UCEC_CNH",
+            "UCEC_CNL",
+            "UCEC_MSI",
+            "UCEC_POLE",
+            "UCS",
+            "SARC_ESS",
+            "SARC_ESS_HG",
+            "SARC_ESS_LG",
+        }
+    ),
+    "uterine_horn": frozenset(
+        {
+            "UCEC",
+            "UCEC_CNH",
+            "UCEC_CNL",
+            "UCEC_MSI",
+            "UCEC_POLE",
+            "UCS",
+            "SARC_ESS",
+            "SARC_ESS_HG",
+            "SARC_ESS_LG",
+        }
+    ),
+    "endometrium": frozenset(
+        {
+            "UCEC",
+            "UCEC_CNH",
+            "UCEC_CNL",
+            "UCEC_MSI",
+            "UCEC_POLE",
+            "UCS",
+            "SARC_ESS",
+            "SARC_ESS_HG",
+            "SARC_ESS_LG",
+        }
+    ),
+    "cervix": frozenset({"CESC", "CESC_HPVneg"}),
     "vagina": frozenset(),
     "epididymis": frozenset(),
-    "seminal vesicle": frozenset({"BMPC_PRAD", "RM1", "NEPC_GEMM"}),
-    "prostate": frozenset({"PRAD", "BMPC_PRAD", "RM1", "NEPC_GEMM"}),
-    "coagulating_gland": frozenset({"BMPC_PRAD", "RM1", "NEPC_GEMM"}),
+    "seminal vesicle": frozenset({"RM1", "NEPC_GEMM"}),
+    "prostate": frozenset({"PRAD", "RM1", "NEPC_GEMM"}),
+    "coagulating_gland": frozenset({"RM1", "NEPC_GEMM"}),
     "resting_breast": frozenset(
         {
             "BRCA",
             "BRCA_Basal",
-            "BRCA_Her2",
+            "BRCA_HER2",
             "BRCA_LumA",
             "BRCA_LumB",
             "BRCA_Normal",
@@ -128,7 +166,7 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
         {
             "BRCA",
             "BRCA_Basal",
-            "BRCA_Her2",
+            "BRCA_HER2",
             "BRCA_LumA",
             "BRCA_LumB",
             "BRCA_Normal",
@@ -141,8 +179,7 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
             "CMT_2026",
             "CMT_CPMV",
             "EMT6",
-            "4T1",
-            "EO771",
+            "MAMMARY",
             "MAMMARY_PYMT",
             "MAMMARY_MULTI",
             "MAMMARY_MM9",
@@ -154,32 +191,184 @@ HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT: dict[str, frozenset[str]] = {
             "CMT_2026",
             "CMT_CPMV",
             "EMT6",
-            "4T1",
-            "EO771",
+            "MAMMARY",
             "MAMMARY_PYMT",
             "MAMMARY_MULTI",
             "MAMMARY_MM9",
         }
     ),
-    "cutaneous_melanocyte": frozenset(
-        {"SKCM", "UVM", "B16F10", "B78_MEL", "MEL_BP_GEMM", "MEL_M1M4"}
-    ),
-    "thyroid gland": frozenset({"THCA"}),
+    "cutaneous_melanocyte": frozenset({"SKCM", "UVM", "MEL", "B16F10", "MEL_BP_GEMM", "MEL_M1M4"}),
+    "thyroid gland": frozenset({"THCA", "ATC"}),
     "hair follicle": frozenset({"BCC", "cSCC", "CSCC_GEMM"}),
-    "bone": frozenset({"SARC_OS", "OSA", "OSA_GEMM", "OSA_NCI", "OSA_PM", "OSA_GR", "OSA_BON"}),
-    "dental pulp": frozenset(),
-    "taste bud": frozenset({"HNSC", "OSCC_4NQO"}),
-    "buccal mucosa": frozenset({"HNSC", "OSCC_4NQO", "COSCC"}),
-    "olfactory epithelium": frozenset(),
-    "nasal mucosa": frozenset({"HNSC", "OSCC_4NQO"}),
-    "urinary bladder": frozenset({"BLCA", "UC", "URO", "MB49", "BLCA_BBN"}),
-    "brain": frozenset(
-        {"GBM", "LGG", "MBL", "EPN", "DIPG", "GL261", "CANINE_GLIOMA", "GLIOMA", "GLIOMA_G23"}
+    "bone": frozenset(
+        {
+            "SARC_OS",
+            "SARC_OS_CONVENTIONAL",
+            "SARC_OS_HIGH_GRADE_SURFACE",
+            "SARC_OS_LOW_GRADE_CENTRAL",
+            "SARC_OS_PAROSTEAL",
+            "SARC_OS_PERIOSTEAL",
+            "SARC_OS_SECONDARY",
+            "OSA",
+            "OSA_GEMM",
+            "OSA_NCI",
+            "OSA_PM",
+            "OSA_GR",
+            "OSA_BON",
+        }
     ),
-    "liver": frozenset({"LIHC", "HEPA1_6"}),
-    "lung": frozenset({"LUAD", "LUSC", "LLC"}),
-    "colon": frozenset({"COAD", "READ", "MC38", "CT26"}),
+    "dental pulp": frozenset(),
+    "taste bud": frozenset({"HNSC", "HNSC_HPVneg", "HNSC_HPVpos", "OSCC_4NQO"}),
+    "buccal mucosa": frozenset({"HNSC", "HNSC_HPVneg", "HNSC_HPVpos", "OSCC_4NQO", "COSCC"}),
+    "olfactory epithelium": frozenset(),
+    "nasal mucosa": frozenset({"HNSC", "HNSC_HPVneg", "HNSC_HPVpos", "NPC", "OSCC_4NQO"}),
+    "urinary bladder": frozenset({"BLCA", "URO", "BLCA_BBN"}),
+    "brain": frozenset(
+        {
+            "GBM",
+            "LGG",
+            "MBL",
+            "MBL_WNT",
+            "MBL_SHH",
+            "MBL_G3",
+            "MBL_G4",
+            "ATRT",
+            "EPN",
+            "DIPG",
+            "ASTB",
+            "GLIOMA",
+            "GLIOMA_G23",
+            "GL261_TUMOR",
+            "CT2A_TUMOR",
+            "SB28_TUMOR",
+            "MADR_GLIOMA",
+        }
+    ),
+    "liver": frozenset({"LIHC", "HEPB", "HCC"}),
+    "lung": frozenset(
+        {
+            "LUAD",
+            "LUAD_EGFR",
+            "LUAD_KRAS",
+            "LUAD_STK11",
+            "LUSC",
+            "NSCLC",
+            "SCLC",
+            "SCLC_ASCL1",
+            "SCLC_NEUROD1",
+            "NEC_LUNG",
+            "NEC_LUNG_LARGECELL",
+            "NET_LUNG",
+            "LLC",
+            "KP_LUAD",
+            "SCLC_GEMM",
+        }
+    ),
+    "colon": frozenset(
+        {
+            "COAD",
+            "COAD_MSI",
+            "COAD_MSS",
+            "READ",
+            "READ_MSI",
+            "READ_MSS",
+            "CRC",
+            "CRC_MSI",
+            "MC38",
+            "CT26",
+            "CRC_AOMDSS",
+        }
+    ),
 }
+
+
+@lru_cache(maxsize=1)
+def cancer_type_parent_map() -> dict[str, str]:
+    """Return ``{code: parent_code}`` from packaged ``cancer-type-registry.csv``."""
+    from importlib.resources import files
+
+    path = files("oncoref").joinpath("data/cancer-type-registry.csv")
+    if not path.is_file():
+        return {}
+    with path.open("rb") as fh:
+        df = pd.read_csv(fh, usecols=["code", "parent_code"])
+    return {
+        str(c).strip(): str(p).strip()
+        for c, p in zip(df["code"], df["parent_code"].fillna(""), strict=False)
+        if str(c).strip() and str(p).strip()
+    }
+
+
+@lru_cache(maxsize=1)
+def _cancer_type_descendants_map() -> dict[str, frozenset[str]]:
+    """Return ``{ancestor_code: frozenset(descendant_codes)}`` across human ontology."""
+    parent_map = cancer_type_parent_map()
+    desc: dict[str, set[str]] = {}
+    for code in parent_map:
+        cur = code
+        seen = {cur}
+        while cur in parent_map:
+            par = parent_map[cur]
+            if not par or par in seen:
+                break
+            desc.setdefault(par, set()).add(code)
+            seen.add(par)
+            cur = par
+    return {k: frozenset(v) for k, v in desc.items()}
+
+
+@lru_cache(maxsize=4)
+def _species_live_cancer_codes(species_name: str) -> frozenset[str]:
+    """Return the live union of registered tumor cohort and cell-line cancer codes for a species."""
+    resolved = resolve_species(species_name)
+    codes: set[str] = set()
+    if resolved.taxon_id == 9606:
+        from importlib.resources import files
+
+        reg = files("oncoref").joinpath("data/cancer-type-registry.csv")
+        if reg.is_file():
+            with reg.open("rb") as fh:
+                df = pd.read_csv(fh, usecols=["code"])
+            codes.update(df["code"].dropna().astype(str).str.strip())
+    cohorts = packaged_species_tumor_cohorts(resolved)
+    if "cancer_code" in cohorts.columns:
+        codes.update(cohorts["cancer_code"].dropna().astype(str).str.strip())
+    lines = packaged_species_cell_lines(resolved)
+    if "cancer_code" in lines.columns:
+        codes.update(lines["cancer_code"].dropna().astype(str).str.strip())
+    return frozenset(c for c in codes if c)
+
+
+def homologous_cancer_codes(
+    compartments: str | Iterable[str],
+    *,
+    species: Species | str | int | None = None,
+) -> frozenset[str]:
+    """Return homologous tumor cancer codes for one or more normal compartments.
+
+    Expands human subtypes via ``parent_code`` inheritance in ``cancer-type-registry.csv``
+    so any child subtype inherits its parent's homologous compartment automatically.
+    When ``species`` is given, restricts the returned codes to that species' live
+    cohort and registry code universe.
+    """
+    if isinstance(compartments, str):
+        comp_tokens = [compartments.strip()] if compartments.strip() else []
+    else:
+        comp_tokens = [str(c).strip() for c in compartments if c and str(c).strip()]
+    base: set[str] = set()
+    for comp in comp_tokens:
+        base.update(HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT.get(comp, frozenset()))
+        base.update(HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT.get(comp.lower(), frozenset()))
+    if not base:
+        return frozenset()
+    desc_map = _cancer_type_descendants_map()
+    expanded = set(base)
+    for code in list(base):
+        expanded.update(desc_map.get(code, frozenset()))
+    if species is not None:
+        resolved = resolve_species(species)
+        expanded &= _species_live_cancer_codes(resolved.name)
+    return frozenset(expanded)
 
 
 def _to_int(value: object) -> int:
@@ -241,13 +430,28 @@ def classify_tumor_activation_mode(
         for h in chunk.split("|")
         if h.strip()
     }
-    homologous = set().union(
-        *(HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT.get(c, frozenset()) for c in (comps | homes))
-    )
+    homologous = homologous_cancer_codes(comps | homes)
     if not codes:
         return "ectopic"
-    has_homologous = bool(codes & homologous)
-    has_ectopic = bool(codes - homologous)
+    parent_map = cancer_type_parent_map()
+
+    def _is_homologous_code(code: str) -> bool:
+        if code in homologous:
+            return True
+        cur = code
+        seen = {cur}
+        while cur in parent_map:
+            par = parent_map[cur]
+            if not par or par in seen:
+                break
+            if par in homologous:
+                return True
+            seen.add(par)
+            cur = par
+        return False
+
+    has_homologous = any(_is_homologous_code(c) for c in codes)
+    has_ectopic = any(not _is_homologous_code(c) for c in codes)
     if has_ectopic and has_homologous:
         return "ectopic_and_lineage_retained"
     if has_homologous:
