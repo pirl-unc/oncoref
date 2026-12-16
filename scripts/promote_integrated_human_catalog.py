@@ -1735,6 +1735,9 @@ def main() -> None:
     promoted["cell_line_max_tpm"] = cl_aligned["cell_line_max_tpm"].to_numpy()
     promoted["cell_line_top_model"] = cl_aligned["cell_line_top_model"].fillna("").to_numpy()
     promoted["qualifying_cell_lines"] = cl_aligned["qualifying_cell_lines"].fillna("").to_numpy()
+    promoted["assessment_status"] = np.where(
+        promoted["classification"].eq("Other:Review"), "review_required", "screened"
+    )
 
     # Compute compact 2026-11-20.2 delta JSON so _baseline_2026_11_20_frame() restores base_df byte-accurately
     base_cols = list(base_df.columns)

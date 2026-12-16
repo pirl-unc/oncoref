@@ -3680,6 +3680,10 @@ def _load_packaged_species_catalog_cached(
         df["policy"] = meta["policy_id"]
     if "target_policy_id" not in df.columns:
         df["target_policy_id"] = meta["policy_id"]
+    if "classification" in df.columns:
+        df["assessment_status"] = np.where(
+            df["classification"].eq("Other:Review"), "review_required", "screened"
+        )
     for str_col in (
         "home_tissue",
         "Unsafe_reasons",

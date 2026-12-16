@@ -476,6 +476,10 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
             "protein_group_id",
             readable_group_ids(base["protein_group_label"], base["member_gene_ids"]),
         )
+    if "classification" in base.columns:
+        base["assessment_status"] = np.where(
+            base["classification"].eq("Other:Review"), "review_required", "screened"
+        )
     gene_index: dict[str, list[int]] = {}
     for idx, (eid, lbl, pgid, raw_ids) in enumerate(
         zip(
@@ -670,6 +674,9 @@ def classify(facts: pd.DataFrame) -> pd.DataFrame:
     d.loc[other & review, "subtype"] = "Review"
     d["classification"] = d.category
     d.loc[other, "classification"] = "Other:" + d.loc[other, "subtype"]
+    d["assessment_status"] = np.where(
+        d["classification"].eq("Other:Review"), "review_required", "screened"
+    )
     d["target_policy_id"] = POLICY_ID
     return d
 

@@ -268,3 +268,91 @@ def test_interactive_antigen_explorer_html_is_live_and_current():
     assert '"human":' in text and '"dog":' in text and '"mouse":' in text
     for gene in ("MAGEA4", "PRAME", "LALBA", "CSN2", "DUX4", "NT5C1B", "Hmga2", "Trap1a"):
         assert gene in text
+
+
+def test_assessment_status_parity_across_all_three_species():
+    for species in ("human", "dog", "mouse"):
+        df = antigens.table("all", species=species)
+        assert "assessment_status" in df.columns, f"{species} missing assessment_status"
+        is_review = df["classification"].eq("Other:Review")
+        assert df.loc[is_review, "assessment_status"].eq("review_required").all()
+        assert df.loc[~is_review, "assessment_status"].eq("screened").all()
+        assert df.loc[df["category"].eq("CTA"), "assessment_status"].eq("screened").all()
+
+    # Regression for stale human assessment_status on promoted CTAs / Other:Review adjudications
+    for frame in (target_selection.results(), antigens.table("all", species="human")):
+        by_label = frame.set_index("protein_group_label")
+        for cta_gene in ("CTAG2", "DUX4", "PRAME", "MAGEA4", "NY-ESO-1"):
+            assert by_label.loc[cta_gene, "classification"] == "CTA"
+            assert by_label.loc[cta_gene, "assessment_status"] == "screened"
+        for review_gene in ("SRMS", "GFRA4", "OCM2", "CIB3", "OTOP1", "MRGPRG", "METTL21EP"):
+            assert by_label.loc[review_gene, "classification"] == "Other:Review"
+            assert by_label.loc[review_gene, "assessment_status"] == "review_required"
+
+
+def test_target_selection_classify_sets_assessment_status():
+    facts = pd.DataFrame(
+        [
+            {
+                "entity_id": "E1",
+                "unsafe": False,
+                "normal_screen_pass": True,
+                "required_coverage_complete": True,
+                "identity_translation_pass": True,
+                "evidence_resolved": True,
+                "expression_bounds_pass": True,
+                "sequence_pass": True,
+                "cancer_evidence": "qualifies",
+                "reproductive_evidence": "qualifies",
+            },
+            {
+                "entity_id": "E2",
+                "unsafe": False,
+                "normal_screen_pass": True,
+                "required_coverage_complete": False,
+                "identity_translation_pass": True,
+                "evidence_resolved": True,
+                "expression_bounds_pass": True,
+                "sequence_pass": True,
+                "cancer_evidence": "does_not_qualify",
+                "reproductive_evidence": "does_not_qualify",
+            },
+            {
+                "entity_id": "E3",
+                "unsafe": True,
+                "normal_screen_pass": False,
+                "required_coverage_complete": False,
+                "identity_translation_pass": True,
+                "evidence_resolved": True,
+                "expression_bounds_pass": True,
+                "sequence_pass": True,
+                "cancer_evidence": "unassessed",
+                "reproductive_evidence": "unassessed",
+            },
+            {
+                "entity_id": "E4",
+                "unsafe": False,
+                "normal_screen_pass": True,
+                "required_coverage_complete": True,
+                "identity_translation_pass": True,
+                "evidence_resolved": True,
+                "expression_bounds_pass": True,
+                "sequence_pass": False,
+                "cancer_evidence": "does_not_qualify",
+                "reproductive_evidence": "does_not_qualify",
+            },
+        ]
+    )
+    classified = target_selection.classify(facts)
+    assert classified["classification"].tolist() == [
+        "CTA",
+        "Other:Review",
+        "Unsafe",
+        "Other:Sequence",
+    ]
+    assert classified["assessment_status"].tolist() == [
+        "screened",
+        "review_required",
+        "screened",
+        "screened",
+    ]
