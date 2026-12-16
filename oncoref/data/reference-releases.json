@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-cmt-cpmv",
+      "default_version": "2026-12-14-osa-pm",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2318,6 +2318,13 @@
           "sha256": "515be728638cabe725dbd9fa6730f4e156cef34227019754f5dac15a727368fc",
           "archive_sha256": "515be728638cabe725dbd9fa6730f4e156cef34227019754f5dac15a727368fc",
           "bytes": 4330403,
+          "taxon_id": 9615
+        },
+        "2026-12-14-osa-pm": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-osa-pm/dog-target-selection.csv.gz",
+          "sha256": "b81e05d90002609a2610e3289963f6ce6b4f249149159e0910850832f7d8cadb",
+          "archive_sha256": "b81e05d90002609a2610e3289963f6ce6b4f249149159e0910850832f7d8cadb",
+          "bytes": 4330762,
           "taxon_id": 9615
         }
       }
@@ -2608,6 +2615,26 @@
           "unit": "counts",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE242689"
+        }
+      }
+    },
+    "gse199489_dog_osa_counts": {
+      "description": "GSE199489 (PRJNA820287): spontaneous canine primary osteosarcoma CanFam3.1 raw read counts (7 primary tumors Dog A..G - Tumor, min depth 18.7M; excludes 7 paired normal bone controls)",
+      "filename": "GSE199489_raw_read_counts_by_gene.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2022",
+      "versions": {
+        "2022": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE199nnn/GSE199489/suppl/GSE199489_raw_read_counts_by_gene.csv.gz",
+          "sha256": "d170b2bd1d080661576aa4066802fb971ec73c3f29d39ac534028576337939fc",
+          "archive_sha256": "d170b2bd1d080661576aa4066802fb971ec73c3f29d39ac534028576337939fc",
+          "bytes": 613880,
+          "taxon_id": 9615,
+          "unit": "counts",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE199489"
         }
       }
     },

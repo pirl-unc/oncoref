@@ -3501,6 +3501,55 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # 22. OSA_PM (GSE199489 / PRJNA820287: 7 spontaneous primary canine osteosarcomas
+    # Dog A..G - Tumor on stranded CanFam3.1 raw counts; strictly excludes 7 paired normal bone)
+    p199489 = reference_data.ensure("gse199489_dog_osa_counts")
+    if p199489.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse199489-osa-pm",
+                "pillar": "tumor_rna",
+                "filename": p199489.name,
+                "unit": "TPM (from native ENSCAFG raw counts)",
+                "strain": "multi-breed companion dogs (primary osteosarcoma)",
+                "bytes": p199489.stat().st_size,
+                "sha256": _sha256(p199489),
+            }
+        )
+        df199489 = pd.read_csv(p199489, encoding="utf-8-sig")
+        df199489["gene_id"] = df199489["gene_id"].astype(str).str.split(".").str[0]
+        df199489 = (
+            df199489[df199489["gene_id"].str.startswith("ENSCAFG")]
+            .drop_duplicates("gene_id")
+            .set_index("gene_id")
+        )
+        osa_pm_map = {
+            c: re.sub(r"[^A-Za-z0-9]+", "_", str(c)).strip("_")
+            for c in df199489.columns
+            if "Tumor" in str(c)
+        }
+        mat199489 = df199489[list(osa_pm_map.keys())].rename(columns=osa_pm_map).astype(float)
+        osa_pm_raw = list(mat199489.columns)
+        tpm199489 = _counts_to_tpm(mat199489, exonic_series)
+        osa_pm_cols = _qc_cols(tpm199489, osa_pm_raw, raw_counts=mat199489)
+        peg199489 = _project_peg_matrix(tpm199489[osa_pm_cols], groups_df)
+        cohort_matrices.append(
+            ("gse199489", "OSA_PM", osa_pm_cols, [f"GSE199489:{c}" for c in osa_pm_cols], peg199489)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "OSA_PM",
+                "label": "Spontaneous primary canine osteosarcoma paired-normal study (GSE199489)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE199489",
+                "n_samples": len(osa_pm_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from raw counts and CanFam3.1 exonic_bp",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()
