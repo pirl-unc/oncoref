@@ -3452,6 +3452,55 @@ def load_dog_tumor_cohorts(
                 }
             )
 
+    # 21. CMT_CPMV (GSE242689 / PRJNA1014121, Alonso-Miguel / Fiering et al. 2024: 11 pre-treatment
+    # baseline D0 spontaneous canine mammary carcinoma biopsies P1-D0..P11-D0 [HA_003..HA_023 odd]
+    # on stranded CanFam3.1 featureCounts + Length; strictly excludes 11 post-CPMV D12-D17 biopsies)
+    p242 = reference_data.ensure("gse242689_dog_cmt_cpmv_counts")
+    if p242.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse242689-cmt-cpmv",
+                "pillar": "tumor_rna",
+                "filename": p242.name,
+                "unit": "TPM (from native ENSCAFG featureCounts)",
+                "strain": "multi-breed female companion dogs (pre-treatment mammary carcinoma)",
+                "bytes": p242.stat().st_size,
+                "sha256": _sha256(p242),
+            }
+        )
+        df242 = pd.read_csv(p242)
+        df242["Geneid"] = df242["Geneid"].astype(str).str.split(".").str[0]
+        df242 = df242[df242["Geneid"].str.startswith("ENSCAFG")].drop_duplicates("Geneid")
+        df242 = df242.set_index("Geneid")
+        d0_tokens = {f"HA_{n:03d}" for n in range(3, 24, 2)}
+        cpmv_col_map: dict[str, str] = {}
+        for col in df242.columns:
+            m_ha = re.search(r"(HA_\d{3})", str(col))
+            if m_ha and m_ha.group(1) in d0_tokens:
+                cpmv_col_map[col] = m_ha.group(1)
+        cpmv_raw_cols = sorted(cpmv_col_map.keys(), key=lambda c: cpmv_col_map[c])
+        mat242 = df242[cpmv_raw_cols].rename(columns=cpmv_col_map).astype(float)
+        cpmv_raw = list(mat242.columns)
+        tpm242 = _counts_to_tpm(mat242, df242["Length"].astype(float))
+        cpmv_cols = _qc_cols(tpm242, cpmv_raw, raw_counts=mat242)
+        peg242 = _project_peg_matrix(tpm242[cpmv_cols], groups_df)
+        cohort_matrices.append(
+            ("gse242689", "CMT_CPMV", cpmv_cols, [f"GSE242689:{c}" for c in cpmv_cols], peg242)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "CMT_CPMV",
+                "label": "Spontaneous canine mammary carcinoma pre-treatment D0 (GSE242689)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed female companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE242689",
+                "n_samples": len(cpmv_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "linear TPM from featureCounts and Length (pre-treatment D0 only)",
+            }
+        )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()
