@@ -415,9 +415,9 @@ def _policies() -> dict[int, SpeciesPolicy]:
             "scRNA-seq atlases across 5 organs (lung, duodenum, bone marrow + separated CD34+ "
             "HSPCs, neuroretina, three independent PBMC cohorts, and Beagle T cells), Pfizer "
             "38-tissue quantitative TMT proteomics (MSV000099744), comparative canine reproductive, "
-            "placental (7 healthy canine placentas), and embryonic compartments, 14 malignant "
-            "spontaneous canine patient tumor cohorts across 12 histologies (706 samples), and "
-            "12 canine cancer cell lines."
+            "placental (7 healthy canine placentas), and embryonic compartments, 24 malignant "
+            "spontaneous canine patient tumor cohorts across 15 histologies (826 samples), and "
+            "19 pure canine cancer cell lines."
         ),
         datasets=(
             SpeciesDatasetBinding(
@@ -476,12 +476,12 @@ def _policies() -> dict[int, SpeciesPolicy]:
             ),
             SpeciesDatasetBinding(
                 "tumor_rna",
-                "dog_14_malignant_spontaneous_cohorts_plus_12_cell_lines",
-                "14 malignant spontaneous companion-dog patient tumor cohorts across 12 histologies (OSA, CMT, HSA, LYM, GLIOMA, URO, STS, COSCC, HS, THCA, LEUK, MNG [GSE95048]; 706 samples) + 12 canine cancer cell lines (CLBL-1, 8 MGT, 3 HS)",
-                "TPM",
+                "dog_24_malignant_spontaneous_cohorts_plus_19_cell_lines",
+                "24 malignant spontaneous companion-dog patient tumor cohorts across 15 histologies (OSA, CMT, HSA, LYM, PTCL, BCL, GLIOMA, URO, STS, NRSTS, COSCC, HS, THCA, LEUK, MNG, PCPG, PRAD; 826 samples) + 19 pure canine cancer cell lines (CLBL-1, 8 MGT, 3 HS, CMT-U27, CF41.Mg, OSCA.78, OSCA.8, CMM2, CMM12, CMM10)",
+                "TPM (direct CPM for 3'-tag QuantSeq GSE242689)",
                 "active_in_catalog",
-                "CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA) malignant spontaneous in-vivo patient tumor at >=10 x H0 (excluding benign tumors, 3'-tag CEL-seq, quantile-floor matrices, and ultra-low-depth FFPE libraries); cell lines populate cell_line_* model-selection reference only",
-                "Spontaneous oral melanoma linear-TPM patient cohorts remain a priority future histology.",
+                "CA qualifies strictly in >=1 QC-passing (<=2.5% OR gDNA, >=2M mapped counts) malignant spontaneous in-vivo patient tumor at >=10 x H0 with Unsafe-scoped opposite-strand antisense masking on unstranded count cohorts (excluding benign tumors, 3'-tag CEL-seq, quantile-floor matrices, and ultra-low-depth FFPE libraries); cell lines populate cell_line_* model-selection reference only",
+                "Spontaneous oral melanoma linear-TPM patient cohorts remain a priority future histology (three pure melanoma lines CMM2/CMM12/CMM10 are included in cell-lines.csv).",
             ),
             SpeciesDatasetBinding(
                 "curated_literature_and_clinical",
