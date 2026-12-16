@@ -1670,16 +1670,13 @@ def main() -> None:
             # qualifying cohort is provably ectopic!
             rq_str_act = str(promoted.at[idx, "reproductive_qualifying_compartments"] or "")
             ht_str_act = str(promoted.at[idx, "home_tissue"] or "")
-            homol_universe: set[str] = set()
-            for comp_tok in (
-                *(c.strip() for c in rq_str_act.split("|") if c.strip()),
-                *(h.strip().lower() for h in ht_str_act.split(";") if h.strip()),
-            ):
-                homol_universe.update(
-                    species_target_selection.HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT.get(
-                        comp_tok, frozenset()
-                    )
-                )
+            homol_universe = species_target_selection.homologous_cancer_codes(
+                [
+                    *(c.strip() for c in rq_str_act.split("|") if c.strip()),
+                    *(h.strip().lower() for h in ht_str_act.split(";") if h.strip()),
+                ],
+                species="human",
+            )
             n_c_types = (
                 int(promoted.at[idx, "cancer_types_at_tenfold"] or 0)
                 if pd.notna(promoted.at[idx, "cancer_types_at_tenfold"])

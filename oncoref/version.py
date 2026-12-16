@@ -10,7 +10,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-__version__ = "1.67.12"
+__version__ = "1.67.13"
 
 # Derived reference bundle version (per-cohort percentile + representative shards).
 # Bump when derived reference artifacts change; pins the bundle filename, GitHub-release

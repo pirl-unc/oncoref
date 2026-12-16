@@ -214,44 +214,86 @@ CANCER_CODE_NATIVE_PANELS: dict[str, frozenset[str]] = {
     "ACC": frozenset({"adrenal_gland"}),
     "PCPG": frozenset({"adrenal_gland", "brain"}),
     "PAAD": frozenset({"pancreas"}),
+    "PDAC_KPC": frozenset({"pancreas"}),
     "ACINIC": frozenset({"pancreas", "salivary_gland"}),
-    "PANET": frozenset({"pancreas"}),
+    "NET_PANCREAS": frozenset({"pancreas"}),
     "LIHC": frozenset({"liver"}),
     "CHOL": frozenset({"liver"}),
-    "HB": frozenset({"liver"}),
-    "FLC": frozenset({"liver"}),
+    "HEPB": frozenset({"liver"}),
+    "HCC": frozenset({"liver"}),
     "LUAD": frozenset({"lung"}),
+    "KP_LUAD": frozenset({"lung"}),
     "LUSC": frozenset({"lung", "squamous_epithelium"}),
+    "NSCLC": frozenset({"lung"}),
     "SCLC": frozenset({"lung"}),
-    "LCNEC": frozenset({"lung"}),
+    "SCLC_GEMM": frozenset({"lung"}),
+    "NEC_LUNG": frozenset({"lung"}),
+    "NEC_LUNG_LARGECELL": frozenset({"lung"}),
+    "NET_LUNG": frozenset({"lung"}),
     "MESO": frozenset({"lung"}),
     "KIRC": frozenset({"kidney"}),
     "KIRP": frozenset({"kidney"}),
     "KICH": frozenset({"kidney"}),
-    "WT": frozenset({"kidney"}),
+    "CCRCC_VHL_GEMM": frozenset({"kidney"}),
+    "WILMS": frozenset({"kidney"}),
     "THCA": frozenset({"thyroid"}),
+    "ATC": frozenset({"thyroid"}),
     "MTC": frozenset({"thyroid"}),
     "GBM": frozenset({"brain"}),
     "LGG": frozenset({"brain"}),
-    "MB": frozenset({"brain"}),
+    "MBL": frozenset({"brain"}),
     "ATRT": frozenset({"brain"}),
     "EPN": frozenset({"brain"}),
     "DIPG": frozenset({"brain"}),
-    "NB": frozenset({"brain", "adrenal_gland"}),
+    "GLIOMA": frozenset({"brain"}),
+    "GLIOMA_G23": frozenset({"brain"}),
+    "GL261_TUMOR": frozenset({"brain"}),
+    "CT2A_TUMOR": frozenset({"brain"}),
+    "SB28_TUMOR": frozenset({"brain"}),
+    "MADR_GLIOMA": frozenset({"brain"}),
+    "NBL": frozenset({"brain", "adrenal_gland"}),
+    "NB_MYCN": frozenset({"brain", "adrenal_gland"}),
     "STAD": frozenset({"stomach"}),
     "ESCA": frozenset({"stomach", "squamous_epithelium"}),
-    "ESCC": frozenset({"squamous_epithelium"}),
-    "EAC": frozenset({"stomach"}),
     "HNSC": frozenset({"squamous_epithelium", "salivary_gland"}),
+    "COSCC": frozenset({"squamous_epithelium", "salivary_gland"}),
+    "OSCC_4NQO": frozenset({"squamous_epithelium", "salivary_gland"}),
     "CESC": frozenset({"squamous_epithelium"}),
     "cSCC": frozenset({"squamous_epithelium"}),
+    "CSCC_GEMM": frozenset({"squamous_epithelium"}),
     "BCC": frozenset({"squamous_epithelium"}),
     "ADCC": frozenset({"salivary_gland"}),
-    "MEC": frozenset({"salivary_gland", "squamous_epithelium"}),
+    "SGC": frozenset({"salivary_gland", "squamous_epithelium"}),
     "SARC": frozenset({"striated_muscle"}),
-    "RMS": frozenset({"striated_muscle"}),
+    "SARC_RMS": frozenset({"striated_muscle"}),
+    "RMS_GEMM": frozenset({"striated_muscle"}),
     "TGCT": frozenset({"testis"}),
 }
+
+
+def native_panels_for_cancer_code(cancer_code: str | None) -> frozenset[str]:
+    """Return explicit native organ panels for ``cancer_code``, walking ``parent_code`` ancestry."""
+    code = str(cancer_code or "").strip()
+    if not code:
+        return frozenset()
+    panels: set[str] = set(CANCER_CODE_NATIVE_PANELS.get(code, frozenset()))
+    from .species_target_selection import cancer_type_parent_map
+
+    parent_map = cancer_type_parent_map()
+    cur = code
+    seen = {cur}
+    while cur in parent_map:
+        par = parent_map[cur]
+        if not par or par in seen:
+            break
+        panels.update(CANCER_CODE_NATIVE_PANELS.get(par, frozenset()))
+        seen.add(par)
+        cur = par
+    prefix = code.split("_")[0]
+    if prefix and prefix != code:
+        panels.update(CANCER_CODE_NATIVE_PANELS.get(prefix, frozenset()))
+    return frozenset(panels)
+
 
 _ONCOFETAL_AND_TROPHOBLAST_SYMBOL_PREFIXES: tuple[str, ...] = (
     "MAGE",
@@ -461,10 +503,7 @@ def apply_tumor_bulk_spec(
     id_cols = id_columns(out)
     samp_cols = sample_columns(out)
     dropped_samples: list[str] = []
-    code_key = str(cancer_code or "").strip().split("_")[0]
-    native_panels_set: set[str] = set(
-        CANCER_CODE_NATIVE_PANELS.get(str(cancer_code or ""), frozenset())
-    ) | set(CANCER_CODE_NATIVE_PANELS.get(code_key, frozenset()))
+    native_panels_set: set[str] = set(native_panels_for_cancer_code(cancer_code))
 
     if samp_cols and (qc_set or cleanup_set):
         sig = signatures(out, samp_cols)

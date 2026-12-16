@@ -998,14 +998,14 @@ def build_human_screening_inputs(
                     else 0
                 )
                 if c_n_types > 0 and tumor_rows and tumor_rows[-1]["entity_id"] == eid:
-                    c_homol: set[str] = set()
-                    for citem_h in cpayload.get("reproductive_compartments", []):
-                        if bool(citem_h.get("qualifies_tenfold")):
-                            c_homol.update(
-                                species_target_selection.HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT.get(
-                                    str(citem_h["compartment"]), frozenset()
-                                )
-                            )
+                    c_homol = species_target_selection.homologous_cancer_codes(
+                        [
+                            str(citem_h["compartment"])
+                            for citem_h in cpayload.get("reproductive_compartments", [])
+                            if bool(citem_h.get("qualifies_tenfold"))
+                        ],
+                        species="human",
+                    )
                     if c_n_types > len(c_homol):
                         prev_cc_c = str(tumor_rows[-1].get("cancer_code") or "").strip()
                         tumor_rows[-1]["qualifying_cancer_codes"] = (
@@ -1334,17 +1334,14 @@ def build_human_screening_inputs(
         # Attach multi-cohort ectopic witness flag when distinct qualifying tumor cohorts
         # exceed the entity's homologous compartment cancer-code universe
         if tumor_rows and tumor_rows[-1]["entity_id"] == eid:
-            homol_universe: set[str] = set()
             ht_cur = str(home_tissue_series.loc[ts["entity_id"].eq(eid)].iloc[0] or "")
-            for comp_tok in (
-                *qual_comps,
-                *(h.strip().lower() for h in ht_cur.split(";") if h.strip()),
-            ):
-                homol_universe.update(
-                    species_target_selection.HOMOLOGOUS_CANCER_CODES_BY_COMPARTMENT.get(
-                        comp_tok, frozenset()
-                    )
-                )
+            homol_universe = species_target_selection.homologous_cancer_codes(
+                [
+                    *qual_comps,
+                    *(h.strip().lower() for h in ht_cur.split(";") if h.strip()),
+                ],
+                species="human",
+            )
             if eid in gdna_clean_by_eid:
                 grec_c = gdna_clean_by_eid[eid]
                 c_key_n = (
