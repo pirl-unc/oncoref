@@ -4265,7 +4265,59 @@ def build_all(
     all_sources_df = pd.DataFrame(
         ens_sources + norm_sources + imm_sources + gxd_sources + tm_sources + tumor_sources
     ).drop_duplicates("source_id")
+    all_sources_df = all_sources_df[
+        ["source_id", "pillar", "filename", "unit", "strain", "bytes", "sha256"]
+    ]
     all_sources_df.to_csv(mouse_dir / "screening-sources.csv", index=False, lineterminator="\n")
+
+    mouse_assay_meta: dict[str, tuple[str, str, str, str, str]] = {
+        "GSE355313": ("polyA", "unknown", "fresh_frozen", "featureCounts", ""),
+        "GSE334005": ("polyA", "stranded", "fresh_frozen", "other", "42705862"),
+        "GSE277076": ("polyA", "unknown", "fresh_frozen", "HTSeq", ""),
+        "GSE334006": ("polyA", "stranded", "fresh_frozen", "other", "42705862"),
+        "GSE341165": ("polyA", "unknown", "fresh_frozen", "STAR_counts", ""),
+        "GSE89660": ("polyA", "stranded", "fresh_frozen", "STAR_RSEM", "28089889"),
+        "GSE242835": ("polyA", "unknown", "fresh_frozen", "Kallisto", "37957414"),
+        "GSE172221": ("ribo_depleted", "stranded", "fresh_frozen", "STAR_RSEM", "34647023"),
+        "GSE226634": ("ribo_depleted", "unknown", "fresh_frozen", "STAR_counts", "37871911"),
+        "GSE229289": ("polyA", "stranded", "fresh_frozen", "STAR_counts", "37669022"),
+        "GSE220999": ("polyA", "unknown", "fresh_frozen", "STAR_RSEM", "36816919"),
+        "GSE290898": ("polyA", "unknown", "fresh_frozen", "other", "41564862"),
+        "GSE179550": ("polyA", "unknown", "fresh_frozen", "HISAT2_counts", "34844980"),
+        "GSE151134": ("polyA", "unknown", "fresh_frozen", "STAR_counts", "33953176;36868570"),
+        "GSE144946": ("exome_capture", "unknown", "fresh_frozen", "other", "32284588;37173324"),
+        "GSE178145": ("polyA", "unknown", "fresh_frozen", "Cufflinks", "35712778;38012744"),
+        "GSE196626": ("polyA", "unknown", "fresh_frozen", "STAR_counts", "40316741"),
+        "GSE124821": ("polyA", "unknown", "fresh_frozen", "Salmon", "31730857;40624726;42599213"),
+        "GSE150928": ("polyA", "unknown", "fresh_frozen", "other", ""),
+        "GSE153856": ("polyA", "stranded", "fresh_frozen", "STAR_RSEM", "34078620"),
+        "GSE269772": ("ribo_depleted", "stranded", "fresh_frozen", "featureCounts", "41423472"),
+        "GSE271053": ("polyA", "unknown", "fresh_frozen", "Kallisto", "39253480;42207152"),
+        "GSE275231": ("polyA", "unknown", "fresh_frozen", "other", "39365820"),
+        "GSE283870": ("ribo_depleted", "stranded", "fresh_frozen", "STAR_RSEM", "40996886"),
+        "GSE300269": ("ribo_depleted", "stranded", "fresh_frozen", "Salmon", "41984841"),
+        "GSE344298": ("polyA", "stranded", "fresh_frozen", "featureCounts", "42789298"),
+        "GSE332912": ("polyA", "unknown", "fresh_cell_line", "STAR_counts", ""),
+        "GSE181773": ("polyA", "stranded", "fresh_cell_line", "other", ""),
+        "GSE309307": ("polyA", "unknown", "fresh_cell_line", "featureCounts", "42704368"),
+        "GSE329164": ("polyA", "unknown", "fresh_cell_line", "HISAT2_counts", "42855467"),
+        "GSE349387": ("polyA", "stranded", "fresh_cell_line", "STAR_counts", ""),
+        "GSE349688": ("polyA", "unknown", "fresh_cell_line", "other", ""),
+        "GSE350232": ("polyA", "stranded", "fresh_cell_line", "HISAT2_counts", ""),
+    }
+    for df_reg, is_cl in ((cohort_df, False), (cell_line_df, True)):
+        for col_idx, col_name in enumerate(
+            ("library_selection", "strandedness", "preservation", "quantifier", "source_pmid")
+        ):
+            df_reg[col_name] = [
+                "fresh_cell_line"
+                if (is_cl and col_name == "preservation")
+                else mouse_assay_meta.get(str(acc), ("unknown", "unknown", "unknown", "other", ""))[
+                    col_idx
+                ]
+                for acc in df_reg["source_accession"].astype(str)
+            ]
+
     cohort_df.to_csv(mouse_dir / "tumor-cohorts.csv", index=False, lineterminator="\n")
     cell_line_df.to_csv(mouse_dir / "cell-lines.csv", index=False, lineterminator="\n")
 

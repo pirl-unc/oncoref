@@ -170,7 +170,6 @@ def test_developmental_evidence_receipt_and_key_promotions():
     d_cta = antigens.table("CTA", species="dog").set_index("protein_group_label")
     for sym in (
         "ENSCAFG00000013842",
-        "KHDC3L",
         "LIN28A",
         "RFPL4B",
         "ZNF334",
@@ -179,6 +178,10 @@ def test_developmental_evidence_receipt_and_key_promotions():
     ):
         assert sym in d_cta.index
         assert d_cta.loc[sym, "reproductive_unit"] == "TPM"
+    # KHDC3L retains oocyte TPM RA support; its former unstranded LYM_CHOP signal was OOEP antisense bleed (#900)
+    d_ra = antigens.table("RA", species="dog").set_index("protein_group_label")
+    assert "KHDC3L" in d_ra.index
+    assert d_ra.loc["KHDC3L", "reproductive_unit"] == "TPM"
 
     # Tri-species placental evidence table spans human, mouse, and dog
     pl_all_sp = developmental.placental_evidence(species="all", qualifying_only=True)

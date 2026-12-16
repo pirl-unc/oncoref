@@ -697,6 +697,59 @@ def species_compartment_clean_scale(
     return res
 
 
+def estimate_count_length_slope(
+    counts: pd.DataFrame,
+    lengths: pd.Series,
+    *,
+    min_mean_count: float = 50.0,
+    min_length_bp: float = 300.0,
+    min_genes: int = 200,
+) -> float:
+    """Estimate OLS slope of ``log2(mean_count)`` vs ``log2(length_bp)``.
+
+    Full-length fragmented RNA-seq libraries exhibit a positive slope (typically
+    ``+0.2`` to ``+0.7``) because longer transcripts generate more reads, whereas
+    3'-end-tag libraries (e.g. Lexogen QuantSeq 3' Rev, CEL-seq) yield one read per
+    transcript molecule with near-zero or slightly negative slope (``< 0.05``).
+    """
+    common = counts.index.intersection(lengths.index)
+    if len(common) < min_genes:
+        return float("nan")
+    mean_cnt = counts.loc[common].astype(float).mean(axis=1)
+    ln = lengths.reindex(common).astype(float)
+    mask = (
+        np.isfinite(mean_cnt)
+        & np.isfinite(ln)
+        & (mean_cnt >= float(min_mean_count))
+        & (ln >= float(min_length_bp))
+    )
+    if int(mask.sum()) < min_genes:
+        return float("nan")
+    x = np.log2(ln.loc[mask].to_numpy(dtype=np.float64))
+    y = np.log2(mean_cnt.loc[mask].to_numpy(dtype=np.float64))
+    slope = float(np.polyfit(x, y, 1)[0])
+    return slope
+
+
+def counts_to_3prime_cpm(
+    counts: pd.DataFrame,
+    *,
+    target_total: float = 1_000_000.0,
+) -> pd.DataFrame:
+    """Convert 3'-end-tag RNA-seq raw counts to linear CPM (without exon-length division).
+
+    For 3'-end-tag assays (e.g. Lexogen QuantSeq 3' Rev), each transcript molecule
+    produces at most one read near the poly(A) tail regardless of transcript length,
+    so direct within-sample CPM is already on transcript-molar scale; dividing by
+    exon length introduces severe length distortion on long genes.
+    """
+    mat = counts.astype(float)
+    if np.isinf(mat.to_numpy(dtype=np.float64, na_value=0.0)).any() or (mat < 0.0).any().any():
+        raise ValueError("counts_to_3prime_cpm: count matrix contains negative or infinite values")
+    totals = mat.sum(axis=0).replace(0.0, np.nan)
+    return mat.div(totals, axis=1) * float(target_total)
+
+
 def _betacf_scalar(a: float, b: float, x: float) -> float:
     """Modified Lentz continued fraction for the incomplete beta function."""
     fpmin = 1e-300
@@ -808,7 +861,9 @@ __all__ = [
     "SORTED_IMMUNE_CARRYOVER_PROFILES",
     "VERTEBRATE_ORGAN_ANCHOR_SYMBOLS",
     "BulkProcessingSpec",
+    "counts_to_3prime_cpm",
     "deconvolve_panel_admixture",
+    "estimate_count_length_slope",
     "estimate_foreign_panel_fractions",
     "expand_ops",
     "mask_panel_splash_cells",

@@ -48,9 +48,9 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 103
-    assert int((ca & ~ra).sum()) == 104
-    assert int((ra & ~ca).sum()) == 370
+    assert int(cta.sum()) == 102
+    assert int((ca & ~ra).sum()) == 99
+    assert int((ra & ~ca).sum()) == 371
     assert int(cat.category.eq("Unsafe").sum()) == 17226
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
@@ -314,7 +314,7 @@ def test_dog_heavy_tables_are_externalized_and_pinned_in_reference_releases():
         prov = reference_data.provenance(stem)
         assert prov["sha256"] == expected_sha
         assert (
-            (stem == "dog-target-selection" and "reference-dog-20261214" in prov["url"])
+            (stem == "dog-target-selection" and "reference-dog-20261216-homogeneity" in prov["url"])
             or (stem == "dog-host-exposure" and "reference-dog-20261210" in prov["url"])
             or (stem == "dog-proteome-sequences" and "reference-dog-20261205-2" in prov["url"])
         )

@@ -1,20 +1,20 @@
-model_id,cancer_code,label,strain,mhc_haplotype,source_accession,n_samples,native_feature_space,quantification
-CLBL-1,DLBCL,Canine diffuse large B-cell lymphoma line CLBL-1 (vehicle controls),German Shepherd,DLA-88,GSE287971,9,Ensembl gene (ENSCAFG),linear TPM from raw counts and CanFam3.1 exonic_bp
-HS_BD,HS,Canine histiocytic sarcoma cell line HS_BD,Bernese Mountain Dog,DLA,GSE288068,1,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp
-HS_OD,HS,Canine histiocytic sarcoma cell line HS_OD,Bernese Mountain Dog,DLA,GSE288068,1,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp
-HS_PJ,HS,Canine histiocytic sarcoma cell line HS_PJ,Rottweiler,DLA,GSE288068,1,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp
-MGT_122,CMT,Canine mammary gland tumor cell line MGT 122,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_316,CMT,Canine mammary gland tumor cell line MGT 316,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_408,CMT,Canine mammary gland tumor cell line MGT 408#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_414,CMT,Canine mammary gland tumor cell line MGT 414#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_421,CMT,Canine mammary gland tumor cell line MGT 421#1,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_506,CMT,Canine mammary gland tumor cell line MGT 506#3,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_612,CMT,Canine mammary gland tumor cell line MGT 612,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-MGT_703,CMT,Canine mammary gland tumor cell line MGT 703#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM
-CMT-U27,CMT,Canine mammary carcinoma cell line CMT-U27,companion dog mammary line,DLA,GSE308838,1,Ensembl gene (ENSCAFG),linear TPM from raw counts and gene_length
-CF41.Mg,CMT,Canine mammary carcinoma cell line CF41.Mg,companion dog mammary line,DLA,GSE308838,1,Ensembl gene (ENSCAFG),linear TPM from raw counts and gene_length
-OSCA.78,OSA,Canine Golden Retriever osteosarcoma cell line OSCA.78,Golden Retriever,DLA,GSE87649,1,CanFam3.1 symbol / ENSCAFG -> ENSCAFG,within-sample linear TPM from Cufflinks v2.2.1 FPKM
-OSCA.8,OSA,Canine Golden Retriever osteosarcoma cell line OSCA.8,Golden Retriever,DLA,GSE87649,1,CanFam3.1 symbol / ENSCAFG -> ENSCAFG,within-sample linear TPM from Cufflinks v2.2.1 FPKM
-CMM2,MEL,Canine malignant melanoma cell line CMM2 (WT control),companion dog melanoma line,DLA,GSE208269,1,Ensembl gene (ENSCAFG),native RSEM linear TPM
-CMM12,MEL,Canine malignant melanoma cell line CMM12 (WT control),companion dog melanoma line,DLA,GSE208269,1,Ensembl gene (ENSCAFG),native RSEM linear TPM
-CMM10,MEL,Canine malignant melanoma cell line CMM10 (normoxia),companion dog melanoma line,DLA,GSE255845,3,Ensembl gene (ENSCAFG),native linear TPM (normoxia replicates)
+model_id,cancer_code,label,strain,mhc_haplotype,source_accession,n_samples,native_feature_space,quantification,library_selection,strandedness,preservation,quantifier,source_pmid
+CLBL-1,DLBCL,Canine diffuse large B-cell lymphoma line CLBL-1 (vehicle controls),German Shepherd,DLA-88,GSE287971,9,Ensembl gene (ENSCAFG),linear TPM from raw counts and CanFam3.1 exonic_bp,polyA,stranded,fresh_cell_line,STAR_GeneCounts,40351764
+HS_BD,HS,Canine histiocytic sarcoma cell line HS_BD,Bernese Mountain Dog,DLA,GSE288068,1,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp,ribo_depleted,stranded,fresh_cell_line,HTSeq,40149290
+HS_OD,HS,Canine histiocytic sarcoma cell line HS_OD,Bernese Mountain Dog,DLA,GSE288068,1,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp,ribo_depleted,stranded,fresh_cell_line,HTSeq,40149290
+HS_PJ,HS,Canine histiocytic sarcoma cell line HS_PJ,Rottweiler,DLA,GSE288068,1,Ensembl gene (ENSCAFG),linear TPM from HTSeq raw counts and CanFam3.1 exonic_bp,ribo_depleted,stranded,fresh_cell_line,HTSeq,40149290
+MGT_122,CMT,Canine mammary gland tumor cell line MGT 122,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_316,CMT,Canine mammary gland tumor cell line MGT 316,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_408,CMT,Canine mammary gland tumor cell line MGT 408#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_414,CMT,Canine mammary gland tumor cell line MGT 414#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_421,CMT,Canine mammary gland tumor cell line MGT 421#1,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_506,CMT,Canine mammary gland tumor cell line MGT 506#3,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_612,CMT,Canine mammary gland tumor cell line MGT 612,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+MGT_703,CMT,Canine mammary gland tumor cell line MGT 703#2,companion dog mammary line,DLA,GSE230271,1,Ensembl gene (ENSCAFG),within-sample linear TPM from FPKM,polyA,stranded,fresh_cell_line,Cufflinks,
+CMT-U27,CMT,Canine mammary carcinoma cell line CMT-U27,companion dog mammary line,DLA,GSE308838,1,Ensembl gene (ENSCAFG),linear TPM from raw counts and gene_length,polyA,stranded,fresh_cell_line,featureCounts,42218196
+CF41.Mg,CMT,Canine mammary carcinoma cell line CF41.Mg,companion dog mammary line,DLA,GSE308838,1,Ensembl gene (ENSCAFG),linear TPM from raw counts and gene_length,polyA,stranded,fresh_cell_line,featureCounts,42218196
+OSCA.78,OSA,Canine Golden Retriever osteosarcoma cell line OSCA.78,Golden Retriever,DLA,GSE87649,1,CanFam3.1 symbol / ENSCAFG -> ENSCAFG,within-sample linear TPM from Cufflinks v2.2.1 FPKM,polyA,unstranded,fresh_cell_line,Cufflinks,28193671
+OSCA.8,OSA,Canine Golden Retriever osteosarcoma cell line OSCA.8,Golden Retriever,DLA,GSE87649,1,CanFam3.1 symbol / ENSCAFG -> ENSCAFG,within-sample linear TPM from Cufflinks v2.2.1 FPKM,polyA,unstranded,fresh_cell_line,Cufflinks,28193671
+CMM2,MEL,Canine malignant melanoma cell line CMM2 (WT control),companion dog melanoma line,DLA,GSE208269,1,Ensembl gene (ENSCAFG),native RSEM linear TPM,polyA,stranded,fresh_cell_line,STAR_RSEM,
+CMM12,MEL,Canine malignant melanoma cell line CMM12 (WT control),companion dog melanoma line,DLA,GSE208269,1,Ensembl gene (ENSCAFG),native RSEM linear TPM,polyA,stranded,fresh_cell_line,STAR_RSEM,
+CMM10,MEL,Canine malignant melanoma cell line CMM10 (normoxia),companion dog melanoma line,DLA,GSE255845,3,Ensembl gene (ENSCAFG),native linear TPM (normoxia replicates),polyA,stranded,fresh_cell_line,CLC_Genomics,

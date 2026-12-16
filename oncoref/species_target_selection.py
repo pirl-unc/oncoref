@@ -3947,18 +3947,208 @@ def packaged_species_sequences(
     return out
 
 
+SCREENING_SOURCE_COLUMNS: tuple[str, ...] = (
+    "source_id",
+    "pillar",
+    "filename",
+    "unit",
+    "strain",
+    "bytes",
+    "sha256",
+)
+
+TUMOR_COHORT_METADATA_COLUMNS: tuple[str, ...] = (
+    "library_selection",
+    "strandedness",
+    "preservation",
+    "quantifier",
+    "source_pmid",
+)
+
+VALID_LIBRARY_SELECTIONS: frozenset[str] = frozenset(
+    {
+        "polyA",
+        "ribo_depleted",
+        "exome_capture",
+        "3prime_tag",
+        "mixed",
+        "microarray",
+        "scrna_pseudobulk",
+        "unknown",
+    }
+)
+
+VALID_STRANDEDNESS: frozenset[str] = frozenset(
+    {"stranded", "unstranded", "mixed", "not_applicable", "unknown"}
+)
+
+VALID_PRESERVATIONS: frozenset[str] = frozenset(
+    {"fresh_frozen", "ffpe", "fresh_cell_line", "mixed", "unknown"}
+)
+
+VALID_QUANTIFIERS: frozenset[str] = frozenset(
+    {
+        "STAR_RSEM",
+        "STAR_GeneCounts",
+        "STAR_counts",
+        "HTSeq",
+        "featureCounts",
+        "Cufflinks",
+        "HISAT2_StringTie",
+        "HISAT2_counts",
+        "Kallisto",
+        "Salmon",
+        "Strand_NGS",
+        "RNA_SeQC",
+        "CLC_Genomics",
+        "recount3",
+        "microarray",
+        "other",
+    }
+)
+
+
+def _infer_human_cohort_assay_metadata(
+    cohort_id: str,
+    assay: str,
+    provenance: str,
+    registry_pmid: str,
+) -> tuple[str, str, str, str, str]:
+    """Derive structured ``(library_selection, strandedness, preservation, quantifier, source_pmid)``."""
+    cid = str(cohort_id or "")
+    comb = f"{cid} {assay} {provenance}".lower()
+    # library_selection
+    if "microarray" in comb:
+        lib = "microarray"
+    elif "pseudobulk" in comb or "scrna" in comb or "eccite" in comb:
+        lib = "scrna_pseudobulk"
+    elif "ribod" in comb or "ribodeplet" in comb or "ribo-zero" in comb or "ribozero" in comb:
+        lib = "ribo_depleted"
+    elif "polya" in comb or "poly-a" in comb or "poly(a)" in comb or "tcga" in comb:
+        lib = "polyA"
+    elif "openpbta" in comb:
+        lib = "mixed"
+    else:
+        lib = "unknown"
+    # strandedness
+    if lib == "microarray":
+        strand = "not_applicable"
+    elif "unstranded" in comb or "non-stranded" in comb:
+        strand = "unstranded"
+    elif "poly-a and stranded" in comb:
+        strand = "mixed"
+    elif "stranded" in comb:
+        strand = "stranded"
+    elif "treehouse_polya" in comb or "tcga" in comb:
+        strand = "mixed"
+    else:
+        strand = "unknown"
+    # preservation
+    if "ffpe" in comb and ("frozen" in comb or "fresh" in comb):
+        pres = "mixed"
+    elif "ffpe" in comb:
+        pres = "ffpe"
+    elif (
+        "frozen" in comb
+        or "fresh" in comb
+        or "tcga" in comb
+        or "target" in comb
+        or "beataml" in comb
+        or "mmrf" in comb
+        or "cgci" in comb
+        or "openpbta" in comb
+        or "treehouse" in comb
+    ):
+        pres = "fresh_frozen"
+    else:
+        pres = "unknown"
+    # quantifier
+    if "microarray" in comb:
+        quant = "microarray"
+    elif "rsem" in comb or "treehouse" in comb:
+        quant = "STAR_RSEM"
+    elif "recount3" in comb:
+        quant = "recount3"
+    elif "rna-seqc" in comb:
+        quant = "RNA_SeQC"
+    elif "htseq" in comb:
+        quant = "HTSeq"
+    elif "featurecounts" in comb:
+        quant = "featureCounts"
+    elif "star-counts" in comb or "star - counts" in comb or "star_counts" in comb:
+        quant = "STAR_GeneCounts"
+    elif "kallisto" in comb:
+        quant = "Kallisto"
+    elif "salmon" in comb:
+        quant = "Salmon"
+    elif "cufflinks" in comb:
+        quant = "Cufflinks"
+    else:
+        quant = "other"
+    # source_pmid
+    import re
+
+    pmids: list[str] = []
+    for tok in str(registry_pmid or "").replace(",", ";").split(";"):
+        t = tok.strip().removeprefix("PMID:").strip()
+        if t and t.lower() != "nan" and t not in pmids:
+            pmids.append(t)
+    for m in re.findall(r"PMID[:\s]+(\d+)", str(provenance or ""), flags=re.IGNORECASE):
+        if m not in pmids:
+            pmids.append(m)
+    return lib, strand, pres, quant, ";".join(pmids)
+
+
 def packaged_species_screening_sources(species: Species | str | int = "mouse") -> pd.DataFrame:
     """Return the SHA-256-pinned primary input manifest for an evaluated species."""
     from importlib.resources import files
 
     resolved = resolve_species(species)
     path = files("oncoref").joinpath(f"data/species/{resolved.name}/screening-sources.csv")
-    if not path.is_file():
-        return pd.DataFrame(
-            columns=["source_id", "pillar", "filename", "unit", "strain", "bytes", "sha256"]
-        )
-    with path.open("rb") as handle:
-        return pd.read_csv(handle)
+    if path.is_file():
+        with path.open("rb") as handle:
+            df = pd.read_csv(handle)
+        if "cohort" in df.columns and "strain" in df.columns:
+            df["strain"] = df["strain"].fillna(df["cohort"])
+            df = df.drop(columns=["cohort"])
+        return df
+
+    if resolved.taxon_id == 9606:
+        rr_path = files("oncoref").joinpath("data/reference-releases.json")
+        if rr_path.is_file():
+            payload = json.loads(rr_path.read_text(encoding="utf-8"))
+            rows: list[dict[str, object]] = []
+            for source_id, spec in sorted((payload.get("sources") or {}).items()):
+                default_ver = spec.get("default_version")
+                versions = spec.get("versions") or {}
+                vspec = versions.get(default_ver, {}) if default_ver else {}
+                tax = spec.get("taxonomy_id", vspec.get("taxon_id"))
+                if tax != 9606:
+                    continue
+                sha = str(vspec.get("sha256") or vspec.get("archive_sha256") or "").strip()
+                nbytes = int(vspec.get("bytes") or 0)
+                if len(sha) != 64 or nbytes <= 0:
+                    continue
+                filename = str(spec.get("filename") or "").strip()
+                if not filename:
+                    url = str(vspec.get("url") or "")
+                    filename = url.rsplit("/", 1)[-1] if "/" in url else source_id
+                pillar = str(spec.get("category") or spec.get("kind") or "reference")
+                unit = str(vspec.get("unit") or spec.get("unit") or "source-native")
+                rows.append(
+                    {
+                        "source_id": str(source_id),
+                        "pillar": pillar,
+                        "filename": filename,
+                        "unit": unit,
+                        "strain": "Homo sapiens",
+                        "bytes": nbytes,
+                        "sha256": sha,
+                    }
+                )
+            return pd.DataFrame(rows, columns=list(SCREENING_SOURCE_COLUMNS))
+
+    return pd.DataFrame(columns=list(SCREENING_SOURCE_COLUMNS))
 
 
 def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd.DataFrame:
@@ -3969,13 +4159,15 @@ def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd
     path = files("oncoref").joinpath(f"data/species/{resolved.name}/tumor-cohorts.csv")
     if path.is_file():
         with path.open("rb") as handle:
-            return pd.read_csv(handle)
+            return pd.read_csv(handle, keep_default_na=False)
 
     if resolved.taxon_id == 9606:
         data_root = files("oncoref").joinpath("data")
         inv_path = data_root.joinpath("antigen-source-inventory.csv")
         sm_path = data_root.joinpath("source-matrices.csv")
         add_path = data_root.joinpath("human-737-tumor-observations.json")
+        ctr_path = data_root.joinpath("cancer-type-registry.csv")
+        cr_path = data_root.joinpath("cohort-registry.csv")
         if inv_path.is_file() and sm_path.is_file():
             with inv_path.open("rb") as fh:
                 inv = pd.read_csv(fh)
@@ -3994,10 +4186,58 @@ def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd
                 .sort_values("cancer_code")
                 .reset_index(drop=True)
             )
+            ctr_name: dict[str, str] = {}
+            ctr_pmid: dict[str, str] = {}
+            if ctr_path.is_file():
+                with ctr_path.open("rb") as fh:
+                    ctr = pd.read_csv(fh)
+                for code_raw, name_raw, pm_raw in zip(
+                    ctr["code"],
+                    ctr["name"],
+                    ctr["source_pmid"] if "source_pmid" in ctr.columns else [""] * len(ctr),
+                    strict=False,
+                ):
+                    code_s = str(code_raw or "").strip()
+                    if code_s and code_s.lower() != "nan":
+                        name_s = str(name_raw or code_s).strip()
+                        ctr_name[code_s] = code_s if name_s.lower() == "nan" else name_s
+                        ctr_pmid[code_s] = "" if pd.isna(pm_raw) else str(pm_raw).strip()
+            cr_assay: dict[str, str] = {}
+            cr_prov: dict[str, str] = {}
+            if cr_path.is_file():
+                with cr_path.open("rb") as fh:
+                    cr = pd.read_csv(fh)
+                for cid_raw, assay_raw, prov_raw in zip(
+                    cr["cohort_id"],
+                    cr["assay"],
+                    cr["provenance"],
+                    strict=False,
+                ):
+                    cid_s = str(cid_raw or "").strip()
+                    if cid_s and cid_s.lower() != "nan":
+                        cr_assay[cid_s] = "" if pd.isna(assay_raw) else str(assay_raw).strip()
+                        cr_prov[cid_s] = "" if pd.isna(prov_raw) else str(prov_raw).strip()
+
+            libs, strands, press, quants, pmids, labels = [], [], [], [], [], []
+            for code_s, sc_s in zip(
+                sm["cancer_code"].astype(str), sm["source_cohort"].astype(str), strict=False
+            ):
+                labels.append(ctr_name.get(code_s, code_s))
+                lib, strand, pres, quant, pmid = _infer_human_cohort_assay_metadata(
+                    sc_s,
+                    cr_assay.get(sc_s, ""),
+                    cr_prov.get(sc_s, ""),
+                    ctr_pmid.get(code_s, ""),
+                )
+                libs.append(lib)
+                strands.append(strand)
+                press.append(pres)
+                quants.append(quant)
+                pmids.append(pmid)
             return pd.DataFrame(
                 {
                     "cancer_code": sm["cancer_code"].astype(str),
-                    "label": sm["cancer_code"].astype(str),
+                    "label": labels,
                     "model_kind": "human_patient_tumor",
                     "strain": "Homo sapiens",
                     "mhc_haplotype": "polymorphic HLA",
@@ -4005,6 +4245,11 @@ def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd
                     "n_samples": sm["n_samples"].astype(int),
                     "native_feature_space": "GRCh38 Ensembl 115",
                     "quantification": "TPM",
+                    "library_selection": libs,
+                    "strandedness": strands,
+                    "preservation": press,
+                    "quantifier": quants,
+                    "source_pmid": pmids,
                 }
             )
 
@@ -4019,6 +4264,7 @@ def packaged_species_tumor_cohorts(species: Species | str | int = "mouse") -> pd
             "n_samples",
             "native_feature_space",
             "quantification",
+            *TUMOR_COHORT_METADATA_COLUMNS,
         ]
     )
 
@@ -4041,10 +4287,11 @@ def packaged_species_cell_lines(species: Species | str | int = "mouse") -> pd.Da
                 "n_samples",
                 "native_feature_space",
                 "quantification",
+                *TUMOR_COHORT_METADATA_COLUMNS,
             ]
         )
     with path.open("rb") as handle:
-        return pd.read_csv(handle)
+        return pd.read_csv(handle, keep_default_na=False)
 
 
 def packaged_species_results(

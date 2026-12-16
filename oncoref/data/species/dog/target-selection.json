@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "4a14cad900afa793e8d309968153e81ae3546efa5d974f048570e4c243871586",
-  "data_bytes": 4331251,
+  "data_sha256": "c6617baeff4604432199e23aa368375b8795a97e7765f1003a6d19f50e52e9df",
+  "data_bytes": 4330753,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -131,28 +131,28 @@
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 103,
-      "Cancer Antigen only": 104,
-      "Reproductive Antigen only": 370,
-      "Other": 2279,
+      "CTA": 102,
+      "Cancer Antigen only": 99,
+      "Reproductive Antigen only": 371,
+      "Other": 2284,
       "Unsafe": 17226
     },
     "classifications": {
-      "CTA": 103,
-      "Cancer Antigen only": 104,
-      "Other:Expression": 711,
+      "CTA": 102,
+      "Cancer Antigen only": 99,
+      "Other:Expression": 715,
       "Other:Review": 1552,
       "Other:Sequence": 3,
-      "Other:Unscreened tissue": 13,
-      "Reproductive Antigen only": 370,
+      "Other:Unscreened tissue": 14,
+      "Reproductive Antigen only": 371,
       "Unsafe": 17226
     },
     "sex_restriction_codes": {
-      "CTA-F": 4,
+      "CTA-F": 3,
       "CTA-M": 65,
       "CTA-MF": 25,
       "CTA-P": 9,
-      "RA-F-only": 19,
+      "RA-F-only": 20,
       "RA-M-only": 317,
       "RA-MF-only": 28,
       "RA-P-only": 6
@@ -164,7 +164,7 @@
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 95,
+      "ectopic": 94,
       "ectopic_and_lineage_retained": 4,
       "lineage_retained": 4
     }
