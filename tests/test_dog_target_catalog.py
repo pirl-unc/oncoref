@@ -48,9 +48,9 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     cand = cat.is_target_candidate.astype(bool)
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
-    assert int(cta.sum()) == 101
+    assert int(cta.sum()) == 103
     assert int((ca & ~ra).sum()) == 104
-    assert int((ra & ~ca).sum()) == 372
+    assert int((ra & ~ca).sum()) == 370
     assert int(cat.category.eq("Unsafe").sum()) == 17226
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
     assert {c: int(cat.category.eq(c).sum()) for c in target_selection.CATEGORIES} == cov["counts"]
@@ -69,7 +69,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert (sources["bytes"] > 0).all()
 
     cohorts = canine.tumor_cohorts()
-    assert len(cohorts) == 22
+    assert len(cohorts) == 23
     assert set(cohorts.cancer_code) == {
         "OSA_NCI",
         "CMT",
@@ -93,9 +93,10 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "CMT_2026",
         "CMT_CPMV",
         "OSA_PM",
+        "OSA_GR",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 794
+    assert int(cohorts.n_samples.sum()) == 823
     assert int(cohorts.set_index("cancer_code").loc["GLIOMA_G23", "n_samples"]) == 11
     assert int(cohorts.set_index("cancer_code").loc["PCPG", "n_samples"]) == 19
     assert int(cohorts.set_index("cancer_code").loc["PRAD", "n_samples"]) == 11
@@ -105,13 +106,14 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert int(cohorts.set_index("cancer_code").loc["CMT_2026", "n_samples"]) == 19
     assert int(cohorts.set_index("cancer_code").loc["CMT_CPMV", "n_samples"]) == 11
     assert int(cohorts.set_index("cancer_code").loc["OSA_PM", "n_samples"]) == 7
+    assert int(cohorts.set_index("cancer_code").loc["OSA_GR", "n_samples"]) == 29
     # Low-depth FFPE library 43917_FFPE_od.bam (<2M mapped counts) is excluded from GLIOMA_G23
     assert (
         canine.target_selection("ENSCAFG00000031694").iloc[0].classification == "Other:Expression"
     )
     # Paired primary+metastasis dogs (0620, 0621, 1022) in GSE238110 are collapsed per dog;
-    # GSE308838 CMT_2026 adds +1 HORMAD1 mammary witness (56 -> 57)
-    assert int(canine.target_selection("HORMAD1").iloc[0].independent_patients_at_tenfold) == 57
+    # GSE308838 CMT_2026 adds +1 and GSE87649 OSA_GR adds +8 HORMAD1 witnesses (56 -> 57 -> 65)
+    assert int(canine.target_selection("HORMAD1").iloc[0].independent_patients_at_tenfold) == 65
 
     # GSE95048 intracranial meningioma (MNG) lifts genuine canine CTAs
     for mng_cta in ("TDRD9", "WFDC10B", "TEX47"):
@@ -146,8 +148,13 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert canine.target_selection("ENSCAFG00000000653").iloc[0].tumor_top_cancer_code != "PRAD"
 
     cell_lines = canine.cell_lines()
-    assert len(cell_lines) == 14
-    assert {"CLBL-1", "HS_BD", "MGT_122", "CMT-U27", "CF41.Mg"} <= set(cell_lines.model_id)
+    assert len(cell_lines) == 16
+    assert {"CLBL-1", "HS_BD", "MGT_122", "CMT-U27", "CF41.Mg", "OSCA.78", "OSCA.8"} <= set(
+        cell_lines.model_id
+    )
+    # GSE87649 Golden Retriever OSA lifts FSHR (CTA-MF) and C9H17orf53 (CTA-M)
+    assert canine.target_selection("FSHR").iloc[0].classification == "CTA"
+    assert canine.target_selection("C9H17orf53").iloc[0].classification == "CTA"
     # Milk caseins stay lineage_retained under CMT_2026 mammary origin mapping
     for casein in ("CSN2", "CSN3"):
         assert canine.target_selection(casein).iloc[0].tumor_activation_mode == "lineage_retained"

@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "b81e05d90002609a2610e3289963f6ce6b4f249149159e0910850832f7d8cadb",
-  "data_bytes": 4330762,
+  "data_sha256": "f60367420bf2f217d6904c2a506bd0ebf4495ae1a023fb9f7750ffeeda59d4aa",
+  "data_bytes": 4331744,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -99,9 +99,10 @@
     "NRSTS",
     "CMT_2026",
     "CMT_CPMV",
-    "OSA_PM"
+    "OSA_PM",
+    "OSA_GR"
   ],
-  "tumor_samples": 794,
+  "tumor_samples": 823,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -116,38 +117,40 @@
     "MGT_612",
     "MGT_703",
     "CMT-U27",
-    "CF41.Mg"
+    "CF41.Mg",
+    "OSCA.78",
+    "OSCA.8"
   ],
-  "cell_line_samples": 22,
+  "cell_line_samples": 24,
   "summary": {
     "proteins": 20082,
     "loci": 20199,
     "sequences": 45036,
     "categories": {
-      "CTA": 101,
+      "CTA": 103,
       "Cancer Antigen only": 104,
-      "Reproductive Antigen only": 372,
+      "Reproductive Antigen only": 370,
       "Other": 2279,
       "Unsafe": 17226
     },
     "classifications": {
-      "CTA": 101,
+      "CTA": 103,
       "Cancer Antigen only": 104,
       "Other:Expression": 711,
       "Other:Review": 1552,
       "Other:Sequence": 3,
       "Other:Unscreened tissue": 13,
-      "Reproductive Antigen only": 372,
+      "Reproductive Antigen only": 370,
       "Unsafe": 17226
     },
     "sex_restriction_codes": {
       "CTA-F": 4,
-      "CTA-M": 64,
-      "CTA-MF": 24,
+      "CTA-M": 65,
+      "CTA-MF": 25,
       "CTA-P": 9,
       "RA-F-only": 19,
-      "RA-M-only": 318,
-      "RA-MF-only": 29,
+      "RA-M-only": 317,
+      "RA-MF-only": 28,
       "RA-P-only": 6
     },
     "sex_restriction_classes": {
@@ -157,7 +160,7 @@
       "Shared male & female": 53
     },
     "cta_activation_modes": {
-      "ectopic": 93,
+      "ectopic": 95,
       "ectopic_and_lineage_retained": 4,
       "lineage_retained": 4
     }

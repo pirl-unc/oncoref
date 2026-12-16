@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-osa-pm",
+      "default_version": "2026-12-14-osa-gr",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2325,6 +2325,13 @@
           "sha256": "b81e05d90002609a2610e3289963f6ce6b4f249149159e0910850832f7d8cadb",
           "archive_sha256": "b81e05d90002609a2610e3289963f6ce6b4f249149159e0910850832f7d8cadb",
           "bytes": 4330762,
+          "taxon_id": 9615
+        },
+        "2026-12-14-osa-gr": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-osa-gr/dog-target-selection.csv.gz",
+          "sha256": "f60367420bf2f217d6904c2a506bd0ebf4495ae1a023fb9f7750ffeeda59d4aa",
+          "archive_sha256": "f60367420bf2f217d6904c2a506bd0ebf4495ae1a023fb9f7750ffeeda59d4aa",
+          "bytes": 4331744,
           "taxon_id": 9615
         }
       }
@@ -2635,6 +2642,26 @@
           "unit": "counts",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE199489"
+        }
+      }
+    },
+    "gse87649_dog_osa_gr_fpkm": {
+      "description": "GSE87649 (SubSeries of GSE95185, Scott/Modiano PMID:28193671): spontaneous Golden Retriever primary osteosarcoma Cufflinks v2.2.1 FPKM (29 deduplicated primary dogs DOS.* averaging technical replicate DOS.46/DOS.46.2; excludes metastasis DOS.6M and osteoblast control CNOB; routes pure OSA cell lines OSCA.78 and OSCA.8 to cell-line track)",
+      "filename": "GSE87649_Dog_Masked_Tumor.txt.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2017",
+      "versions": {
+        "2017": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE87nnn/GSE87649/suppl/GSE87649_Dog_Masked_Tumor.txt.gz",
+          "sha256": "c1f45972b3c625ffb9ff8029b4b441dd272fff0f5201537642df7b8ef84d3f4e",
+          "archive_sha256": "c1f45972b3c625ffb9ff8029b4b441dd272fff0f5201537642df7b8ef84d3f4e",
+          "bytes": 2363040,
+          "taxon_id": 9615,
+          "unit": "FPKM",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE87649"
         }
       }
     },
