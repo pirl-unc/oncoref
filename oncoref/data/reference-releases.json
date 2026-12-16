@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-osa-gr",
+      "default_version": "2026-12-14-osa-mel",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2332,6 +2332,13 @@
           "sha256": "f60367420bf2f217d6904c2a506bd0ebf4495ae1a023fb9f7750ffeeda59d4aa",
           "archive_sha256": "f60367420bf2f217d6904c2a506bd0ebf4495ae1a023fb9f7750ffeeda59d4aa",
           "bytes": 4331744,
+          "taxon_id": 9615
+        },
+        "2026-12-14-osa-mel": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-osa-mel/dog-target-selection.csv.gz",
+          "sha256": "4a14cad900afa793e8d309968153e81ae3546efa5d974f048570e4c243871586",
+          "archive_sha256": "4a14cad900afa793e8d309968153e81ae3546efa5d974f048570e4c243871586",
+          "bytes": 4331251,
           "taxon_id": 9615
         }
       }
@@ -2662,6 +2669,66 @@
           "unit": "FPKM",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE87649"
+        }
+      }
+    },
+    "gse155646_dog_osa_fpkm": {
+      "description": "GSE155646 (PRJNA650547, PMID:32854182): spontaneous canine primary osteosarcoma CanFam3.1 FPKM (3 primary tumors T1, T3, T10; excludes 4 grossly non-malignant bone controls N1, N3, N8, N9)",
+      "filename": "GSE155646_Expression_values_FPKM.txt.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2021",
+      "versions": {
+        "2021": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155646/suppl/GSE155646_Expression_values_FPKM.txt.gz",
+          "sha256": "861d2818eb0bce3cadf35f51cd6fb50fd5c8b973f8bbbf5250a9b6a4f7022eaf",
+          "archive_sha256": "861d2818eb0bce3cadf35f51cd6fb50fd5c8b973f8bbbf5250a9b6a4f7022eaf",
+          "bytes": 641387,
+          "taxon_id": 9615,
+          "unit": "FPKM",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE155646"
+        }
+      }
+    },
+    "gse208269_dog_mel_lines_tpm": {
+      "description": "GSE208269 (PRJNA858996): pure canine melanoma cell lines CMM2 and CMM12 WT controls on CanFam3.1 RSEM native linear TPM (excludes 4 podoplanin KO arms; routed strictly to non-promoting cell-lines.csv track)",
+      "filename": "GSE208269_processed_data_file_TPM.txt.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2023",
+      "versions": {
+        "2023": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE208nnn/GSE208269/suppl/GSE208269_processed_data_file_TPM.txt.gz",
+          "sha256": "2c00dfc51826bf5095a6828acba147591b41cc3bae84516d4316c4ce1bca30a0",
+          "archive_sha256": "2c00dfc51826bf5095a6828acba147591b41cc3bae84516d4316c4ce1bca30a0",
+          "bytes": 834868,
+          "taxon_id": 9615,
+          "unit": "TPM",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE208269"
+        }
+      }
+    },
+    "gse255845_dog_mel_cmm10_tar": {
+      "description": "GSE255845 (PRJNA1076860): pure canine malignant melanoma cell line CMM10 normoxia replicates (GSM8081599..GSM8081601) on CanFam3.1 native linear TPM (excludes hypoxia arm GSM8081596..8; routed strictly to non-promoting cell-lines.csv track)",
+      "filename": "GSE255845_RAW.tar",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2024",
+      "versions": {
+        "2024": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE255nnn/GSE255845/suppl/GSE255845_RAW.tar",
+          "sha256": "10b8cbc1c06d70afab80a6f83d0858c03a9a8c6800cd003612a6356415e1e8b5",
+          "archive_sha256": "10b8cbc1c06d70afab80a6f83d0858c03a9a8c6800cd003612a6356415e1e8b5",
+          "bytes": 9195520,
+          "taxon_id": 9615,
+          "unit": "TPM",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE255845"
         }
       }
     },
