@@ -2220,7 +2220,7 @@ def load_dog_tumor_cohorts(
     risk_gids: set[str],
     unsafe_eids: set[str],
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, list[dict]]:
-    """Load 19 spontaneous canine patient tumor cohorts + 12 pure canine cancer cell lines on CanFam3.1."""
+    """Load 24 spontaneous canine patient tumor cohorts + 19 pure canine cancer cell lines on CanFam3.1."""
     exonic_series = pd.Series(exonic_bp, dtype=float)
     sym_candidates: dict[str, list[str]] = defaultdict(list)
     for gid, sym in symbol_by_gene.items():
@@ -3645,6 +3645,158 @@ def load_dog_tumor_cohorts(
                     "quantification": "within-sample linear TPM from Cufflinks v2.2.1 FPKM",
                 }
             )
+
+    # 24. OSA_BON (GSE155646 / PRJNA650547, PMID:32854182: 3 spontaneous primary canine
+    # osteosarcomas T1/T3/T10 on native ENSCAFG FPKM -> linear TPM; excludes 4 grossly
+    # non-malignant bone controls N1/N3/N8/N9 and applies Cufflinks paralog/retrocopy masking)
+    p155646 = reference_data.ensure("gse155646_dog_osa_fpkm")
+    if p155646.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse155646-osa-bon",
+                "pillar": "tumor_rna",
+                "filename": p155646.name,
+                "unit": "TPM (from native ENSCAFG FPKM)",
+                "strain": "multi-breed companion dogs (primary osteosarcoma)",
+                "bytes": p155646.stat().st_size,
+                "sha256": _sha256(p155646),
+            }
+        )
+        df155 = pd.read_csv(p155646, sep="\t")
+        df155["gene_id"] = df155["gene_id"].astype(str).str.split(".").str[0]
+        osa_bon_raw = [c for c in ("T1_FPKM", "T3_FPKM", "T10_FPKM") if c in df155.columns]
+        g155 = (
+            df155[df155["gene_id"].str.startswith("ENSCAFG")]
+            .groupby("gene_id", sort=False)[osa_bon_raw]
+            .sum()
+            .astype(float)
+        )
+        tpm155 = _fpkm_to_tpm(g155)
+        osa_bon_cols = _qc_cols(tpm155, osa_bon_raw)
+        tpm155_t = tpm155[osa_bon_cols].copy()
+        tpm155_t.loc[tpm155_t.index.isin(risk_gids)] = np.nan
+        peg155 = _project_peg_matrix(tpm155_t, groups_df)
+        cohort_matrices.append(
+            (
+                "gse155646",
+                "OSA_BON",
+                osa_bon_cols,
+                [f"GSE155646:{c.removesuffix('_FPKM')}" for c in osa_bon_cols],
+                peg155,
+            )
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "OSA_BON",
+                "label": "Spontaneous primary canine osteosarcoma bone-control study (GSE155646)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "multi-breed companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE155646",
+                "n_samples": len(osa_bon_cols),
+                "native_feature_space": "Ensembl gene (ENSCAFG)",
+                "quantification": "within-sample linear TPM from FPKM",
+            }
+        )
+
+    # Pure canine melanoma cell lines CMM2 and CMM12 WT controls (GSE208269, non-promoting
+    # cell_line_matrices / cell-lines.csv track; excludes 4 podoplanin KO arms)
+    p208 = reference_data.ensure("gse208269_dog_mel_lines_tpm")
+    if p208.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse208269-mel-lines",
+                "pillar": "tumor_rna",
+                "filename": p208.name,
+                "unit": "TPM (native RSEM)",
+                "strain": "canine melanoma cell lines (CMM2, CMM12 WT)",
+                "bytes": p208.stat().st_size,
+                "sha256": _sha256(p208),
+            }
+        )
+        df208 = pd.read_csv(p208, sep="\t")
+        df208["_gid"] = df208["gene_id"].astype(str).str.split("_").str[0].str.split(".").str[0]
+        mel_cl_map = {"TPM_CMM2_control": "CMM2", "TPM_CMM12_control": "CMM12"}
+        mel_cl_raw = [c for c in mel_cl_map if c in df208.columns]
+        tpm208 = (
+            df208[df208["_gid"].str.startswith("ENSCAFG")]
+            .groupby("_gid", sort=False)[mel_cl_raw]
+            .sum()
+            .astype(float)
+        )
+        for raw_col in mel_cl_raw:
+            cl_cols = _qc_cols(tpm208, [raw_col])
+            if not cl_cols:
+                continue
+            model_id = mel_cl_map[raw_col]
+            peg_cl = _project_peg_matrix(tpm208[cl_cols], groups_df)
+            cell_line_matrices.append(("gse208269", model_id, "MEL", cl_cols, peg_cl))
+            cell_line_registry.append(
+                {
+                    "model_id": model_id,
+                    "cancer_code": "MEL",
+                    "label": f"Canine malignant melanoma cell line {model_id} (WT control)",
+                    "strain": "companion dog melanoma line",
+                    "mhc_haplotype": "DLA",
+                    "source_accession": "GSE208269",
+                    "n_samples": len(cl_cols),
+                    "native_feature_space": "Ensembl gene (ENSCAFG)",
+                    "quantification": "native RSEM linear TPM",
+                }
+            )
+
+    # Pure canine malignant melanoma cell line CMM10 normoxia replicates (GSE255845,
+    # GSM8081599..GSM8081601; excludes hypoxia arm GSM8081596..8; non-promoting track)
+    p255 = reference_data.ensure("gse255845_dog_mel_cmm10_tar")
+    if p255.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse255845-mel-cmm10",
+                "pillar": "tumor_rna",
+                "filename": p255.name,
+                "unit": "TPM (native)",
+                "strain": "canine malignant melanoma cell line (CMM10 normoxia)",
+                "bytes": p255.stat().st_size,
+                "sha256": _sha256(p255),
+            }
+        )
+        cmm10_mats: dict[str, pd.Series] = {}
+        with tarfile.open(p255, "r") as tf255:
+            for member in sorted(tf255.getnames()):
+                if not any(gsm in member for gsm in ("GSM8081599", "GSM8081600", "GSM8081601")):
+                    continue
+                ef = tf255.extractfile(member)
+                if ef is None:
+                    continue
+                with gzip.open(ef, "rt", errors="replace") as gz255:
+                    dfm = pd.read_csv(gz255, sep="\t")
+                dfm["_gid"] = dfm["ENSEMBL"].astype(str).str.split(".").str[0]
+                col_name = Path(member).name.split("_")[0]
+                cmm10_mats[col_name] = (
+                    dfm[dfm["_gid"].str.startswith("ENSCAFG")]
+                    .groupby("_gid", sort=False)["TPM"]
+                    .sum()
+                    .astype(float)
+                )
+        if cmm10_mats:
+            tpm255 = pd.DataFrame(cmm10_mats).fillna(0.0)
+            cmm10_cols = _qc_cols(tpm255, list(tpm255.columns))
+            if cmm10_cols:
+                peg_cmm10 = _project_peg_matrix(tpm255[cmm10_cols], groups_df)
+                cell_line_matrices.append(("gse255845", "CMM10", "MEL", cmm10_cols, peg_cmm10))
+                cell_line_registry.append(
+                    {
+                        "model_id": "CMM10",
+                        "cancer_code": "MEL",
+                        "label": "Canine malignant melanoma cell line CMM10 (normoxia)",
+                        "strain": "companion dog melanoma line",
+                        "mhc_haplotype": "DLA",
+                        "source_accession": "GSE255845",
+                        "n_samples": len(cmm10_cols),
+                        "native_feature_space": "Ensembl gene (ENSCAFG)",
+                        "quantification": "native linear TPM (normoxia replicates)",
+                    }
+                )
 
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).

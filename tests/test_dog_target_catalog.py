@@ -69,7 +69,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert (sources["bytes"] > 0).all()
 
     cohorts = canine.tumor_cohorts()
-    assert len(cohorts) == 23
+    assert len(cohorts) == 24
     assert set(cohorts.cancer_code) == {
         "OSA_NCI",
         "CMT",
@@ -94,9 +94,10 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "CMT_CPMV",
         "OSA_PM",
         "OSA_GR",
+        "OSA_BON",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 823
+    assert int(cohorts.n_samples.sum()) == 826
     assert int(cohorts.set_index("cancer_code").loc["GLIOMA_G23", "n_samples"]) == 11
     assert int(cohorts.set_index("cancer_code").loc["PCPG", "n_samples"]) == 19
     assert int(cohorts.set_index("cancer_code").loc["PRAD", "n_samples"]) == 11
@@ -107,6 +108,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert int(cohorts.set_index("cancer_code").loc["CMT_CPMV", "n_samples"]) == 11
     assert int(cohorts.set_index("cancer_code").loc["OSA_PM", "n_samples"]) == 7
     assert int(cohorts.set_index("cancer_code").loc["OSA_GR", "n_samples"]) == 29
+    assert int(cohorts.set_index("cancer_code").loc["OSA_BON", "n_samples"]) == 3
     # Low-depth FFPE library 43917_FFPE_od.bam (<2M mapped counts) is excluded from GLIOMA_G23
     assert (
         canine.target_selection("ENSCAFG00000031694").iloc[0].classification == "Other:Expression"
@@ -148,10 +150,21 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert canine.target_selection("ENSCAFG00000000653").iloc[0].tumor_top_cancer_code != "PRAD"
 
     cell_lines = canine.cell_lines()
-    assert len(cell_lines) == 16
-    assert {"CLBL-1", "HS_BD", "MGT_122", "CMT-U27", "CF41.Mg", "OSCA.78", "OSCA.8"} <= set(
-        cell_lines.model_id
-    )
+    assert len(cell_lines) == 19
+    assert {
+        "CLBL-1",
+        "HS_BD",
+        "MGT_122",
+        "CMT-U27",
+        "CF41.Mg",
+        "OSCA.78",
+        "OSCA.8",
+        "CMM2",
+        "CMM12",
+        "CMM10",
+    } <= set(cell_lines.model_id)
+    # GSE208269 CMM12 provides a pure canine melanoma cell-line model for oncofetal CLDN6
+    assert canine.target_selection("CLDN6").iloc[0].cell_line_top_model == "CMM12"
     # GSE87649 Golden Retriever OSA lifts FSHR (CTA-MF) and C9H17orf53 (CTA-M)
     assert canine.target_selection("FSHR").iloc[0].classification == "CTA"
     assert canine.target_selection("C9H17orf53").iloc[0].classification == "CTA"

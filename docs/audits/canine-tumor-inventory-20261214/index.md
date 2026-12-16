@@ -15,9 +15,9 @@ Before admitting additional cohorts, forensic auditing of the 14 released canine
 
 | Disposition | Cohorts | Notes |
 | --- | ---: | --- |
-| `released` | 14 | Active spontaneous patient tumor cohorts (`OSA_NCI`, `CMT`, `HSA`, `LYM`, `GLIOMA`, `LYM_CHOP`, `GLIOMA_G23`, `URO`, `STS`, `COSCC`, `HS`, `THCA`, `LEUK`, `MNG`) |
-| `qualifying_pending_intake` | 10 | Zero-overlap spontaneous patient tumor cohorts ready for per-cohort intake PRs (`PCPG`, `PRAD`, `PTCL`, `BCL`, `NRSTS`, `CMT_2026`, `CMT_CPMV`, `OSA_PM`, `OSA_GR`, `OSA_BON`) |
-| `released_cell_line` / `cell_line_pending_intake` | 4 | Pure in-vitro cell-line panels kept strictly separate from patient tumors (including canine melanoma lines `CMM2`, `CMM10`, `CMM12`) |
+| `released` | 24 | Active spontaneous patient tumor cohorts (`826` QC-passing specimens; baseline 14 plus 10 added in #822: `PCPG`, `PRAD`, `PTCL`, `BCL`, `NRSTS`, `CMT_2026`, `CMT_CPMV`, `OSA_PM`, `OSA_GR`, `OSA_BON`; `103` canine CTAs) |
+| `released_cell_line` | 4 | Pure in-vitro cell-line panels kept strictly separate from patient tumors (`19` models total in `cell-lines.csv`, including `CLBL-1`, `HS_BD/OD/PJ`, `8` MGT lines, `CMT-U27`, `CF41.Mg`, `OSCA.78`, `OSCA.8`, `CMM2`, `CMM12`, `CMM10`) |
+| `excluded_in_vitro_only` / `excluded_organoid_only` | 3 | Drug-perturbation cell-line panels (`GSE190374`, `GSE267624`) and urothelial organoids (`GSE306810`) |
 | `excluded_duplicate_cohort` | 2 | `GSE93516` (15/15 dogs in `GSE95184`) and `GSE179920` (15/15 pre-treatment dogs in `GSE130874`) |
 | `excluded_non_parenchymal` | 2 | `GSE266234` (melanoma stroma) and `GSE135183` (mammary stroma) |
 | `excluded_non_linear_matrix` / `excluded_no_expression_matrix` | 6 | Negative centered/z-scored matrices (`GSE110661`, `GSE136197`), CPM-rounded (`GSE299084`), or differential-expression-only deposits (`GSE261387`, `GSE304912`, `GSE302161`) |

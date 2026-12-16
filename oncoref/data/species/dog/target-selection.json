@@ -27,8 +27,8 @@
     },
     "reference_id": "openvax:reference:v1:sha256:48a39792c2bcb345fd9bf5f479c06c9c7e8b25b6258c6544a76505dd2df738c4"
   },
-  "data_sha256": "f60367420bf2f217d6904c2a506bd0ebf4495ae1a023fb9f7750ffeeda59d4aa",
-  "data_bytes": 4331744,
+  "data_sha256": "4a14cad900afa793e8d309968153e81ae3546efa5d974f048570e4c243871586",
+  "data_bytes": 4331251,
   "host_exposure_sha256": "f08c1a38c54689365fb7230dc143ff968d4b5bf705d8fb6271b72c6018f4b1c4",
   "host_exposure_bytes": 1969476,
   "sequences_sha256": "7de1bcc85efda5023466730ef0b518cbff8fbd98925bb14c80bbb2417b8b65f7",
@@ -100,9 +100,10 @@
     "CMT_2026",
     "CMT_CPMV",
     "OSA_PM",
-    "OSA_GR"
+    "OSA_GR",
+    "OSA_BON"
   ],
-  "tumor_samples": 823,
+  "tumor_samples": 826,
   "cell_line_models": [
     "CLBL-1",
     "HS_BD",
@@ -119,9 +120,12 @@
     "CMT-U27",
     "CF41.Mg",
     "OSCA.78",
-    "OSCA.8"
+    "OSCA.8",
+    "CMM2",
+    "CMM12",
+    "CMM10"
   ],
-  "cell_line_samples": 24,
+  "cell_line_samples": 29,
   "summary": {
     "proteins": 20082,
     "loci": 20199,
