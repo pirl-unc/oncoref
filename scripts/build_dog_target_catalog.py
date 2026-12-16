@@ -3550,6 +3550,102 @@ def load_dog_tumor_cohorts(
             }
         )
 
+    # 23. OSA_GR (GSE87649 / PRJNA345482, SubSeries of GSE95185, Scott/Modiano PMID:28193671:
+    # 29 deduplicated spontaneous primary Golden Retriever osteosarcomas on TruSeq v2 +
+    # TopHat2 + Cufflinks v2.2.1 FPKM; averages technical replicate DOS.46 / DOS.46.2 [r=0.9863],
+    # excludes metastasis DOS.6M and osteoblast control CNOB, routes pure OSA lines OSCA.78 and
+    # OSCA.8 to the non-promoting cell-line track, and applies standard Cufflinks paralog masking)
+    p87649 = reference_data.ensure("gse87649_dog_osa_gr_fpkm")
+    if p87649.is_file():
+        source_rows.append(
+            {
+                "source_id": "gse87649-osa-gr",
+                "pillar": "tumor_rna",
+                "filename": p87649.name,
+                "unit": "TPM (from Cufflinks FPKM)",
+                "strain": "Golden Retriever companion dogs (primary osteosarcoma + OSCA lines)",
+                "bytes": p87649.stat().st_size,
+                "sha256": _sha256(p87649),
+            }
+        )
+        df87 = pd.read_csv(p87649, sep="\t")
+        # Build Ensembl 85 1:1 gene_name -> CanFam3.1 coding ENSCAFG fallback for older symbols
+        e85_sym_to_gids: dict[str, set[str]] = defaultdict(set)
+        p_gtf85 = reference_data.ensure("ensembl85_dog_gtf")
+        if p_gtf85.is_file():
+            attr_re_85 = re.compile(r'(\w+)\s+"([^"]+)"')
+            with gzip.open(p_gtf85, "rt", errors="replace") as fh85:
+                for line in fh85:
+                    if not line or line.startswith("#"):
+                        continue
+                    parts = line.rstrip("\n").split("\t")
+                    if len(parts) < 9 or parts[2] != "gene":
+                        continue
+                    attrs = dict(attr_re_85.findall(parts[8]))
+                    gid85 = attrs.get("gene_id", "").split(".")[0]
+                    gnm85 = attrs.get("gene_name", "").strip()
+                    if gid85 in symbol_by_gene and gnm85:
+                        e85_sym_to_gids[gnm85.upper()].add(gid85)
+        e85_1to1 = {k: next(iter(v)) for k, v in e85_sym_to_gids.items() if len(v) == 1}
+        raw_id87 = df87.iloc[:, 0].astype(str).str.strip()
+        mapped87 = raw_id87.map(
+            lambda x: (
+                x.split(".")[0]
+                if x.startswith("ENSCAFG")
+                else sym_to_ens.get(x.upper()) or e85_1to1.get(x.upper())
+            )
+        )
+        df87_m = df87.loc[mapped87.notna()].copy()
+        df87_m["_gid"] = mapped87.loc[mapped87.notna()].values
+        dos_all = [c for c in df87.columns[1:] if str(c).startswith("DOS.")]
+        osca_cl_raw = [c for c in df87.columns[1:] if str(c).startswith("OSCA.")]
+        g87 = df87_m.groupby("_gid", sort=False)[dos_all + osca_cl_raw].sum().astype(float)
+        if "DOS.46" in g87.columns and "DOS.46.2" in g87.columns:
+            g87["DOS.46"] = 0.5 * (g87["DOS.46"] + g87["DOS.46.2"])
+        osa_gr_raw = [c for c in dos_all if c not in {"DOS.46.2", "DOS.6M"}]
+        tpm87 = _fpkm_to_tpm(g87[osa_gr_raw + osca_cl_raw])
+        osa_gr_cols = _qc_cols(tpm87, osa_gr_raw)
+        tpm87_t = tpm87[osa_gr_cols].copy()
+        tpm87_t.loc[tpm87_t.index.isin(risk_gids)] = np.nan
+        peg87 = _project_peg_matrix(tpm87_t, groups_df)
+        cohort_matrices.append(
+            ("gse87649", "OSA_GR", osa_gr_cols, [f"GSE87649:{c}" for c in osa_gr_cols], peg87)
+        )
+        cohort_registry.append(
+            {
+                "cancer_code": "OSA_GR",
+                "label": "Spontaneous Golden Retriever primary osteosarcoma (Scott/Modiano 2017)",
+                "model_kind": "spontaneous_patient_tumor",
+                "strain": "Golden Retriever companion dogs",
+                "mhc_haplotype": "diverse DLA",
+                "source_accession": "GSE87649",
+                "n_samples": len(osa_gr_cols),
+                "native_feature_space": "CanFam3.1 symbol / ENSCAFG -> ENSCAFG",
+                "quantification": "within-sample linear TPM from Cufflinks v2.2.1 FPKM",
+            }
+        )
+        for cl_col in osca_cl_raw:
+            cl_cols = _qc_cols(tpm87, [cl_col])
+            if not cl_cols:
+                continue
+            tpm87_cl = tpm87[cl_cols].copy()
+            tpm87_cl.loc[tpm87_cl.index.isin(risk_gids)] = np.nan
+            peg_cl = _project_peg_matrix(tpm87_cl, groups_df)
+            cell_line_matrices.append(("gse87649", cl_col, "OSA", cl_cols, peg_cl))
+            cell_line_registry.append(
+                {
+                    "model_id": cl_col,
+                    "cancer_code": "OSA",
+                    "label": f"Canine Golden Retriever osteosarcoma cell line {cl_col}",
+                    "strain": "Golden Retriever",
+                    "mhc_haplotype": "DLA",
+                    "source_accession": "GSE87649",
+                    "n_samples": len(cl_cols),
+                    "native_feature_space": "CanFam3.1 symbol / ENSCAFG -> ENSCAFG",
+                    "quantification": "within-sample linear TPM from Cufflinks v2.2.1 FPKM",
+                }
+            )
+
     # Emit exact comparison_tumors concisely for non-Unsafe PEGs: every sample observation >= 10.0 TPM
     # PLUS the global peak sample per PEG when max < 10.0 TPM (Unsafe PEGs exit in Stage 1 before tumor comparison).
     eids_list = groups_df["entity_id"].tolist()
