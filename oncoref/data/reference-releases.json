@@ -2199,7 +2199,7 @@
       "archive_format": "file",
       "kind": "reference",
       "category": "cta",
-      "default_version": "2026-12-14-cmt26",
+      "default_version": "2026-12-14-cmt-cpmv",
       "versions": {
         "2026-11-26": {
           "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261126/dog-target-selection.csv.gz",
@@ -2311,6 +2311,13 @@
           "sha256": "e64bbe05edd7424c5887de1de57f09e63d607cd526ecc676f619c28bc35dd169",
           "archive_sha256": "e64bbe05edd7424c5887de1de57f09e63d607cd526ecc676f619c28bc35dd169",
           "bytes": 4330097,
+          "taxon_id": 9615
+        },
+        "2026-12-14-cmt-cpmv": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-dog-20261214-cmt-cpmv/dog-target-selection.csv.gz",
+          "sha256": "515be728638cabe725dbd9fa6730f4e156cef34227019754f5dac15a727368fc",
+          "archive_sha256": "515be728638cabe725dbd9fa6730f4e156cef34227019754f5dac15a727368fc",
+          "bytes": 4330403,
           "taxon_id": 9615
         }
       }
@@ -2581,6 +2588,26 @@
           "unit": "counts",
           "reference": "CanFam3.1",
           "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308838"
+        }
+      }
+    },
+    "gse242689_dog_cmt_cpmv_counts": {
+      "description": "Alonso-Miguel / Fiering et al. 2024 (GSE242689): spontaneous canine mammary carcinoma CanFam3.1 featureCounts with Length (11 pre-treatment D0 baseline biopsies HA_003..HA_023 odd; excludes 11 post-CPMV nanoparticle D12-D17 biopsies)",
+      "filename": "GSE242689_CMC_samples_counts.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "taxonomy_id": 9615,
+      "default_version": "2024",
+      "versions": {
+        "2024": {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE242nnn/GSE242689/suppl/GSE242689_CMC_samples_counts.csv.gz",
+          "sha256": "956c613de8275a4bcd83ebc1ad07dd3d12a7a79200c09f5da412212edea8c17e",
+          "archive_sha256": "956c613de8275a4bcd83ebc1ad07dd3d12a7a79200c09f5da412212edea8c17e",
+          "bytes": 3100598,
+          "taxon_id": 9615,
+          "unit": "counts",
+          "reference": "CanFam3.1",
+          "publication_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE242689"
         }
       }
     },

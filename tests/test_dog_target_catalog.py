@@ -49,7 +49,7 @@ def test_dog_catalog_genome_wide_partition_and_eight_active_pillars():
     assert (ca & ra).equals(cta)
     assert (ca | ra).equals(cand)
     assert int(cta.sum()) == 101
-    assert int((ca & ~ra).sum()) == 101
+    assert int((ca & ~ra).sum()) == 102
     assert int((ra & ~ca).sum()) == 372
     assert int(cat.category.eq("Unsafe").sum()) == 17226
     assert int(cat.rare_cell_status.eq("established").sum()) >= 8900
@@ -69,7 +69,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert (sources["bytes"] > 0).all()
 
     cohorts = canine.tumor_cohorts()
-    assert len(cohorts) == 20
+    assert len(cohorts) == 21
     assert set(cohorts.cancer_code) == {
         "OSA_NCI",
         "CMT",
@@ -91,9 +91,10 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
         "BCL",
         "NRSTS",
         "CMT_2026",
+        "CMT_CPMV",
     }
     assert (cohorts.model_kind == "spontaneous_patient_tumor").all()
-    assert int(cohorts.n_samples.sum()) == 776
+    assert int(cohorts.n_samples.sum()) == 787
     assert int(cohorts.set_index("cancer_code").loc["GLIOMA_G23", "n_samples"]) == 11
     assert int(cohorts.set_index("cancer_code").loc["PCPG", "n_samples"]) == 19
     assert int(cohorts.set_index("cancer_code").loc["PRAD", "n_samples"]) == 11
@@ -101,6 +102,7 @@ def test_dog_sources_cohorts_and_all_fourteen_curated_nominations_resolve():
     assert int(cohorts.set_index("cancer_code").loc["BCL", "n_samples"]) == 7
     assert int(cohorts.set_index("cancer_code").loc["NRSTS", "n_samples"]) == 9
     assert int(cohorts.set_index("cancer_code").loc["CMT_2026", "n_samples"]) == 19
+    assert int(cohorts.set_index("cancer_code").loc["CMT_CPMV", "n_samples"]) == 11
     # Low-depth FFPE library 43917_FFPE_od.bam (<2M mapped counts) is excluded from GLIOMA_G23
     assert (
         canine.target_selection("ENSCAFG00000031694").iloc[0].classification == "Other:Expression"

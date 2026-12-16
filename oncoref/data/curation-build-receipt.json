@@ -56,7 +56,7 @@
     "oncoref/data/normal-cell-sources.json": "b471f0c37257fed9bf8f68b5f2f8aab748efb052893f8d42e13ff6d04c9f9c76",
     "oncoref/data/pediatric-cautions.json": "6a042360ce2551d47e12c03eb35d9ac57dc7baabab9104fadc2927cb264d8168",
     "oncoref/data/rare-cell-attribution-reviews.json": "bc0e0d5dd53d03866f02656d3c64a5aa84d4b3ef8f3c1f1a391645d037bdab75",
-    "oncoref/data/reference-releases.json": "ac4d937c561d025574a4d341eeb3dd07fea0d510ad75b7987d4d2072d11d2035",
+    "oncoref/data/reference-releases.json": "1fa7692121470ff555608e48a0932a5e5be52ee71a62c296a027bdb4ffbfdb70",
     "oncoref/data/tcr-clinical-gold-standard.csv": "5cf7a6a66147ace8b63888d3eb017868ee239d41e210a45387fb0dcd2d8931bb",
     "oncoref/data/tumor-gdna-background-deltas.csv": "b2c1a743ec11914b53cf10c96138ab8d647d223788bc891a171c773327037598",
     "oncoref/data/tumor-gdna-background-deltas.json": "1c0741e3782f6ab482c10ce5cdb6ec18084c170277a467099b9d0b5af276a3c3",
