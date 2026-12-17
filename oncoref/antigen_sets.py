@@ -220,6 +220,7 @@ def select(
     resolved = resolve_species(species)
     if group not in CANDIDATE_SETS:
         raise ValueError(f"Select a candidate set: {', '.join(CANDIDATE_SETS)}")
+    base = target_filters.resolve_filter_mode(mode)
     used_default_table = table is None
     used_default_host_ev = host_evidence is None
     if used_default_table or used_default_host_ev:
@@ -250,7 +251,6 @@ def select(
         else:
             sex_df = classify_sex_restriction(table, species=resolved, host_evidence=host_evidence)
             sex_ids = frozenset(sex_df.loc[sex_df.sex_restriction_class.eq(sex_class), "entity_id"])
-    base = target_filters.FILTER_MODES[mode] if isinstance(mode, str) else mode
     if host is not None:
         overrides["host"] = host
     filt = replace(base, **overrides)

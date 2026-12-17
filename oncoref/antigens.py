@@ -29,6 +29,7 @@ from .antigen_annotations import (
     is_origin_code,
     match_origin_mask,
     origin_summary,
+    parse_origin_query,
     pediatric_cautions,
     sensory_niche_cautions,
 )
@@ -75,9 +76,9 @@ def _build_host_context(
         sex=sex,
         pregnant=pregnant,
         lactating=lactating,
-        protect=tuple(protect),
-        accept_loss=tuple(accept_loss),
-        absent=tuple(absent),
+        protect=protect,
+        accept_loss=accept_loss,
+        absent=absent,
         species=species,
         allow_incomplete_scope=allow_incomplete_scope,
     )
@@ -193,6 +194,21 @@ def table(
     resolved = resolve_species(species)
     eff_criteria = criteria
     min_fold = finite_number(min_fold, "min_fold", minimum=0.0, strict_minimum=True)
+    target_filters.resolve_filter_mode(mode)
+    if origin is not None:
+        parse_origin_query(origin)
+    if exclude_origin is not None:
+        parse_origin_query(exclude_origin)
+    host = _build_host_context(
+        species=resolved.name,
+        sex=sex,
+        pregnant=pregnant,
+        lactating=lactating,
+        protect=protect,
+        accept_loss=accept_loss,
+        absent=absent,
+        allow_incomplete_scope=allow_incomplete_scope,
+    )
     if min_fold < 10.0:
         if eff_criteria is not None and not eff_criteria.is_default():
             raise ValueError(
@@ -204,16 +220,6 @@ def table(
         evaluate(resolved.name, criteria=eff_criteria)
         if eff_criteria is not None and not eff_criteria.is_default()
         else None
-    )
-    host = _build_host_context(
-        species=resolved.name,
-        sex=sex,
-        pregnant=pregnant,
-        lactating=lactating,
-        protect=protect,
-        accept_loss=accept_loss,
-        absent=absent,
-        allow_incomplete_scope=allow_incomplete_scope,
     )
     if group == "all":
         if (
@@ -256,7 +262,7 @@ def table(
         ra_only_sex_filter = str(group)
         base_group = str(group).removesuffix("-only")
     elif is_origin_code(group):
-        origin_group_filter = str(group).strip()
+        origin_group_filter = parse_origin_query(group)[1]
         base_group = "CTA" if origin_group_filter.startswith("CTA-") else "RA"
 
     overrides: dict[str, Any] = {}
@@ -317,6 +323,16 @@ def explain(
 ) -> dict[str, object]:
     """Return a plain-language, structured explanation for a gene ID, alias, or protein group."""
     resolved = resolve_species(species)
+    host = _build_host_context(
+        species=resolved.name,
+        sex=sex,
+        pregnant=pregnant,
+        lactating=lactating,
+        protect=protect,
+        accept_loss=accept_loss,
+        absent=absent,
+        allow_incomplete_scope=allow_incomplete_scope,
+    )
     res = protein_groups.resolve_with_provenance(gene, species=resolved.name)
     if not res.matched:
         raise ValueError(f"Unknown gene or protein {gene!r} in species {resolved.name!r}")
@@ -332,16 +348,6 @@ def explain(
     r = rows.iloc[0]
     primary_pg = res.matches[0]
     other_pgs = res.matches[1:]
-    host = _build_host_context(
-        species=resolved.name,
-        sex=sex,
-        pregnant=pregnant,
-        lactating=lactating,
-        protect=protect,
-        accept_loss=accept_loss,
-        absent=absent,
-        allow_incomplete_scope=allow_incomplete_scope,
-    )
     host_info: dict[str, object] = {"status": "not_requested", "protected_organs": ()}
     if host is not None:
         from .species_target_selection import _packaged_species_host_exposure_ref
@@ -567,12 +573,7 @@ def funnel(
 ) -> pd.DataFrame:
     """Return the sequential screening and filter attrition table for ``species``."""
     resolved = resolve_species(species)
-    eval_res = (
-        evaluate(resolved.name, criteria=criteria)
-        if criteria is not None and not criteria.is_default()
-        else None
-    )
-    cat = eval_res.catalog if eval_res is not None else packaged_species_results(resolved)
+    filt = target_filters.resolve_filter_mode(mode)
     host = _build_host_context(
         species=resolved.name,
         sex=sex,
@@ -583,7 +584,12 @@ def funnel(
         absent=absent,
         allow_incomplete_scope=allow_incomplete_scope,
     )
-    filt = target_filters.FILTER_MODES[mode] if isinstance(mode, str) else mode
+    eval_res = (
+        evaluate(resolved.name, criteria=criteria)
+        if criteria is not None and not criteria.is_default()
+        else None
+    )
+    cat = eval_res.catalog if eval_res is not None else packaged_species_results(resolved)
     if host is not None:
         from dataclasses import replace
 
@@ -688,11 +694,6 @@ def sequences(
 ) -> pd.DataFrame:
     """Return annotated protein sequences for ``group`` under the requested host & criteria constraints."""
     resolved = resolve_species(species)
-    eval_res = (
-        evaluate(resolved.name, criteria=criteria)
-        if criteria is not None and not criteria.is_default()
-        else None
-    )
     host = _build_host_context(
         species=resolved.name,
         sex=sex,
@@ -702,6 +703,11 @@ def sequences(
         accept_loss=accept_loss,
         absent=absent,
         allow_incomplete_scope=allow_incomplete_scope,
+    )
+    eval_res = (
+        evaluate(resolved.name, criteria=criteria)
+        if criteria is not None and not criteria.is_default()
+        else None
     )
     sel_extra: dict[str, Any] = {}
     if eval_res is not None:
@@ -834,6 +840,19 @@ def subtract(
     ``Unsafe|Other`` uORFs/dORFs/ncORFs via :mod:`oncoref.ncorf` (requires optional ``orfdata``).
     """
     resolved = resolve_species(species)
+    protect_tuple = host_context.coerce_compartment_names(protect, param="protect")
+    accept_loss_tuple = host_context.coerce_compartment_names(accept_loss, param="accept_loss")
+    absent_tuple = host_context.coerce_compartment_names(absent, param="absent")
+    _build_host_context(
+        species=resolved.name,
+        sex=sex,
+        pregnant=pregnant,
+        lactating=lactating,
+        protect=protect_tuple,
+        accept_loss=accept_loss_tuple,
+        absent=absent_tuple,
+        allow_incomplete_scope=allow_incomplete_scope,
+    )
     lengths_list = list(lengths)
     if not lengths_list or min(lengths_list) < 1:
         raise ValueError("lengths must contain positive integers")
@@ -878,9 +897,9 @@ def subtract(
         sex,
         bool(pregnant),
         bool(lactating),
-        tuple(str(p) for p in protect),
-        tuple(str(a) for a in accept_loss),
-        tuple(str(a) for a in absent),
+        protect_tuple,
+        accept_loss_tuple,
+        absent_tuple,
         bool(allow_incomplete_scope),
         tuple(lengths_list),
         float(max_mismatches),

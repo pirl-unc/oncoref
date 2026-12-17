@@ -402,3 +402,103 @@ def test_antigens_table_and_gene_ids_accept_canis_familiaris():
     cf_tbl = antigens.table("CTA", species="canis_familiaris")
     assert len(cf_tbl) == len(dog_tbl) > 0
     assert cf_tbl["entity_id"].tolist() == dog_tbl["entity_id"].tolist()
+
+
+@pytest.mark.parametrize(
+    "bad_origin",
+    ["invalid", "sex-organ", "", "   ", "CTA-E", "CTA-P", "CTA-M", "CTA-G+G", 123],
+)
+def test_issue_921_invalid_origin_and_exclude_origin_raise_value_error(bad_origin):
+    """Regression for #921: invalid origin/exclude_origin fail loudly instead of silently."""
+    from oncoref import antigen_annotations
+
+    with pytest.raises(ValueError, match="origin filter"):
+        antigens.gene_ids("CTA", origin=bad_origin)
+    with pytest.raises(ValueError, match="origin filter"):
+        antigens.table("CTA", exclude_origin=bad_origin)
+    sample_df = pd.DataFrame(
+        {
+            "cta_origin_code": ["CTA-G", "CTA-O"],
+            "reproductive_origin_classes": ["germline", "sex_organ"],
+            "reproductive_origin_class": ["germline", "sex_organ"],
+        }
+    )
+    with pytest.raises(ValueError, match="origin filter"):
+        antigen_annotations.match_origin_mask(sample_df, bad_origin)
+
+
+def test_issue_921_valid_origin_codes_and_reordered_composites():
+    """Valid origin codes/component tokens keep working and canonicalize composite order."""
+    from oncoref import antigen_annotations
+
+    assert antigen_annotations.parse_origin_query("CTA-Pl+Dev") == ("code", "CTA-Dev+Pl")
+    assert antigen_annotations.parse_origin_query("sex_organ") == ("component", "sex_organ")
+    assert antigen_annotations.parse_origin_query("O") == ("component", "sex_organ")
+
+    dev_pl = antigens.gene_ids("CTA", origin="CTA-Dev+Pl")
+    pl_dev = antigens.gene_ids("CTA", origin="CTA-Pl+Dev")
+    assert dev_pl and dev_pl == pl_dev
+    assert antigens.gene_ids("CTA-Pl+Dev") == dev_pl
+
+
+@pytest.mark.parametrize("bad_mode", ["invalid", "", "STRICT", 42])
+def test_issue_921_invalid_mode_raises_value_error_listing_valid_modes(bad_mode):
+    """Regression for #921: invalid filter modes raise ValueError listing valid FILTER_MODES."""
+    from oncoref import antigen_sets, target_filters
+
+    for call in (
+        lambda: antigens.gene_ids("CTA", mode=bad_mode),
+        lambda: antigens.table("CTA", mode=bad_mode),
+        lambda: antigens.funnel("human", mode=bad_mode),
+        lambda: antigen_sets.select("CTA", mode=bad_mode),
+        lambda: antigen_sets.proteins("CTA", mode=bad_mode),
+        lambda: target_filters.resolve_filter_mode(bad_mode),
+        lambda: target_filters.select(bad_mode),
+        lambda: target_filters.funnel(bad_mode),
+        lambda: target_filters.describe(bad_mode),
+        lambda: target_filters.context(bad_mode),
+        lambda: target_filters.apply(bad_mode),
+    ):
+        with pytest.raises(ValueError) as exc_info:
+            call()
+        msg = str(exc_info.value)
+        for valid_name in ("'all'", "'loose'", "'standard'", "'strict'"):
+            assert valid_name in msg
+
+
+@pytest.mark.parametrize("param", ["protect", "accept_loss", "absent"])
+@pytest.mark.parametrize("bad_value", ["placenta", b"placenta", 123])
+def test_issue_921_bare_string_and_bytes_compartment_args_rejected(param, bad_value):
+    """Regression for #921: bare str/bytes compartment args fail loudly instead of iterating chars."""
+    from oncoref import host_context
+
+    kwargs = {param: bad_value}
+    for call in (
+        lambda: antigens.gene_ids("CTA", **kwargs),
+        lambda: antigens.table("CTA", **kwargs),
+        lambda: antigens.explain("PRAME", **kwargs),
+        lambda: antigens.funnel("human", **kwargs),
+        lambda: antigens.sequences("CTA", **kwargs),
+        lambda: antigens.subtract("PRAME", **kwargs),
+        lambda: host_context.for_host(**kwargs),
+    ):
+        with pytest.raises(ValueError, match=f"{param} must be an iterable of compartment names"):
+            call()
+
+    with pytest.raises(ValueError, match=r"tuple of compartment names|tuples of names"):
+        host_context.HostContext(**kwargs)
+
+
+def test_issue_921_legacy_tissue_kwargs_and_valid_iterables():
+    """Legacy tissue kwargs reject bare strings; valid tuple/list iterables work cleanly."""
+    from oncoref import host_context
+
+    for legacy_param in ("allow_tissues", "protect_tissues", "absent_tissues"):
+        with pytest.raises(
+            ValueError, match=f"{legacy_param} must be an iterable of compartment names"
+        ):
+            host_context.for_host(**{legacy_param: "placenta"})
+
+    valid_tuple = antigens.gene_ids("CTA", protect=("placenta",))
+    valid_list = antigens.gene_ids("CTA", protect=["placenta"])
+    assert valid_tuple and valid_tuple == valid_list

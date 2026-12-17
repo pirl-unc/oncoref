@@ -529,7 +529,15 @@ class SpeciesAnatomyProfile:
     def female_adult_protected_compartments(self) -> tuple[str, ...]:
         return (*self.female_sex_compartments, self.resting_mammary_compartment)
 
-    def normalize_compartments(self, values: tuple[str, ...]) -> tuple[str, ...]:
+    def normalize_compartments(self, values: object) -> tuple[str, ...]:
+        if isinstance(values, (str, bytes)):
+            example = (
+                values.decode("utf-8", errors="replace") if isinstance(values, bytes) else values
+            )
+            raise ValueError(
+                f"Tissue choices must be a tuple of compartment names "
+                f"(for example ({example!r},)), not a bare {type(values).__name__}: {values!r}"
+            )
         if not isinstance(values, tuple):
             raise ValueError("Tissue choices must be tuples of names")
         aliases: dict[str, tuple[str, ...]] = {
