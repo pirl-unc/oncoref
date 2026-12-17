@@ -139,7 +139,7 @@ cancer-ici-response,BCC/PD-1,BCC,PD-1,ORR,31.0,PMID:34000246,prior_locator_verif
 cancer-ici-response,BLCA/PD-1,BLCA,PD-1,ORR,28.6,PMID:32552471,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,BLCA/PD-L1,BLCA,PD-L1,ORR,23.0,PMID:27939400,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response,BRCA_TNBC/PD-1,BRCA_TNBC,PD-1,ORR,5.3,PMID:30475950,prior_locator_verified,"Abstract, Results",
-cancer-ici-response,BRCA_TNBC/PD-L1,BRCA_TNBC,PD-L1,ORR,10.0,PMID:30242306,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response,BRCA_TNBC/PD-L1,BRCA_TNBC,PD-L1,ORR,10.0,PMID:30242306,prior_locator_verified,"Abstract, Results (PMID:30242306): confirmed ORR 10% (11/115 evaluable: 5/21 1L + 6/94 >=2L)",
 cancer-ici-response,CESC/PD-1,CESC,PD-1,ORR,14.6,PMID:30943124,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,CESC/PD-L1,CESC,PD-L1,ORR,15.6,PMID:38858106,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,BTC/PD-1,BTC,PD-1,ORR,5.8,PMID:32359091,prior_locator_verified,Abstract,
@@ -153,7 +153,7 @@ cancer-ici-response,CTCL/PD-1,CTCL,PD-1,ORR,38.0,PMID:31532724,prior_locator_ver
 cancer-ici-response,DIPG,DIPG,,ORR,,PMID:36808285,audited_gap,,
 cancer-ici-response,DLBC/PD-1,DLBC,PD-1,ORR,10.0,PMID:30620669,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,EPN/PD-1,EPN,PD-1,ORR,8.3,PMID:36808285,prior_locator_verified,"Table 1; Results, Biomarker Analyses",
-cancer-ici-response,ESCA/PD-1,ESCA,PD-1,ORR,19.3,PMID:31582355,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response,ESCA/PD-1,ESCA,PD-1,ORR,19.3,PMID:31582355,prior_locator_verified,FDA OPDIVO USPI (2026-08-12) Section 14.17 Table 85: ATTRACTION-3 ORR 33/171 = 19.3% (95% CI 13.7-26.0),
 cancer-ici-response,ESCA/PD-1+CTLA-4,ESCA,PD-1+CTLA-4,ORR,28,PMID:35108470,prior_locator_verified,CheckMate 648 all-randomized ORR; FDA 2024 sponsor briefing Figure 2.3.2.2-6,
 cancer-ici-response,FL/PD-1,FL,PD-1,ORR,4.0,DOI:10.1182/blood.2019004753,prior_locator_verified,Abstract,
 cancer-ici-response,GBM/PD-1,GBM,PD-1,ORR,7.8,PMID:32437507,prior_locator_verified,"Results, response-evaluable population",
@@ -173,7 +173,7 @@ cancer-ici-response,LIHC/PD-1,LIHC,PD-1,ORR,20.0,PMID:28434648,prior_locator_ver
 cancer-ici-response,LIHC/PD-1+CTLA-4,LIHC,PD-1+CTLA-4,ORR,32.0,PMID:33001135,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,LIHC/PD-L1,LIHC,PD-L1,ORR,17.0,DOI:10.1056/EVIDoa2100070,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (ORR) (Durva 1500 mg: 66/389 = 17.0%)",
 cancer-ici-response,LUAD/PD-1,LUAD,PD-1,ORR,19.0,PMID:26412456,prior_locator_verified,Results > Efficacy,
-cancer-ici-response,LUAD/PD-1+CTLA-4,LUAD,PD-1+CTLA-4,ORR,35.9,PMID:31562796,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response,LUAD/PD-1+CTLA-4,LUAD,PD-1+CTLA-4,ORR,35.9,PMID:31562796,prior_locator_verified,"FDA OPDIVO USPI (2026-08-12) Section 14.2: CheckMate-227 PD-L1>=1% BICR ORR 36% (95% CI 31-41, n=396; rounded from 35.9% [31.1-40.8])",
 cancer-ici-response,NSCLC/PD-L1,NSCLC,PD-L1,ORR,38.3,PMID:32997907,prior_locator_verified,"Results, Outcome Measures: Percentage of Participants With Objective Response (ORR) in TC3/IC3-WT (Atezolizumab n=107: 38.3% [41/107])",
 cancer-ici-response,LUAD_STK11,LUAD_STK11,,ORR,,PMID:29773717,audited_gap,,
 cancer-ici-response,LUSC/PD-1,LUSC,PD-1,ORR,20.0,PMID:26028407,prior_locator_verified,Table 2,
@@ -181,7 +181,7 @@ cancer-ici-response,MBL,MBL,,ORR,,PMID:36808285,audited_gap,,
 cancer-ici-response,MDS/PD-1,MDS,PD-1,ORR,0.0,DOI:10.1080/10428194.2022.2034155,prior_locator_verified,"Table 3; Results, Efficacy",
 cancer-ici-response,MENINGIOMA/PD-1,MENINGIOMA,PD-1,ORR,0.0,PMID:35289329,prior_locator_verified,Results > Patients > Efficacy,
 cancer-ici-response,MESO/PD-1,MESO,PD-1,ORR,8.5,PMID:33836153,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response,MESO/PD-1+CTLA-4,MESO,PD-1+CTLA-4,ORR,40.0,PMID:33485464,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response,MESO/PD-1+CTLA-4,MESO,PD-1+CTLA-4,ORR,40.0,PMID:33485464,prior_locator_verified,"FDA OPDIVO USPI (2026-08-12) Section 14.12 Table 67: CheckMate-743 BICR ORR 40% (95% CI 34-45, n=303)",
 cancer-ici-response,MESO/PD-L1,MESO,PD-L1,ORR,9.0,PMID:30605211,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,MM/PD-1,MM,PD-1,ORR,0.0,PMID:30937889,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (ORR) in Cohort 2 R/R Multiple Myeloma (n=30: 0.0% [0/30], 95% CI 0.0-9.5)",
 cancer-ici-response,NBL/PD-1,NBL,PD-1,ORR,0.0,PMID:31812554,prior_locator_verified,Table 1; Table 4 footnote; Results,
@@ -192,7 +192,7 @@ cancer-ici-response,NEC_MERKEL/PD-L1,NEC_MERKEL,PD-L1,ORR,31.8,PMID:27592805,pri
 cancer-ici-response,NET_NONPANCREATIC/PD-1+CTLA-4,NET_NONPANCREATIC,PD-1+CTLA-4,ORR,0.0,PMID:31969335,prior_locator_verified,"Abstract, Results:",
 cancer-ici-response,NET_PANCREAS/PD-1+CTLA-4,NET_PANCREAS,PD-1+CTLA-4,ORR,11.0,PMID:40588371,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,NPC/PD-1,NPC,PD-1,ORR,25.9,PMID:28837405,prior_locator_verified,Abstract,
-cancer-ici-response,OV/PD-1,OV,PD-1,ORR,8.0,PMID:31046082,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response,OV/PD-1,OV,PD-1,ORR,8.0,PMID:31046082,prior_locator_verified,"Abstract, Results (PMID:31046082): Cohort A ORR 7.4% (21/285) + Cohort B ORR 9.9% (9/91) = 8.0% (30/376)",
 cancer-ici-response,OV/PD-L1,OV,PD-L1,ORR,9.6,PMID:30676622,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response,PAAD/PD-1,PAAD,PD-1,ORR,0.0,PMID:30557521,prior_locator_verified,"Abstract, Results",
 cancer-ici-response,PCPG/PD-1,PCPG,PD-1,ORR,9.0,DOI:10.3390/cancers12082307,prior_locator_verified,Abstract,
@@ -252,7 +252,7 @@ cancer-apd1-response,COAD,COAD,,ORR,,PMID:33264544,audited_gap,,
 cancer-apd1-response,READ,READ,,ORR,,PMID:33264544,audited_gap,,
 cancer-apd1-response,STAD/PD-1,STAD,PD-1,ORR,11.6,PMID:29543932,prior_locator_verified,"Abstract, Findings",
 cancer-apd1-response,LIHC/PD-1,LIHC,PD-1,ORR,20.0,PMID:28434648,prior_locator_verified,Results,
-cancer-apd1-response,ESCA/PD-1,ESCA,PD-1,ORR,19.3,PMID:31582355,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-apd1-response,ESCA/PD-1,ESCA,PD-1,ORR,19.3,PMID:31582355,prior_locator_verified,FDA OPDIVO USPI (2026-08-12) Section 14.17 Table 85: ATTRACTION-3 ORR 33/171 = 19.3% (95% CI 13.7-26.0),
 cancer-apd1-response,CESC/PD-1,CESC,PD-1,ORR,14.6,PMID:30943124,prior_locator_verified,"Abstract, Results",
 cancer-apd1-response,HL/PD-1,HL,PD-1,ORR,71.2,PMID:37530622,prior_locator_verified,"Abstract, Results",
 cancer-apd1-response,NEC_MERKEL/PD-1,NEC_MERKEL,PD-1,ORR,56.0,PMID:30726175,prior_locator_verified,"Abstract, RESULTS",
@@ -270,7 +270,7 @@ cancer-apd1-response,UCEC_MSI/PD-1,UCEC_MSI,PD-1,ORR,50,PMID:39847999,prior_loca
 cancer-apd1-response,UCEC_POLE,UCEC_POLE,,ORR,,PMID:27159395,audited_gap,,
 cancer-apd1-response,UCEC_CNL,UCEC_CNL,,ORR,,PMID:39847999,audited_gap,,
 cancer-apd1-response,UCEC_CNH,UCEC_CNH,,ORR,,PMID:39847999,audited_gap,,
-cancer-apd1-response,OV/PD-1,OV,PD-1,ORR,8.0,PMID:31046082,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-apd1-response,OV/PD-1,OV,PD-1,ORR,8.0,PMID:31046082,prior_locator_verified,"Abstract, Results (PMID:31046082): Cohort A ORR 7.4% (21/285) + Cohort B ORR 9.9% (9/91) = 8.0% (30/376)",
 cancer-apd1-response,HNSC_HPVpos/PD-1,HNSC_HPVpos,PD-1,ORR,24.0,PMID:29955135,prior_locator_verified,Table 3,
 cancer-apd1-response,HNSC_HPVneg/PD-1,HNSC_HPVneg,PD-1,ORR,16,PMID:29955135,prior_locator_verified,Table 3,
 cancer-apd1-response,KIRP/PD-1,KIRP,PD-1,ORR,28.8,PMID:33529058,prior_locator_verified,"Abstract, RESULTS",
@@ -414,7 +414,7 @@ cancer-ici-response-estimates,ICI-3a751ea034-01,BRCA_TNBC,PD-1,DCR,23.8,PMID:304
 cancer-ici-response-estimates,ICI-b8438e7460-01,BRCA_TNBC,PD-1,DOR,10.4,PMID:30475947,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-ba47635e7b-01,BRCA_TNBC,PD-1,PFS,2.1,PMID:30475947,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-2a0f370265-01,BRCA_TNBC,PD-1,OS,18,PMID:30475947,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-3792c43928-01,BRCA_TNBC,PD-L1,ORR,10,PMID:30242306,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-3792c43928-01,BRCA_TNBC,PD-L1,ORR,10,PMID:30242306,prior_locator_verified,"Abstract, Results (PMID:30242306): confirmed ORR 10% (11/115 evaluable: 5/21 1L + 6/94 >=2L)",
 cancer-ici-response-estimates,ICI-54fd4a7840-01,BRCA_TNBC,PD-L1,DOR,21,PMID:30242306,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-7353d7284b-01,BRCA_TNBC,PD-L1,ORR,24,PMID:30242306,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-1bc1f2c450-01,BRCA_TNBC,PD-L1,OS,17.6,PMID:30242306,prior_locator_verified,"Abstract, Results",
@@ -439,7 +439,7 @@ cancer-ici-response-estimates,ICI-6ea6de466b-01,BTC,PD-1,OS,7.4,PMID:32359091,pr
 cancer-ici-response-estimates,ICI-1545ffe3c3-01,BTC,PD-1,ORR,6.6,PMID:32359091,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-78b32558b8-01,BTC,PD-1,ORR,2.9,PMID:32359091,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-d1d318d5fd-01,BTC,PD-1,ORR,13,PMID:32359091,prior_locator_verified,Abstract,
-cancer-ici-response-estimates,ICI-bafeb33323-01,BTC,PD-1,DOR,,PMID:32359091,audited_gap,Abstract,
+cancer-ici-response-estimates,ICI-bafeb33323-01,BTC,PD-1,DOR,,PMID:32359091,audited_gap,"Results, Outcome Measures: Duration of Response Cohort A5 Biliary Tract (n=4 responders, median NA, 95% CI 6.0-NA)",small_denominator
 cancer-ici-response-estimates,ICI-784ad2abd2-01,BTC,PD-1,PFS,1.8,PMID:32359091,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-45d73edf58-01,BTC,PD-1,OS,5.7,PMID:32359091,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-a9bc719db3-01,BTC,PD-L1,ORR,4.8,PMID:35611499,prior_locator_verified,RESULTS > Efficacy > Durvalumab monotherapy,
@@ -499,7 +499,7 @@ cancer-ici-response-estimates,ICI-033c8882f9-01,CTCL,PD-1,ORR,38,PMID:31532724,p
 cancer-ici-response-estimates,ICI-8f71cb2eac-01,CTCL,PD-1,CRR,8.3,PMID:31532724,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-c32679e1c3-01,CTCL,PD-1,PR_RATE,29.2,PMID:31532724,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-57d9af4608-01,CTCL,PD-1,DOR,,PMID:31532724,audited_gap,"Abstract, RESULTS",
-cancer-ici-response-estimates,ICI-9459107c19-01,DIPG,PD-1,ORR,0,PMID:36808285,prior_locator_source_section,"Abstract, Results",excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-9459107c19-01,DIPG,PD-1,ORR,0,PMID:36808285,prior_locator_verified,"Results (PMC10398811): sole objective response in trial was 1 PR in cohort 4 NIVO3 ependymoma (DIPG n=23, 0/23 inferred); arm N verified in NCT03130959",excluded_from_pooling
 cancer-ici-response-estimates,ICI-5d159331b2-01,DIPG,PD-1,OS,11.7,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-d107db86df-01,DIPG,PD-1,PFS,6.2,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-353edd1447-01,DIPG,PD-1,OS_RATE,48,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
@@ -526,25 +526,25 @@ cancer-ici-response-estimates,ICI-b3d75c53c7-01,EPN,PD-1,PFS,1.4,PMID:36808285,p
 cancer-ici-response-estimates,ICI-f6db400548-01,EPN,PD-1,OS,5.7,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-d318c83a29-01,EPN,PD-1,PFS_RATE,27.3,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-508bc91a3e-01,EPN,PD-1,OS_RATE,41.7,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
-cancer-ici-response-estimates,ICI-0ec5911eda-01,EPN,PD-1+CTLA-4,ORR,0,PMID:36808285,prior_locator_source_section,"Abstract, Results",excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-0ec5911eda-01,EPN,PD-1+CTLA-4,ORR,0,PMID:36808285,prior_locator_verified,"Results (PMC10398811): sole objective response in trial was 1 PR in cohort 4 NIVO3 ependymoma (NIVO3+IPI1 EPN n=10, 0/10 inferred); arm N verified in NCT03130959",excluded_from_pooling
 cancer-ici-response-estimates,ICI-551c15df42-01,EPN,PD-1+CTLA-4,PFS,4.6,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-93676babf6-01,EPN,PD-1+CTLA-4,OS,9.8,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-ab59b6106e-01,EPN,PD-1+CTLA-4,PFS_RATE,11.4,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-7014291b7c-01,EPN,PD-1+CTLA-4,OS_RATE,44.4,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
-cancer-ici-response-estimates,ICI-96b4d412b9-01,ESCA,PD-1,ORR,19.3,PMID:31582355,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-96b4d412b9-01,ESCA,PD-1,ORR,19.3,PMID:31582355,prior_locator_verified,FDA OPDIVO USPI (2026-08-12) Section 14.17 Table 85: ATTRACTION-3 ORR 33/171 = 19.3% (95% CI 13.7-26.0),
 cancer-ici-response-estimates,ICI-f81f4324e3-01,ESCA,PD-1,DOR,6.9,PMID:31582355,prior_locator_verified,"Results, Outcome Measures: Duration of Response (Nivolumab Arm: 6.9 mo, 95% CI 5.4-11.1)",
 cancer-ici-response-estimates,ICI-a0755a9960-01,ESCA,PD-1,OS,10.9,PMID:31582355,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response-estimates,ICI-db97f9fefe-01,ESCA,non-ICI,ORR,21.5,PMID:31582355,prior_locator_source_section,"Abstract, Findings",excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-db97f9fefe-01,ESCA,non-ICI,ORR,21.5,PMID:31582355,prior_locator_verified,FDA OPDIVO USPI (2026-08-12) Section 14.17 Table 85: ATTRACTION-3 chemo ORR 34/158 = 21.5% (95% CI 15.4-28.8),excluded_from_pooling
 cancer-ici-response-estimates,ICI-a89af1a5e9-01,ESCA,non-ICI,DOR,3.9,PMID:31582355,prior_locator_verified,"Results, Outcome Measures: Duration of Response (Active Comparator Arm: 3.9 mo, 95% CI 2.8-4.2)",
 cancer-ici-response-estimates,ICI-2a529a2f70-01,ESCA,non-ICI,OS,8.4,PMID:31582355,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-a4abe5b031-01,ESCA,PD-1,ORR,16.7,PMID:33026938,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (ORR) in Participants With SCC of the Esophagus (n=198: 16.7% [33/198], 95% CI 11.8-22.6)",
 cancer-ici-response-estimates,ICI-ba043c8be9-01,ESCA,PD-1+CTLA-4,ORR,28,PMID:35108470,prior_locator_verified,CheckMate 648 all-randomized ORR; FDA 2024 sponsor briefing Figure 2.3.2.2-6,
 cancer-ici-response-estimates,ICI-b6aab72384-01,ESCA,PD-1+CTLA-4,DOR,11.1,PMID:35108470,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-f8c46d915d-01,ESCA,PD-1+CTLA-4,OS,12.7,PMID:35108470,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-1a821e877e-01,ESCA,PD-1+CTLA-4,ORR,35,PMID:35108470,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-1a821e877e-01,ESCA,PD-1+CTLA-4,ORR,35.4,PMID:35108470,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (PD-L1>=1% nivo+ipi 56/158 = 35.4%, 95% CI 28.0-43.4); FDA OPDIVO USPI Table 84",
 cancer-ici-response-estimates,ICI-0d68475749-01,ESCA,PD-1+CTLA-4,OS,13.7,PMID:35108470,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-7adb9b1ccb-01,ESCA,PD-1+chemotherapy,ORR,47,PMID:35108470,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-30fdf982ae-01,ESCA,PD-1+chemotherapy,ORR,53,PMID:35108470,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-7adb9b1ccb-01,ESCA,PD-1+chemotherapy,ORR,47.4,PMID:35108470,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (All Randomized nivo+chemo 152/321 = 47.4%, 95% CI 41.8-53.0)",
+cancer-ici-response-estimates,ICI-30fdf982ae-01,ESCA,PD-1+chemotherapy,ORR,53.2,PMID:35108470,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (PD-L1>=1% nivo+chemo 84/158 = 53.2%, 95% CI 45.1-61.1); FDA OPDIVO USPI Table 84",
 cancer-ici-response-estimates,ICI-975d83e915-01,FL,PD-1,ORR,4,DOI:10.1182/blood.2019004753,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-7b62042b23-01,FL,PD-1,CRR,1,DOI:10.1182/blood.2019004753,prior_locator_verified,"Results, Outcome Measures: Complete Remission Rate (CRR) Based on IRRC Assessment (n=92: 1.1% [1/92; rounded 1% in Blood], 95% CI 0.0-5.9)",
 cancer-ici-response-estimates,ICI-ad7e64190e-01,FL,PD-1,PRR,3,DOI:10.1182/blood.2019004753,prior_locator_verified,"Results, Outcome Measures: Partial Remission (PR) Rate Based on IRRC Assessment (n=92: 3.3% [3/92; rounded 3% in Blood], 95% CI 0.7-9.2)",
@@ -665,12 +665,12 @@ cancer-ici-response-estimates,ICI-3356419757-01,LIHC,PD-L1,CRR,1.5,DOI:10.1056/E
 cancer-ici-response-estimates,ICI-212d27db9c-01,LIHC,PD-L1,OS,16.56,DOI:10.1056/EVIDoa2100070,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-15e3b58699-01,LIHC,PD-L1,OS_RATE,24.7,DOI:10.1056/EVIDoa2100070,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-83bfc48f29-01,LIHC,PD-L1+CTLA-4,ORR,20.1,DOI:10.1056/EVIDoa2100070,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (ORR) (Treme 300 mg x1 + Durva: 79/393 = 20.1%)",
-cancer-ici-response-estimates,ICI-608df4bed5-01,LIHC,PD-L1+CTLA-4,CRR,3.1,DOI:10.1056/EVIDoa2100070,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-608df4bed5-01,LIHC,PD-L1+CTLA-4,CRR,3.1,DOI:10.1056/EVIDoa2100070,prior_locator_verified,FDA IMFINZI USPI (2026-11-13) Section 14.8 Table 36: HIMALAYA STRIDE CR 12/393 (3.1%),
 cancer-ici-response-estimates,ICI-ad825ad73b-01,LIHC,PD-L1+CTLA-4,PFS,3.78,DOI:10.1056/EVIDoa2100070,prior_locator_verified,"Results, Outcome Measures: Progression Free Survival (PFS) (Treme 300 mg x1 + Durva n=393: 3.78 mo, 95% CI 3.68-5.32)",
 cancer-ici-response-estimates,ICI-ef9705b258-01,LIHC,PD-L1+CTLA-4,OS,16.43,DOI:10.1056/EVIDoa2100070,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-50158d5c35-01,LIHC,PD-L1+CTLA-4,OS_RATE,30.7,DOI:10.1056/EVIDoa2100070,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-243fff63b6-01,LIHC,non-ICI,ORR,5.1,DOI:10.1056/EVIDoa2100070,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (ORR) (Sora 400 mg: 20/389 = 5.1%)",excluded_from_pooling
-cancer-ici-response-estimates,ICI-f834cd0444-01,LIHC,non-ICI,CRR,0,DOI:10.1056/EVIDoa2100070,prior_locator_citation_only,,excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-f834cd0444-01,LIHC,non-ICI,CRR,0,DOI:10.1056/EVIDoa2100070,prior_locator_verified,FDA IMFINZI USPI (2026-11-13) Section 14.8 Table 36: HIMALAYA sorafenib CR 0/389 (0%),excluded_from_pooling
 cancer-ici-response-estimates,ICI-17b105bce4-01,LIHC,non-ICI,PFS,4.07,DOI:10.1056/EVIDoa2100070,prior_locator_verified,"Results, Outcome Measures: Progression Free Survival (PFS) (Sora 400 mg n=389: 4.07 mo, 95% CI 3.75-5.49)",
 cancer-ici-response-estimates,ICI-35b9cfa565-01,LIHC,non-ICI,OS,13.77,DOI:10.1056/EVIDoa2100070,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-1a577b99d3-01,LIHC,non-ICI,OS_RATE,20.2,DOI:10.1056/EVIDoa2100070,prior_locator_verified,Abstract,
@@ -681,14 +681,14 @@ cancer-ici-response-estimates,ICI-e49237a35b-01,LUAD,PD-1,OS_RATE,51,PMID:264124
 cancer-ici-response-estimates,ICI-59b50426f3-01,LUAD,PD-1,OS_RATE,39,PMID:26412456,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-21dbb61b2b-01,LUAD,PD-1,ORR,31,PMID:26412456,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified;response_denominator_missing
 cancer-ici-response-estimates,ICI-0e85cfe55d-01,LUAD,PD-1,OS,17.7,PMID:26412456,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-9abbc81fd4-01,LUAD,PD-1,ORR,36,PMID:26412456,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified;response_denominator_missing
+cancer-ici-response-estimates,ICI-9abbc81fd4-01,LUAD,PD-1,ORR,36.2,PMID:26412456,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate by PD-L1 Expression Level >=5% (Nivolumab 34/94 = 36.2%, 95% CI 26.5-46.7)",
 cancer-ici-response-estimates,ICI-6a742a88f1-01,LUAD,PD-1,OS,19.4,PMID:26412456,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-d7be178df9-01,LUAD,PD-1,ORR,9,PMID:26412456,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified;response_denominator_missing
 cancer-ici-response-estimates,ICI-701b430ad3-01,LUAD,PD-1,OS,10.5,PMID:26412456,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-0f54d83fe4-01,LUAD,PD-1,ORR,44.8,PMID:27718847,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-1541540c6b-01,LUAD,PD-1,PFS,10.3,PMID:27718847,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-422127f512-01,LUAD,PD-1,OS_RATE,80.2,PMID:27718847,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-629c395ded-01,LUAD,PD-1+CTLA-4,ORR,35.9,PMID:31562796,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-629c395ded-01,LUAD,PD-1+CTLA-4,ORR,35.9,PMID:31562796,prior_locator_verified,"FDA OPDIVO USPI (2026-08-12) Section 14.2: CheckMate-227 PD-L1>=1% BICR ORR 36% (95% CI 31-41, n=396; rounded from 35.9% [31.1-40.8])",
 cancer-ici-response-estimates,ICI-baed09d614-01,LUAD,PD-1+CTLA-4,CRR,5.8,PMID:31562796,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-0ef4198abe-01,LUAD,PD-1+CTLA-4,DOR,23.2,PMID:31562796,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-f7bf901d27-01,LUAD,PD-1+CTLA-4,PFS,5.1,PMID:31562796,prior_locator_verified,"Results, Outcome Measures: Progression-Free Survival Per BICR (Part 1-Arm B Nivo+Ipi n=396: 5.06 mo [rounded 5.1], 95% CI 4.07-6.31)",
@@ -698,7 +698,7 @@ cancer-ici-response-estimates,ICI-e0081e5893-01,NSCLC,PD-L1,ORR,38.3,PMID:329979
 cancer-ici-response-estimates,ICI-4439b03c5c-01,NSCLC,PD-L1,DOR,,PMID:32997907,audited_gap,"Results, Outcome Measures: Duration of Response (DOR) in TC3/IC3-WT (Atezolizumab n=41 responders: NR, 95% CI 11.8-NE)",
 cancer-ici-response-estimates,ICI-2c41aa9242-01,NSCLC,PD-L1,PFS,8.1,PMID:32997907,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-919fa6659e-01,NSCLC,PD-L1,OS,20.2,PMID:32997907,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-25b2af6aac-01,LUAD,PD-L1,ORR,,PMID:27979383,audited_gap,,
+cancer-ici-response-estimates,ICI-25b2af6aac-01,LUAD,PD-L1,ORR,13.6,PMID:27979383,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate in ITT Primary Population (Atezolizumab 58/425 = 13.6%, 95% CI 10.53-17.28)",
 cancer-ici-response-estimates,ICI-ab42735a77-01,LUAD,PD-L1,OS,13.8,PMID:27979383,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-b3d0d4438b-01,LUAD_STK11,PD-1,ORR,8,PMID:29773717,prior_locator_not_verified,,excluded_from_pooling;numeric_source_location_not_verified;response_denominator_missing
 cancer-ici-response-estimates,ICI-40ee4f78ab-01,LUAD_STK11,PD-1,ORR,8,PMID:29773717,prior_locator_not_verified,,excluded_from_pooling;numeric_source_location_not_verified;response_denominator_missing
@@ -715,11 +715,11 @@ cancer-ici-response-estimates,ICI-a55f83933e-01,LUSC,PD-1,DOR,19.9,DOI:10.1200/J
 cancer-ici-response-estimates,ICI-fef3211a5c-01,LUSC,PD-1,ORR,44.8,PMID:27718847,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-bc41e5a2f8-01,LUSC,PD-1,PFS,10.3,PMID:27718847,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-387932c49f-01,LUSC,PD-1,OS,,PMID:27718847,audited_gap,"Abstract, Results",
-cancer-ici-response-estimates,ICI-d9f97a062f-01,MBL,PD-1,ORR,0,PMID:36808285,prior_locator_source_section,"Abstract, Results",excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-d9f97a062f-01,MBL,PD-1,ORR,0,PMID:36808285,prior_locator_verified,"Results (PMC10398811): sole objective response in trial was 1 PR in cohort 4 NIVO3 ependymoma (NIVO3 MBL n=15, 0/15 inferred); arm N verified in NCT03130959",excluded_from_pooling
 cancer-ici-response-estimates,ICI-fd1d20b4a9-01,MBL,PD-1,PFS,1.4,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-c9425f6f6e-01,MBL,PD-1,OS,7.4,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-df9bc910a7-01,MBL,PD-1,PFS_RATE,0,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
-cancer-ici-response-estimates,ICI-9374924e16-01,MBL,PD-1+CTLA-4,ORR,0,PMID:36808285,prior_locator_source_section,"Abstract, Results",excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-9374924e16-01,MBL,PD-1+CTLA-4,ORR,0,PMID:36808285,prior_locator_verified,"Results (PMC10398811): sole objective response in trial was 1 PR in cohort 4 NIVO3 ependymoma (NIVO3+IPI1 MBL n=15, 0/15 inferred); arm N verified in NCT03130959",excluded_from_pooling
 cancer-ici-response-estimates,ICI-22ba3b1e19-01,MBL,PD-1+CTLA-4,PFS,2.8,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-a36540dcf8-01,MBL,PD-1+CTLA-4,OS,22.2,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
 cancer-ici-response-estimates,ICI-ae96c8bb72-01,MBL,PD-1+CTLA-4,PFS_RATE,20,PMID:36808285,prior_locator_verified,Results > No Survival Benefit Was Observed Across Cohorts,
@@ -746,15 +746,15 @@ cancer-ici-response-estimates,ICI-d5599a7308-01,MESO,PD-1,PFS,2.1,PMID:33836153,
 cancer-ici-response-estimates,ICI-17009f0210-01,MESO,PD-1,PFS_RATE,27,PMID:33836153,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-2ba924d213-01,MESO,PD-1,PFS_RATE,11,PMID:33836153,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-b69c9f3b38-01,MESO,PD-1,OS_RATE,45,PMID:33836153,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-436bf42bcc-01,MESO,PD-1+CTLA-4,ORR,40,PMID:33485464,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-436bf42bcc-01,MESO,PD-1+CTLA-4,ORR,40,PMID:33485464,prior_locator_verified,"FDA OPDIVO USPI (2026-08-12) Section 14.12 Table 67: CheckMate-743 BICR ORR 40% (95% CI 34-45, n=303)",
 cancer-ici-response-estimates,ICI-77a7f6d5bb-01,MESO,PD-1+CTLA-4,OS,18.1,PMID:33485464,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-b076397f08-01,MESO,PD-1+CTLA-4,PFS,6.8,PMID:33485464,prior_locator_verified,"Results, Outcome Measures: Progression Free Survival (PFS) (Treatment A Nivo+Ipi n=303: 6.77 mo [rounded 6.8], 95% CI 5.59-7.36)",
-cancer-ici-response-estimates,ICI-3eedef77bf-01,MESO,PD-1+CTLA-4,DOR,11,PMID:33485464,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-3eedef77bf-01,MESO,PD-1+CTLA-4,DOR,11,PMID:33485464,prior_locator_verified,FDA OPDIVO USPI (2026-08-12) Section 14.12 Table 67: CheckMate-743 median DOR 11.0 mo (95% CI 8.1-16.5),
 cancer-ici-response-estimates,ICI-e83f5e10aa-01,MESO,PD-1+CTLA-4,OS_RATE,41,PMID:33485464,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response-estimates,ICI-fc34e216db-01,MESO,non-ICI,ORR,43,PMID:33485464,prior_locator_source_section,"Abstract, Findings",excluded_from_pooling;numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-fc34e216db-01,MESO,non-ICI,ORR,43,PMID:33485464,prior_locator_verified,"FDA OPDIVO USPI (2026-08-12) Section 14.12 Table 67: CheckMate-743 chemo BICR ORR 43% (95% CI 37-49, n=302)",excluded_from_pooling
 cancer-ici-response-estimates,ICI-5ee55a04ad-01,MESO,non-ICI,OS,14.1,PMID:33485464,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-ec1c116e7f-01,MESO,non-ICI,PFS,7.2,PMID:33485464,prior_locator_verified,"Results, Outcome Measures: Progression Free Survival (PFS) (Treatment B Chemo n=302: 7.23 mo [rounded 7.2], 95% CI 6.93-8.05)",
-cancer-ici-response-estimates,ICI-d8b4271412-01,MESO,non-ICI,DOR,6.7,PMID:33485464,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-d8b4271412-01,MESO,non-ICI,DOR,6.7,PMID:33485464,prior_locator_verified,FDA OPDIVO USPI (2026-08-12) Section 14.12 Table 67: CheckMate-743 chemo median DOR 6.7 mo (95% CI 5.3-7.1),
 cancer-ici-response-estimates,ICI-d60e8738c3-01,MESO,non-ICI,OS_RATE,27,PMID:33485464,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-a2b8ab3474-01,MESO,PD-1+CTLA-4,OS_RATE,23,PMID:33485464,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-334657565c-01,MESO,PD-1+CTLA-4,DOR,11.6,PMID:33485464,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
@@ -822,7 +822,7 @@ cancer-ici-response-estimates,ICI-83f29e3c08-01,NPC,PD-1,PFS_RATE,30.1,PMID:2883
 cancer-ici-response-estimates,ICI-f4791d45c7-01,NPC,PD-1,OS,,PMID:28837405,audited_gap,,
 cancer-ici-response-estimates,ICI-c9c49d3d02-01,NPC,PD-1,OS_RATE,66.7,PMID:28837405,prior_locator_not_verified,,numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-2c3303896a-01,NPC,PD-1,DOR,,PMID:28837405,audited_gap,,small_denominator
-cancer-ici-response-estimates,ICI-d9b891ea7b-01,OV,PD-1,ORR,8,PMID:31046082,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-d9b891ea7b-01,OV,PD-1,ORR,8,PMID:31046082,prior_locator_verified,"Abstract, Results (PMID:31046082): Cohort A ORR 7.4% (21/285) + Cohort B ORR 9.9% (9/91) = 8.0% (30/376)",
 cancer-ici-response-estimates,ICI-055dc2375c-01,OV,PD-1,ORR,7.4,PMID:31046082,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-18809bdc03-01,OV,PD-1,DCR,37.2,PMID:31046082,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-087048cc5d-01,OV,PD-1,DOR,8.2,PMID:31046082,prior_locator_verified,"Abstract, Results",
@@ -840,7 +840,7 @@ cancer-ici-response-estimates,ICI-5a315e2755-01,OV,PD-L1,PFS_RATE,10.2,PMID:3067
 cancer-ici-response-estimates,ICI-f39b833d2e-01,PAAD,PD-1,ORR,0,PMID:30557521,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-7a6ef511cd-01,PAAD,PD-1,PFS,1.7,NCT02054806,prior_locator_verified,"Results, Outcome Measures: Progression Free Survival (PFS)",
 cancer-ici-response-estimates,ICI-73ebd85448-01,PAAD,PD-1,OS,3.9,NCT02054806,prior_locator_verified,"Results, Outcome Measures: Overall Survival (OS)",
-cancer-ici-response-estimates,ICI-75483f30c4-01,PAAD,PD-1,ORR,18.2,PMID:31682550,prior_locator_source_section,"Abstract, RESULTS",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-75483f30c4-01,PAAD,PD-1,ORR,18.2,PMID:31682550,prior_locator_verified,"FDA KEYTRUDA USPI (2026-10-16) Section 14.11 Table 85: KEYNOTE-158 pancreatic MSI-H ORR 4/22 (18%, 95% CI 5-40)",
 cancer-ici-response-estimates,ICI-f45b1f0a1b-01,PAAD,PD-1,PFS,2,PMID:31682550,prior_locator_located_unverified,"Abstract, RESULTS",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-9764b17ea3-01,PAAD,PD-1,OS,4,PMID:31682550,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-f36557e601-01,PAAD,PD-1,DOR,13.4,PMID:31682550,prior_locator_not_verified,,numeric_source_location_not_verified
@@ -889,7 +889,7 @@ cancer-ici-response-estimates,ICI-0c6031d882-01,SARC_ASPS,PD-L1,TUMOR_SHRINKAGE,
 cancer-ici-response-estimates,ICI-c813ebc19a-01,SARC_CHON,PD-1,ORR,20,PMID:28988646,prior_locator_verified,RESULTS,small_denominator
 cancer-ici-response-estimates,ICI-9e0fec3287-01,SARC_CHON,PD-1,CRR,0,PMID:28988646,prior_locator_verified,Table 3,small_denominator
 cancer-ici-response-estimates,ICI-0a58ba9e67-01,SARC_CHOR,PD-1,ORR,12,PMID:37429302,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response-estimates,ICI-9d9b2a4f31-01,SARC_CHOR,PD-1,CRR,0,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-9d9b2a4f31-01,SARC_CHOR,PD-1,CRR,0,PMID:37429302,prior_locator_verified,"Abstract, Findings (PMID:37429302): no complete responses observed in all 97 treated patients (chordoma n=34, 0/34)",
 cancer-ici-response-estimates,ICI-0643a1207d-01,SARC_CHOR,PD-1,DCR,83,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified;response_denominator_missing
 cancer-ici-response-estimates,ICI-c22314cfc5-01,SARC_CHOR,PD-1,PFS,6.6,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-a95ee422da-01,SARC_CHOR,PD-1,PFS_RATE,31.2,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
@@ -916,7 +916,7 @@ cancer-ici-response-estimates,ICI-1f563cc0f2-01,SARC_DDLPS,PD-1,ORR,40,PMID:2898
 cancer-ici-response-estimates,ICI-eb8594ede7-01,SARC_DDLPS,PD-1,PFS,30,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response-estimates,ICI-e12e2040c4-01,SARC_DDLPS,PD-1,PFS_RATE,70,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response-estimates,ICI-c21f2242ff-01,SARC_DSRCT,PD-1,ORR,12.5,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified;small_denominator
-cancer-ici-response-estimates,ICI-def38304ee-01,SARC_DSRCT,PD-1,CRR,0,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified;small_denominator
+cancer-ici-response-estimates,ICI-def38304ee-01,SARC_DSRCT,PD-1,CRR,0,PMID:37429302,prior_locator_verified,"Abstract, Findings (PMID:37429302): no complete responses observed in all 97 treated patients (DSRCT n=8, 0/8)",small_denominator
 cancer-ici-response-estimates,ICI-a2e719caec-01,SARC_EPITH,PD-1,ORR,16.7,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified;small_denominator
 cancer-ici-response-estimates,ICI-7c1d85c64f-01,SARC_EPITH,PD-1,ORR,,PMID:31812554,audited_gap,,
 cancer-ici-response-estimates,ICI-70976624e2-01,SARC_EWS,PD-1,ORR,0,PMID:28988646,prior_locator_verified,"Abstract, Findings:",
@@ -987,10 +987,10 @@ cancer-ici-response-estimates,ICI-27c515fc41-01,SKCM,PD-1,OS,36.9,PMID:28889792,
 cancer-ici-response-estimates,ICI-20b555f216-01,SKCM,PD-1+CTLA-4,ORR,58.0,PMID:28889792,prior_locator_verified,Table 1,
 cancer-ici-response-estimates,ICI-20908fed0d-01,SKCM,PD-1+CTLA-4,PFS,11.5,PMID:28889792,prior_locator_verified,RESULTS > EFFICACY,
 cancer-ici-response-estimates,ICI-8aa6f777dd-01,SKCM,PD-1+CTLA-4,OS,72.1,PMID:28889792,prior_locator_verified,"Abstract, RESULTS",
-cancer-ici-response-estimates,ICI-f5d6afe3dc-01,SKCM,PD-1,ORR,33.7,PMID:25891173,prior_locator_verified,"Abstract, Results",response_denominator_missing
+cancer-ici-response-estimates,ICI-f5d6afe3dc-01,SKCM,PD-1,ORR,33.7,PMID:25891173,prior_locator_verified,"Results, Outcome Measures: Overall Response Rate (Q2W 94/279 = 33.7%, 95% CI 28.2-39.6); FDA KEYTRUDA USPI Table 61",
 cancer-ici-response-estimates,ICI-53f27342de-01,SKCM,PD-1,PFS_RATE,47.3,PMID:25891173,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-396667cde6-01,SKCM,PD-1,OS_RATE,74.1,PMID:25891173,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-61af6d64ce-01,SKCM,PD-1,ORR,32.9,PMID:25891173,prior_locator_verified,"Abstract, Results",response_denominator_missing
+cancer-ici-response-estimates,ICI-61af6d64ce-01,SKCM,PD-1,ORR,32.9,PMID:25891173,prior_locator_verified,"Results, Outcome Measures: Overall Response Rate (Q3W 91/277 = 32.9%, 95% CI 27.4-38.7); FDA KEYTRUDA USPI Table 61",
 cancer-ici-response-estimates,ICI-13894b2b45-01,SKCM,PD-1,PFS_RATE,46.4,PMID:25891173,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-217504b01d-01,SKCM,PD-1,OS_RATE,68.4,PMID:25891173,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-a3004563b1-01,SKCM,PD-1+CTLA-4,ORR,57.6,PMID:26027431,prior_locator_verified,Results > Efficacy,
