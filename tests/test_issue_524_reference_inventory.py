@@ -105,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 76
+    assert len(report["records"]) == len(selected) == 74
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -120,7 +120,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         == report["summary"]["flags"]
         == {
             "numeric_source_location_not_verified": 33,
-            "response_denominator_missing": 7,
+            "response_denominator_missing": 6,
             "small_denominator": 50,
         }
     )
@@ -551,3 +551,96 @@ def test_round11_fulltext_and_asco_verifications():
     ):
         assert locators[eid]["source_locator_status"] == "verified"
         assert estimates[eid]["source_verified"] == "True"
+
+
+def test_round12_final_four_papers_verifications_and_corrections():
+    estimates = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-response-estimates.csv"
+        )
+    }
+    locators = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-source-locator-audit.csv"
+        )
+    }
+
+    # #11 KEYNOTE-158 Cervical (Chung et al. JCO 2019 Table 2, p. 1473): DCR 30.6% (30/98) [21.7-40.7]
+    cesc_dcr = estimates["ICI-2e11ae750c-01"]
+    assert (
+        cesc_dcr["value"],
+        cesc_dcr["responders"],
+        cesc_dcr["metric_n"],
+        cesc_dcr["ci_low"],
+        cesc_dcr["ci_high"],
+        cesc_dcr["ci_basis"],
+        cesc_dcr["value_basis"],
+    ) == ("30.6", "30", "98", "21.7", "40.7", "reported", "reported")
+    assert locators["ICI-2e11ae750c-01"]["source_locator_status"] == "verified"
+
+    # #2 AcSe Pembrolizumab: official Lancet Oncol e405 erratum corrects chordoma PFS 6.6 -> 6.1 mo
+    assert estimates["ICI-c22314cfc5-01"]["value"] == "6.1"
+    assert locators["ICI-c22314cfc5-01"]["source_locator_status"] == "verified"
+    assert locators["ICI-07b7aa4086-01"]["source_locator_status"] == "verified"
+
+    # #2 AcSe ASCO 2021 interim landmarks re-attributed to DOI:10.1200/JCO.2021.39.15_suppl.11520
+    for eid, val in (("ICI-a95ee422da-01", "31.2"), ("ICI-20f6937be0-01", "76.6")):
+        assert estimates[eid]["ref"] == "DOI:10.1200/JCO.2021.39.15_suppl.11520"
+        assert estimates[eid]["role"] == "alternate"
+        assert estimates[eid]["value"] == val
+        assert locators[eid]["source_locator_status"] == "verified"
+
+    # #2 AcSe data fixes: chordoma DCR 28/34 = 82.4%, SMARCA4 best response, epithelioid CR
+    chor_dcr = estimates["ICI-0643a1207d-01"]
+    assert (chor_dcr["value"], chor_dcr["responders"], chor_dcr["metric_n"]) == ("82.4", "28", "34")
+    assert estimates["ICI-ede3c1f501-01"]["timepoint"] == "best response"
+    assert "1 CR" in estimates["ICI-a2e719caec-01"]["note"]
+    assert estimates["ICI-55894ec561-01"]["ci_high_status"] == "NR"
+
+    # #2 AcSe honest demotion of 3 false-positive abstract matches pending body PDF
+    for eid in ("ICI-0a58ba9e67-01", "ICI-9d9b2a4f31-01", "ICI-def38304ee-01"):
+        assert locators[eid]["source_locator_status"] == "source_section"
+
+    # #3 KEYNOTE-028 NPC: all 6 rows restored from 7.8-mo interim to 20-mo JCO 2017 estimates
+    assert (
+        estimates["ICI-afbed127c7-01"]["value"],
+        estimates["ICI-afbed127c7-01"]["ci_low"],
+        estimates["ICI-afbed127c7-01"]["ci_high"],
+    ) == ("6.5", "3.6", "13.4")
+    assert estimates["ICI-d5996912bf-01"]["value"] == "50.0"
+    assert estimates["ICI-83f29e3c08-01"]["value"] == "33.4"
+    assert (
+        estimates["ICI-f4791d45c7-01"]["value"],
+        estimates["ICI-f4791d45c7-01"]["value_status"],
+        estimates["ICI-f4791d45c7-01"]["ci_low"],
+        estimates["ICI-f4791d45c7-01"]["ci_high_status"],
+    ) == ("16.5", "numeric", "10.1", "NR")
+    assert estimates["ICI-c9c49d3d02-01"]["value"] == "63.0"
+    assert (
+        estimates["ICI-2c3303896a-01"]["value"],
+        estimates["ICI-2c3303896a-01"]["value_status"],
+    ) == ("17.1", "numeric")
+    for eid in (
+        "ICI-afbed127c7-01",
+        "ICI-d5996912bf-01",
+        "ICI-83f29e3c08-01",
+        "ICI-f4791d45c7-01",
+        "ICI-c9c49d3d02-01",
+        "ICI-2c3303896a-01",
+    ):
+        assert locators[eid]["source_locator_status"] == "source_section"
+        assert estimates[eid]["source_verified"] == "True"
+
+    # #5 KEYNOTE-158 Mesothelioma: CRR 0/118 and 12-mo OS 45% verified via Yap et al. JTO 2021
+    for eid in ("ICI-789050bded-01", "ICI-b69c9f3b38-01"):
+        assert locators[eid]["source_locator_status"] == "verified"
+        assert estimates[eid]["source_verified"] == "True"
+
+    # Only the 3 intentionally rejected LUAD_STK11 rows remain not_verified across the full ledger
+    not_verified_ids = {
+        eid for eid, row in locators.items() if row["source_locator_status"] == "not_verified"
+    }
+    assert len(not_verified_ids) == 3
+    assert all(estimates[eid]["cancer_code"] == "LUAD_STK11" for eid in not_verified_ids)
