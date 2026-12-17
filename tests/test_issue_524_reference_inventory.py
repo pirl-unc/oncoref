@@ -92,10 +92,10 @@ def test_dart_pmc_document_is_verified_and_cleared_from_flagged_records(report):
 
 
 def test_pmc_counts_distinguish_snapshot_identifiers_from_existing_urls(report):
-    assert report["summary"]["references_with_pmc"] == 16
-    assert report["summary"]["references_with_pmc_document_links"] == 16
-    assert "16 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
-    assert "16 references with PMC document links" in report["artifacts"]["bibliography.html"]
+    assert report["summary"]["references_with_pmc"] == 14
+    assert report["summary"]["references_with_pmc_document_links"] == 14
+    assert "14 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
+    assert "14 references with PMC document links" in report["artifacts"]["bibliography.html"]
 
 
 def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(report):
@@ -105,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 115
+    assert len(report["records"]) == len(selected) == 76
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -119,9 +119,9 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "numeric_source_location_not_verified": 70,
-            "response_denominator_missing": 11,
-            "small_denominator": 49,
+            "numeric_source_location_not_verified": 33,
+            "response_denominator_missing": 7,
+            "small_denominator": 50,
         }
     )
     snapshot = json.loads((inventory.DEFAULT_DIRECTORY / "bibliographic-metadata.json").read_text())
@@ -428,6 +428,126 @@ def test_round10_ema_fda_and_primary_verifications():
         "ICI-cb72c7e2fd-01",
         "ICI-071eb5e3c9-01",
         "ICI-ace3bf531f-01",
+    ):
+        assert locators[eid]["source_locator_status"] == "verified"
+        assert estimates[eid]["source_verified"] == "True"
+
+
+def test_round11_fulltext_and_asco_verifications():
+    estimates = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-response-estimates.csv"
+        )
+    }
+    locators = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-source-locator-audit.csv"
+        )
+    }
+
+    # Zero remaining citation_only or located_unverified rows across the entire table
+    statuses = {row["source_locator_status"] for row in locators.values()}
+    assert "citation_only" not in statuses
+    assert "located_unverified" not in statuses
+
+    # CheckMate 032 SCLC (PMID:27269741): recovered CIs and fixed nivo+ipi DOR 11.7 -> 7.7 mo
+    assert (
+        estimates["ICI-82493d756c-01"]["ci_low"],
+        estimates["ICI-82493d756c-01"]["ci_high"],
+        estimates["ICI-82493d756c-01"]["ci_basis"],
+    ) == ("1.4", "1.9", "reported")
+    assert (
+        estimates["ICI-41ab79b829-01"]["ci_low"],
+        estimates["ICI-41ab79b829-01"]["ci_high"],
+        estimates["ICI-41ab79b829-01"]["ci_basis"],
+    ) == ("3.0", "9.3", "reported")
+    assert (
+        estimates["ICI-29c468a953-01"]["ci_low"],
+        estimates["ICI-29c468a953-01"]["ci_high"],
+        estimates["ICI-29c468a953-01"]["ci_basis"],
+    ) == ("30", "56", "reported")
+    cm032_dor = estimates["ICI-42926cc658-01"]
+    assert (
+        cm032_dor["value"],
+        cm032_dor["ci_low"],
+        cm032_dor["ci_high_status"],
+        cm032_dor["metric_n"],
+        cm032_dor["ci_basis"],
+    ) == ("7.7", "4.0", "NR", "14", "reported")
+
+    # KEYNOTE-100 Ovarian (PMID:31046082 Table 1B): recovered CPS denominators & reported CIs
+    assert (
+        estimates["ICI-c42fbc7316-01"]["responders"],
+        estimates["ICI-c42fbc7316-01"]["metric_n"],
+        estimates["ICI-c42fbc7316-01"]["ci_low"],
+        estimates["ICI-c42fbc7316-01"]["ci_high"],
+    ) == ("3", "73", "0.9", "11.5")
+    assert (
+        estimates["ICI-24dc92c1d2-01"]["responders"],
+        estimates["ICI-24dc92c1d2-01"]["metric_n"],
+        estimates["ICI-24dc92c1d2-01"]["ci_low"],
+        estimates["ICI-24dc92c1d2-01"]["ci_high"],
+    ) == ("5", "88", "1.9", "12.8")
+    assert (
+        estimates["ICI-ff2a7114e3-01"]["responders"],
+        estimates["ICI-ff2a7114e3-01"]["metric_n"],
+        estimates["ICI-ff2a7114e3-01"]["ci_low"],
+        estimates["ICI-ff2a7114e3-01"]["ci_high"],
+    ) == ("4", "40", "2.8", "23.7")
+
+    # KEYNOTE-013 MM reported CI, CheckMate 227 23/396, KEYNOTE-158 PAAD metric_n=4
+    assert (
+        estimates["ICI-a45ca3ed48-01"]["ci_low"],
+        estimates["ICI-a45ca3ed48-01"]["ci_high"],
+        estimates["ICI-a45ca3ed48-01"]["ci_basis"],
+    ) == ("37.4", "74.5", "reported")
+    assert estimates["ICI-baed09d614-01"]["responders"] == "23"
+    assert (
+        estimates["ICI-f36557e601-01"]["metric_n"],
+        estimates["ICI-f36557e601-01"]["ci_basis"],
+    ) == ("4", "not_reported")
+
+    # SKYSCRAPER-04 PD-L1high atezolizumab (6/29) & KEYNOTE-177 5-yr (70/153, 37.7-54.0)
+    assert (
+        estimates["ICI-2814c8c5da-01"]["responders"],
+        estimates["ICI-2814c8c5da-01"]["source_n"],
+        estimates["ICI-2814c8c5da-01"]["metric_n"],
+    ) == ("6", "29", "29")
+    assert (
+        estimates["ICI-c51444aea4-01"]["responders"],
+        estimates["ICI-c51444aea4-01"]["ci_low"],
+        estimates["ICI-c51444aea4-01"]["ci_high"],
+        estimates["ICI-c51444aea4-01"]["ci_basis"],
+    ) == ("70", "37.7", "54.0", "reported")
+
+    # Meningioma SNO 2021 CTIM-30 (N=24) re-cited to DOI:10.1093/neuonc/noab196.222 (PMC8598876)
+    for eid in ("ICI-6391ac3bad-01", "ICI-2ddb5630e5-01"):
+        assert estimates[eid]["ref"] == "DOI:10.1093/neuonc/noab196.222"
+        assert (
+            locators[eid]["source_document_url"]
+            == "https://pmc.ncbi.nlm.nih.gov/articles/PMC8598876/"
+        )
+        assert locators[eid]["source_locator_status"] == "verified"
+
+    for eid in (
+        "ICI-8a975a40d8-01",
+        "ICI-27d906d8d8-01",
+        "ICI-e1696a6eee-01",
+        "ICI-3c0861434d-01",
+        "ICI-b6231dd107-01",
+        "ICI-abaced8733-01",
+        "ICI-d2872bd715-01",
+        "ICI-cab740b982-01",
+        "ICI-09663178bb-01",
+        "ICI-ccaccda0f7-01",
+        "ICI-ed31cd419b-01",
+        "ICI-2814c8c5da-01",
+        "ICI-c51444aea4-01",
+        "ICI-a45ca3ed48-01",
+        "ICI-baed09d614-01",
+        "ICI-f36557e601-01",
     ):
         assert locators[eid]["source_locator_status"] == "verified"
         assert estimates[eid]["source_verified"] == "True"

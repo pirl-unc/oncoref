@@ -2,29 +2,29 @@
   "retrieved_on": "2026-10-05T17:09:06.479070+00:00",
   "issue": "https://github.com/pirl-unc/oncoref/issues/524",
   "selection": "Union of tmb_source_not_revalidated, numeric_source_location_not_verified, response_denominator_missing and small_denominator",
-  "flagged_records": 115,
-  "cited_reference_identifiers": 33,
-  "distinct_canonical_references": 33,
+  "flagged_records": 76,
+  "cited_reference_identifiers": 22,
+  "distinct_canonical_references": 22,
   "tmb_references": 0,
-  "response_references": 33,
+  "response_references": 22,
   "uncited_records": 3,
   "flags": {
-    "small_denominator": 49,
-    "numeric_source_location_not_verified": 70,
-    "response_denominator_missing": 11
+    "small_denominator": 50,
+    "numeric_source_location_not_verified": 33,
+    "response_denominator_missing": 7
   },
   "metadata_statuses": {
-    "retrieved_live": 33
+    "retrieved_live": 22
   },
-  "references_with_pmc": 16,
+  "references_with_pmc": 14,
   "lookup_errors": [],
   "source_files": {
-    "docs/audits/tmb-ici-apd1.csv": "3ebd13b2e332d42a00f3ec5070e80051c2e719946827dfc9be865f55bf692876",
+    "docs/audits/tmb-ici-apd1.csv": "49fcf62d0371f11a4b275adde481362aaa4f85b7d474816dd36278f3604c1235",
     "docs/audits/source-citations.csv": "bba96e2cefd21c2376e1e01e30494d4e9b881e3ccab9e417dd0c4190d7a0712b",
     "oncoref/data/cancer-tmb.csv": "4a2793999addd48d694388668548e10382e48964f2f912a0aeb0a778e0122453",
     "oncoref/data/cancer-tmb-source-audit.csv": "ccac0502e979771e5b61e646f013c53163056fe3edeb3284f7e7128ba9cb559f",
-    "oncoref/data/cancer-ici-response-estimates.csv": "20b8d42e1d5699828a06bc208836a0d5c3867be7acf6e0348c3011a955a6bbb8",
-    "oncoref/data/cancer-ici-source-locator-audit.csv": "ceb996d10719d7ed49cee87544ea1f003dde894c6b41f09918c42ff7e467ca19"
+    "oncoref/data/cancer-ici-response-estimates.csv": "55c1dd121d8307ca131f594dbe460be03f4e49d232b46bc2949f5714cc422f30",
+    "oncoref/data/cancer-ici-source-locator-audit.csv": "be0b1c579fc1d24e7f7074b5de034246aa0cd91377df0e980f6fae689419ae2c"
   },
   "verification_scope": "Live bibliographic identity and available document links; numerical values, source populations and denominators remain pending scientific review.",
   "additional_primary_references": 1,
@@ -90,6 +90,6 @@
     "source-traces.csv": "291d049642971989e99354d08d5a1b37b59187f0d6832696a00b155b65900fb5",
     "additional-primary-reference.csv": "c196e7358a4e001c5c5fc6aa2b9401a803c2e07e3b3bc2855439b0298b20ebe4"
   },
-  "references_with_pmc_document_links": 16,
+  "references_with_pmc_document_links": 14,
   "pmc_count_basis": "references_with_pmc counts PMCIDs in the frozen bibliographic snapshot; references_with_pmc_document_links also includes existing source-locator URLs."
 }

@@ -45,7 +45,7 @@ citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 7–10 primary-source verification, **all 116 numeric TMB rows** have reviewed
+After Round 7–11 primary-source verification, **all 116 numeric TMB rows** have reviewed
 source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
 (54 published medians, two published means, 52 sample-recomputed medians, and four
 reported summaries whose statistic is unspecified), three use explicit population
@@ -53,33 +53,43 @@ proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-
 approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
 ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, ClinicalTrials.gov
 v2, FDA USPI/Multi-Discipline Review, and EMA EPAR CHMP Assessment Report verification
-upgraded 235 endpoint locators to `verified` (`723/787`, 91.9% — including 34 in
-Round 8, 24 newly verified plus two denominator-enriched endpoints in Round 9, and 18
-newly verified plus two denominator-enriched endpoints in Round 10), corrected 19
-primary-source numeric, citation, or denominator discrepancies (including CheckMate 648
-all-randomized DOR lower CI `7.1 -> 8.3` mo and responder count `n = 90`, KEYNOTE-048
-`CPS>=1` DOR arm `N = 257` and responder counts `49/51/31`, KEYNOTE-158 MSI-H
-pancreatic PFS `2 -> 2.1` mo `[1.9–3.4]`, CheckMate 743 3-year citation `PMID:33485464
--> PMID:35124183`, and Study 1620 laBCC exact EMA decimal precision), and recovered
-missing response counts/denominators, numeric estimates, and 95% CIs (`LUAD` CheckMate
-057 PD-L1 `>=1%` `38/123 = 30.9%` and `<1%` `10/108 = 9.3%`, `SGC` KEYNOTE-158 PD-L1+
-`3/28 = 10.7%` and PD-L1- `2/77 = 2.6%`, `LIHC` HIMALAYA durvalumab CRR `6/389 = 1.5%`,
-`ATC` NCT03246958 CBR `5/10 = 50%`, `MESO` CheckMate 743 3-year DOR `n = 120`, plus
-earlier Rounds 7–9 recoveries), reducing `numeric_source_location_not_verified` from
-**338 to 70** (`60` endpoint rows plus `10` linked canonical anchor rows) and
-`response_denominator_missing` from **33 to 11** (alongside 49 genuine small-sample
-cohorts or responder subsets with `n < 10`). All remaining unverified endpoint locators
-correspond to paywalled journal bodies, conference abstracts without public tables,
-three modeled prevalence blends (`COAD`, `READ`, `UCEC`), or three intentionally
-retained rejected-context rows in `LUAD_STK11`.
+upgraded 269 endpoint locators to `verified` (`757/787`, 96.2% — including 34 in
+Round 8, 24 newly verified plus two denominator-enriched endpoints in Round 9, 18
+newly verified plus two denominator-enriched endpoints in Round 10, and 34 newly
+verified plus three denominator-enriched endpoints in Round 11, eliminating all
+`located_unverified` and `citation_only` rows), corrected 23 primary-source numeric,
+citation, or denominator discrepancies (including CheckMate 032 `SCLC` nivo+ipi DOR
+`11.7 -> 7.7` mo `[4.0–NR]` with `n = 14` responders per Antonia et al. 2016 p. 888,
+KEYNOTE-158 MSI-H pancreatic DOR responder `metric_n: 22 -> 4`, Meningioma SNO 2021
+CTIM-30 `N = 24` citations `PMID:35289329 -> DOI:10.1093/neuonc/noab196.222` /
+`PMC8598876`, CheckMate 648 all-randomized DOR lower CI `7.1 -> 8.3` mo and responder
+count `n = 90`, KEYNOTE-048 `CPS>=1` DOR arm `N = 257` and responder counts `49/51/31`,
+KEYNOTE-158 MSI-H pancreatic PFS `2 -> 2.1` mo `[1.9–3.4]`, CheckMate 743 3-year
+citation `PMID:33485464 -> PMID:35124183`, and Study 1620 laBCC exact EMA decimal
+precision), and recovered missing response counts/denominators, numeric estimates, and
+95% CIs (`OV` KEYNOTE-100 Cohort A confirmation CPS subgroups `3/73`, `5/88`, and
+`4/40` with reported 95% CIs, `CESC` SKYSCRAPER-04 PD-L1-high atezolizumab `6/29 =
+20.7%`, `CRC_MSI` KEYNOTE-177 5-year `70/153 = 45.8% [37.7–54.0]`, `LUAD` CheckMate
+227 `23/396 = 5.8%`, `SCLC` CheckMate 032 PFS/OS/1-yr OS CIs, `MM` KEYNOTE-013
+reported DCR CI `[37.4–74.5]`, `LUAD` CheckMate 057 PD-L1 `>=1%` `38/123` and `<1%`
+`10/108`, `SGC` KEYNOTE-158 PD-L1+ `3/28` and PD-L1- `2/77`, `LIHC` HIMALAYA
+durvalumab CRR `6/389`, `ATC` NCT03246958 CBR `5/10`, `MESO` CheckMate 743 3-year DOR
+`n = 120`, plus earlier Rounds 7–9 recoveries), reducing
+`numeric_source_location_not_verified` from **338 to 33** (`27` endpoint rows plus `6`
+linked canonical anchor rows) and `response_denominator_missing` from **33 to 7**
+(alongside 50 genuine small-sample cohorts or responder subsets with `n < 10`). All
+remaining unverified endpoint locators correspond to four paywalled journal bodies
+(AcSé Pembrolizumab `PMID:37429302`, KEYNOTE-028 NPC `PMID:28837405`, KEYNOTE-158
+mesothelioma `PMID:33836153`, and KEYNOTE-158 cervical `PMID:30943124`), three modeled
+prevalence blends (`COAD`, `READ`, `UCEC`), or three intentionally retained
+rejected-context rows in `LUAD_STK11`.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those remaining flags to 115 records and 33 cited references: zero
-TMB references and 33 response references. Its bibliographic snapshot
+maps the union of those remaining flags to 76 records and 22 cited references: zero
+TMB references and 22 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
-16 snapshot PMCIDs (16 references with PMC document links; the remaining PMC-linked
-records have only `small_denominator < 10`, unprinted subgroup denominators, or
-paywalled/non-OA tables behind anti-bot gates rather than unverified open-text
+14 snapshot PMCIDs (14 references with PMC document links; all remaining PMC-linked
+records carry only `small_denominator < 10` rather than unverified open-text
 locators). Known PMID, DOI and PMCID values are displayed
 and searchable; existing document links retain their source-locator provenance and
 review status. Download the
