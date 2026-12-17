@@ -68,6 +68,7 @@ def validate_cta_facts(record):
     evidence = {r["id"]: r for r in record["evidence"]}
     contracts = {r["contract_id"]: r for r in record["contracts"]}
     sources = {r["id"]: r for r in record["sources"]}
+    validated_measurements: set[tuple] = set()
     for fact in _records(record["facts"], FACT_FIELDS, "CTA fact"):
         if fact["evidence_id"] not in evidence:
             raise ValueError("CTA fact has unknown evidence")
@@ -76,7 +77,26 @@ def validate_cta_facts(record):
             _text(fact["tissue"], "fact tissue")
         if fact["tissue_role"] not in TISSUE_ROLES or fact["statistic"] not in STATISTICS:
             raise ValueError("Unknown CTA fact tissue role/statistic")
-        ExpressionMeasurement.from_dict(fact["measurement"])
+        measurement = fact["measurement"]
+        if (
+            isinstance(measurement, dict)
+            and not measurement.get("transformations")
+            and set(measurement)
+            == {"feature_level", "unit", "scale", "is_proxy", "transformations"}
+            and isinstance(measurement["transformations"], list)
+        ):
+            m_key = (
+                measurement["feature_level"],
+                measurement["unit"],
+                measurement["scale"],
+                measurement["is_proxy"],
+                type(measurement["is_proxy"]),
+            )
+            if m_key not in validated_measurements:
+                ExpressionMeasurement.from_dict(measurement)
+                validated_measurements.add(m_key)
+        else:
+            ExpressionMeasurement.from_dict(measurement)
         observation = fact["observation"]
         if not isinstance(observation, dict) or set(observation) != {
             "status",

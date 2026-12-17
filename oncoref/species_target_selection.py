@@ -3830,14 +3830,19 @@ def _symbol_index_for_species(species_name: str, dataset_name: str) -> dict[str,
             from importlib.resources import as_file
 
             with as_file(files("oncoref").joinpath("data").joinpath(dataset_name)) as path:
-                cat = pd.read_csv(path).fillna("")
+                cat = pd.read_csv(path)
         else:
-            cat = get_data(dataset_name, copy=False).fillna("")
+            cat = get_data(dataset_name, copy=False)
         gid_col = "ensembl_gene_id" if "ensembl_gene_id" in cat.columns else "gene_id"
         grouped: dict[str, list[str]] = {}
-        for sym, gid in zip(cat["symbol"], cat[gid_col]):
-            if isinstance(sym, str) and sym and isinstance(gid, str) and gid:
-                grouped.setdefault(sym, []).append(unversioned(gid))
+        for sym, gid in zip(cat["symbol"].tolist(), cat[gid_col].tolist()):
+            if type(sym) is str and sym and type(gid) is str and gid:
+                bucket = grouped.get(sym)
+                g_unv = unversioned(gid)
+                if bucket is None:
+                    grouped[sym] = [g_unv]
+                else:
+                    bucket.append(g_unv)
         cached = {k: tuple(dict.fromkeys(v)) for k, v in grouped.items()}
         _SPECIES_SYMBOL_INDEX_CACHE[species_name] = cached
     return cached
@@ -4304,6 +4309,7 @@ def packaged_species_results(
     *,
     category: str | None = None,
     allow_download: bool = True,
+    copy: bool = True,
 ) -> pd.DataFrame:
     """Return the packaged target-selection catalog for human, dog or mouse."""
     from .species_antigens import cta_snapshot
@@ -4326,6 +4332,8 @@ def packaged_species_results(
 
             row_idxs = protein_groups.resolve_row_indices(resolved.name, gene)
             evaluated = cached.iloc[row_idxs].copy()
+        elif category is None and not copy:
+            return cached
         else:
             evaluated = cached.copy()
         if category is not None:

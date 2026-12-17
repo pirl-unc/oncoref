@@ -35,6 +35,7 @@ truncating):
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -94,11 +95,25 @@ CURATED_ALIASES_BY_SPECIES: dict[str, dict[str, str]] = {
 }
 
 
+_NON_ALNUM_ASCII_RE = re.compile(r"[^A-Za-z0-9]+")
+
+
 def normalize_alias_key(text: object) -> str:
     """Case- and punctuation-insensitive alphanumeric key (e.g. ``'MAGE-A4'`` -> ``'MAGEA4'``)."""
+    if text is None:
+        return ""
+    if type(text) is str:
+        if not text:
+            return ""
+        if text.isascii():
+            return text.upper() if text.isalnum() else _NON_ALNUM_ASCII_RE.sub("", text).upper()
+        return "".join(ch for ch in text.upper() if ch.isalnum())
     if gene_ids._is_missing_identifier(text):
         return ""
-    return "".join(ch for ch in str(text).upper() if ch.isalnum())
+    s = str(text)
+    if s.isascii():
+        return s.upper() if s.isalnum() else _NON_ALNUM_ASCII_RE.sub("", s).upper()
+    return "".join(ch for ch in s.upper() if ch.isalnum())
 
 
 @dataclass(frozen=True)
@@ -191,8 +206,10 @@ class ResolutionResult:
 def _append_unique(mapping: dict[str, list[int]], key: str, idx: int) -> None:
     if not key:
         return
-    bucket = mapping.setdefault(key, [])
-    if idx not in bucket:
+    bucket = mapping.get(key)
+    if bucket is None:
+        mapping[key] = [idx]
+    elif idx not in bucket:
         bucket.append(idx)
 
 
@@ -304,7 +321,7 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
     from . import species_antigens, species_synonyms, species_target_selection
 
     resolved = resolve_species(species_name)
-    df = species_target_selection.packaged_species_results(resolved)
+    df = species_target_selection.packaged_species_results(resolved, copy=False)
     meta = species_target_selection.packaged_species_metadata(resolved) or {}
 
     try:
@@ -326,27 +343,58 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
     groups_list: list[ProteinGroup] = []
     eid_to_idx: dict[str, int] = {}
 
-    has_pgid = "protein_group_id" in df.columns
-    for row_idx, row in enumerate(df.itertuples(index=False)):
-        eid = str(getattr(row, "entity_id", ""))
-        lbl = str(getattr(row, "protein_group_label", ""))
-        pgid = str(getattr(row, "protein_group_id", "") or "") if has_pgid else ""
-        cat = str(getattr(row, "category", "") or "")
-        cls = str(getattr(row, "classification", "") or "")
-        members = tuple(str(g) for g in json.loads(str(getattr(row, "member_gene_ids", "[]"))))
+    n_rows = len(df)
+    eids_col = df["entity_id"].tolist()
+    lbls_col = df["protein_group_label"].tolist()
+    pgids_col = (
+        df["protein_group_id"].tolist() if "protein_group_id" in df.columns else [None] * n_rows
+    )
+    cats_col = df["category"].tolist() if "category" in df.columns else [None] * n_rows
+    clss_col = df["classification"].tolist() if "classification" in df.columns else [None] * n_rows
+    members_col = df["member_gene_ids"].tolist()
+    entity_records = syn_idx.entity_records if syn_idx is not None else None
+    canon_gene_idx = gene_ids._canonical_gene_index() if resolved.taxon_id == 9606 else None
+    ens_aliases = gene_ids.ensembl_id_aliases() if resolved.taxon_id == 9606 else None
 
-        member_syms: list[str] = []
-        if syn_idx is not None and eid in syn_idx.entity_records:
-            rec = syn_idx.entity_records[eid]
-            member_syms.extend(str(s) for s in rec.get("canonical_symbols", ()) if s)
-        if not member_syms and resolved.taxon_id == 9606:
-            for gid in members:
-                sym = gene_ids.canonical_gene_symbol(gid)
-                if sym:
-                    member_syms.append(sym)
-        if not member_syms and lbl and not gene_ids.is_ensembl_gene_id(lbl):
-            member_syms.append(lbl)
-        member_syms_t = tuple(dict.fromkeys(member_syms))
+    for row_idx, (eid_raw, lbl_raw, pgid_raw, cat_raw, cls_raw, members_raw) in enumerate(
+        zip(eids_col, lbls_col, pgids_col, cats_col, clss_col, members_col)
+    ):
+        eid = "" if eid_raw is None else str(eid_raw)
+        lbl = "" if lbl_raw is None else str(lbl_raw)
+        pgid = "" if pgid_raw is None else str(pgid_raw)
+        cat = "" if cat_raw is None else str(cat_raw)
+        cls = "" if cls_raw is None else str(cls_raw)
+        rec = entity_records.get(eid) if entity_records is not None else None
+        if rec is not None:
+            members = rec["member_gene_ids"]
+            member_syms_t = rec["canonical_symbols"]
+        else:
+            raw_m = "[]" if members_raw is None else str(members_raw)
+            if (
+                raw_m.startswith('["')
+                and raw_m.endswith('"]')
+                and '","' not in raw_m
+                and "\\" not in raw_m
+            ):
+                members = (raw_m[2:-2],)
+            else:
+                members = tuple(str(g) for g in json.loads(raw_m))
+            member_syms_t = ()
+
+        if not member_syms_t:
+            member_syms: list[str] = []
+            if canon_gene_idx is not None and ens_aliases is not None:
+                for gid in members:
+                    hit = canon_gene_idx.get(ens_aliases.get(gid, gid))
+                    if hit is None and ("." in gid or not gid.startswith("ENSG")):
+                        sym = gene_ids.canonical_gene_symbol(gid)
+                    else:
+                        sym = hit[0] if hit is not None else None
+                    if sym:
+                        member_syms.append(sym)
+            if not member_syms and lbl and not gene_ids.is_ensembl_gene_id(lbl):
+                member_syms.append(lbl)
+            member_syms_t = tuple(dict.fromkeys(member_syms))
 
         pg = ProteinGroup(
             id=eid,
@@ -458,23 +506,23 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
                 for ridx in target_idxs:
                     _append_unique(by_registry_synonym_ci, alias_up, ridx)
 
-    # Curated species snapshot nomination aliases (indexed once, not per lookup!)
+    # Curated species snapshot nomination aliases (lightweight direct read; avoids
+    # constructing and double-validating the full v2 CTAEvidenceSnapshot on cold start).
     try:
-        snap = species_antigens.cta_snapshot(resolved)
-        for cand in snap.candidates():
+        for cand_id, cand_label, cand_gids in species_antigens.nomination_aliases(resolved):
             cand_idxs: list[int] = []
-            for gid in cand.get("gene_ids", ()):
-                for ridx in by_gene_id.get(gene_ids.unversioned(str(gid)).upper(), ()):
+            for gid in cand_gids:
+                for ridx in by_gene_id.get(gene_ids.unversioned(gid).upper(), ()):
                     if ridx not in cand_idxs:
                         cand_idxs.append(ridx)
             if not cand_idxs:
                 continue
             for tok in (
-                cand.get("id", ""),
-                cand.get("label", ""),
-                f"nomination:{resolved.taxon_id}:{cand.get('id', '')}",
+                cand_id,
+                cand_label,
+                f"nomination:{resolved.taxon_id}:{cand_id}",
             ):
-                t_str = str(tok or "").strip()
+                t_str = tok.strip()
                 if not t_str:
                     continue
                 if t_str.startswith("nomination:"):
@@ -495,7 +543,8 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
             if {"Ensembl_Gene_ID", "Aliases"} <= set(cta_legacy.columns):
                 legacy_alias_hits: dict[str, set[int]] = {}
                 for gid_raw, aliases_raw in zip(
-                    cta_legacy["Ensembl_Gene_ID"], cta_legacy["Aliases"]
+                    cta_legacy["Ensembl_Gene_ID"].tolist(),
+                    cta_legacy["Aliases"].tolist(),
                 ):
                     if not isinstance(aliases_raw, str) or not aliases_raw.strip():
                         continue
@@ -529,7 +578,7 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
             nk = normalize_alias_key(amb)
             if nk:
                 quarantined_norm.add(nk)
-    norm_candidates: dict[str, set[int]] = {}
+    norm_owner: dict[str, int] = {}
     for source_map in (
         by_group_name_exact,
         by_member_symbol_exact,
@@ -537,10 +586,21 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
     ):
         for sym, idxs in source_map.items():
             nk = normalize_alias_key(sym)
-            if len(nk) >= 3 and nk not in quarantined_norm:
-                norm_candidates.setdefault(nk, set()).update(idxs)
+            if len(nk) < 3 or nk in quarantined_norm:
+                continue
+            prev = norm_owner.get(nk)
+            if prev == -1:
+                continue
+            if len(idxs) > 1:
+                norm_owner[nk] = -1
+            else:
+                idx0 = idxs[0]
+                if prev is None:
+                    norm_owner[nk] = idx0
+                elif prev != idx0:
+                    norm_owner[nk] = -1
     by_normalized_alias: dict[str, tuple[int, ...]] = {
-        nk: tuple(sorted(rset)) for nk, rset in norm_candidates.items() if len(rset) == 1
+        nk: (owner,) for nk, owner in norm_owner.items() if owner != -1
     }
 
     return ProteinGroupIndex(

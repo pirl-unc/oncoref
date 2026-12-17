@@ -159,12 +159,19 @@ def unversioned(gene_id: object) -> str:
     ``_PAR_X`` pseudoautosomal suffixes (idempotent on bare ids). The one definition
     every layer shares, so a padded/versioned id can't match in one place and miss in
     another."""
+    if gene_id is None:
+        return ""
+    if type(gene_id) is str:
+        text = gene_id.strip()
+        if not text:
+            return ""
+        return _VERSION_SUFFIX_RE.sub("", text, count=1) if "." in text else text
     if _is_missing_identifier(gene_id):
         return ""
     text = str(gene_id).strip()
     if not text:
         return ""
-    return _VERSION_SUFFIX_RE.sub("", text, count=1)
+    return _VERSION_SUFFIX_RE.sub("", text, count=1) if "." in text else text
 
 
 #: Back-compat internal alias.
@@ -178,7 +185,7 @@ def ensembl_id_aliases() -> dict[str, str]:
     df = get_data("ensembl-id-aliases", copy=False)
     return {
         _unversioned(a): _unversioned(p)
-        for a, p in zip(df["alt_haplotype_id"], df["primary_contig_id"])
+        for a, p in zip(df["alt_haplotype_id"].tolist(), df["primary_contig_id"].tolist())
     }
 
 
@@ -296,10 +303,10 @@ def _entrez_gene_index() -> dict[str, tuple[str, str, str]]:
     return {
         str(entrez_id): (str(gene_id), str(symbol), str(method))
         for entrez_id, gene_id, symbol, method in zip(
-            df["entrez_id"],
-            df["canonical_ensembl_gene_id"],
-            df["canonical_symbol"],
-            df["mapping_method"],
+            df["entrez_id"].tolist(),
+            df["canonical_ensembl_gene_id"].tolist(),
+            df["canonical_symbol"].tolist(),
+            df["mapping_method"].tolist(),
         )
     }
 
@@ -370,13 +377,19 @@ def canonical_gene_space() -> pd.DataFrame:
 def _canonical_gene_index() -> dict[str, tuple[str | None, str]]:
     """``{ensembl_gene_id (unversioned): (symbol, biotype)}`` over the canonical space."""
     df = get_data("canonical-gene-space", copy=False)
-    return {
-        _unversioned(str(g)): (
-            None if pd.isna(s) or not str(s).strip() else str(s).strip(),
-            str(b),
-        )
-        for g, s, b in zip(df["ensembl_gene_id"], df["symbol"], df["biotype"])
-    }
+    out: dict[str, tuple[str | None, str]] = {}
+    for g, s, b in zip(
+        df["ensembl_gene_id"].tolist(),
+        df["symbol"].tolist(),
+        df["biotype"].tolist(),
+    ):
+        if s is None or (type(s) is not str and pd.isna(s)):
+            sym = None
+        else:
+            stripped = str(s).strip()
+            sym = stripped if stripped else None
+        out[_unversioned(g)] = (sym, str(b))
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -384,12 +397,12 @@ def _canonical_symbol_index() -> dict[str, str | None]:
     """Official names map to a unique locus, or None for ambiguous names."""
     df = get_data("canonical-gene-space", copy=False)
     out: dict[str, str | None] = {}
-    for gid, symbol in zip(df["ensembl_gene_id"], df["symbol"]):
-        if pd.isna(symbol):
+    for gid, symbol in zip(df["ensembl_gene_id"].tolist(), df["symbol"].tolist()):
+        if symbol is None or (type(symbol) is not str and pd.isna(symbol)):
             continue
         sym = str(symbol).strip()
         if sym:
-            key, value = sym.upper(), _unversioned(str(gid))
+            key, value = sym.upper(), _unversioned(gid)
             out[key] = value if key not in out or out[key] == value else None
     return out
 
@@ -420,10 +433,12 @@ def ensembl_id_alias_symbols() -> dict[str, str]:
     e.g. archive replacements, are skipped)."""
     df = get_data("ensembl-id-aliases", copy=False)
     out: dict[str, str] = {}
-    for primary, symbol in zip(df["primary_contig_id"], df["symbol"]):
+    for primary, symbol in zip(df["primary_contig_id"].tolist(), df["symbol"].tolist()):
+        if symbol is None or (type(symbol) is not str and pd.isna(symbol)):
+            continue
         sym = str(symbol).strip()
         if sym and sym.lower() != "nan":
-            out[_unversioned(str(primary))] = sym
+            out[_unversioned(primary)] = sym
     return out
 
 
@@ -433,8 +448,12 @@ def _symbol_synonym_indexes() -> tuple[dict[str, str], dict[str, str]]:
     df = get_data("ncbi-symbol-synonyms", copy=False)
     exact: dict[str, str] = {}
     targets_by_uppercase_alias: dict[str, set[str]] = {}
-    for alias_value, official_value in zip(df["alias"], df["official_symbol"]):
-        if pd.isna(alias_value) or pd.isna(official_value):
+    for alias_value, official_value in zip(df["alias"].tolist(), df["official_symbol"].tolist()):
+        if alias_value is None or official_value is None:
+            continue
+        if (type(alias_value) is not str and pd.isna(alias_value)) or (
+            type(official_value) is not str and pd.isna(official_value)
+        ):
             continue
         alias = str(alias_value)
         official = str(official_value)
