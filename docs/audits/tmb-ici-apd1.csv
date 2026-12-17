@@ -204,7 +204,7 @@ cancer-ici-response,SARC_ANGIO/PD-1+CTLA-4,SARC_ANGIO,PD-1+CTLA-4,ORR,25.0,PMID:
 cancer-ici-response,SARC_ASPS/PD-L1,SARC_ASPS,PD-L1,ORR,37.0,PMID:37672694,prior_locator_verified,RESULTS > EFFICACY,
 cancer-ici-response,SARC_CHON/PD-1,SARC_CHON,PD-1,ORR,20,PMID:28988646,prior_locator_verified,RESULTS,small_denominator
 cancer-ici-response,SARC_CHOR/PD-1,SARC_CHOR,PD-1,ORR,12.0,PMID:37429302,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response,SARC_DDLPS/PD-1,SARC_DDLPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response,SARC_DDLPS/PD-1,SARC_DDLPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
 cancer-ici-response,SARC_DSRCT/PD-1,SARC_DSRCT,PD-1,ORR,12.5,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified;small_denominator
 cancer-ici-response,SARC_EPITH/PD-1,SARC_EPITH,PD-1,ORR,16.7,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified;small_denominator
 cancer-ici-response,SARC_EWS/PD-1,SARC_EWS,PD-1,ORR,0.0,PMID:28988646,prior_locator_verified,"Abstract, Findings:",
@@ -215,7 +215,7 @@ cancer-ici-response,SARC_MPNST/PD-1,SARC_MPNST,PD-1,ORR,12.5,PMID:41760889,prior
 cancer-ici-response,SARC_OS/PD-1,SARC_OS,PD-1,ORR,5.0,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response,SARC_SMARCA4/PD-1,SARC_SMARCA4,PD-1,ORR,25.0,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response,SARC_SYN/PD-1,SARC_SYN,PD-1,ORR,10.0,PMID:28988646,prior_locator_verified,Table 3,
-cancer-ici-response,SARC_UPS/PD-1,SARC_UPS,PD-1,ORR,23,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response,SARC_UPS/PD-1,SARC_UPS,PD-1,ORR,23,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
 cancer-ici-response,SCLC/PD-1,SCLC,PD-1,ORR,10.0,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response,SCLC/PD-1+CTLA-4,SCLC,PD-1+CTLA-4,ORR,23.0,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response,SCLC/PD-L1,SCLC,PD-L1,ORR,2.3,PMID:30664989,prior_locator_verified,"Abstract, Results",
@@ -279,8 +279,8 @@ cancer-apd1-response,RCC_NCC/PD-1,RCC_NCC,PD-1,ORR,26.7,PMID:33529058,prior_loca
 cancer-apd1-response,RCC_NCC_UNCLASSIFIED/PD-1,RCC_NCC_UNCLASSIFIED,PD-1,ORR,30.8,PMID:33529058,prior_locator_verified,"Abstract, RESULTS",
 cancer-apd1-response,BTC/PD-1,BTC,PD-1,ORR,5.8,PMID:32359091,prior_locator_verified,Abstract,
 cancer-apd1-response,UVM/PD-1,UVM,PD-1,ORR,11.7,PMID:31175402,prior_locator_verified,"Results, Figure 1; Patients and methods, Treatment and study design",
-cancer-apd1-response,SARC_UPS/PD-1,SARC_UPS,PD-1,ORR,23,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-apd1-response,SARC_DDLPS/PD-1,SARC_DDLPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-apd1-response,SARC_UPS/PD-1,SARC_UPS,PD-1,ORR,23,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-apd1-response,SARC_DDLPS/PD-1,SARC_DDLPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
 cancer-apd1-response,SARC_SYN/PD-1,SARC_SYN,PD-1,ORR,10.0,PMID:28988646,prior_locator_verified,Table 3,
 cancer-apd1-response,SARC_LMS/PD-1,SARC_LMS,PD-1,ORR,0.0,PMID:28988646,prior_locator_verified,"Abstract, Findings:",
 cancer-apd1-response,SARC_OS/PD-1,SARC_OS,PD-1,ORR,5.0,PMID:28988646,prior_locator_verified,RESULTS,
@@ -431,7 +431,7 @@ cancer-ici-response-estimates,ICI-98dca50d7c-01,CESC,PD-L1,OS,10.6,PMID:38858106
 cancer-ici-response-estimates,ICI-13c6b42ce9-01,CESC,PD-L1+TIGIT,ORR,19,PMID:38858106,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-489d075019-01,CESC,PD-L1+TIGIT,PFS,2.8,PMID:38858106,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-6ea87b002f-01,CESC,PD-L1+TIGIT,OS,11.1,PMID:38858106,prior_locator_verified,"Abstract, Results",
-cancer-ici-response-estimates,ICI-2814c8c5da-01,CESC,PD-L1,ORR,20.7,PMID:38858106,prior_locator_not_verified,,numeric_source_location_not_verified;response_denominator_missing
+cancer-ici-response-estimates,ICI-2814c8c5da-01,CESC,PD-L1,ORR,20.7,PMID:38858106,prior_locator_verified,Table 1 (p. 1143) and Figure 2 (p. 1144),
 cancer-ici-response-estimates,ICI-06e6f755ae-01,BTC,PD-1,ORR,5.8,PMID:32359091,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-ffb31451ac-01,BTC,PD-1,DOR,,PMID:32359091,audited_gap,Abstract,
 cancer-ici-response-estimates,ICI-95f2890cf3-01,BTC,PD-1,PFS,2,PMID:32359091,prior_locator_verified,Abstract,
@@ -460,7 +460,7 @@ cancer-ici-response-estimates,ICI-9099787bfc-01,CRC_MSI,PD-1,ORR,43.8,PMID:33264
 cancer-ici-response-estimates,ICI-fac1883214-01,CRC_MSI,PD-1,CRR,11.1,PMID:33264544,prior_locator_verified,Table 2,
 cancer-ici-response-estimates,ICI-013ea9c9ea-01,CRC_MSI,PD-1,PFS,16.5,PMID:33264544,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-f0a7b7fce0-01,CRC_MSI,PD-1,DOR,,PMID:33264544,audited_gap,Table 2,
-cancer-ici-response-estimates,ICI-c51444aea4-01,CRC_MSI,PD-1,ORR,45.8,PMID:39631622,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-c51444aea4-01,CRC_MSI,PD-1,ORR,45.8,PMID:39631622,prior_locator_verified,Table 2 (Response summary),
 cancer-ici-response-estimates,ICI-a9c559498c-01,CRC_MSI,PD-1,DOR,75.4,PMID:39631622,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-e5de24a94f-01,CRC_MSI,PD-1,OS,77.5,PMID:39631622,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-072ab82577-01,CRC_MSI,non-ICI,ORR,33.1,PMID:33264544,prior_locator_verified,"Abstract, Results",excluded_from_pooling
@@ -550,9 +550,9 @@ cancer-ici-response-estimates,ICI-7b62042b23-01,FL,PD-1,CRR,1,DOI:10.1182/blood.
 cancer-ici-response-estimates,ICI-ad7e64190e-01,FL,PD-1,PRR,3,DOI:10.1182/blood.2019004753,prior_locator_verified,"Results, Outcome Measures: Partial Remission (PR) Rate Based on IRRC Assessment (n=92: 3.3% [3/92; rounded 3% in Blood], 95% CI 0.7-9.2)",
 cancer-ici-response-estimates,ICI-a65827d41e-01,FL,PD-1,DOR,10.9,DOI:10.1182/blood.2019004753,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-a85db4ba09-01,FL,PD-1,PFS,2.2,DOI:10.1182/blood.2019004753,prior_locator_verified,Abstract,
-cancer-ici-response-estimates,ICI-d2872bd715-01,FL,PD-1,OS,,DOI:10.1182/blood.2019004753,audited_gap,Abstract,
-cancer-ici-response-estimates,ICI-abaced8733-01,FL,PD-1,OS_RATE,78,DOI:10.1182/blood.2019004753,prior_locator_source_section,Abstract,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-b6231dd107-01,FL,PD-1,OS_RATE,88,DOI:10.1182/blood.2019004753,prior_locator_source_section,Abstract,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-d2872bd715-01,FL,PD-1,OS,,DOI:10.1182/blood.2019004753,audited_gap,"Results > Efficacy, Figure 2C",
+cancer-ici-response-estimates,ICI-abaced8733-01,FL,PD-1,OS_RATE,78,DOI:10.1182/blood.2019004753,prior_locator_verified,"Results > Efficacy, Figure 2C",
+cancer-ici-response-estimates,ICI-b6231dd107-01,FL,PD-1,OS_RATE,88,DOI:10.1182/blood.2019004753,prior_locator_verified,"Results > Efficacy, Figure 2C",
 cancer-ici-response-estimates,ICI-b18146c252-01,FL,PD-1,ORR,11,DOI:10.1182/blood.2019004753,prior_locator_verified,"Results, Outcome Measures: Overall Response Rate (ORR) Based on Investigator Assessments (n=92: 10.9% [10/92; rounded 11% in Blood], 95% CI 5.3-19.1)",
 cancer-ici-response-estimates,ICI-e680dc5342-01,GBM,PD-1,ORR,7.8,PMID:32437507,prior_locator_verified,"Results, response-evaluable population",
 cancer-ici-response-estimates,ICI-36ae967c82-01,GBM,PD-1,OS,9.8,PMID:32437507,prior_locator_verified,"Abstract, Results",
@@ -602,10 +602,10 @@ cancer-ici-response-estimates,ICI-5b931e41ff-01,RCC_NCC,PD-1,CRR,6.7,PMID:335290
 cancer-ici-response-estimates,ICI-c6f8144c0b-01,RCC_NCC,PD-1,DOR,29,PMID:33529058,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-74ee393f60-01,RCC_NCC,PD-1,PFS,4.2,PMID:33529058,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-048150ac07-01,RCC_NCC,PD-1,OS,28.9,PMID:33529058,prior_locator_verified,"Abstract, RESULTS",
-cancer-ici-response-estimates,ICI-e1696a6eee-01,RCC_NCC,PD-1,ORR,24.8,DOI:10.1200/JCO.2019.37.15_suppl.4569,prior_locator_not_verified,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-ba2c15eea4-01,RCC_NCC,PD-1,CRR,4.8,DOI:10.1200/JCO.2019.37.15_suppl.4569,prior_locator_not_verified,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-e1696a6eee-01,RCC_NCC,PD-1,ORR,24.8,DOI:10.1200/JCO.2019.37.15_suppl.4569,prior_locator_verified,"ASCO 2019 Proceedings Abstract 4569 (p. 280s), Results",
+cancer-ici-response-estimates,ICI-ba2c15eea4-01,RCC_NCC,PD-1,CRR,4.8,DOI:10.1200/JCO.2019.37.15_suppl.4569,prior_locator_verified,"ASCO 2019 Proceedings Abstract 4569 (p. 280s), Results",
 cancer-ici-response-estimates,ICI-12222b7086-01,RCC_NCC_UNCLASSIFIED,PD-1,ORR,30.8,PMID:33529058,prior_locator_verified,"Abstract, RESULTS",
-cancer-ici-response-estimates,ICI-3c0861434d-01,RCC_NCC_UNCLASSIFIED,PD-1,ORR,34.6,DOI:10.1200/JCO.2019.37.15_suppl.4569,prior_locator_not_verified,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-3c0861434d-01,RCC_NCC_UNCLASSIFIED,PD-1,ORR,34.6,DOI:10.1200/JCO.2019.37.15_suppl.4569,prior_locator_verified,"ASCO 2019 Proceedings Abstract 4569 (p. 280s), Results",
 cancer-ici-response-estimates,ICI-d1d7ea7f64-01,KIRC,PD-1,ORR,25,PMID:26406148,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-cde7728448-01,KIRC,PD-1,OS,25,PMID:26406148,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-3f9c08e582-01,KIRC,PD-1,PFS,4.6,PMID:26406148,prior_locator_verified,"Abstract, RESULTS",
@@ -689,7 +689,7 @@ cancer-ici-response-estimates,ICI-0f54d83fe4-01,LUAD,PD-1,ORR,44.8,PMID:27718847
 cancer-ici-response-estimates,ICI-1541540c6b-01,LUAD,PD-1,PFS,10.3,PMID:27718847,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-422127f512-01,LUAD,PD-1,OS_RATE,80.2,PMID:27718847,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-629c395ded-01,LUAD,PD-1+CTLA-4,ORR,35.9,PMID:31562796,prior_locator_verified,"FDA OPDIVO USPI (2026-08-12) Section 14.2: CheckMate-227 PD-L1>=1% BICR ORR 36% (95% CI 31-41, n=396; rounded from 35.9% [31.1-40.8])",
-cancer-ici-response-estimates,ICI-baed09d614-01,LUAD,PD-1+CTLA-4,CRR,5.8,PMID:31562796,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-baed09d614-01,LUAD,PD-1+CTLA-4,CRR,5.8,PMID:31562796,prior_locator_verified,"Results (pp. 2024, 2027)",
 cancer-ici-response-estimates,ICI-0ef4198abe-01,LUAD,PD-1+CTLA-4,DOR,23.2,PMID:31562796,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-f7bf901d27-01,LUAD,PD-1+CTLA-4,PFS,5.1,PMID:31562796,prior_locator_verified,"Results, Outcome Measures: Progression-Free Survival Per BICR (Part 1-Arm B Nivo+Ipi n=396: 5.06 mo [rounded 5.1], 95% CI 4.07-6.31)",
 cancer-ici-response-estimates,ICI-5cc9d59a69-01,LUAD,PD-1+CTLA-4,OS,17.1,PMID:31562796,prior_locator_verified,"Abstract, Results",
@@ -736,8 +736,8 @@ cancer-ici-response-estimates,ICI-7502d759c8-01,MENINGIOMA,PD-1,ORR,0,PMID:35289
 cancer-ici-response-estimates,ICI-52e16b7ccb-01,MENINGIOMA,PD-1,PFS_RATE,48,PMID:35289329,prior_locator_verified,Results > Patients > Efficacy,
 cancer-ici-response-estimates,ICI-2843a019c0-01,MENINGIOMA,PD-1,PFS,7.6,PMID:35289329,prior_locator_verified,Results > Patients > Efficacy,
 cancer-ici-response-estimates,ICI-784f9b8f57-01,MENINGIOMA,PD-1,OS,20.2,PMID:35289329,prior_locator_verified,Supplementary Figure 2,
-cancer-ici-response-estimates,ICI-6391ac3bad-01,MENINGIOMA,PD-1,PFS_RATE,50,PMID:35289329,prior_locator_source_section,Abstract,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-2ddb5630e5-01,MENINGIOMA,PD-1,PFS,8.3,PMID:35289329,prior_locator_verified,Results > Patients > Efficacy,
+cancer-ici-response-estimates,ICI-6391ac3bad-01,MENINGIOMA,PD-1,PFS_RATE,50,DOI:10.1093/neuonc/noab196.222,prior_locator_verified,"Abstract > Results (SNO 2021 CTIM-30, Neuro-Oncology 2021; 23(Suppl 6):vi57)",
+cancer-ici-response-estimates,ICI-2ddb5630e5-01,MENINGIOMA,PD-1,PFS,8.3,DOI:10.1093/neuonc/noab196.222,prior_locator_verified,"Abstract > Results (SNO 2021 CTIM-30, Neuro-Oncology 2021; 23(Suppl 6):vi57)",
 cancer-ici-response-estimates,ICI-96dcba4ace-01,MESO,PD-1,ORR,8.5,PMID:33836153,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-789050bded-01,MESO,PD-1,CRR,0,PMID:33836153,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-94c74816c2-01,MESO,PD-1,DOR,14.3,PMID:33836153,prior_locator_verified,"Abstract, Findings",
@@ -768,7 +768,7 @@ cancer-ici-response-estimates,ICI-d6ede0840b-01,MESO,PD-L1,OS_RATE,43.8,PMID:306
 cancer-ici-response-estimates,ICI-7599e31ef1-01,MESO,PD-L1,ORR,19,PMID:30605211,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-6046d61b34-01,MESO,PD-L1,ORR,7,PMID:30605211,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-94980ac18f-01,MM,PD-1,ORR,0,PMID:30937889,prior_locator_verified,"Results, Outcome Measures: Objective Response Rate (ORR) in Cohort 2 R/R Multiple Myeloma (n=30: 0.0% [0/30], 95% CI 0.0-9.5)",
-cancer-ici-response-estimates,ICI-a45ca3ed48-01,MM,PD-1,DCR,56.7,PMID:30937889,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-a45ca3ed48-01,MM,PD-1,DCR,56.7,PMID:30937889,prior_locator_verified,Table I (p. e41) and Results (p. e42),
 cancer-ici-response-estimates,ICI-e9a3cf4215-01,NBL,PD-1,ORR,0,PMID:31812554,prior_locator_verified,Table 1; Table 4 footnote; Results,
 cancer-ici-response-estimates,ICI-0415d548a7-01,NEC_LUNG_LARGECELL,PD-1,ORR,29.4,PMID:34590004,prior_locator_verified,Table 2,
 cancer-ici-response-estimates,ICI-ccaabf1e7d-01,NEN_EXTRAPULMONARY_HG,PD-1,ORR,3.4,DOI:10.1038/s41416-020-0775-0,prior_locator_verified,Table 2,
@@ -829,9 +829,9 @@ cancer-ici-response-estimates,ICI-087048cc5d-01,OV,PD-1,DOR,8.2,PMID:31046082,pr
 cancer-ici-response-estimates,ICI-49c24efa4a-01,OV,PD-1,ORR,9.9,PMID:31046082,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-f409f20189-01,OV,PD-1,DCR,37.4,PMID:31046082,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-c776b9c9ae-01,OV,PD-1,DOR,,PMID:31046082,audited_gap,"Abstract, Results",
-cancer-ici-response-estimates,ICI-c42fbc7316-01,OV,PD-1,ORR,4.1,PMID:31046082,prior_locator_verified,"Abstract, Results",response_denominator_missing
-cancer-ici-response-estimates,ICI-24dc92c1d2-01,OV,PD-1,ORR,5.7,PMID:31046082,prior_locator_verified,"Abstract, Results",response_denominator_missing
-cancer-ici-response-estimates,ICI-ff2a7114e3-01,OV,PD-1,ORR,10,PMID:31046082,prior_locator_verified,"Abstract, Results",response_denominator_missing
+cancer-ici-response-estimates,ICI-c42fbc7316-01,OV,PD-1,ORR,4.1,PMID:31046082,prior_locator_verified,"Table 1B (p. 1083), Cohort A confirmation set",
+cancer-ici-response-estimates,ICI-24dc92c1d2-01,OV,PD-1,ORR,5.7,PMID:31046082,prior_locator_verified,"Table 1B (p. 1083), Cohort A confirmation set",
+cancer-ici-response-estimates,ICI-ff2a7114e3-01,OV,PD-1,ORR,10,PMID:31046082,prior_locator_verified,"Table 1B (p. 1083), Cohort A confirmation set",
 cancer-ici-response-estimates,ICI-4813ec6cff-01,OV,PD-L1,ORR,9.6,PMID:30676622,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-623c9361ee-01,OV,PD-L1,CRR,0.8,PMID:30676622,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-1fb161edd5-01,OV,PD-L1,PR_RATE,8.8,PMID:30676622,prior_locator_verified,"Abstract, Results",
@@ -843,7 +843,7 @@ cancer-ici-response-estimates,ICI-73ebd85448-01,PAAD,PD-1,OS,3.9,NCT02054806,pri
 cancer-ici-response-estimates,ICI-75483f30c4-01,PAAD,PD-1,ORR,18.2,PMID:31682550,prior_locator_verified,"FDA KEYTRUDA USPI (2026-10-16) Section 14.11 Table 85: KEYNOTE-158 pancreatic MSI-H ORR 4/22 (18%, 95% CI 5-40)",
 cancer-ici-response-estimates,ICI-f45b1f0a1b-01,PAAD,PD-1,PFS,2.1,PMID:31682550,prior_locator_verified,"EMA/224161/2022 (II/0109), Summary Table (p. 74) & Table 44 (p. 78)",
 cancer-ici-response-estimates,ICI-9764b17ea3-01,PAAD,PD-1,OS,4,PMID:31682550,prior_locator_verified,"Abstract, RESULTS",
-cancer-ici-response-estimates,ICI-f36557e601-01,PAAD,PD-1,DOR,13.4,PMID:31682550,prior_locator_not_verified,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-f36557e601-01,PAAD,PD-1,DOR,13.4,PMID:31682550,prior_locator_verified,Table 2 (Pancreatic row),small_denominator
 cancer-ici-response-estimates,ICI-221c1cd978-01,PCPG,PD-1,ORR,9,DOI:10.3390/cancers12082307,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-a1a6f8e91c-01,PCPG,PD-1,NON_PROGRESSION_RATE,40,DOI:10.3390/cancers12082307,prior_locator_verified,Abstract,
 cancer-ici-response-estimates,ICI-4d31fb10e5-01,PCPG,PD-1,CBR,72,DOI:10.3390/cancers12082307,prior_locator_verified,3. Results > 3.2. Efficacy,
@@ -898,11 +898,11 @@ cancer-ici-response-estimates,ICI-20f6937be0-01,SARC_CHOR,PD-1,OS_RATE,76.6,PMID
 cancer-ici-response-estimates,ICI-a44c21bbe4-01,SARC_CHOR,PD-1,ORR,6.2,PMID:37429302,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-07b7aa4086-01,SARC_CHOR,PD-1,PFS,2.8,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
 cancer-ici-response-estimates,ICI-55894ec561-01,SARC_CHOR,PD-1,OS,19.7,PMID:37429302,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-8a975a40d8-01,SARC_DDLPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-9a6eed08d9-01,SARC_DDLPS,PD-1,CRR,0,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-8a35e54935-01,SARC_DDLPS,PD-1,PFS,2,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-57d61767e6-01,SARC_DDLPS,PD-1,PFS_RATE,44,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-6c88fa7795-01,SARC_DDLPS,PD-1,OS,13,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-8a975a40d8-01,SARC_DDLPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-9a6eed08d9-01,SARC_DDLPS,PD-1,CRR,0,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-8a35e54935-01,SARC_DDLPS,PD-1,PFS,2,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-57d61767e6-01,SARC_DDLPS,PD-1,PFS_RATE,44,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-6c88fa7795-01,SARC_DDLPS,PD-1,OS,13,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
 cancer-ici-response-estimates,ICI-731d06342d-01,SARC_DDLPS,PD-1,ORR,20,PMID:28988646,prior_locator_verified,RESULTS,excluded_from_pooling
 cancer-ici-response-estimates,ICI-b2a5638ad3-01,SARC_DDLPS,PD-1,PFS,25,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response-estimates,ICI-3a3134b17b-01,SARC_DDLPS,PD-1,PFS_RATE,60,PMID:28988646,prior_locator_verified,RESULTS,
@@ -950,29 +950,29 @@ cancer-ici-response-estimates,ICI-ba2003b708-01,SARC_SYN,PD-1,ORR,18,PMID:289886
 cancer-ici-response-estimates,ICI-b09be66c23-01,SARC_SYN,PD-1,PFS,18,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response-estimates,ICI-1a9349bc90-01,SARC_SYN,PD-1,OS,49,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response-estimates,ICI-3685d2df14-01,SARC_SYN,PD-1,PFS_RATE,55,PMID:28988646,prior_locator_verified,RESULTS,
-cancer-ici-response-estimates,ICI-27d906d8d8-01,SARC_UPS,PD-1,ORR,23,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-56ba2f840b-01,SARC_UPS,PD-1,CRR,5,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-5a30bd2006-01,SARC_UPS,PD-1,PFS,3,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-72b03ee23c-01,SARC_UPS,PD-1,PFS_RATE,50,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-6b8787485e-01,SARC_UPS,PD-1,OS,12,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-27d906d8d8-01,SARC_UPS,PD-1,ORR,23,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-56ba2f840b-01,SARC_UPS,PD-1,CRR,5,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-5a30bd2006-01,SARC_UPS,PD-1,PFS,3,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-72b03ee23c-01,SARC_UPS,PD-1,PFS_RATE,50,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-6b8787485e-01,SARC_UPS,PD-1,OS,12,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
 cancer-ici-response-estimates,ICI-d55e60ec89-01,SARC_UPS,PD-1,ORR,40,PMID:28988646,prior_locator_verified,"Abstract, Findings:",excluded_from_pooling
 cancer-ici-response-estimates,ICI-6b3d5949b5-01,SARC_UPS,PD-1,PFS,30,PMID:28988646,prior_locator_verified,RESULTS,
 cancer-ici-response-estimates,ICI-82862f9fa1-01,SARC_UPS,PD-1,PFS_RATE,70,PMID:28988646,prior_locator_verified,RESULTS,
-cancer-ici-response-estimates,ICI-dcdc418d17-01,SARC_UPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,excluded_from_pooling;numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-f646ad58df-01,SARC_UPS,PD-1,PFS,2,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-1793125d04-01,SARC_UPS,PD-1,PFS_RATE,44,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-40e61d0514-01,SARC_UPS,PD-1,OS,13,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_citation_only,,numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-dcdc418d17-01,SARC_UPS,PD-1,ORR,10,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",excluded_from_pooling
+cancer-ici-response-estimates,ICI-f646ad58df-01,SARC_UPS,PD-1,PFS,2,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-1793125d04-01,SARC_UPS,PD-1,PFS_RATE,44,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
+cancer-ici-response-estimates,ICI-40e61d0514-01,SARC_UPS,PD-1,OS,13,DOI:10.1200/JCO.2019.37.15_suppl.11015,prior_locator_verified,"ASCO 2019 Proceedings Abstract 11015 (p. 565s), Results",
 cancer-ici-response-estimates,ICI-367f3b5460-01,SCLC,PD-1,ORR,10,PMID:27269741,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response-estimates,ICI-82493d756c-01,SCLC,PD-1,PFS,1.4,PMID:27269741,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-41ab79b829-01,SCLC,PD-1,OS,4.4,PMID:27269741,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-82493d756c-01,SCLC,PD-1,PFS,1.4,PMID:27269741,prior_locator_verified,"Results (p. 890), Figure 3B",
+cancer-ici-response-estimates,ICI-41ab79b829-01,SCLC,PD-1,OS,4.4,PMID:27269741,prior_locator_verified,"Results (p. 889), Figure 3A",
 cancer-ici-response-estimates,ICI-e5955363a7-01,SCLC,PD-1+CTLA-4,ORR,23,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-49a3e7662d-01,SCLC,PD-1+CTLA-4,ORR,19,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-f5a30654c5-01,SCLC,PD-1+CTLA-4,ORR,23,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-95006a6a56-01,SCLC,PD-1,ORR,10,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-f88742e370-01,SCLC,PD-1+CTLA-4,ORR,19,PMID:27269741,prior_locator_verified,"Abstract, Findings",
 cancer-ici-response-estimates,ICI-23cadc3e71-01,SCLC,PD-1+CTLA-4,ORR,23,PMID:27269741,prior_locator_verified,"Abstract, Findings",
-cancer-ici-response-estimates,ICI-42926cc658-01,SCLC,PD-1+CTLA-4,DOR,11.7,PMID:27269741,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-29c468a953-01,SCLC,PD-1+CTLA-4,OS_RATE,43,PMID:27269741,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-42926cc658-01,SCLC,PD-1+CTLA-4,DOR,7.7,PMID:27269741,prior_locator_verified,Results (p. 888),
+cancer-ici-response-estimates,ICI-29c468a953-01,SCLC,PD-1+CTLA-4,OS_RATE,43,PMID:27269741,prior_locator_verified,"Results (p. 889), Figure 3A",
 cancer-ici-response-estimates,ICI-90f14ccfd4-01,SCLC,PD-L1,ORR,2.3,PMID:30664989,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-af4d467962-01,SCLC,PD-L1,DCR,20.9,PMID:30664989,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-19aa29a628-01,SCLC,PD-L1,PFS,1.4,PMID:30664989,prior_locator_verified,"Abstract, Results",
@@ -1007,9 +1007,9 @@ cancer-ici-response-estimates,ICI-ed05cf4cd2-01,STAD,PD-1,ORR,11.6,PMID:29543932
 cancer-ici-response-estimates,ICI-d0ddb2caf4-01,STAD,PD-1,CRR,2.3,PMID:29543932,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-57fb7038b4-01,STAD,PD-1,DOR,8.4,PMID:29543932,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-a0389e6e5e-01,STAD,PD-1,PFS,2,PMID:29543932,prior_locator_verified,"Results, Outcome Measures: Progression-Free Survival (PFS) For All Participants (Cohort 1 n=259: 2.0 mo, 95% CI 2.0-2.0)",
-cancer-ici-response-estimates,ICI-cab740b982-01,STAD,PD-1,OS,5.6,PMID:29543932,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-09663178bb-01,STAD,PD-1,OS_RATE,46.5,PMID:29543932,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
-cancer-ici-response-estimates,ICI-ccaccda0f7-01,STAD,PD-1,OS_RATE,23.4,PMID:29543932,prior_locator_source_section,"Abstract, Findings",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-cab740b982-01,STAD,PD-1,OS,5.6,PMID:29543932,prior_locator_verified,"Results > Efficacy, eFigure 1B",
+cancer-ici-response-estimates,ICI-09663178bb-01,STAD,PD-1,OS_RATE,46.5,PMID:29543932,prior_locator_verified,"Results > Efficacy, eFigure 1B",
+cancer-ici-response-estimates,ICI-ccaccda0f7-01,STAD,PD-1,OS_RATE,23.4,PMID:29543932,prior_locator_verified,"Results > Efficacy, eFigure 1B",
 cancer-ici-response-estimates,ICI-97f9f92acc-01,STAD,PD-1,ORR,15.5,PMID:29543932,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-33cc121b26-01,STAD,PD-1,DOR,16.3,PMID:29543932,prior_locator_verified,"Abstract, Results",
 cancer-ici-response-estimates,ICI-0aa97fc15d-01,STAD,PD-1,ORR,6.4,PMID:29543932,prior_locator_verified,"Abstract, Results",
@@ -1089,7 +1089,7 @@ cancer-ici-response-estimates,ICI-9371a55ab6-01,UVM,PD-(L)1,ORR,3.6,PMID:2753344
 cancer-ici-response-estimates,ICI-8e49d3b5f6-01,UVM,PD-(L)1,DURABLE DISEASE CONTROL,9,PMID:27533448,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-1b0a765789-01,UVM,PD-(L)1,PFS,2.6,PMID:27533448,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-47259e2217-01,UVM,PD-(L)1,OS,7.6,PMID:27533448,prior_locator_verified,"Abstract, RESULTS",
-cancer-ici-response-estimates,ICI-ed31cd419b-01,UVM,PD-1+CTLA-4,ORR,11.5,PMID:33417511,prior_locator_source_section,"Abstract, Results",numeric_source_location_not_verified
+cancer-ici-response-estimates,ICI-ed31cd419b-01,UVM,PD-1+CTLA-4,ORR,11.5,PMID:33417511,prior_locator_verified,Results > Efficacy,
 cancer-ici-response-estimates,ICI-3a4595afbc-01,UVM,PD-1+CTLA-4,ORR,18,PMID:33125309,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-3d7839d921-01,UVM,PD-1+CTLA-4,PFS,5.5,PMID:33125309,prior_locator_verified,"Abstract, RESULTS",
 cancer-ici-response-estimates,ICI-c0c8f2e533-01,UVM,PD-1+CTLA-4,OS,19.1,PMID:33125309,prior_locator_verified,"Abstract, RESULTS",
