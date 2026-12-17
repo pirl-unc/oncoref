@@ -7,8 +7,10 @@ an annotation is not a claim that an assay resolved that gene or its isoforms.
 
 from __future__ import annotations
 
+import gzip
 import json
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from .cta_evidence_model import (
     validate_cta_facts,
 )
 from .expression_contract import ExpressionContract, _fields
+from .load_dataset import _register_derived_cache
 from .reference_identity import ReferenceIdentity, _canonical_json, _identity, _json_value, _label
 from .species import resolve_species
 
@@ -45,8 +48,8 @@ def _count(value, name):
         raise ValueError(f"{name} must be a nonnegative integer or null")
 
 
-def _validate(record):
-    if not isinstance(record, dict) or not _json_value(record):
+def _validate(record, *, skip_digest: bool = False, skip_json_check: bool = False):
+    if not isinstance(record, dict) or (not skip_json_check and not _json_value(record)):
         raise ValueError("Snapshot requires finite JSON-native records")
     version = record.get("schema_version")
     additions = {"facts", "curation"} if version == 2 else set()
@@ -325,9 +328,10 @@ def _validate(record):
             raise ValueError("Positive count exceeds or lacks sampled coverage")
     if version == 2:
         validate_cta_facts(record)
-    payload = {k: v for k, v in record.items() if k != "snapshot_id"}
-    if record["snapshot_id"] != _identity("cta-evidence", version, payload):
-        raise ValueError("CTA snapshot digest does not match its contents")
+    if not skip_digest:
+        payload = {k: v for k, v in record.items() if k != "snapshot_id"}
+        if record["snapshot_id"] != _identity("cta-evidence", version, payload):
+            raise ValueError("CTA snapshot digest does not match its contents")
 
 
 @dataclass(frozen=True)
@@ -344,21 +348,33 @@ class CTAEvidenceSnapshot:
 
     @classmethod
     def from_dict(cls, record):
-        if not _json_value(record):
-            raise ValueError("Snapshot requires finite JSON-native records")
-        return cls(_canonical_json(record))
+        try:
+            _validate(record)
+        except (KeyError, TypeError) as exc:
+            raise ValueError("Malformed CTA snapshot record") from exc
+        instance = object.__new__(cls)
+        object.__setattr__(instance, "_serialized", _canonical_json(record))
+        return instance
 
     @classmethod
     def create(cls, payload):
         """Validate and seal a newly built snapshot payload (without snapshot_id)."""
         if not isinstance(payload, dict) or "snapshot_id" in payload:
             raise ValueError("A new CTA snapshot payload must omit snapshot_id")
-        return cls.from_dict(
-            {
-                **payload,
-                "snapshot_id": _identity("cta-evidence", payload.get("schema_version"), payload),
-            }
-        )
+        if not _json_value(payload):
+            raise ValueError("Snapshot requires finite JSON-native records")
+        version = payload.get("schema_version")
+        record = {
+            **payload,
+            "snapshot_id": _identity("cta-evidence", version, payload),
+        }
+        try:
+            _validate(record, skip_digest=True, skip_json_check=True)
+        except (KeyError, TypeError) as exc:
+            raise ValueError("Malformed CTA snapshot record") from exc
+        instance = object.__new__(cls)
+        object.__setattr__(instance, "_serialized", _canonical_json(record))
+        return instance
 
     def as_dict(self):
         return json.loads(self._serialized)
@@ -580,6 +596,61 @@ def cta_snapshot(species, *, path=None, expected_snapshot_id=None):
     if expected_snapshot_id is not None and snapshot.snapshot_id != expected_snapshot_id:
         raise ValueError("Unexpected CTA snapshot identity")
     return snapshot
+
+
+@lru_cache(maxsize=16)
+def nomination_aliases(species) -> tuple[tuple[str, str, tuple[str, ...]], ...]:
+    """Return lightweight ``(candidate_id, label, mapped_gene_ids)`` tuples for ``species``.
+
+    Reads the same packaged CTA nominations exposed by :func:`cta_snapshot` without
+    constructing, normalizing, or re-hashing the full v2 evidence snapshot.
+    """
+    selected = resolve_species(species)
+    if selected.taxon_id == 9606:
+        from ._legacy.cta import _cta_frame
+
+        ref_path = files("oncoref").joinpath("data/species/human/cta-reference-mappings.json.gz")
+        mappings = json.loads(gzip.decompress(ref_path.read_bytes()))["mappings"]
+        cta_df = _cta_frame()
+        if not {"Ensembl_Gene_ID", "Symbol"} <= set(cta_df.columns):
+            return ()
+        out: list[tuple[str, str, tuple[str, ...]]] = []
+        for gid_raw, sym_raw in zip(
+            cta_df["Ensembl_Gene_ID"].tolist(),
+            cta_df["Symbol"].tolist(),
+        ):
+            gid = str(gid_raw)
+            label = str(sym_raw)
+            mapping = mappings.get(gid)
+            if mapping is None:
+                mapped_ids: tuple[str, ...] = ()
+            else:
+                mapped_ids = tuple(str(t["id"]) for t in mapping.get("targets", ()))
+            out.append((gid, label, mapped_ids))
+        return tuple(out)
+
+    snap_path = _snapshot_path(selected)
+    if not snap_path.is_file():
+        return ()
+    data = json.loads(snap_path.read_text(encoding="utf-8"))
+    refs = data.get("references") or ()
+    if len(refs) != 1:
+        return ()
+    ref_id = refs[0]["identity"]["reference_id"]
+    out = []
+    for cand in data.get("candidates") or ():
+        mapping = next(
+            (m for m in cand.get("mappings", ()) if m.get("reference_id") == ref_id),
+            None,
+        )
+        mapped_ids = (
+            tuple(str(t["id"]) for t in mapping.get("targets", ())) if mapping is not None else ()
+        )
+        out.append((str(cand.get("id", "")), str(cand.get("label", "")), mapped_ids))
+    return tuple(out)
+
+
+_register_derived_cache(nomination_aliases.cache_clear)
 
 
 def antigen_inventory(species):

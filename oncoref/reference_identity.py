@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
@@ -12,6 +13,7 @@ from types import MappingProxyType
 
 REFERENCE_IDENTITY_SCHEMA = "openvax.reference"
 REFERENCE_IDENTITY_VERSION = 1
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 
 
 def _text(value):
@@ -20,20 +22,41 @@ def _text(value):
 
 def _json_value(value):
     """Require finite JSON-native, acyclic source records without coercing types."""
+    ancestors: set[int] = set()
 
-    def visit(item, ancestors):
-        if item is None or type(item) in (str, int, bool):
+    def visit(item):
+        t = type(item)
+        if item is None or t is str or t is int or t is bool:
             return True
-        if type(item) is float:
-            return item == item and abs(item) != float("inf")
-        if type(item) not in (list, dict) or id(item) in ancestors:
-            return False
-        parents = ancestors | {id(item)}
-        if type(item) is list:
-            return all(visit(child, parents) for child in item)
-        return all(type(key) is str and visit(child, parents) for key, child in item.items())
+        if t is float:
+            return math.isfinite(item)
+        if t is list:
+            obj_id = id(item)
+            if obj_id in ancestors:
+                return False
+            ancestors.add(obj_id)
+            try:
+                for child in item:  # noqa: SIM110
+                    if not visit(child):
+                        return False
+                return True
+            finally:
+                ancestors.remove(obj_id)
+        if t is dict:
+            obj_id = id(item)
+            if obj_id in ancestors:
+                return False
+            ancestors.add(obj_id)
+            try:
+                for key, child in item.items():
+                    if type(key) is not str or not visit(child):
+                        return False
+                return True
+            finally:
+                ancestors.remove(obj_id)
+        return False
 
-    return visit(value, set())
+    return visit(value)
 
 
 def _canonical_json(value):
@@ -50,9 +73,10 @@ def _identity(kind, version, payload):
 def _label(value, name):
     # Preserve case and spelling; do not invent aliases or normalize namespaces.
     if (
-        not _text(value)
+        type(value) is not str
+        or not value
         or value != value.strip()
-        or any(ord(c) < 32 or ord(c) == 127 for c in value)
+        or _CONTROL_CHAR_RE.search(value) is not None
     ):
         raise ValueError(
             f"{name} must be nonempty text without edge whitespace or control characters"

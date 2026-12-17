@@ -351,3 +351,43 @@ def test_consistency_audit_criteria_parity_policy_ids_and_resolver_wiring(monkey
     assert hasattr(oncoref, "protein_groups")
     assert callable(human.host_exposure)
     assert callable(human.screening_sources)
+
+
+def test_issue_918_nomination_aliases_match_cta_snapshot_and_skip_full_snapshot_build(monkeypatch):
+    from oncoref import human_cta_snapshot, protein_groups, reference_identity, species_antigens
+
+    # Lightweight nomination_aliases() must match cta_snapshot().candidates() identically across all 3 species
+    for sp in ("human", "dog", "mouse"):
+        snap = species_antigens.cta_snapshot(sp)
+        expected = tuple((c["id"], c["label"], tuple(c["gene_ids"])) for c in snap.candidates())
+        assert species_antigens.nomination_aliases(sp) == expected
+
+    # Building ProteinGroupIndex must never construct or validate CTAEvidenceSnapshot (#918)
+    def _forbid(*args, **kwargs):
+        raise AssertionError("load_protein_group_index must not invoke cta_snapshot")
+
+    monkeypatch.setattr(species_antigens, "cta_snapshot", _forbid)
+    monkeypatch.setattr(human_cta_snapshot, "human_cta_snapshot", _forbid)
+    protein_groups.load_protein_group_index.cache_clear()
+    try:
+        for sp, query, expected_name in (
+            ("human", "NY-ESO-1", "NY-ESO-1"),
+            ("dog", "PRAME", "PRAME"),
+            ("mouse", "P1A", "Trap1a"),
+        ):
+            hits = antigens.resolve(query, species=sp)
+            assert hits and hits[0].name == expected_name
+    finally:
+        protein_groups.load_protein_group_index.cache_clear()
+
+    # Fast-path validators in reference_identity preserve exact rejection semantics
+    for bad in ("", " lead", "trail ", "bad\x00char", "bad\nline", "bad\x7fdel", 123):
+        with pytest.raises(ValueError):
+            reference_identity._label(bad, "field")
+    cyclic: dict = {}
+    cyclic["self"] = cyclic
+    assert reference_identity._json_value(cyclic) is False
+    assert reference_identity._json_value({"x": float("nan")}) is False
+    assert reference_identity._json_value({"x": float("inf")}) is False
+    assert reference_identity._json_value({1: "non-string-key"}) is False
+    assert reference_identity._json_value({"ok": [1, 2.5, True, None, "txt"]}) is True

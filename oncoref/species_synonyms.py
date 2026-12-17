@@ -168,10 +168,11 @@ class SpeciesSynonymIndex:
 def _build_human_synonym_index() -> SpeciesSynonymIndex:
     """Build a unified ``SpeciesSynonymIndex`` for human from ``gene_ids`` and the packaged catalog."""
     from . import gene_ids, species_target_selection
+    from .load_dataset import get_data
 
     selected = resolve_species("human")
     meta = species_target_selection.packaged_species_metadata(selected) or {}
-    cat = species_target_selection.packaged_species_results(selected)
+    cat = species_target_selection.packaged_species_results(selected, copy=False)
 
     canonical_genes: set[str] = set()
     gene_to_entity: dict[str, str] = {}
@@ -185,43 +186,94 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
     symbol_ci_targets: dict[str, set[str]] = {}
     or_gids: set[str] = set()
 
+    # Pre-fetch canonical gene space & aliases once (avoids 20k per-row regex/resolve calls)
+    canon_gene_idx = gene_ids._canonical_gene_index()
+    ens_aliases = gene_ids.ensembl_id_aliases()
+    or_re = re.compile(r"^OR\d+[A-Z]+\d+P?$")
+
+    eids_col = cat["entity_id"].tolist()
+    lbls_col = cat["protein_group_label"].tolist()
+    members_col = cat["member_gene_ids"].tolist()
+    if "representative_sequence_sha256s" in cat.columns:
+        shas_col = cat["representative_sequence_sha256s"].tolist()
+    else:
+        shas_col = [None] * len(eids_col)
+
     # Track canonical member genes & symbols
     canon_sym_by_gid: dict[str, str] = {}
-    for row in cat.itertuples(index=False):
-        eid = str(getattr(row, "entity_id", ""))
-        lbl = str(getattr(row, "protein_group_label", ""))
-        members = [str(g) for g in json.loads(str(getattr(row, "member_gene_ids", "[]")))]
-        raw_shas = getattr(row, "representative_sequence_sha256s", "[]")
-        try:
-            rep_shas = tuple(str(s) for s in json.loads(str(raw_shas or "[]")) if s)
-        except (TypeError, ValueError):
-            rep_shas = ()
+    for eid_raw, lbl_raw, members_raw, raw_shas in zip(eids_col, lbls_col, members_col, shas_col):
+        eid = "" if eid_raw is None else str(eid_raw)
+        lbl = "" if lbl_raw is None else str(lbl_raw)
+        raw_m = "[]" if members_raw is None else str(members_raw)
+        if (
+            raw_m.startswith('["')
+            and raw_m.endswith('"]')
+            and '","' not in raw_m
+            and "\\" not in raw_m
+        ):
+            members_t: tuple[str, ...] = (raw_m[2:-2],)
+        else:
+            members_t = tuple(str(g) for g in json.loads(raw_m))
+        if raw_shas is None or raw_shas == "" or raw_shas == "[]":
+            rep_shas: tuple[str, ...] = ()
+        else:
+            raw_s = str(raw_shas)
+            if (
+                raw_s.startswith('["')
+                and raw_s.endswith('"]')
+                and '","' not in raw_s
+                and "\\" not in raw_s
+            ):
+                s_val = raw_s[2:-2]
+                rep_shas = (s_val,) if s_val else ()
+            else:
+                try:
+                    rep_shas = tuple(str(s) for s in json.loads(raw_s) if s)
+                except (TypeError, ValueError):
+                    rep_shas = ()
         # Human PEG:<hash> entity IDs hash sorted member_gene_ids (never protein sequence SHA-256),
         # so do not treat eid[4:] as a sequence hash prefix when representative_sequence_sha256s is empty.
 
         canon_syms: list[str] = []
-        for gid in members:
+        for gid in members_t:
             canonical_genes.add(gid)
             gene_to_entity[gid] = eid
             gene_id_map[gid] = (gid, "canonical_gene_id")
-            sym = gene_ids.canonical_gene_symbol(gid)
+            lookup_gid = ens_aliases.get(gid, gid)
+            hit = canon_gene_idx.get(lookup_gid)
+            if hit is None and ("." in gid or not gid.startswith("ENSG")):
+                sym = gene_ids.canonical_gene_symbol(gid)
+            else:
+                sym = hit[0] if hit is not None else None
             if sym:
                 canon_sym_by_gid[gid] = sym
                 canon_syms.append(sym)
-                if re.match(r"^OR\d+[A-Z]+\d+P?$", sym):
+                if or_re.match(sym):
                     or_gids.add(gid)
-                symbol_ci_targets.setdefault(sym.upper(), set()).add(eid)
+                up_sym = sym.upper()
+                targets = symbol_ci_targets.get(up_sym)
+                if targets is None:
+                    symbol_ci_targets[up_sym] = {eid}
+                else:
+                    targets.add(eid)
 
         for sha in rep_shas:
-            seq_sha_map.setdefault(sha, []).append(eid)
-            bucket = rep_sha20_map.setdefault(sha[:20], [])
-            if eid not in bucket:
+            seq_bucket = seq_sha_map.get(sha)
+            if seq_bucket is None:
+                seq_sha_map[sha] = [eid]
+            else:
+                seq_bucket.append(eid)
+            prefix20 = sha[:20]
+            bucket = rep_sha20_map.get(prefix20)
+            if bucket is None:
+                rep_sha20_map[prefix20] = [eid]
+            elif eid not in bucket:
                 bucket.append(eid)
 
         entity_records[eid] = {
             "entity_id": eid,
             "protein_group_label": lbl,
-            "member_gene_ids": tuple(members),
+            "member_gene_ids": members_t,
             "representative_sequence_sha256s": rep_shas,
             "alternate_isoform_sha256_prefixes": (),
             "canonical_symbols": tuple(sorted(set(canon_syms))),
@@ -243,16 +295,19 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
             symbol_ci_map.setdefault(up, (gid, "canonical_symbol"))
 
     # Ensembl alt-haplotype / cross-release aliases
-    for alt_gid, primary_gid in gene_ids.ensembl_id_aliases().items():
+    for alt_gid, primary_gid in ens_aliases.items():
         if primary_gid in canonical_genes:
             gene_id_map.setdefault(alt_gid, (primary_gid, "ensembl_id_alias"))
 
     # Entrez GeneIDs
     entrez_by_eid: dict[str, list[str]] = {}
-    entrez_df = gene_ids.entrez_gene_mappings()
-    for ez_raw, gid_raw in zip(entrez_df["entrez_id"], entrez_df["canonical_ensembl_gene_id"]):
+    entrez_df = get_data("ncbi-entrez-gene-mappings", copy=False)
+    for ez_raw, gid_raw in zip(
+        entrez_df["entrez_id"].tolist(),
+        entrez_df["canonical_ensembl_gene_id"].tolist(),
+    ):
         ez = str(ez_raw).strip()
-        gid = gene_ids.unversioned(str(gid_raw))
+        gid = gene_ids.unversioned(gid_raw)
         if ez.isdigit() and gid in canonical_genes:
             entrez_map.setdefault(ez, (gid, "entrez_gene_id"))
             entrez_by_eid.setdefault(gene_to_entity[gid], []).append(ez)
