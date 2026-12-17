@@ -45,48 +45,51 @@ citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 7–11 primary-source verification, **all 116 numeric TMB rows** have reviewed
+After Round 7–12 primary-source verification, **all 116 numeric TMB rows** have reviewed
 source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
 (54 published medians, two published means, 52 sample-recomputed medians, and four
 reported summaries whose statistic is unspecified), three use explicit population
 proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-size
 approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
-ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, ClinicalTrials.gov
-v2, FDA USPI/Multi-Discipline Review, and EMA EPAR CHMP Assessment Report verification
-upgraded 269 endpoint locators to `verified` (`757/787`, 96.2% — including 34 in
-Round 8, 24 newly verified plus two denominator-enriched endpoints in Round 9, 18
-newly verified plus two denominator-enriched endpoints in Round 10, and 34 newly
-verified plus three denominator-enriched endpoints in Round 11, eliminating all
-`located_unverified` and `citation_only` rows), corrected 23 primary-source numeric,
-citation, or denominator discrepancies (including CheckMate 032 `SCLC` nivo+ipi DOR
-`11.7 -> 7.7` mo `[4.0–NR]` with `n = 14` responders per Antonia et al. 2016 p. 888,
-KEYNOTE-158 MSI-H pancreatic DOR responder `metric_n: 22 -> 4`, Meningioma SNO 2021
-CTIM-30 `N = 24` citations `PMID:35289329 -> DOI:10.1093/neuonc/noab196.222` /
-`PMC8598876`, CheckMate 648 all-randomized DOR lower CI `7.1 -> 8.3` mo and responder
-count `n = 90`, KEYNOTE-048 `CPS>=1` DOR arm `N = 257` and responder counts `49/51/31`,
-KEYNOTE-158 MSI-H pancreatic PFS `2 -> 2.1` mo `[1.9–3.4]`, CheckMate 743 3-year
-citation `PMID:33485464 -> PMID:35124183`, and Study 1620 laBCC exact EMA decimal
-precision), and recovered missing response counts/denominators, numeric estimates, and
-95% CIs (`OV` KEYNOTE-100 Cohort A confirmation CPS subgroups `3/73`, `5/88`, and
-`4/40` with reported 95% CIs, `CESC` SKYSCRAPER-04 PD-L1-high atezolizumab `6/29 =
-20.7%`, `CRC_MSI` KEYNOTE-177 5-year `70/153 = 45.8% [37.7–54.0]`, `LUAD` CheckMate
-227 `23/396 = 5.8%`, `SCLC` CheckMate 032 PFS/OS/1-yr OS CIs, `MM` KEYNOTE-013
-reported DCR CI `[37.4–74.5]`, `LUAD` CheckMate 057 PD-L1 `>=1%` `38/123` and `<1%`
-`10/108`, `SGC` KEYNOTE-158 PD-L1+ `3/28` and PD-L1- `2/77`, `LIHC` HIMALAYA
-durvalumab CRR `6/389`, `ATC` NCT03246958 CBR `5/10`, `MESO` CheckMate 743 3-year DOR
-`n = 120`, plus earlier Rounds 7–9 recoveries), reducing
-`numeric_source_location_not_verified` from **338 to 33** (`27` endpoint rows plus `6`
-linked canonical anchor rows) and `response_denominator_missing` from **33 to 7**
+ICI/aPD1 endpoint inventory, source-by-source full-text, erratum, primary abstract,
+ClinicalTrials.gov v2, FDA USPI/Multi-Discipline Review, and EMA EPAR CHMP Assessment
+Report verification upgraded endpoint locators to `verified` (`761/787`, 96.7% —
+including 34 in Round 8, 24 newly verified plus two denominator-enriched endpoints in
+Round 9, 18 newly verified plus two denominator-enriched endpoints in Round 10, 34
+newly verified plus three denominator-enriched endpoints in Round 11, and seven newly
+verified endpoints plus three honest abstract false-positive demotions in Round 12,
+eliminating all `located_unverified`, `citation_only`, and clinical `not_verified`
+rows outside `LUAD_STK11`), corrected primary-source numeric, citation, timepoint, and
+denominator discrepancies (including Round 12 fixes: KEYNOTE-158 cervical DCR reported
+95% CI `21.7–40.7%` per Chung et al. *JCO* 2019 Table 2 p. 1473, AcSé chordoma median
+PFS `6.6 -> 6.1` mo per the official *Lancet Oncol* Oct 2023 `e405` correction
+`PMID:37797643`, AcSé chordoma 12-month PFS `31.2%` and OS `76.6%` re-attributed and
+verified verbatim against ASCO 2021 Abstract 11520 `DOI:10.1200/JCO.2021.39.15_suppl.11520`,
+AcSé chordoma DCR `83% -> 82.4%` [`28/34`], AcSé epithelioid sarcoma `1/6` best response
+corrected from PR to CR, AcSé SMARCA4 `3/12` timepoint corrected from `week-12` to
+`best response`, all six KEYNOTE-028 NPC survival/DOR rows restored from 7.8-month
+interim figures to the 20-month *JCO* 2017 published estimates [`PFS 6.5 (3.6–13.4)`,
+`PFS6 50.0%`, `PFS12 33.4%`, `OS 16.5 (10.1–NR)`, `OS12 63.0%`, `DOR 17.1`], and
+KEYNOTE-158 mesothelioma CRR `0/118` and 12-month OS `45%` verified against Yap et al.
+*J Thorac Oncol* 2021; plus Round 7–11 corrections including CheckMate 032 `SCLC`
+nivo+ipi DOR `11.7 -> 7.7` mo `[4.0–NR]` with `n = 14` responders, KEYNOTE-158 MSI-H
+pancreatic DOR responder `metric_n: 22 -> 4`, Meningioma SNO 2021 CTIM-30 `N = 24`
+citations `PMID:35289329 -> DOI:10.1093/neuonc/noab196.222` / `PMC8598876`, CheckMate 648
+all-randomized DOR lower CI `7.1 -> 8.3` mo and responder count `n = 90`, KEYNOTE-048
+`CPS>=1` DOR arm `N = 257` and responder counts `49/51/31`, KEYNOTE-158 MSI-H pancreatic
+PFS `2 -> 2.1` mo `[1.9–3.4]`, CheckMate 743 3-year citation `PMID:33485464 -> PMID:35124183`,
+and Study 1620 laBCC exact EMA decimal precision), reducing
+`numeric_source_location_not_verified` from **338 to 33** (`25` endpoint rows plus `8`
+linked canonical anchor rows) and `response_denominator_missing` from **33 to 6**
 (alongside 50 genuine small-sample cohorts or responder subsets with `n < 10`). All
-remaining unverified endpoint locators correspond to four paywalled journal bodies
-(AcSé Pembrolizumab `PMID:37429302`, KEYNOTE-028 NPC `PMID:28837405`, KEYNOTE-158
-mesothelioma `PMID:33836153`, and KEYNOTE-158 cervical `PMID:30943124`), three modeled
-prevalence blends (`COAD`, `READ`, `UCEC`), or three intentionally retained
-rejected-context rows in `LUAD_STK11`.
+remaining unverified endpoint locators correspond to three paywalled journal bodies
+(AcSé Pembrolizumab `PMID:37429302`, KEYNOTE-028 NPC `PMID:28837405`, and KEYNOTE-158
+mesothelioma `PMID:33836153`), three modeled prevalence blends (`COAD`, `READ`, `UCEC`),
+or three intentionally retained rejected-context rows in `LUAD_STK11`.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those remaining flags to 76 records and 22 cited references: zero
-TMB references and 22 response references. Its bibliographic snapshot
+maps the union of those remaining flags to 74 records and 21 cited references: zero
+TMB references and 21 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
 14 snapshot PMCIDs (14 references with PMC document links; all remaining PMC-linked
 records carry only `small_denominator < 10` rather than unverified open-text
