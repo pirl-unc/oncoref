@@ -129,7 +129,7 @@ def test_ici_estimates_expose_structured_source_and_ci_provenance():
     assert expected <= set(df.columns)
     assert df["estimate_id"].is_unique
     assert df["estimate_id"].str.match(r"^ICI-[0-9a-f]{10}-[0-9]{2}$").all()
-    assert set(df["source_locator_status"]) == {
+    assert set(df["source_locator_status"]) <= {
         "citation_only",
         "located_unverified",
         "not_applicable",
@@ -137,6 +137,7 @@ def test_ici_estimates_expose_structured_source_and_ci_provenance():
         "source_section",
         "verified",
     }
+    assert "verified" in set(df["source_locator_status"])
     assert set(df["value_status"]) <= {
         "not_estimable",
         "not_reached",
