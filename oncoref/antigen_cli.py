@@ -270,7 +270,7 @@ def funnel(args):
             {"stage": name, "remaining": int(alive.sum()), "removed": before - int(alive.sum())}
         )
     shared = pd.DataFrame(shared).assign(kind="sequential catalog")
-    filt = replace(target_filters.FILTER_MODES[args.mode], **_host_overrides(args))
+    filt = replace(target_filters.resolve_filter_mode(args.mode), **_host_overrides(args))
     filtered = target_filters.funnel(filt, table).rename(columns={"layer": "stage"})
     filtered["kind"] = "sequential filter"
     extra_steps = []

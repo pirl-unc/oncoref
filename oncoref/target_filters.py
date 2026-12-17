@@ -160,9 +160,39 @@ class TargetFilter:
         return {k: v for k, v in asdict(self).items() if v != base[k]}
 
 
+def resolve_filter_mode(mode: TargetFilter | str) -> TargetFilter:
+    """Resolve a named filter mode or pass through an existing :class:`TargetFilter`.
+
+    Parameters
+    ----------
+    mode
+        Either a :class:`TargetFilter` instance or one of the keys in
+        :data:`FILTER_MODES` (``"all"``, ``"loose"``, ``"standard"``, ``"strict"``).
+
+    Returns
+    -------
+    TargetFilter
+        Resolved filter specification.
+
+    Raises
+    ------
+    ValueError
+        If ``mode`` is neither a :class:`TargetFilter` nor a recognized mode name.
+    """
+    if isinstance(mode, TargetFilter):
+        return mode
+    valid = ", ".join(repr(k) for k in FILTER_MODES)
+    if isinstance(mode, str):
+        if mode in FILTER_MODES:
+            return FILTER_MODES[mode]
+        raise ValueError(f"Unknown filter mode {mode!r}; expected one of {valid}")
+    raise ValueError(
+        f"Filter mode must be a TargetFilter or one of {valid}, got {type(mode).__name__}"
+    )
+
+
 def context(f, *, species=None):
-    if isinstance(f, str):
-        f = FILTER_MODES[f]
+    f = resolve_filter_mode(f)
     if f.host is not None:
         if not isinstance(f.host, host_context.HostContext):
             raise ValueError("host must be a HostContext")
@@ -340,7 +370,7 @@ def measures(table: pd.DataFrame | None = None) -> pd.DataFrame:
 
 
 def apply(
-    f: TargetFilter, table: pd.DataFrame | None = None, *, host_evidence=None
+    f: TargetFilter | str, table: pd.DataFrame | None = None, *, host_evidence=None
 ) -> pd.DataFrame:
     """Evaluate every layer for every protein; nothing is dropped.
 
@@ -348,6 +378,7 @@ def apply(
     layers pass), ``filter_failed`` (first failing layer, or "") and
     ``filtered_category`` (the category after tightening compartment evidence).
     """
+    f = resolve_filter_mode(f)
     d = measures(table)
     base_cancer_fold = float(
         table.attrs.get("criteria_cancer_fold", target_selection.TUMOR_FOLD)
@@ -480,14 +511,14 @@ def apply(
 
 def select(f: TargetFilter | str = "all", table: pd.DataFrame | None = None) -> pd.DataFrame:
     """Proteins that survive every layer. ``f`` is a ``TargetFilter`` or a filter mode name."""
-    f = FILTER_MODES[f] if isinstance(f, str) else f
+    f = resolve_filter_mode(f)
     d = apply(f, table)
     return d[d.keep].reset_index(drop=True)
 
 
 def funnel(f: TargetFilter | str, table: pd.DataFrame | None = None) -> pd.DataFrame:
     """Proteins remaining after each layer, in order, starting from the candidates."""
-    f = FILTER_MODES[f] if isinstance(f, str) else f
+    f = resolve_filter_mode(f)
     d = apply(f, table)
     alive = d.is_target_candidate.copy()
     rows = [("Target candidates", int(alive.sum()), None)]
@@ -502,7 +533,7 @@ def funnel(f: TargetFilter | str, table: pd.DataFrame | None = None) -> pd.DataF
 
 def describe(f: TargetFilter | str) -> str:
     """Plain-language statement of exactly what ``f`` keeps, one line per active knob."""
-    f = FILTER_MODES[f] if isinstance(f, str) else f
+    f = resolve_filter_mode(f)
     lines = [
         "Start from the catalog's Target candidates: CA and RA independently require "
         "10 x the non-thymic, non-reproductive normal reference in their respective compartments."

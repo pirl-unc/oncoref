@@ -109,13 +109,20 @@ _ORIGIN_TOKEN_ALIASES: dict[str, str] = {
 }
 
 
+_ORIGIN_TOKEN_EXAMPLES: tuple[str, ...] = tuple(
+    f"{cls!r}/{_ORIGIN_SUFFIX[cls]!r}" for cls in REPRODUCTIVE_ORIGIN_CLASSES
+)
+
+
 def is_origin_code(code: str) -> bool:
     """Return True if ``code`` is a valid single or composite origin code (e.g. ``CTA-Dev+Pl``).
 
     Never matches legacy sex-restriction codes (``CTA-M``, ``CTA-F``, ``CTA-P``, ``CTA-MF``,
     ``CTA-E`` / ``RA-E``).
     """
-    text = str(code).strip()
+    if not isinstance(code, str):
+        return False
+    text = code.strip()
     if text.startswith("CTA-"):
         body = text[4:]
     elif text.startswith("RA-"):
@@ -132,7 +139,59 @@ def is_origin_code(code: str) -> bool:
 
 def resolve_origin_component(token: str) -> str | None:
     """Map a single component token (``'placenta'`` or ``'Pl'``) to its canonical origin class."""
-    return _ORIGIN_TOKEN_ALIASES.get(str(token).strip().lower())
+    if not isinstance(token, str):
+        return None
+    return _ORIGIN_TOKEN_ALIASES.get(token.strip().lower())
+
+
+def parse_origin_query(query: str) -> tuple[str, str]:
+    """Validate and parse an origin filter query into ``(kind, canonical_value)``.
+
+    Parameters
+    ----------
+    query
+        Either a single/composite origin code (e.g. ``"CTA-O"``, ``"CTA-Dev+Pl"``,
+        ``"RA-G"``) or a reproductive origin component token
+        (``"germline"``/``"G"``, ``"embryo_fetal"``/``"Dev"``, ``"placenta"``/``"Pl"``,
+        ``"sex_organ"``/``"O"``).
+
+    Returns
+    -------
+    tuple[str, str]
+        ``("code", canonical_code)`` for exact composite codes (canonicalized to
+        ``G -> Dev -> Pl -> O`` order), or ``("component", origin_class)`` for
+        non-disjoint component tokens.
+
+    Raises
+    ------
+    ValueError
+        If ``query`` is empty, not a string, or neither a valid origin code nor a
+        recognized origin component token.
+    """
+    if not isinstance(query, str):
+        raise ValueError(
+            f"Invalid origin filter {query!r}: expected a string origin code "
+            f"(e.g. 'CTA-O', 'CTA-Dev+Pl', 'RA-G') or component token "
+            f"({', '.join(_ORIGIN_TOKEN_EXAMPLES)})"
+        )
+    q = query.strip()
+    if is_origin_code(q):
+        prefix, body = q.split("-", 1)
+        parts = set(body.split("+"))
+        ordered = "+".join(
+            _ORIGIN_SUFFIX[cls]
+            for cls in REPRODUCTIVE_ORIGIN_CLASSES
+            if _ORIGIN_SUFFIX[cls] in parts
+        )
+        return ("code", f"{prefix}-{ordered}")
+    comp = resolve_origin_component(q)
+    if comp is not None:
+        return ("component", comp)
+    raise ValueError(
+        f"Unknown origin filter {query!r}; expected an origin code "
+        f"(CTA-/RA- combination of G, Dev, Pl, O, e.g. 'CTA-O', 'CTA-Dev+Pl') "
+        f"or a component token ({', '.join(_ORIGIN_TOKEN_EXAMPLES)})"
+    )
 
 
 def match_origin_mask(df: pd.DataFrame, query: str) -> pd.Series:
@@ -145,21 +204,23 @@ def match_origin_mask(df: pd.DataFrame, query: str) -> pd.Series:
       ``"embryo_fetal"``, ``"Dev"``, ``"sex_organ"``, ``"O"``): non-disjoint membership check
       against ``reproductive_origin_classes`` (so ``origin="placenta"`` returns every antigen
       qualifying in placenta, including ``CTA-Pl``, ``CTA-Dev+Pl``, ``CTA-G+Pl``, ``CTA-G+Dev+Pl``).
+
+    Raises
+    ------
+    ValueError
+        If ``query`` is neither a valid origin code nor a recognized component token.
     """
-    q = str(query).strip()
-    if not q:
-        return pd.Series(False, index=df.index)
-    if is_origin_code(q):
-        return df["cta_origin_code"].eq(q)
-    comp = resolve_origin_component(q)
-    if comp is not None and "reproductive_origin_classes" in df.columns:
+    kind, value = parse_origin_query(query)
+    if kind == "code":
+        return df["cta_origin_code"].eq(value)
+    if "reproductive_origin_classes" in df.columns:
         return (
             df["reproductive_origin_classes"]
             .fillna("")
             .astype(str)
-            .map(lambda s: comp in str(s).split("+") if s else False)
+            .map(lambda s: value in str(s).split("+") if s else False)
         )
-    return df["cta_origin_code"].eq(q) | df["reproductive_origin_class"].eq(q)
+    return df["reproductive_origin_class"].eq(value)
 
 
 _REPRO_TISSUE_NAMES_LOWER = frozenset(
@@ -634,6 +695,7 @@ __all__ = [
     "is_origin_code",
     "match_origin_mask",
     "origin_summary",
+    "parse_origin_query",
     "pediatric_cautions",
     "resolve_origin_component",
     "sensory_niche_cautions",

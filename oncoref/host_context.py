@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 
 import pandas as pd
@@ -39,6 +40,39 @@ def compartments(species="human") -> tuple[str, ...]:
 
 
 _compartments_for_species = compartments
+
+
+def coerce_compartment_names(values: object, *, param: str) -> tuple[str, ...]:
+    """Coerce an iterable of compartment names to a tuple, rejecting bare strings/bytes.
+
+    Parameters
+    ----------
+    values
+        Iterable of compartment names (e.g. ``("placenta",)`` or ``["ovary", "uterus"]``).
+    param
+        Parameter name used in error messages (e.g. ``"protect"``).
+
+    Returns
+    -------
+    tuple[str, ...]
+        Materialized tuple of compartment names.
+
+    Raises
+    ------
+    ValueError
+        If ``values`` is a bare ``str`` / ``bytes`` or is not iterable.
+    """
+    if isinstance(values, (str, bytes)):
+        example = values.decode("utf-8", errors="replace") if isinstance(values, bytes) else values
+        raise ValueError(
+            f"{param} must be an iterable of compartment names "
+            f"(for example {param}=({example!r},)), not a bare {type(values).__name__}: {values!r}"
+        )
+    if not isinstance(values, Iterable):
+        raise ValueError(
+            f"{param} must be an iterable of compartment names, got {type(values).__name__}"
+        )
+    return tuple(values)
 
 
 def normalize(values, *, species="human") -> tuple[str, ...]:
@@ -226,9 +260,27 @@ def for_host(
         raise ValueError("Use sex='female'|'male' or legacy profile, not both")
     resolved_species = resolve_species(species)
     anat = anatomy_for_species(resolved_species)
-    allow_norm = normalize((*tuple(allow_tissues), *tuple(accept_loss)), species=resolved_species)
-    protect_norm = normalize((*tuple(protect_tissues), *tuple(protect)), species=resolved_species)
-    absent_norm = normalize((*tuple(absent_tissues), *tuple(absent)), species=resolved_species)
+    allow_norm = normalize(
+        (
+            *coerce_compartment_names(allow_tissues, param="allow_tissues"),
+            *coerce_compartment_names(accept_loss, param="accept_loss"),
+        ),
+        species=resolved_species,
+    )
+    protect_norm = normalize(
+        (
+            *coerce_compartment_names(protect_tissues, param="protect_tissues"),
+            *coerce_compartment_names(protect, param="protect"),
+        ),
+        species=resolved_species,
+    )
+    absent_norm = normalize(
+        (
+            *coerce_compartment_names(absent_tissues, param="absent_tissues"),
+            *coerce_compartment_names(absent, param="absent"),
+        ),
+        species=resolved_species,
+    )
     if (set(allow_norm) & set(protect_norm)) or (
         set(absent_norm) & (set(allow_norm) | set(protect_norm))
     ):
@@ -566,6 +618,7 @@ __all__ = [
     "SEX_RESTRICTION_CODES",
     "HostContext",
     "assess",
+    "coerce_compartment_names",
     "compartments",
     "exposure_evidence",
     "for_host",
