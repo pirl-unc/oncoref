@@ -45,31 +45,37 @@ citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 7–8 primary-source verification, **all 116 numeric TMB rows** have reviewed
+After Round 7–9 primary-source verification, **all 116 numeric TMB rows** have reviewed
 source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
 (54 published medians, two published means, 52 sample-recomputed medians, and four
 reported summaries whose statistic is unspecified), three use explicit population
 proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-size
 approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
-ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, and
-ClinicalTrials.gov v2 outcome verification upgraded 193 endpoint locators to `verified`
-(including 34 additional verifications in Round 8 across ClinicalTrials.gov v2 results
-and `PMC13065800`), corrected 12 primary-source numeric/denominator discrepancies
-(including cemiplimab `BCC` DOR responder `n = 27` vs. cohort `n = 84`), and recovered
-missing response counts/denominators and 95% CIs (`ESCA` KEYNOTE-181 `33/198`, `HNSC`
-KEYNOTE-048 `51/301`, `LIHC` HIMALAYA `66/389`, `79/393`, `20/389`, `BLCA` IMvigor210
-DOR `n = 27`, `DLBC` CheckMate 139 DOR `n = 1`), reducing
-`numeric_source_location_not_verified` from **338 to 113** and
-`response_denominator_missing` from **33 to 18** (alongside 48 genuine small-sample
-cohorts with `n < 10`). All remaining unverified endpoint locators correspond to
-paywalled journal bodies, conference abstracts without public tables, or three
-intentionally retained rejected-context rows in `LUAD_STK11`.
+ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, ClinicalTrials.gov
+v2, and 2026 FDA USPI verification upgraded 217 endpoint locators to `verified`
+(including 34 in Round 8 across ClinicalTrials.gov v2 and `PMC13065800` and 24 newly
+verified plus two denominator-enriched endpoints in Round 9 across ClinicalTrials.gov
+v2, 2026 FDA OPDIVO/KEYTRUDA/IMFINZI USPIs, `PMC10398811`, and PubMed abstracts),
+corrected 14 primary-source numeric/denominator discrepancies (including cemiplimab
+`BCC` DOR responder `n = 27` vs. cohort `n = 84` and two CheckMate 648 PD-L1 `>=1%`
+off-by-one responder counts, `55 -> 56/158` and `83 -> 84/158`), and recovered missing
+response counts/denominators, numeric estimates, and 95% CIs (`ESCA` KEYNOTE-181
+`33/198`, `HNSC` KEYNOTE-048 `51/301`, `LIHC` HIMALAYA `66/389`, `79/393`, `20/389`,
+and CRR `12/393` / `0/389`, `SKCM` KEYNOTE-006 `94/279` and `91/277`, `LUAD`
+CheckMate 057 PD-L1 `>=5%` `34/94` and OAK `58/425 = 13.6%`, `BTC` KEYNOTE-028 DOR
+`n = 4`, `BLCA` IMvigor210 DOR `n = 27`, `DLBC` CheckMate 139 DOR `n = 1`), reducing
+`numeric_source_location_not_verified` from **338 to 84** (`74` endpoint rows plus
+`10` linked canonical anchor rows) and `response_denominator_missing` from **33 to 15**
+(alongside 49 genuine small-sample cohorts or responder subsets with `n < 10`). All
+remaining unverified endpoint locators correspond to paywalled journal bodies,
+conference abstracts without public tables, or three intentionally retained
+rejected-context rows in `LUAD_STK11`.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those remaining flags to 160 records and 43 cited references: zero
-TMB references and 43 response references. Its bibliographic snapshot
+maps the union of those remaining flags to 131 records and 40 cited references: zero
+TMB references and 40 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
-19 snapshot PMCIDs (19 references with PMC document links; the remaining PMC-linked
+17 snapshot PMCIDs (17 references with PMC document links; the remaining PMC-linked
 records have only `small_denominator < 10` or unprinted subgroup denominators rather
 than unverified open-text locators). Known PMID, DOI and PMCID values are displayed
 and searchable; existing document links retain their source-locator provenance and
@@ -293,11 +299,12 @@ reviewed = tmb.cancer_tmb_df().query("source_review_status == 'source_checked'")
 # Keep tmb_assay, source_scope, source_review_notes and n_samples in comparisons.
 ```
 
-Remaining open source work under #524 is strictly scoped to the `153` paywalled or
-abstract-only ICI/anti-PD-1 endpoint rows whose exact numeric table locators require
-subscription full text and the `19` response estimates whose subgroup denominators were
-not printed in the cited publications. No inference from TMB, mutation mechanism,
-binding predictions, or a response-rate ranking fills those gaps.
+Remaining open source work under #524 is strictly scoped to the `84` paywalled or
+abstract-only ICI/anti-PD-1 records (`74` endpoint rows plus `10` linked canonical
+anchor rows) whose exact numeric table locators require subscription full text and the
+`15` response estimates whose subgroup denominators were not printed in the cited
+publications. No inference from TMB, mutation mechanism, binding predictions, or a
+response-rate ranking fills those gaps.
 
 ## Typed means and continued verification (#532)
 
@@ -596,5 +603,47 @@ endpoint rows in [ici-round7-source-verification.csv](audits/ici-round7-source-v
 ```bash
 python scripts/recompute_nacev2022_cic_tmb.py --workbook 41467_2022_30453_MOESM3_ESM.xlsx --output-dir docs/audits
 ```
+
+## Eighth and ninth rounds: ClinicalTrials.gov v2, `PMC13065800`, and 2026 FDA USPI verification
+
+Rounds 8 and 9 extend primary-source verification across open regulatory labels,
+ClinicalTrials.gov v2 posted results, and open-access PMC/PubMed records without
+relying on any secondary summary site (`numeric_source_location_not_verified: 153 ->
+113 -> 84`, `response_denominator_missing: 19 -> 18 -> 15`, `flagged_records: 199 ->
+160 -> 131`, and `705/787` endpoint locators `verified`):
+
+* **Round 8 (34 endpoints, `v1.67.2`):** Verified 29 posted ClinicalTrials.gov v2
+  endpoints across `NCT02564263` (KEYNOTE-181 `ESCA` `33/198 = 16.7%`, `95% CI
+  11.8–22.6`), `NCT03132636` (cemiplimab `BCC` DOR corrected to `n = 27` responders
+  with lower CI `15.5` mo), `NCT03298451` (HIMALAYA `LIHC` ORR responder counts
+  `66/389`, `79/393`, `20/389`), `NCT02358031` (KEYNOTE-048 `HNSC` `51/301`),
+  `NCT03246958`, `NCT02335411`, IMvigor210 (`BLCA` DOR `n = 27`), and CheckMate 139
+  (`DLBC` DOR `n = 1`), plus all 5 `SARC_MPNST` endpoints from
+  [PMC13065800](https://pmc.ncbi.nlm.nih.gov/articles/PMC13065800/).
+* **Round 9 (26 endpoints: 24 newly verified + 2 denominator-enriched, `v1.67.17`):**
+  * **ClinicalTrials.gov v2 posted outcomes:** `NCT01866319` (KEYNOTE-006 `SKCM` Q2W
+    `94/279 = 33.7% [28.2–39.6]` and Q3W `91/277 = 32.9% [27.4–38.7]`), `NCT01673867`
+    (CheckMate 057 `LUAD` PD-L1 `>=5%` `34/94 = 36.2% [26.5–46.7]`), `NCT03143153`
+    (CheckMate 648 `ESCA` fixing two off-by-one responder counts in PD-L1 `>=1%`
+    nivo+ipi `55 -> 56/158 = 35.4% [28.0–43.4]` and nivo+chemo `83 -> 84/158 = 53.2%
+    [45.1–61.1]`, plus all-randomized nivo+chemo `152/321 = 47.4% [41.8–53.0]`),
+    `NCT02008227` (OAK `LUAD` PP-ITT atezolizumab `58/425 = 13.6% [10.53–17.28]`), and
+    `NCT02054806` (KEYNOTE-028 `BTC` Cohort A5 DOR `not_reached` in `n = 4`
+    responders).
+  * **2026 FDA USPI regulatory labels (`regulatory_trial_report`):**
+    [OPDIVO USPI (2026-08-12)](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f570b9c4-6846-4de2-abfa-4d0a4ae4e394)
+    (CheckMate 743 `MESO` Table 67 ORR/DOR 95% CIs for both arms, ATTRACTION-3 `ESCA`
+    Table 85 `33/171` and `34/158`, CheckMate 227 `LUAD` Section 14.2),
+    [KEYTRUDA USPI (2026-10-16)](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=097d166f-b73b-41d3-9b37-7653cd2a0c41)
+    (KEYNOTE-158 pancreatic MSI-H Table 85 `4/22`, `95% CI 5–40`), and
+    [IMFINZI USPI (2026-11-13)](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8baba4ea-2855-42fa-9bd9-5a7548d4cec3)
+    (HIMALAYA `LIHC` Table 36 CRR `12/393` STRIDE and `0/389` sorafenib).
+  * **Open PMC full text & PubMed abstracts:** [PMC10398811](https://pmc.ncbi.nlm.nih.gov/articles/PMC10398811/)
+    plus `NCT03130959` arm denominators (CheckMate 908 `DIPG`, `EPN`, and `MBL`
+    inferred-zero ORR rows), [PMC6439773](https://pmc.ncbi.nlm.nih.gov/articles/PMC6439773/)
+    (PCD4989g `BRCA_TNBC` `11/115 = 10%`), `PMID:31046082` (KEYNOTE-100 `OV`
+    `21/285 + 9/91 = 30/376 = 8.0%`), and `PMID:37429302` (AcSe `SARC_CHOR` `0/34`
+    and `SARC_DSRCT` `0/8` CRR).
+
 
 

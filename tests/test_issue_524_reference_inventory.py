@@ -92,10 +92,10 @@ def test_dart_pmc_document_is_verified_and_cleared_from_flagged_records(report):
 
 
 def test_pmc_counts_distinguish_snapshot_identifiers_from_existing_urls(report):
-    assert report["summary"]["references_with_pmc"] == 19
-    assert report["summary"]["references_with_pmc_document_links"] == 19
-    assert "19 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
-    assert "19 references with PMC document links" in report["artifacts"]["bibliography.html"]
+    assert report["summary"]["references_with_pmc"] == 17
+    assert report["summary"]["references_with_pmc_document_links"] == 17
+    assert "17 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
+    assert "17 references with PMC document links" in report["artifacts"]["bibliography.html"]
 
 
 def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(report):
@@ -105,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 160
+    assert len(report["records"]) == len(selected) == 131
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -119,9 +119,9 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "numeric_source_location_not_verified": 113,
-            "response_denominator_missing": 18,
-            "small_denominator": 48,
+            "numeric_source_location_not_verified": 84,
+            "response_denominator_missing": 15,
+            "small_denominator": 49,
         }
     )
     snapshot = json.loads((inventory.DEFAULT_DIRECTORY / "bibliographic-metadata.json").read_text())
@@ -182,3 +182,108 @@ def test_round8_ctgov_and_pmc_verifications_recover_denominators_and_clear_locat
     ):
         assert locators[eid]["source_document_kind"] == "pmc_full_text"
         assert locators[eid]["source_locator_status"] == "verified"
+
+
+def test_round9_fda_uspi_and_ctgov_verifications():
+    estimates = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-response-estimates.csv"
+        )
+    }
+    locators = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-source-locator-audit.csv"
+        )
+    }
+
+    # KEYNOTE-006 (NCT01866319): recovered Q2W (94/279) and Q3W (91/277) counts & CIs
+    assert (
+        estimates["ICI-f5d6afe3dc-01"]["responders"],
+        estimates["ICI-f5d6afe3dc-01"]["metric_n"],
+        estimates["ICI-f5d6afe3dc-01"]["ci_low"],
+        estimates["ICI-f5d6afe3dc-01"]["ci_high"],
+    ) == ("94", "279", "28.2", "39.6")
+    assert (
+        estimates["ICI-61af6d64ce-01"]["responders"],
+        estimates["ICI-61af6d64ce-01"]["metric_n"],
+        estimates["ICI-61af6d64ce-01"]["ci_low"],
+        estimates["ICI-61af6d64ce-01"]["ci_high"],
+    ) == ("91", "277", "27.4", "38.7")
+
+    # CheckMate 057 PD-L1 >=5% (NCT01673867): 34/94 = 36.2% (95% CI 26.5-46.7)
+    cm057 = estimates["ICI-9abbc81fd4-01"]
+    assert (cm057["responders"], cm057["metric_n"], cm057["value"]) == ("34", "94", "36.2")
+    assert locators["ICI-9abbc81fd4-01"]["source_locator_status"] == "verified"
+
+    # CheckMate 648 (NCT03143153): fixed off-by-1 responder counts (56/158 and 84/158)
+    assert (
+        estimates["ICI-1a821e877e-01"]["responders"],
+        estimates["ICI-1a821e877e-01"]["value"],
+    ) == ("56", "35.4")
+    assert (
+        estimates["ICI-30fdf982ae-01"]["responders"],
+        estimates["ICI-30fdf982ae-01"]["value"],
+    ) == ("84", "53.2")
+    assert (
+        estimates["ICI-7adb9b1ccb-01"]["responders"],
+        estimates["ICI-7adb9b1ccb-01"]["value"],
+    ) == ("152", "47.4")
+
+    # CheckMate 743 (FDA OPDIVO USPI Table 67): verified ORR and DOR 95% CIs
+    assert (
+        estimates["ICI-436bf42bcc-01"]["ci_low"],
+        estimates["ICI-436bf42bcc-01"]["ci_high"],
+    ) == ("34", "45")
+    assert (
+        estimates["ICI-3eedef77bf-01"]["ci_low"],
+        estimates["ICI-3eedef77bf-01"]["ci_high"],
+    ) == ("8.1", "16.5")
+    for eid in (
+        "ICI-436bf42bcc-01",
+        "ICI-3eedef77bf-01",
+        "ICI-fc34e216db-01",
+        "ICI-d8b4271412-01",
+        "ICI-96b4d412b9-01",
+        "ICI-db97f9fefe-01",
+        "ICI-629c395ded-01",
+        "ICI-608df4bed5-01",
+        "ICI-f834cd0444-01",
+        "ICI-75483f30c4-01",
+    ):
+        assert locators[eid]["source_document_kind"] == "regulatory_trial_report"
+        assert locators[eid]["source_locator_status"] == "verified"
+
+    # HIMALAYA CRR (FDA IMFINZI USPI Table 36): 12/393 STRIDE and 0/389 sorafenib
+    assert estimates["ICI-608df4bed5-01"]["responders"] == "12"
+    assert estimates["ICI-f834cd0444-01"]["responders"] == "0"
+
+    # KEYNOTE-158 pancreatic MSI-H (FDA KEYTRUDA USPI Table 85): 4/22, 95% CI 5-40
+    assert (
+        estimates["ICI-75483f30c4-01"]["ci_low"],
+        estimates["ICI-75483f30c4-01"]["ci_high"],
+        estimates["ICI-75483f30c4-01"]["ci_basis"],
+    ) == ("5", "40", "reported")
+
+    # OAK PP-ITT atezolizumab (NCT02008227): recovered 58/425 = 13.6% (10.53-17.28)
+    oak = estimates["ICI-25b2af6aac-01"]
+    assert (
+        oak["trial_nct"],
+        oak["responders"],
+        oak["metric_n"],
+        oak["value"],
+        oak["value_status"],
+        oak["source_verified"],
+    ) == ("NCT02008227", "58", "425", "13.6", "numeric", "True")
+    assert locators["ICI-25b2af6aac-01"]["source_locator_status"] == "verified"
+
+    # KEYNOTE-028 BTC DOR (NCT02054806): n=4 responders, median not_reached
+    kn028_dor = estimates["ICI-bafeb33323-01"]
+    assert (
+        kn028_dor["trial_nct"],
+        kn028_dor["metric_n"],
+        kn028_dor["value_status"],
+        kn028_dor["source_verified"],
+    ) == ("NCT02054806", "4", "not_reached", "True")
+    assert locators["ICI-bafeb33323-01"]["source_locator_status"] == "verified"
