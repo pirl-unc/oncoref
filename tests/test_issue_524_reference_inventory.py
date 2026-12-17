@@ -92,10 +92,10 @@ def test_dart_pmc_document_is_verified_and_cleared_from_flagged_records(report):
 
 
 def test_pmc_counts_distinguish_snapshot_identifiers_from_existing_urls(report):
-    assert report["summary"]["references_with_pmc"] == 17
-    assert report["summary"]["references_with_pmc_document_links"] == 17
-    assert "17 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
-    assert "17 references with PMC document links" in report["artifacts"]["bibliography.html"]
+    assert report["summary"]["references_with_pmc"] == 16
+    assert report["summary"]["references_with_pmc_document_links"] == 16
+    assert "16 references with snapshot PMCIDs" in report["artifacts"]["bibliography.html"]
+    assert "16 references with PMC document links" in report["artifacts"]["bibliography.html"]
 
 
 def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(report):
@@ -105,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 131
+    assert len(report["records"]) == len(selected) == 115
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -119,8 +119,8 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "numeric_source_location_not_verified": 84,
-            "response_denominator_missing": 15,
+            "numeric_source_location_not_verified": 70,
+            "response_denominator_missing": 11,
             "small_denominator": 49,
         }
     )
@@ -287,3 +287,147 @@ def test_round9_fda_uspi_and_ctgov_verifications():
         kn028_dor["source_verified"],
     ) == ("NCT02054806", "4", "not_reached", "True")
     assert locators["ICI-bafeb33323-01"]["source_locator_status"] == "verified"
+
+
+def test_round10_ema_fda_and_primary_verifications():
+    estimates = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-response-estimates.csv"
+        )
+    }
+    locators = {
+        row["estimate_id"]: row
+        for row in inventory.read_csv(
+            inventory.ROOT / "oncoref/data/cancer-ici-source-locator-audit.csv"
+        )
+    }
+
+    # HIMALAYA durvalumab mono CRR (FDA BLA 761289 Multi-Discipline Review Table 19): 6/389 (1.5%)
+    assert (
+        estimates["ICI-3356419757-01"]["responders"],
+        estimates["ICI-3356419757-01"]["metric_n"],
+        estimates["ICI-3356419757-01"]["value"],
+    ) == ("6", "389", "1.5")
+    assert locators["ICI-3356419757-01"]["source_document_kind"] == "regulatory_trial_report"
+    assert locators["ICI-3356419757-01"]["source_locator_status"] == "verified"
+
+    # CheckMate 648 all-randomized DOR (EMA/155438/2022): fixed lower CI 7.1 -> 8.3, n=90 responders
+    cm648 = estimates["ICI-b6aab72384-01"]
+    assert (cm648["value"], cm648["ci_low"], cm648["ci_high"], cm648["metric_n"]) == (
+        "11.1",
+        "8.3",
+        "14.3",
+        "90",
+    )
+    assert locators["ICI-b6aab72384-01"]["source_locator_status"] == "verified"
+
+    # Libtayo Study 1620 laBCC (EMA/319415/2021): DCR 79.8 [69.6-87.7], dDCR 59.5 [48.3-70.1], PFS 19.3 [8.6-NE]
+    assert (
+        estimates["ICI-9394b751d8-01"]["value"],
+        estimates["ICI-9394b751d8-01"]["ci_low"],
+        estimates["ICI-9394b751d8-01"]["ci_high"],
+    ) == ("79.8", "69.6", "87.7")
+    assert (
+        estimates["ICI-6eab5da93b-01"]["value"],
+        estimates["ICI-6eab5da93b-01"]["ci_low"],
+        estimates["ICI-6eab5da93b-01"]["ci_high"],
+    ) == ("59.5", "48.3", "70.1")
+    assert (
+        estimates["ICI-d465ee2e25-01"]["value"],
+        estimates["ICI-d465ee2e25-01"]["ci_low"],
+        estimates["ICI-d465ee2e25-01"]["ci_high_status"],
+    ) == ("19.3", "8.6", "NE")
+
+    # KEYNOTE-048 mono DOR (EMA/CHMP/591139/2019/corr. Table 36): responder counts & arm Ns
+    assert (
+        estimates["ICI-3d65890d97-01"]["metric_n"],
+        estimates["ICI-3d65890d97-01"]["source_n"],
+    ) == ("49", "257")
+    assert (
+        estimates["ICI-4c8dcac8de-01"]["metric_n"],
+        estimates["ICI-4c8dcac8de-01"]["source_n"],
+    ) == ("51", "301")
+    assert (
+        estimates["ICI-6d0e8d650e-01"]["metric_n"],
+        estimates["ICI-6d0e8d650e-01"]["source_n"],
+    ) == ("31", "133")
+
+    # CheckMate 057 PD-L1 >=1% (38/123) and <1% (10/108) (EMA/246304/2016 Table 16)
+    assert (
+        estimates["ICI-21dbb61b2b-01"]["responders"],
+        estimates["ICI-21dbb61b2b-01"]["metric_n"],
+        estimates["ICI-21dbb61b2b-01"]["value"],
+        estimates["ICI-21dbb61b2b-01"]["ci_low"],
+        estimates["ICI-21dbb61b2b-01"]["ci_high"],
+    ) == ("38", "123", "30.9", "22.9", "39.9")
+    assert (
+        estimates["ICI-d7be178df9-01"]["responders"],
+        estimates["ICI-d7be178df9-01"]["metric_n"],
+        estimates["ICI-d7be178df9-01"]["value"],
+        estimates["ICI-d7be178df9-01"]["ci_low"],
+        estimates["ICI-d7be178df9-01"]["ci_high"],
+    ) == ("10", "108", "9.3", "4.5", "16.4")
+
+    # KEYNOTE-158 MSI-H pancreatic PFS (EMA/224161/2022 Table 44): 2.1 [1.9-3.4]
+    assert (
+        estimates["ICI-f45b1f0a1b-01"]["value"],
+        estimates["ICI-f45b1f0a1b-01"]["ci_low"],
+        estimates["ICI-f45b1f0a1b-01"]["ci_high"],
+    ) == ("2.1", "1.9", "3.4")
+
+    # CheckMate 743 3-year update (Peters et al. Ann Oncol 2022, PMID:35124183)
+    assert (
+        estimates["ICI-a2b8ab3474-01"]["ref"],
+        estimates["ICI-a2b8ab3474-01"]["value"],
+        estimates["ICI-a2b8ab3474-01"]["ci_low"],
+        estimates["ICI-a2b8ab3474-01"]["ci_high"],
+    ) == ("PMID:35124183", "23.2", "18.4", "28.2")
+    assert (
+        estimates["ICI-334657565c-01"]["ref"],
+        estimates["ICI-334657565c-01"]["metric_n"],
+        estimates["ICI-334657565c-01"]["ci_low"],
+        estimates["ICI-334657565c-01"]["ci_high"],
+    ) == ("PMID:35124183", "120", "8.2", "16.8")
+
+    # DART/SWOG S1609 (PMC8330584, PMC12211841), KEYNOTE-051 (EMA), ATC (PMID:39446365), SGC counts
+    assert estimates["ICI-cb72c7e2fd-01"]["ref"] == "PMID:39446365"
+    assert estimates["ICI-cb72c7e2fd-01"]["responders"] == "5"
+    assert (
+        estimates["ICI-071eb5e3c9-01"]["responders"],
+        estimates["ICI-071eb5e3c9-01"]["metric_n"],
+    ) == (
+        "3",
+        "28",
+    )
+    assert (
+        estimates["ICI-ace3bf531f-01"]["responders"],
+        estimates["ICI-ace3bf531f-01"]["metric_n"],
+    ) == (
+        "2",
+        "77",
+    )
+    for eid in (
+        "ICI-3356419757-01",
+        "ICI-b6aab72384-01",
+        "ICI-9394b751d8-01",
+        "ICI-6eab5da93b-01",
+        "ICI-d465ee2e25-01",
+        "ICI-3d65890d97-01",
+        "ICI-4c8dcac8de-01",
+        "ICI-6d0e8d650e-01",
+        "ICI-7c1d85c64f-01",
+        "ICI-21dbb61b2b-01",
+        "ICI-d7be178df9-01",
+        "ICI-f45b1f0a1b-01",
+        "ICI-a2b8ab3474-01",
+        "ICI-334657565c-01",
+        "ICI-a30213aaed-01",
+        "ICI-ca26aa02c1-01",
+        "ICI-de9e5a30cc-01",
+        "ICI-cb72c7e2fd-01",
+        "ICI-071eb5e3c9-01",
+        "ICI-ace3bf531f-01",
+    ):
+        assert locators[eid]["source_locator_status"] == "verified"
+        assert estimates[eid]["source_verified"] == "True"

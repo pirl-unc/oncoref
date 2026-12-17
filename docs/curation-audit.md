@@ -45,39 +45,42 @@ citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 7–9 primary-source verification, **all 116 numeric TMB rows** have reviewed
+After Round 7–10 primary-source verification, **all 116 numeric TMB rows** have reviewed
 source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
 (54 published medians, two published means, 52 sample-recomputed medians, and four
 reported summaries whose statistic is unspecified), three use explicit population
 proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-size
 approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
 ICI/aPD1 endpoint inventory, source-by-source full-text, abstract, ClinicalTrials.gov
-v2, and 2026 FDA USPI verification upgraded 217 endpoint locators to `verified`
-(including 34 in Round 8 across ClinicalTrials.gov v2 and `PMC13065800` and 24 newly
-verified plus two denominator-enriched endpoints in Round 9 across ClinicalTrials.gov
-v2, 2026 FDA OPDIVO/KEYTRUDA/IMFINZI USPIs, `PMC10398811`, and PubMed abstracts),
-corrected 14 primary-source numeric/denominator discrepancies (including cemiplimab
-`BCC` DOR responder `n = 27` vs. cohort `n = 84` and two CheckMate 648 PD-L1 `>=1%`
-off-by-one responder counts, `55 -> 56/158` and `83 -> 84/158`), and recovered missing
-response counts/denominators, numeric estimates, and 95% CIs (`ESCA` KEYNOTE-181
-`33/198`, `HNSC` KEYNOTE-048 `51/301`, `LIHC` HIMALAYA `66/389`, `79/393`, `20/389`,
-and CRR `12/393` / `0/389`, `SKCM` KEYNOTE-006 `94/279` and `91/277`, `LUAD`
-CheckMate 057 PD-L1 `>=5%` `34/94` and OAK `58/425 = 13.6%`, `BTC` KEYNOTE-028 DOR
-`n = 4`, `BLCA` IMvigor210 DOR `n = 27`, `DLBC` CheckMate 139 DOR `n = 1`), reducing
-`numeric_source_location_not_verified` from **338 to 84** (`74` endpoint rows plus
-`10` linked canonical anchor rows) and `response_denominator_missing` from **33 to 15**
-(alongside 49 genuine small-sample cohorts or responder subsets with `n < 10`). All
-remaining unverified endpoint locators correspond to paywalled journal bodies,
-conference abstracts without public tables, or three intentionally retained
-rejected-context rows in `LUAD_STK11`.
+v2, FDA USPI/Multi-Discipline Review, and EMA EPAR CHMP Assessment Report verification
+upgraded 235 endpoint locators to `verified` (`723/787`, 91.9% — including 34 in
+Round 8, 24 newly verified plus two denominator-enriched endpoints in Round 9, and 18
+newly verified plus two denominator-enriched endpoints in Round 10), corrected 19
+primary-source numeric, citation, or denominator discrepancies (including CheckMate 648
+all-randomized DOR lower CI `7.1 -> 8.3` mo and responder count `n = 90`, KEYNOTE-048
+`CPS>=1` DOR arm `N = 257` and responder counts `49/51/31`, KEYNOTE-158 MSI-H
+pancreatic PFS `2 -> 2.1` mo `[1.9–3.4]`, CheckMate 743 3-year citation `PMID:33485464
+-> PMID:35124183`, and Study 1620 laBCC exact EMA decimal precision), and recovered
+missing response counts/denominators, numeric estimates, and 95% CIs (`LUAD` CheckMate
+057 PD-L1 `>=1%` `38/123 = 30.9%` and `<1%` `10/108 = 9.3%`, `SGC` KEYNOTE-158 PD-L1+
+`3/28 = 10.7%` and PD-L1- `2/77 = 2.6%`, `LIHC` HIMALAYA durvalumab CRR `6/389 = 1.5%`,
+`ATC` NCT03246958 CBR `5/10 = 50%`, `MESO` CheckMate 743 3-year DOR `n = 120`, plus
+earlier Rounds 7–9 recoveries), reducing `numeric_source_location_not_verified` from
+**338 to 70** (`60` endpoint rows plus `10` linked canonical anchor rows) and
+`response_denominator_missing` from **33 to 11** (alongside 49 genuine small-sample
+cohorts or responder subsets with `n < 10`). All remaining unverified endpoint locators
+correspond to paywalled journal bodies, conference abstracts without public tables,
+three modeled prevalence blends (`COAD`, `READ`, `UCEC`), or three intentionally
+retained rejected-context rows in `LUAD_STK11`.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those remaining flags to 131 records and 40 cited references: zero
-TMB references and 40 response references. Its bibliographic snapshot
+maps the union of those remaining flags to 115 records and 33 cited references: zero
+TMB references and 33 response references. Its bibliographic snapshot
 resolves every cited identifier through PubMed or the DOI registry and includes
-17 snapshot PMCIDs (17 references with PMC document links; the remaining PMC-linked
-records have only `small_denominator < 10` or unprinted subgroup denominators rather
-than unverified open-text locators). Known PMID, DOI and PMCID values are displayed
+16 snapshot PMCIDs (16 references with PMC document links; the remaining PMC-linked
+records have only `small_denominator < 10`, unprinted subgroup denominators, or
+paywalled/non-OA tables behind anti-bot gates rather than unverified open-text
+locators). Known PMID, DOI and PMCID values are displayed
 and searchable; existing document links retain their source-locator provenance and
 review status. Download the
 [reference list](audits/issue-524-references/references.csv),
@@ -604,13 +607,15 @@ endpoint rows in [ici-round7-source-verification.csv](audits/ici-round7-source-v
 python scripts/recompute_nacev2022_cic_tmb.py --workbook 41467_2022_30453_MOESM3_ESM.xlsx --output-dir docs/audits
 ```
 
-## Eighth and ninth rounds: ClinicalTrials.gov v2, `PMC13065800`, and 2026 FDA USPI verification
+## Eighth through tenth rounds: ClinicalTrials.gov v2, FDA/EMA regulatory assessments, and open-access primary texts
 
-Rounds 8 and 9 extend primary-source verification across open regulatory labels,
-ClinicalTrials.gov v2 posted results, and open-access PMC/PubMed records without
-relying on any secondary summary site (`numeric_source_location_not_verified: 153 ->
-113 -> 84`, `response_denominator_missing: 19 -> 18 -> 15`, `flagged_records: 199 ->
-160 -> 131`, and `705/787` endpoint locators `verified`):
+Rounds 8 through 10 extend primary-source verification across open regulatory labels
+and assessment reports (FDA Multi-Discipline Reviews, 2026 FDA USPIs, EMA EPAR CHMP
+Assessment Reports), ClinicalTrials.gov v2 posted results, and open-access PMC/journal
+records without relying on any secondary summary site (`numeric_source_location_not_verified:
+153 -> 113 -> 84 -> 70`, `response_denominator_missing: 19 -> 18 -> 15 -> 11`,
+`flagged_records: 199 -> 160 -> 131 -> 115`, and `723/787` [91.9%] endpoint locators
+`verified`):
 
 * **Round 8 (34 endpoints, `v1.67.2`):** Verified 29 posted ClinicalTrials.gov v2
   endpoints across `NCT02564263` (KEYNOTE-181 `ESCA` `33/198 = 16.7%`, `95% CI
@@ -644,6 +649,58 @@ relying on any secondary summary site (`numeric_source_location_not_verified: 15
     (PCD4989g `BRCA_TNBC` `11/115 = 10%`), `PMID:31046082` (KEYNOTE-100 `OV`
     `21/285 + 9/91 = 30/376 = 8.0%`), and `PMID:37429302` (AcSe `SARC_CHOR` `0/34`
     and `SARC_DSRCT` `0/8` CRR).
+* **Round 10 (20 endpoints: 18 newly verified + 2 denominator-enriched, `v1.67.19`):**
+  * **FDA Multi-Discipline Review (`regulatory_trial_report`):**
+    [FDA BLA 761289 Multi-Discipline Review (HIMALAYA)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/761289Orig1s000MultidisciplineR.pdf)
+    Table 19 (p. 102) verifies `LIHC` durvalumab monotherapy CRR `6/389 = 1.5%`.
+  * **EMA EPAR CHMP Variation Assessment Reports (`regulatory_trial_report`):**
+    [EMA/155438/2022 (CheckMate 648, WS/2113)](https://www.ema.europa.eu/en/documents/variation-report/opdivo-h-c-ws-2113-epar-assessment-report-variation_en.pdf)
+    verifies `ESCA` all-randomized nivo+ipi median DOR `11.1` mo (`n = 90` BICR
+    responders of `N = 325`) and corrects a copied PD-L1 `>=1%` subgroup lower CI typo
+    (`7.1 -> 8.3` mo, `95% CI 8.3–14.3`);
+    [EMA/319415/2021 (Libtayo Study 1620, II/0012)](https://www.ema.europa.eu/en/documents/variation-report/libtayo-h-c-004844-ii-0012-epar-assessment-report-variation_en.pdf)
+    Table 1 & Section 3.2 verify `BCC` laBCC (`N = 84`) IRC DCR `67/84 = 79.8%
+    [69.6–87.7]`, durable DCR `50/84 = 59.5% [48.3–70.1]`, and primary median PFS
+    `19.3` mo `[8.6–NE]`;
+    [EMA/CHMP/591139/2019/corr. (KEYNOTE-048, II/0065)](https://www.ema.europa.eu/en/documents/variation-report/keytruda-h-c-3820-ii-0065-epar-assessment-report-variation_en.pdf)
+    Table 36 verifies pembrolizumab monotherapy Final Analysis median DOR across
+    `CPS>=1` (`23.4` mo, `n = 49` responders of `N = 257`), ITT (`22.6` mo, `n = 51` of
+    `N = 301`), and `CPS>=20` (`22.6` mo, `n = 31` of `N = 133`);
+    [EMA/CHMP/424195/2019 (KEYNOTE-051, II/0071)](https://www.ema.europa.eu/en/documents/variation-report/keytruda-h-c-3820-ii-0071-epar-assessment-report-variation_en.pdf)
+    p. 17 verifies the single pediatric epithelioid sarcoma partial response with no
+    histology-specific denominator (`not_estimable`);
+    [EMA/246304/2016 (CheckMate 057, II/0002)](https://www.ema.europa.eu/en/documents/variation-report/opdivo-h-c-003985-ii-0002-epar-scientific-discussion-variation_en.pdf)
+    Table 16 & Table 22 verify `LUAD` PD-L1 `>=1%` (`38/123 = 30.9% [22.9–39.9]`) and
+    PD-L1 `<1%` (`10/108 = 9.3% [4.5–16.4]`), clearing two `response_denominator_missing`
+    flags; and
+    [EMA/224161/2022 (KEYNOTE-158 MSI-H, II/0109)](https://www.ema.europa.eu/en/documents/variation-report/keytruda-h-c-003820-ii-0109-epar-assessment-report-variation_en.pdf)
+    Table 44 verifies `PAAD` MSI-H (`N = 22`) median PFS `2.1` mo (`95% CI 1.9–3.4`,
+    restored from `2.0`).
+  * **Open-access primary papers & PubMed abstracts:**
+    [Peters et al., *Ann Oncol* 2022 (`PMID:35124183`)](https://doi.org/10.1016/j.annonc.2022.01.074)
+    verifies CheckMate 743 `MESO` 3-year OS rate `23.2% [18.4–28.2]` and median DOR
+    `11.6` mo `[8.2–16.8]` (`n = 120` BICR responders), correcting the citation from the
+    2021 primary paper (`PMID:33485464`);
+    [PMC8330584 (`PMID:34380663`)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8330584/)
+    verifies DART/SWOG S1609 `SARC_ANGIO` median OS (`not_reached`) and DOR
+    (`not_reported`; individual durations `5, 7, 12+, 13+` mo);
+    [PMC12211841 (`PMID:40588371`)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12211841/)
+    verifies DART/SWOG S1609 `NET_PANCREAS` DOR (`not_reported`);
+    [Sehgal et al., *JAMA Oncol* 2024 (`PMID:39446365`)](https://pubmed.ncbi.nlm.nih.gov/39446365/)
+    verifies `ATC` (`NCT03246958`) CBR `5/10 = 50.0%`, superseding the ASCO 2020
+    conference abstract; and exact binomial/Clopper-Pearson counts from the verbatim
+    [PMID:35777186](https://pubmed.ncbi.nlm.nih.gov/35777186/) abstract (`25.7%` of
+    `N = 109` = `28` PD-L1+; `3/28 = 10.7% [2.3–28.2]` and `2/77 = 2.6% [0.3–9.1]`)
+    clear the two `SGC` `response_denominator_missing` flags.
+  * **Exhausted public tail:** The remaining 60 unverified numeric endpoint rows (plus
+    10 linked canonical anchors) consist exclusively of closed/paywalled journal bodies
+    or anti-bot-gated publisher tables (`AcSé` `PMID:37429302`, `KEYNOTE-028` `NPC`,
+    `KEYNOTE-158` `MESO`/`CESC`/`PAAD` 2018 DOR, `CheckMate 032` `SCLC`, `CheckMate 140`
+    `FL`, `KEYNOTE-059` `STAD`, `CheckMate 227` `CRR 5.8%`, `KEYNOTE-013` `MM`,
+    `GEM-1402` `UVM`, `SKYSCRAPER-04` `CESC`, `KEYNOTE-177` 5-year), unprinted ASCO/SNO
+    conference abstracts (`SARC028` expansion, `KEYNOTE-427` cohort B interim, `SNO 2021`
+    meningioma), three modeled prevalence blends (`COAD`, `READ`, `UCEC`), and three
+    intentionally retained rejected-context `LUAD_STK11` rows.
 
 
 
