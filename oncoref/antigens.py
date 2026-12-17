@@ -1144,6 +1144,7 @@ __all__ = [
     "proteoform_graph",
     "resolve",
     "resolve_many",
+    "resolve_species",
     "sensory_niche_cautions",
     "sequences",
     "subtract",
