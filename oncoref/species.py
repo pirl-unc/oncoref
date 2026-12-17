@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -27,9 +28,9 @@ _SPECIES = (
         9615,
         "dog",
         "Canis lupus familiaris",
-        ("canine", "canis_lupus_familiaris", "canis familiaris"),
+        ("canine", "canis_familiaris", "canis_lupus_familiaris", "canis familiaris"),
     ),
-    Species(10090, "mouse", "Mus musculus", ("mus_musculus",)),
+    Species(10090, "mouse", "Mus musculus", ("mus_musculus", "murine")),
 )
 DATA_GROUPS = (
     "references",
@@ -48,19 +49,42 @@ def available_species() -> tuple[Species, ...]:
 
 
 def resolve_species(value: Species | str | int) -> Species:
-    """Resolve an explicit taxon/name; unknown species never fall back to human."""
-    for species in _SPECIES:
-        if isinstance(value, Species) and value == species:
-            return species
-        if type(value) is int and value == species.taxon_id:
-            return species
-        if type(value) is str and value.strip().lower() in {
-            species.name,
-            species.scientific_name.lower(),
-            str(species.taxon_id),
-            *species.aliases,
-        }:
-            return species
+    """Resolve an explicit taxon/name; unknown species never fall back to human.
+
+    Accepts canonical names (``human``, ``dog``, ``mouse``), NCBI taxonomy IDs
+    (``9606``, ``9615``, ``10090``), scientific names, common aliases (``canine``,
+    ``murine``), and ``pyensembl`` normalized species names (``homo_sapiens``,
+    ``canis_familiaris``, ``mus_musculus``) with space, underscore, or hyphen
+    separators.
+
+    Parameters
+    ----------
+    value : Species | str | int
+        Species object, species name/alias, or NCBI taxonomy ID.
+
+    Returns
+    -------
+    Species
+        Resolved canonical ``Species`` record.
+    """
+    if isinstance(value, Species):
+        if value in _SPECIES:
+            return value
+    elif type(value) is int:
+        for species in _SPECIES:
+            if value == species.taxon_id:
+                return species
+    elif type(value) is str:
+        key = re.sub(r"[\s_-]+", "_", value.strip().lower())
+        if key:
+            for species in _SPECIES:
+                if key in {
+                    species.name,
+                    re.sub(r"[\s_-]+", "_", species.scientific_name.lower()),
+                    str(species.taxon_id),
+                    *(re.sub(r"[\s_-]+", "_", alias.lower()) for alias in species.aliases),
+                }:
+                    return species
     raise ValueError(f"Unknown species {value!r}; choose human, dog, mouse or their taxonomy IDs")
 
 

@@ -356,3 +356,49 @@ def test_target_selection_classify_sets_assessment_status():
         "screened",
         "screened",
     ]
+
+
+@pytest.mark.parametrize(
+    "query,expected_name,expected_taxon",
+    [
+        ("homo_sapiens", "human", 9606),
+        ("homo-sapiens", "human", 9606),
+        ("Homo sapiens", "human", 9606),
+        ("canis_familiaris", "dog", 9615),
+        ("Canis_familiaris", "dog", 9615),
+        ("canis-familiaris", "dog", 9615),
+        ("canis familiaris", "dog", 9615),
+        ("canis_lupus_familiaris", "dog", 9615),
+        ("canis-lupus-familiaris", "dog", 9615),
+        ("mus_musculus", "mouse", 10090),
+        ("mus-musculus", "mouse", 10090),
+        ("murine", "mouse", 10090),
+    ],
+)
+def test_resolve_species_accepts_pyensembl_and_separator_variants(
+    query, expected_name, expected_taxon
+):
+    """Regression for #917: pyensembl-normalized names and separator variants resolve cleanly."""
+    assert "resolve_species" in antigens.__all__
+    resolved = antigens.resolve_species(query)
+    assert resolved.name == expected_name
+    assert resolved.taxon_id == expected_taxon
+
+
+def test_antigens_table_and_gene_ids_accept_canis_familiaris():
+    """Regression for #917: pyensembl dog name works end-to-end in antigens table/gene_ids."""
+    try:
+        import pyensembl
+    except ImportError:
+        pyensembl = None
+    if pyensembl is not None:
+        for raw, expected in (("human", "human"), ("dog", "dog"), ("mouse", "mouse")):
+            normalized = pyensembl.normalize_species_name(raw)
+            assert antigens.resolve_species(normalized).name == expected
+
+    dog_ids = antigens.gene_ids("CTA", species="dog")
+    assert antigens.gene_ids("CTA", species="canis_familiaris") == dog_ids
+    dog_tbl = antigens.table("CTA", species="dog")
+    cf_tbl = antigens.table("CTA", species="canis_familiaris")
+    assert len(cf_tbl) == len(dog_tbl) > 0
+    assert cf_tbl["entity_id"].tolist() == dog_tbl["entity_id"].tolist()

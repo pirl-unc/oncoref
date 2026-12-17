@@ -42,7 +42,22 @@ def contract():
     )
 
 
-@pytest.mark.parametrize("value", ["dog", "canine", "Canis lupus familiaris", 9615, "9615"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "dog",
+        "canine",
+        "Canis lupus familiaris",
+        "canis_lupus_familiaris",
+        "canis-lupus-familiaris",
+        "canis_familiaris",
+        "Canis_familiaris",
+        "canis-familiaris",
+        "canis familiaris",
+        9615,
+        "9615",
+    ],
+)
 def test_species_boundary(value):
     dog = oncoref.for_species(value)
     assert dog.species.taxon_id == 9615
@@ -53,7 +68,9 @@ def test_species_boundary(value):
     assert all(r["taxon_id"] == 9615 for r in catalog.inventory(species=value))
 
 
-@pytest.mark.parametrize("value", [None, True, 9615.0, "wolf", "", "all"])
+@pytest.mark.parametrize(
+    "value", [None, True, 9615.0, "wolf", "", "   ", "---", "_dog_", "canis_familiaris_", "all"]
+)
 def test_unknown_species_cannot_fall_back(value):
     with pytest.raises(ValueError, match="Unknown species"):
         oncoref.for_species(value)
