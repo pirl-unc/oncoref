@@ -40,7 +40,6 @@ from . import (
     cta_nomination_ledger,
     cta_normal_screen,
     cta_peptides,
-    cta_review,
     data_manifest,
     developmental,
     dog,
@@ -1064,7 +1063,15 @@ __all__ = [
 ]
 
 _LAZY_SUBMODULES = frozenset(
-    {"cta", "cta_curation_plots", "cta_selection", "curation", "figure_export", "plots"}
+    {
+        "cta",
+        "cta_curation_plots",
+        "cta_review",
+        "cta_selection",
+        "curation",
+        "figure_export",
+        "plots",
+    }
 )
 _LEGACY_CTA_EXPORT_SET = frozenset(_LEGACY_CTA_TOP_LEVEL_EXPORTS)
 

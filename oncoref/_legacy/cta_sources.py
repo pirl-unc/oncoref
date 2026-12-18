@@ -8,12 +8,14 @@ the HPA candidate table; source membership never overrides specificity filters.
 from __future__ import annotations
 
 import hashlib
+import re
 import sys as _sys
+from functools import lru_cache
 
 import pandas as pd
 
 from ..gene_ids import canonical_gene_id, canonical_gene_space
-from ..load_dataset import get_data
+from ..load_dataset import _register_derived_cache, get_data
 from .cta_landscape import PAPERS
 from .cta_tissues import cta_dataset_name
 
@@ -42,6 +44,58 @@ BRADLEY_GENES = (
     "CAPN6",
     "MMP11",
 )
+
+
+def _alpha_tubulin_symbol(symbol: str) -> bool:
+    """Alpha-tubulin family (``TUBA1A``, ``TUBA3C``, …) — ubiquitous structural
+    housekeeping genes, not tumor-restricted antigens."""
+    return bool(re.match(r"^TUBA\d", str(symbol)))
+
+
+@lru_cache(maxsize=1)
+def _non_cta_excluded_gene_ids() -> frozenset[str]:
+    """Unversioned Ensembl IDs excluded from the CTA universe by a gene-family rule:
+    a candidate that is a **core histone** (member of ``histone-genes.csv``) or an
+    **alpha-tubulin** is a ubiquitous structural housekeeping gene that entered via a
+    source database but is not a tumor-restricted antigen.
+
+    Deriving the set from gene family (rather than a hand-listed set of IDs) keeps it
+    self-maintaining and consistent: it caught H1-6, a core histone that passed the
+    HPA filter exactly like its deny-listed siblings H2BC1/H1-1 but had been left in
+    (the same one-gene inconsistency fixed for CGB8 in #20). The placental hCG-beta
+    locus CGB8 is **not** here — it is a real reproductive-restricted antigen like
+    CGB1/2/3/5/7, not a housekeeping gene.
+    """
+    from ..gene_families import gene_family_ids
+
+    df = get_data("cancer-testis-antigens", copy=False)
+    if "Ensembl_Gene_ID" not in df.columns:
+        return frozenset()
+    unversioned = df["Ensembl_Gene_ID"].astype(str).str.split(".").str[0]
+    histones = unversioned.isin(gene_family_ids("histone"))
+    tubulins = df["Symbol"].map(_alpha_tubulin_symbol) if "Symbol" in df.columns else False
+    return frozenset(unversioned[histones | tubulins])
+
+
+_register_derived_cache(_non_cta_excluded_gene_ids.cache_clear)
+
+
+@lru_cache(maxsize=2)
+def _cta_frame(tissue_scope: str = "core") -> pd.DataFrame:
+    """Read-only nominations shared by alias resolution and the historical CTA panel.
+
+    Apply family exclusions before either caller uses the table. Only the
+    historical panel needs the specificity decisions in the frozen CTA module.
+    """
+    df = get_data(cta_dataset_name(tissue_scope), copy=False)
+    excluded = _non_cta_excluded_gene_ids()
+    if "Ensembl_Gene_ID" in df.columns and excluded:
+        unversioned = df["Ensembl_Gene_ID"].astype(str).str.split(".").str[0]
+        df = df[~unversioned.isin(excluded)].reset_index(drop=True)
+    return df
+
+
+_register_derived_cache(_cta_frame.cache_clear)
 
 
 def publication_membership() -> pd.DataFrame:
@@ -340,7 +394,7 @@ def intake_membership(membership=None, table=None, *, tissue_scope="core") -> pd
     # Apply the same family/expression/specificity rules to this table, including
     # dry-run candidates. Mixing it with global shipped sets hides new rows.
     family = ~raw.Ensembl_Gene_ID.isin(gene_family_ids("histone")) & ~raw.Symbol.map(
-        cta._alpha_tubulin_symbol
+        _alpha_tubulin_symbol
     )
     curated = cta._with_specificity_columns(
         raw.loc[family].reset_index(drop=True), tissue_scope=tissue_scope

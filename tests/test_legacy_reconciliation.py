@@ -3,77 +3,95 @@
 
 from __future__ import annotations
 
-import warnings
+import subprocess
+import sys
+from textwrap import dedent
 
 import pandas as pd
 
 import oncoref
-from oncoref import cta, legacy, normal_expression_categories, target_selection
+from oncoref import normal_expression_categories, target_selection
 
 
-def test_top_level_legacy_cta_accessors_warn_and_point_to_target_selection():
-    legacy._WARNED_LEGACY_APIS.clear()
-    try:
+def run_in_fresh_python(code: str) -> None:
+    # Other tests import the historical modules during collection.
+    subprocess.run([sys.executable, "-c", dedent(code)], check=True)
+
+
+def test_active_queries_leave_cta_unloaded_until_first_explicit_import():
+    run_in_fresh_python(
+        """
+        import sys
+        import warnings
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", DeprecationWarning)
+            import oncoref
+            assert "oncoref.cta" not in sys.modules
+            assert "oncoref._legacy.cta" not in sys.modules
+
+            import oncoref.cli
+            from oncoref import antigens
+            assert len(antigens.table("CTA", species="human")) == 335
+            assert antigens.gene_ids("CTA")
+            assert antigens.resolve("MAGE-A4")[0].name == "MAGEA4"
+            assert antigens.resolve("nomination:9606:ENSG00000147381")[0].name == "MAGEA4"
+            assert "oncoref.cta" not in sys.modules
+            assert "oncoref._legacy.cta" not in sys.modules
+            assert "oncoref.cta_selection" not in sys.modules
+            assert "oncoref._legacy.cta_selection" not in sys.modules
+            assert not [w for w in caught if w.category is DeprecationWarning]
+
+            import oncoref.cta
+            assert len([w for w in caught if w.category is DeprecationWarning]) == 1
+            from oncoref import cta
+            assert oncoref.cta is cta is sys.modules["oncoref._legacy.cta"]
+            assert len(cta.cta_gene_ids()) > 500
+
+        messages = [str(w.message) for w in caught if w.category is DeprecationWarning]
+        assert len(messages) == 1, messages
+        assert "'oncoref.cta'" in messages[0]
+        assert "2.0.0" in messages[0]
+        assert "oncoref.antigens.table('CTA')" in messages[0]
+        """
+    )
+
+
+def test_legacy_accessors_do_not_consume_module_warnings():
+    run_in_fresh_python(
+        """
+        import sys
+        import warnings
+        import oncoref
+
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always", DeprecationWarning)
             fn = oncoref.cta_gene_ids
-            fn_again = oncoref.cta_gene_ids
+            assert fn is oncoref.cta_gene_ids
             upper_fn = oncoref.CTA_gene_ids
-
-        assert fn is cta.cta_gene_ids
-        assert fn_again is cta.cta_gene_ids
-        assert upper_fn is cta.CTA_gene_ids
-        emitted = [w for w in caught if w.category is DeprecationWarning]
-        assert len(emitted) == 2
-        msg = str(emitted[0].message)
-        assert "oncoref.cta_gene_ids" in msg
-        assert "antigen_sets.gene_ids('CTA')" in msg
-        assert target_selection.POLICY_ID in msg
-    finally:
-        legacy._WARNED_LEGACY_APIS.clear()
-
-
-def test_deprecated_cta_and_cta_selection_surfaces_warn_and_point_to_antigens():
-    import importlib
-    import sys
-
-    legacy._WARNED_LEGACY_APIS.clear()
-    try:
-        # Active antigens API emits zero DeprecationWarnings
-        with warnings.catch_warnings(record=True) as active_caught:
-            warnings.simplefilter("always", DeprecationWarning)
-            assert len(oncoref.antigens.table("CTA", species="human")) == 335
-        assert not [w for w in active_caught if w.category is DeprecationWarning]
-
-        # Deprecated oncoref.cta, oncoref.cta_selection, and species.cta_selection() emit DeprecationWarning
-        for mod_name in ("oncoref.cta", "oncoref.cta_selection"):
-            sys.modules.pop(mod_name, None)
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always", DeprecationWarning)
-            cta_mod = importlib.import_module("oncoref.cta")
-            assert len(cta_mod.cta_gene_ids()) > 500
-            sel_mod = importlib.import_module("oncoref.cta_selection")
-            assert not sel_mod.results(category="CTA").empty
             assert not oncoref.human.cta_selection(category="CTA").empty
             assert oncoref.canine.cta_selection(category="CTA").empty
             assert oncoref.mouse.cta_selection(category="CTA").empty
-        emitted = [str(w.message) for w in caught if w.category is DeprecationWarning]
-        assert any("oncoref.cta" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted)
-        assert any(
-            "oncoref.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m
-            for m in emitted
-        )
-        assert any(
-            "human.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted
-        )
-        assert any(
-            "dog.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted
-        )
-        assert any(
-            "mouse.cta_selection" in m and "2.0.0" in m and "oncoref.antigens" in m for m in emitted
-        )
-    finally:
-        legacy._WARNED_LEGACY_APIS.clear()
+            assert "oncoref.cta" not in sys.modules
+            assert "oncoref.cta_selection" not in sys.modules
+
+            from oncoref import cta, cta_selection
+            assert fn is cta.cta_gene_ids
+            assert upper_fn is cta.CTA_gene_ids
+            assert not cta_selection.results(category="CTA").empty
+
+        messages = [str(w.message) for w in caught if w.category is DeprecationWarning]
+        for name in (
+            "cta_gene_ids", "CTA_gene_ids", "human.cta_selection", "dog.cta_selection",
+            "mouse.cta_selection", "cta", "cta_selection",
+        ):
+            matches = [m for m in messages if f"'oncoref.{name}'" in m]
+            assert len(matches) == 1, messages
+            assert "2.0.0" in matches[0] and "oncoref.antigens" in matches[0]
+        assert "antigen_sets.gene_ids('CTA')" in messages[0]
+        assert oncoref.target_selection.POLICY_ID in messages[0]
+        """
+    )
 
 
 def test_legacy_api_migrations_covers_all_cta_generations():

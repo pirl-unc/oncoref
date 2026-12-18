@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys as _sys
 import warnings
 from importlib.resources import files
 from typing import Literal
@@ -44,9 +43,6 @@ from .. import cta_decision_flow
 from ..species import Species, resolve_species
 from .cta_contract import gates as gates
 from .cta_selection_audit import audit as audit
-
-_sys.modules["oncoref.cta_selection"] = _sys.modules[__name__]
-
 
 Category = Literal["CTA", "Unsafe", "Other", "Neither"]
 OtherSubtype = Literal[

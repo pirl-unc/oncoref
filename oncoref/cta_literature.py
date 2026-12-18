@@ -131,12 +131,12 @@ def attestations(gene: str | None = None) -> pd.DataFrame:
     coverage. Source-level roles are explicitly distinguished from the claim on
     the protein-paper link. Original records retain assay/identity limitations.
     """
-    from ._legacy import cta_selection
+    from ._legacy import cta_selection_audit
     from ._legacy.cta_provenance import paper_membership
 
     literature = registry()
     followup = followup_findings()
-    audit = cta_selection.audit()
+    audit = cta_selection_audit.audit()
     catalog_sources = {r["source_id"]: r for r in audit.sources.to_dict("records")}
     paper_sources = {r["source_id"]: r for r in literature["sources"]}
     followup_sources = {r["source_id"]: r for r in followup["sources"]}

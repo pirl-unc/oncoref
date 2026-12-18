@@ -28,17 +28,14 @@ here. ``restriction`` and ``restriction_confidence`` in the bundled table are th
 
 from __future__ import annotations
 
-import re
-import sys as _sys
 from collections.abc import Iterable
 from functools import lru_cache
 
 import pandas as pd
 
 from ..load_dataset import _register_derived_cache, get_data
+from .cta_sources import _cta_frame, _non_cta_excluded_gene_ids
 from .cta_tissues import HPA_EXPRESSION_FLOOR_NTPM, cta_dataset_name, reproductive_tissues
-
-_sys.modules["oncoref.cta"] = _sys.modules[__name__]
 
 
 def _never_expressed_rescue_mask(df: pd.DataFrame) -> pd.Series:
@@ -72,39 +69,6 @@ def _never_expressed_rescue_mask(df: pd.DataFrame) -> pd.Series:
     observed = core_observed.where(scopes.ne("extended"), extended_observed)
     return moderate & strict & observed
 
-
-def _alpha_tubulin_symbol(symbol: str) -> bool:
-    """Alpha-tubulin family (``TUBA1A``, ``TUBA3C``, …) — ubiquitous structural
-    housekeeping genes, not tumor-restricted antigens."""
-    return bool(re.match(r"^TUBA\d", str(symbol)))
-
-
-@lru_cache(maxsize=1)
-def _non_cta_excluded_gene_ids() -> frozenset[str]:
-    """Unversioned Ensembl IDs excluded from the CTA universe by a gene-family rule:
-    a candidate that is a **core histone** (member of ``histone-genes.csv``) or an
-    **alpha-tubulin** is a ubiquitous structural housekeeping gene that entered via a
-    source database but is not a tumor-restricted antigen.
-
-    Deriving the set from gene family (rather than a hand-listed set of IDs) keeps it
-    self-maintaining and consistent: it caught H1-6, a core histone that passed the
-    HPA filter exactly like its deny-listed siblings H2BC1/H1-1 but had been left in
-    (the same one-gene inconsistency fixed for CGB8 in #20). The placental hCG-beta
-    locus CGB8 is **not** here — it is a real reproductive-restricted antigen like
-    CGB1/2/3/5/7, not a housekeeping gene.
-    """
-    from ..gene_families import gene_family_ids
-
-    df = get_data("cancer-testis-antigens", copy=False)
-    if "Ensembl_Gene_ID" not in df.columns:
-        return frozenset()
-    unversioned = df["Ensembl_Gene_ID"].astype(str).str.split(".").str[0]
-    histones = unversioned.isin(gene_family_ids("histone"))
-    tubulins = df["Symbol"].map(_alpha_tubulin_symbol) if "Symbol" in df.columns else False
-    return frozenset(unversioned[histones | tubulins])
-
-
-_register_derived_cache(_non_cta_excluded_gene_ids.cache_clear)
 
 #: Backwards-compatible snapshot of the family-derived exclusion set (see
 #: :func:`_non_cta_excluded_gene_ids`). Computed once at import; the live filter in
@@ -194,21 +158,6 @@ def synthesize_restriction(row) -> tuple[str, str]:
         if pd.notna(rna_max) and rna_max < HPA_EXPRESSION_FLOOR_NTPM:
             confidence = "MODERATE"
     return tissue, confidence
-
-
-@lru_cache(maxsize=2)
-def _cta_frame(tissue_scope: str = "core") -> pd.DataFrame:
-    """Cached CTA table with the non-CTA excluded genes dropped. Internal,
-    read-only — do not mutate; public callers get a copy via cta_df()."""
-    df = get_data(cta_dataset_name(tissue_scope), copy=False)
-    excluded = _non_cta_excluded_gene_ids()
-    if "Ensembl_Gene_ID" in df.columns and excluded:
-        unversioned = df["Ensembl_Gene_ID"].astype(str).str.split(".").str[0]
-        df = df[~unversioned.isin(excluded)].reset_index(drop=True)
-    return df
-
-
-_register_derived_cache(_cta_frame.cache_clear)
 
 
 def cta_df() -> pd.DataFrame:
