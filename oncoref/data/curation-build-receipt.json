@@ -36,7 +36,7 @@
     "oncoref/antigens.py": "1ec1ecc9c0738598bd42c3456df4b640eba9bae290764de679f97a26e08c508c",
     "oncoref/catalog.py": "e6dfb90deb383abe431100e7fa46a1f9536b1ac239a7020509b1190d0f001d18",
     "oncoref/clinical_organ_clearance.py": "4544b1964145f5fc44b7c0f3ab2435f194f9e3fcedca56d33377fcdbb9f4809e",
-    "oncoref/cta_literature.py": "0f53f5bc50ce44f2876f08c7fae9e3720f90d6556e1b576a1576bc0b79c358ff",
+    "oncoref/cta_literature.py": "efb9068a9571446c771753bbcfccd613cc68466228f6f190bb91ac5804553fb0",
     "oncoref/cta_nomination_ledger.py": "64accc97851492fc60baabbc52598dd0b70094cb8de5ea6d044a69585094b2f5",
     "oncoref/curation.py": "06a7ea2dc0838f7e83322e779eb3f2228a804ec04210c5a4c7344706d1b50108",
     "oncoref/data/antigen-source-inventory.csv": "86bf793898e1bcaf5ffce94a2f70c008cbd9782afe5b0afdb319a17b26cdfea3",

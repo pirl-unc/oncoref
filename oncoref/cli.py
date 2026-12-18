@@ -27,7 +27,6 @@ import textwrap
 from . import (
     apd1,
     cancer_types,
-    cta,
     data_bundle,
     expression_registry,
     ici,
@@ -754,6 +753,8 @@ def _cmd_tcr_trials(args: argparse.Namespace) -> int:
 
 
 def _cmd_cta(args: argparse.Namespace) -> int:
+    from ._legacy import cta
+
     print(
         "Legacy CTA snapshot; use 'oncoref antigens list --set CTA' for the current catalog.",
         file=sys.stderr,
