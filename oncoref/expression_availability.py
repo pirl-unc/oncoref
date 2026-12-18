@@ -37,7 +37,10 @@ def cancer_reference_expression_availability(
     aggregate requests to member cohorts) and normalization mode. With
     ``all_sources=True`` and ``reference_source="summary_rows_all"``, it instead
     returns one row per source cohort and normalization without loading the
-    multi-million-row expression frame. Both modes are gene-independent, so callers
+    multi-million-row expression frame. Withheld sources remain visible with
+    ``available=False`` and ``missing_reason="invalid_source_scale"``. The single
+    row for a source union describes a readable source when one matches.
+    Both modes are gene-independent, so callers
     can distinguish an empty gene filter from unavailable upstream data. For
     percentile artifacts and raw artifact-policy requests, ``artifact_sample_qc``
     reports the build policy recorded in the compact metadata manifest;
@@ -227,7 +230,13 @@ def _reference_expression_requests(
     every ``member_union`` umbrella code when ``cancer_types=None``.
     """
     if cancer_types is None:
-        invalid = {} if describe_invalid else _expr()._invalid_selected_source_codes()
+        # The union reader checks each physical source. A withheld selected
+        # source must not hide other readable cohorts for the same code.
+        invalid = (
+            {}
+            if describe_invalid or reference_source == "summary_rows_all"
+            else _expr()._invalid_selected_source_codes()
+        )
         if invalid:
             warnings.warn(
                 f"Omitting cohort(s) {sorted(invalid)} from the default listing: "
@@ -420,6 +429,11 @@ def _reference_expression_availability_for_requests(
 def _reference_availability_frame(rows: list[dict]) -> pd.DataFrame:
     """Build the stable public availability schema and attach version metadata."""
     out = pd.DataFrame(rows, columns=_REFERENCE_AVAILABILITY_COLUMNS)
+    # Apply the same scale policy to per-source rows and request metadata,
+    # after resolving provenance from the manifest and registry.
+    withheld = out["source_scale_class"].isin(_expr().INVALID_SOURCE_SCALE_CLASSES)
+    out.loc[withheld, "available"] = False
+    out.loc[withheld, "missing_reason"] = "invalid_source_scale"
     out.attrs["artifact_schema_version"] = _expr().REFERENCE_EXPRESSION_SCHEMA_VERSION
     out.attrs["data_version"] = DATA_VERSION
     out.attrs["source_matrix_version"] = SOURCE_MATRIX_VERSION
@@ -620,7 +634,7 @@ def _reference_source_union_availability(
     source_cohorts: set[str] | None,
     exclude_microarray_proxy: bool,
 ) -> pd.DataFrame:
-    """Return lightweight availability rows for every loadable summary source."""
+    """Describe every matching source, including withheld summaries."""
     sources = _expr()._filter_reference_summary_sources(
         _expr()._reference_summary_availability_table(),
         source_kinds=source_kinds,

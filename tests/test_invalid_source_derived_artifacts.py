@@ -98,7 +98,11 @@ def test_default_request_listing_omits_invalid_cohorts_with_a_warning(monkeypatc
         described = expression._reference_expression_requests(
             None, ["tpm_clean"], describe_invalid=True, **kwargs
         )
+        union = expression._reference_expression_requests(
+            None, ["tpm_raw"], reference_source="summary_rows_all", sample_qc="all"
+        )
     assert [row["cancer_code"] for row in described] == ["GBM", INVALID]
+    assert [row["cancer_code"] for row in union] == ["GBM", INVALID]
 
 
 def test_availability_still_describes_the_invalid_source_without_raising():
@@ -109,10 +113,57 @@ def test_availability_still_describes_the_invalid_source_without_raising():
     assert not bool(row.available)
     # The reason says the artifact is withheld, not that it is missing.
     assert row.missing_reason == "invalid_source_scale"
-    all_sources = oncoref.cancer_reference_expression_availability(
-        INVALID, reference_source="summary_rows_all", sample_qc="all", all_sources=True
-    )
-    assert set(all_sources.source_cohort) >= {"UNC_NUTM1"}
+
+
+UNION = {"reference_source": "summary_rows_all", "sample_qc": "all", "normalize": "tpm_raw"}
+TREEHOUSE = "TREEHOUSE_POLYA_25_01"
+
+
+def test_source_union_availability_matches_the_readable_nutm_source():
+    inventory = oncoref.cancer_reference_expression_availability(
+        INVALID, **UNION, all_sources=True
+    ).set_index("source_cohort")
+    assert not inventory.loc["UNC_NUTM1", "available"]
+    assert inventory.loc["UNC_NUTM1", "missing_reason"] == "invalid_source_scale"
+    assert inventory.loc["UNC_NUTM1", "n_reference_samples"] == 3
+    assert inventory.loc[TREEHOUSE, "available"]
+    assert inventory.loc[TREEHOUSE, "missing_reason"] == ""
+
+    with pytest.warns(UserWarning, match="Omitting NUTM source"):
+        rows = oncoref.cancer_reference_expression(
+            INVALID, **UNION, genes="MKI67", on_missing="empty"
+        )
+    assert rows["source_cohort"].unique().tolist() == [TREEHOUSE]
+    assert rows.attrs["missing_requests"] == []
+    summary = oncoref.cancer_reference_expression_availability(INVALID, **UNION)
+    assert summary["source_cohort"].tolist() == [TREEHOUSE]
+    assert summary["available"].all()
+    fields = ["source_cohort", "source_scale_class", "available", "missing_reason", "n_samples"]
+    pd.testing.assert_frame_equal(pd.DataFrame(rows.attrs["availability"])[fields], summary[fields])
+
+
+def test_source_kind_matching_only_withheld_sources_reports_why():
+    with pytest.warns(UserWarning, match="Omitting NUTM source"):
+        rows = oncoref.cancer_reference_expression(
+            INVALID, **UNION, source_kind="unc", genes="MKI67", on_missing="empty"
+        )
+    assert rows.empty
+    (missing,) = rows.attrs["missing_requests"]
+    assert missing["source_cohort"] == "UNC_NUTM1"
+    assert missing["missing_reason"] == "invalid_source_scale"
+
+
+@pytest.mark.parametrize("cancer_types", [INVALID, None])
+def test_source_union_still_rejects_an_explicitly_requested_withheld_source(cancer_types):
+    query = dict(**UNION, source_cohort="UNC_NUTM1")
+    summary = oncoref.cancer_reference_expression_availability(cancer_types, **query)
+    assert summary["source_cohort"].tolist() == ["UNC_NUTM1"]
+    assert not summary.loc[0, "available"]
+    assert summary.loc[0, "missing_reason"] == "invalid_source_scale"
+    with pytest.raises(ValueError, match="UNC_NUTM1 has an invalid expression scale"):
+        oncoref.cancer_reference_expression(
+            cancer_types, **query, genes="MKI67", on_missing="empty"
+        )
 
 
 def test_valid_cohorts_and_codes_are_not_affected():

@@ -1560,6 +1560,19 @@ def cancer_reference_expression(
         exclude_microarray_proxy=exclude_microarray_proxy,
     )
     missing = availability.loc[~availability["available"]].reset_index(drop=True)
+    if reference_source == "summary_rows_all":
+        # With no readable match the request skips the shard reader. Preserve
+        # its explicit-source error and its warning for implicit omissions.
+        withheld = missing.loc[missing["missing_reason"].eq("invalid_source_scale")]
+        for _, row in withheld.drop_duplicates(["cancer_code", "source_cohort"]).iterrows():
+            if source_cohorts:
+                raise ValueError(f"{row['cancer_code']}: {_invalid_source_message(row)}")
+            warnings.warn(
+                f"Omitting {row['cancer_code']} source(s) {[row['source_cohort']]}: "
+                "invalid expression scale; rebuild from verified linear expression (oncoref#604)",
+                UserWarning,
+                stacklevel=2,
+            )
     if on_missing == "raise" and not missing.empty:
         detail = ", ".join(
             f"{r.cancer_code}/{r.normalization}: {r.missing_reason}"
@@ -2814,14 +2827,14 @@ def _unavailable_reference_summary_metadata() -> dict[str, str | bool | int | fl
     }
 
 
-def _reference_summary_source_metadata(
+def _reference_summary_union_metadata(
     code: str,
     *,
     source_kinds: set[str] | None = None,
     source_cohorts: set[str] | None = None,
     exclude_microarray_proxy: bool = False,
 ) -> dict[str, str | bool | int | float | None] | None:
-    """Read one source's provenance from the compact availability manifest."""
+    """Describe a readable union member, or the withheld source if none is readable."""
     sources = _filter_reference_summary_sources(
         _reference_summary_source_table(),
         source_kinds=source_kinds,
@@ -2829,13 +2842,16 @@ def _reference_summary_source_metadata(
         exclude_microarray_proxy=exclude_microarray_proxy,
     )
     matches = sources.loc[sources["cancer_code"].astype(str) == str(code)]
-    selected_matches = matches.loc[matches["selected"].fillna(False).astype(bool)]
-    if not selected_matches.empty:
-        matches = selected_matches
-    selected = None if matches.empty else matches.iloc[0].to_dict()
-    if selected is None:
-        return None
-    return _reference_summary_metadata_from_row(code, selected)
+    # The manifest is ordered with the selected source first. Keep that order
+    # within the sources the reader can actually return.
+    withheld = None
+    for source in matches.to_dict("records"):
+        metadata = _reference_summary_metadata_from_row(code, source)
+        if metadata["source_scale_class"] not in INVALID_SOURCE_SCALE_CLASSES:
+            return metadata
+        if withheld is None:
+            withheld = metadata
+    return withheld
 
 
 def _reference_summary_metadata_from_row(
@@ -2912,7 +2928,7 @@ def _reference_expression_provenance(
 ) -> dict:
     if method == _REFERENCE_SUMMARY_ALL_METHOD:
         meta = (
-            _reference_summary_source_metadata(
+            _reference_summary_union_metadata(
                 code,
                 source_kinds=source_kinds,
                 source_cohorts=source_cohorts,
@@ -2921,9 +2937,12 @@ def _reference_expression_provenance(
             or _unavailable_reference_summary_metadata()
         )
     elif method == _REFERENCE_SUMMARY_METHOD:
-        meta = _reference_summary_source_metadata(
-            code
-        ) or cancer_reference_expression_source_metadata(code)
+        selected = _reference_summary_selected_source(code)
+        meta = (
+            _reference_summary_metadata_from_row(code, selected)
+            if selected is not None
+            else cancer_reference_expression_source_metadata(code)
+        )
     else:
         meta = cancer_reference_expression_source_metadata(code)
     return {
