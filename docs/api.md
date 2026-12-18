@@ -1643,19 +1643,22 @@ unsuitable for absolute comparison with bulk RNA-seq TPM.
   replacement. `fetch(force=True)` always refreshes, preserving the previous
   matrix if the transfer fails, including an early EOF before the advertised
   HTTP content length. Warm reads perform no network I/O.
-  `source_matrix_regeneration_audit()` matches each selected matrix by the exact
-  `(cancer_code, source_cohort)` physical-source pair. A pair must have exactly
-  one registry owner declaring either an existing repository-relative builder
-  script or an `external_build_exemption`; `validate_source_matrix_regeneration()`
-  raises for missing, ambiguous, invalid, or nonexistent builder ownership. The
-  sole current exemption is the controlled UNC NUTM1 case series. This audit is
-  a source-checkout/release-build check because builder scripts are not installed
-  in the runtime wheel.
-  Artifacts derived from a source whose `source_scale_class` is `invalid_legacy_tpm`
-  (currently UNC NUTM1) are withheld by every reader: percentile, representative,
-  within-sample and cohort-summary readers raise `ValueError` for a named cohort, bulk
-  listings omit it, and `cancer_reference_expression_availability()` still describes it.
-  See `docs/audits/nutm-expression-scale.md`.
+
+  Run `source_matrix_regeneration_audit()` from a source checkout because the
+  wheel excludes builder scripts. Each selected `(cancer_code, source_cohort)`
+  pair must have one registry owner with either a builder script or an
+  `external_build_exemption`. `validate_source_matrix_regeneration()` raises if
+  that contract fails. An `executable_builder` result confirms that the script
+  exists. The audit does not run it, check input access, or validate the matrix.
+
+  For `NUTM / UNC_NUTM1`, the registered
+  [local FASTQ and Salmon builder](cta-release-1.48.0.md#highlights) requires a
+  private manifest for the three controlled cases. The
+  [legacy matrix and its derived artifacts](audits/nutm-expression-scale.md)
+  remain withheld until a replacement passes validation. Requesting the
+  selected NUTM reference raises `ValueError`. The separate Treehouse cohort
+  remains readable in the all-source view.
+
   Use `source_matrices.sample_qc(code)` for the live source-matrix QC audit and
   `source_matrices.sample_qc_manifest(...)` for the optional generated-bundle QC
   manifest that records which samples fed derived artifacts.
@@ -1792,6 +1795,15 @@ reference artifacts remain part of the expression-artifact rebuild work. Pooling
 groups after the requested gene-ID projection by output `Ensembl_Gene_ID` (not
 display symbol), so each cancer/normalization result has one row per projected
 gene and each physical source contributes its sample count at most once.
+
+To inspect each matching cohort, call `cancer_reference_expression_availability`
+with `reference_source="summary_rows_all"`, `sample_qc="all"`, and
+`all_sources=True`. A withheld cohort stays visible with `available=False` and
+`missing_reason="invalid_source_scale"`. The default one-row-per-code view and
+the reader's `attrs["availability"]` with `on_missing="empty"` describe a readable
+source when one matches. For NUTM, the reader warns and skips `UNC_NUTM1`
+while returning `TREEHOUSE_POLYA_25_01`. Naming `source_cohort="UNC_NUTM1"`
+explicitly raises `ValueError`.
 
 For compatibility with pirlygenes reference-expression consumers, the accessor
 also exposes the gene-to-proteoform bridge columns on every long-form row:
