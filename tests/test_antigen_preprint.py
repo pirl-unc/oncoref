@@ -186,3 +186,80 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     ):
         assert f"figures/{stem}.pdf" in tex_text
         assert f"figures/{stem}.png" in md_text
+
+
+def test_figure5_uses_response_denominators_and_includes_extreme_tmb_values():
+    from compose_preprint_biorxiv import ici_cohorts, tmb_association, tmb_limits
+
+    from oncoref import ici_response
+
+    primary, sensitivity = ici_cohorts(PREPRINT_DIR / "data")
+    for row in sensitivity.itertuples():
+        record = ici_response.best_available_ici_response_record(row.cancer_code)
+        assert row.n_patients == record["response_denominator"]
+        assert row.ici_orr == record["orr_pct"]
+    assert (len(primary), len(sensitivity)) == (45, 61)
+    assert set(primary.cancer_code) == set(sensitivity.query("n_patients >= 20").cancer_code)
+    coverage = pd.read_csv(PREPRINT_DIR / "data/preprint-fig5b-cta-tmb.csv")
+    md = (PREPRINT_DIR / "index.md").read_text()
+    tex = (PREPRINT_DIR / "oncoref-antigen-preprint.tex").read_text()
+    for rows, outcome, expected in (
+        (primary, "ici_orr", 0.642),
+        (sensitivity, "ici_orr", 0.689),
+        (coverage, "cta_coverage_p90", 0.129),
+    ):
+        estimate = tmb_association(rows, outcome)
+        assert round(estimate.rho, 3) == expected
+        assert estimate.low < estimate.rho < estimate.high
+        assert str(estimate) in md
+        assert f"{expected:.3f}" in tex
+        left, right = tmb_limits(rows)
+        assert rows.tmb.between(left, right, inclusive="neither").all()
+
+
+def test_preprint_consistent_species_counts_and_clinical_endpoints():
+    from oncoref import canine
+
+    cohorts = canine.tumor_cohorts()
+    n_lines = len(canine.cell_lines())
+    n_cta = int(canine.target_selection()["is_cta"].sum())
+    for name in ("index.md", "oncoref-antigen-preprint.tex"):
+        text = (PREPRINT_DIR / name).read_text().replace(r"\%", "%")
+        assert (
+            f"{len(cohorts)} cohorts ({cohorts.n_samples.sum()} specimens) + {n_lines} lines"
+            in text
+        )
+        assert f"Dog ({n_cta})" in text
+        assert f"{len(cohorts)} canine and" in text
+        assert f"{n_lines} canine and" in text
+        assert "22/38 combined, 57.9%" in text
+        assert "11/38 confirmed" in text
+        assert "6/20 (30.0%) cannot be attributed to CTAG2 alone" in text
+        assert "Patient-level overlap was not measured" in text
+
+
+def test_preprint_preserves_literal_stars_and_markdown_emphasis():
+    from compose_preprint_biorxiv import _md_to_tex_inline
+
+    text = "HLA-A*02:01, A*01:01, *PRAME* and *SSX2* (ENSCAFG*, Gm*, *Rik)"
+    assert _md_to_tex_inline(text) == (
+        r"HLA-A*02:01, A*01:01, \emph{PRAME} and \emph{SSX2} (ENSCAFG*, Gm*, *Rik)"
+    )
+
+
+def test_figure5_includes_twenty_and_rejects_missing_denominators(tmp_path):
+    import pytest
+    from compose_preprint_biorxiv import ici_cohorts
+
+    file = "preprint-fig5a-tmb-ici.csv"
+    small = pd.read_csv(PREPRINT_DIR / "data" / file).iloc[:2].copy()
+    small["n_patients"] = [19, 20]
+    small.to_csv(tmp_path / file, index=False)
+    primary, all_rows = ici_cohorts(tmp_path)
+    assert primary.cancer_code.tolist() == [small.cancer_code.iloc[1]]
+    assert len(all_rows) == 2
+
+    small.loc[0, "n_patients"] = None
+    small.to_csv(tmp_path / file, index=False)
+    with pytest.raises(ValueError, match="patient denominator"):
+        ici_cohorts(tmp_path)

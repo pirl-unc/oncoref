@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextlib
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib
@@ -17,6 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from PIL import Image
+from scipy.stats import rankdata, spearmanr
 
 from oncoref import canine, human, mouse, target_selection
 from oncoref import version as oncoref_version
@@ -35,11 +37,68 @@ def _fmt_ratio(v: float) -> str:
     return f"{int(v * 1000 + 0.5) / 1000:.3f}×"
 
 
+MIN_ICI_PATIENTS = 20
+BOOTSTRAP_RESAMPLES = 2_000
+
+
+@dataclass(frozen=True, slots=True)
+class RankAssociation:
+    """Spearman estimate and paired bootstrap interval across cancer types."""
+
+    n: int
+    rho: float
+    low: float
+    high: float
+
+    @property
+    def interval(self) -> str:
+        return f"{self.low:.2f} to {self.high:.2f}".replace("-", "−")
+
+    def __str__(self) -> str:
+        return f"ρ = {self.rho:.3f}, 95% CI {self.interval}, n = {self.n}"
+
+
+def tmb_association(rows: pd.DataFrame, outcome: str) -> RankAssociation:
+    """Resample paired cancer types, recomputing tied ranks within every draw."""
+    pairs = rows[["tmb", outcome]].to_numpy(dtype=float)
+    if (
+        len(rows) < 2
+        or not np.isfinite(pairs).all()
+        or (pairs[:, 0] <= 0).any()
+        or rows["cancer_code"].duplicated().any()
+        or rows[["cancer_code", "lineage"]].isna().any().any()
+    ):
+        raise ValueError(f"Invalid or duplicate cancer types in the {outcome} panel")
+    rng = np.random.default_rng(42)
+    draws = rng.integers(len(pairs), size=(BOOTSTRAP_RESAMPLES, len(pairs)))
+    ranks = rankdata(pairs[draws], axis=1)
+    ranks -= ranks.mean(axis=1, keepdims=True)
+    norms = np.linalg.norm(ranks, axis=1)
+    if (norms == 0).any():
+        raise ValueError(f"Undefined bootstrap correlation for {outcome}")
+    x, y = (ranks / norms[:, None, :]).transpose(2, 0, 1)
+    low, high = np.quantile((x * y).sum(axis=1), [0.025, 0.975])
+    return RankAssociation(len(rows), float(spearmanr(*pairs.T).statistic), low, high)
+
+
+def ici_cohorts(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return the Figure 5a primary set and the full sensitivity set."""
+    rows = pd.read_csv(data_dir / "preprint-fig5a-tmb-ici.csv")
+    n = rows["n_patients"]
+    if not (n.gt(0) & n.mod(1).eq(0)).all():
+        raise ValueError("Each ICI response needs a positive integer patient denominator")
+    return rows[n.ge(MIN_ICI_PATIENTS)], rows
+
+
+def tmb_limits(rows: pd.DataFrame) -> tuple[float, float]:
+    """Pad both ends of the log axis so even extreme observations are visible."""
+    return rows["tmb"].min() / 1.5, rows["tmb"].max() * 1.5
+
+
 def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
     """Render legible, publication-sized preprint panels for Figures 4a-b and 5a-c."""
     data_dir = fig_dir.parent / "data"
     f4_csv = data_dir / "preprint-fig4-us-burden.csv"
-    f5a_csv = data_dir / "preprint-fig5a-tmb-ici.csv"
     f5b_csv = data_dir / "preprint-fig5b-cta-tmb.csv"
     f5c_csv = data_dir / "preprint-fig5c-factors.csv"
 
@@ -51,7 +110,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         }
     )
 
-    # --- Preprint-native Figure 4a & 4b (Top 20 CTAs, readable typography, unified symbols) ---
+    # Figure 4a and b show the top 20 CTAs.
     if f4_csv.is_file():
         df4 = pd.read_csv(f4_csv)
         bmax = max(int(df4["breadth"].max()), 1)
@@ -84,14 +143,14 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             (
                 "us_mortality",
                 "fig13-cta-addressable-us-mortality",
-                "Annual US cancer deaths addressable (%)",
-                "US Cancer Mortality Addressable (≥p90, Top 20 CTAs)",
+                "Mortality-weighted RNA coverage (%)",
+                "CTA RNA coverage by US cancer mortality (≥p90)",
             ),
             (
                 "us_incidence",
                 "fig14-cta-addressable-us-incidence",
-                "Annual US cancer incidence addressable (%)",
-                "US Cancer Incidence Addressable (≥p90, Top 20 CTAs)",
+                "Incidence-weighted RNA coverage (%)",
+                "CTA RNA coverage by US cancer incidence (≥p90)",
             ),
         ):
             sub = df4[df4["metric"].eq(mkey)].head(20).iloc[::-1].copy()
@@ -155,11 +214,9 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
     def _lin_col(lin: str) -> str:
         return lin_palette.get(str(lin), "#64748b")
 
-    if f5a_csv.is_file():
-        df5a = pd.read_csv(f5a_csv)
-        from scipy.stats import spearmanr
-
-        r5a = spearmanr(np.log10(df5a["tmb"]), df5a["ici_orr"])
+    def render_ici_response() -> None:
+        df5a, _ = ici_cohorts(data_dir)
+        r5a = tmb_association(df5a, "ici_orr")
         fig, ax = plt.subplots(figsize=(5.9, 5.0), facecolor="white")
         for lin_grp, gdf in df5a.groupby("lineage"):
             ax.scatter(
@@ -172,12 +229,12 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                 lw=0.45,
                 label=str(lin_grp),
             )
-        # Smooth log-linear fit line
+        # Display the log-linear trend only within the observed TMB range.
         lx = np.log10(df5a["tmb"].to_numpy())
         ly = df5a["ici_orr"].to_numpy()
         coef = np.polyfit(lx, ly, 1)
         xs_fit = np.logspace(np.log10(df5a["tmb"].min()), np.log10(df5a["tmb"].max()), 100)
-        ys_fit = np.clip(coef[0] * np.log10(xs_fit) + coef[1], 0, 70)
+        ys_fit = coef[0] * np.log10(xs_fit) + coef[1]
         ax.plot(xs_fit, ys_fit, color="#1e293b", ls="--", lw=1.2, alpha=0.75)
 
         callouts_5a = {
@@ -188,14 +245,11 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             "UCEC_MSI": (-6, -8),
             "LUSC": (6, 4),
             "LUAD": (6, -6),
-            "BLCA": (6, -5),
+            "BLCA": (5, 9),
             "KIRC": (-6, 6),
-            "OV": (7, 5),
+            "OV": (10, 9),
             "PRAD": (6, -6),
             "PAAD": (6, 5),
-            "GBM": (-8, -5),
-            "UVM": (7, -6),
-            "SARC_SYN": (-6, 13),
             "SCLC": (6, -6),
         }
         for r in df5a.itertuples(index=False):
@@ -216,45 +270,32 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                     arrowprops={"arrowstyle": "-", "lw": 0.45, "color": "#94a3b8"},
                 )
         ax.set_xscale("log")
-        ax.set_xlim(0.25, 110)
-        ax.set_ylim(-3, 72)
+        ax.set_xlim(*tmb_limits(df5a))
+        ax.set_ylim(-3, max(72, df5a["ici_orr"].max() + 5))
         ax.set_xlabel("Median TMB (mutations / Mb, log scale)", fontsize=9.0)
-        ax.set_ylabel("Published pooled ICI ORR (%)", fontsize=9.0)
+        ax.set_ylabel("Selected ICI response rate (%)", fontsize=9.0)
         ax.set_title(
-            f"Positive Control: TMB vs. Clinical ICI ORR (n = {len(df5a)})",
+            f"TMB vs. ICI response (≥{MIN_ICI_PATIENTS} patients per type)\nSpearman {r5a}",
             loc="left",
-            fontsize=9.8,
+            fontsize=9.3,
             fontweight="bold",
-            pad=8,
-        )
-        ax.text(
-            0.03,
-            0.96,
-            f"Spearman ρ = {r5a.statistic:.3f}\n95% CI: 0.54–0.79 (n = {len(df5a)} cohorts)",
-            transform=ax.transAxes,
-            ha="left",
-            va="top",
-            fontsize=8.0,
-            fontweight="bold",
-            color="#0f172a",
-            bbox={"boxstyle": "round,pad=0.35", "fc": "#f8fafc", "ec": "#cbd5e1", "lw": 0.8},
+            pad=9,
         )
         ax.grid(True, linestyle=":", alpha=0.35)
         fig.tight_layout()
         _save_composite(fig, fig_dir, "fig16-tmb-vs-ici-recapitulation")
 
-    if f5b_csv.is_file():
+    def render_cta_coverage() -> None:
         df5b = pd.read_csv(f5b_csv)
-        from scipy.stats import spearmanr
-
-        r5b = spearmanr(np.log10(df5b["tmb"]), df5b["cta_coverage_p90"])
+        r5b = tmb_association(df5b, "cta_coverage_p90")
+        xmin, xmax = tmb_limits(df5b)
         fig, ax = plt.subplots(figsize=(5.9, 5.0), facecolor="white")
-        # Highlight upper-left high-CTA, low-TMB ICI-refractory quadrant
-        ax.axvspan(0.06, 3.0, ymin=43.0 / 111.0, ymax=1.0, color="#ecfdf5", alpha=0.85, zorder=0)
+        # Highlight upper-left high-CTA, low-TMB quadrant
+        ax.axvspan(xmin, 3.0, ymin=43.0 / 111.0, ymax=1.0, color="#ecfdf5", alpha=0.85, zorder=0)
         ax.axvline(3.0, color="#0f766e", ls=":", lw=1.0, alpha=0.7)
         ax.axhline(40.0, color="#0f766e", ls=":", lw=1.0, alpha=0.7)
         ax.text(
-            0.072,
+            xmin * 1.1,
             41.5,
             "High-CTA, low-TMB niche",
             fontsize=7.6,
@@ -274,19 +315,19 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             )
         callouts_5b = {
             "ATRT": (7, -6),
-            "SARC_CHOR": (-7, -12),
-            "SARC_SYN": (7, -7),
+            "SARC_CHOR": (-10, -15),
+            "SARC_SYN": (4, -23),
             "SARC_RMS_ERMS": (7, 5),
             "MBL_G3": (7, 5),
-            "UVM": (7, 5),
+            "UVM": (-4, 9),
             "OV": (7, -4),
             "BRCA_TNBC": (-7, 6),
-            "TGCT": (7, -3),
+            "TGCT": (-7, -4),
             "SKCM": (-7, -6),
             "LUSC": (7, 5),
-            "LUAD": (7, -6),
+            "LUAD": (16, -13),
             "BLCA": (7, 5),
-            "PAAD": (-7, 5),
+            "PAAD": (14, 0),
             "PRAD": (7, 5),
         }
         for r in df5b.itertuples(index=False):
@@ -307,34 +348,22 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                     arrowprops={"arrowstyle": "-", "lw": 0.45, "color": "#94a3b8"},
                 )
         ax.set_xscale("log")
-        ax.set_xlim(0.06, 110)
+        ax.set_xlim(xmin, xmax)
         ax.set_ylim(-3, 108)
         ax.set_xlabel("Median TMB (mutations / Mb, log scale)", fontsize=9.0)
-        ax.set_ylabel("Patients expressing ≥1 CTA at ≥p90 (%)", fontsize=9.0)
+        ax.set_ylabel("Samples expressing ≥1 CTA at ≥p90 (%)", fontsize=9.0)
         ax.set_title(
-            f"Orthogonality: CTA Coverage vs. TMB (n = {len(df5b)})",
+            f"CTA coverage vs. TMB\nSpearman {r5b}",
             loc="left",
-            fontsize=9.8,
+            fontsize=9.3,
             fontweight="bold",
-            pad=8,
-        )
-        ax.text(
-            0.97,
-            0.05,
-            f"Spearman ρ = {r5b.statistic:.3f}\n95% CI: −0.11–0.35 (n = {len(df5b)} cohorts)",
-            transform=ax.transAxes,
-            ha="right",
-            va="bottom",
-            fontsize=8.0,
-            fontweight="bold",
-            color="#0f172a",
-            bbox={"boxstyle": "round,pad=0.35", "fc": "#f8fafc", "ec": "#cbd5e1", "lw": 0.8},
+            pad=9,
         )
         ax.grid(True, linestyle=":", alpha=0.35)
         fig.tight_layout()
         _save_composite(fig, fig_dir, "fig17-cta-coverage-vs-tmb")
 
-    if f5c_csv.is_file():
+    def render_factors() -> None:
         df5c = pd.read_csv(f5c_csv).iloc[::-1].reset_index(drop=True)
         fig, ax = plt.subplots(figsize=(11.2, 4.0), facecolor="white")
         y = np.arange(len(df5c))
@@ -372,7 +401,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             lw=0.45,
             xerr=err_ici,
             error_kw={"ecolor": "#78350f", "elinewidth": 0.9, "capsize": 2.2},
-            label="Pooled ICI ORR",
+            label="ICI ORR",
         )
         ax.axvline(0.0, color="#334155", lw=1.0)
         # Separate drivers from immune-exclusion signatures
@@ -434,6 +463,10 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         )
         fig.tight_layout()
         _save_composite(fig, fig_dir, "fig18-ici-causal-factor-contributions")
+
+    render_ici_response()
+    render_cta_coverage()
+    render_factors()
 
 
 def _load_trimmed_image(path: Path, pad_px: int = 8) -> np.ndarray:
@@ -544,7 +577,7 @@ def compose_main_figures(fig_dir: Path) -> list[str]:
     )
     stems.append("fig-main-2-literature-and-sex-asymmetry")
 
-    # Fig 3: Clinical TCR-T/ImmTAC safety proxy ratios, ORR concordance & pure malignant cell-line purity
+    # Fig 3: Retrospective clinical comparison and malignant cell-line expression.
     _compose_vertical_trio(
         fig_dir,
         "fig-main-3-clinical-tcr-benchmark",
@@ -569,7 +602,7 @@ def compose_main_figures(fig_dir: Path) -> list[str]:
     _save_composite(fig4, fig_dir, "fig-main-4-population-reach")
     stems.append("fig-main-4-population-reach")
 
-    # Fig 5: TMB positive control & CTA orthogonality to TMB and checkpoint blockade (with shared lineage legend)
+    # Fig 5: Cross-cancer associations with a shared lineage legend.
     im5a = _load_trimmed_image(fig_dir / "fig16-tmb-vs-ici-recapitulation.png")
     im5b = _load_trimmed_image(fig_dir / "fig17-cta-coverage-vs-tmb.png")
     im5c = _load_trimmed_image(fig_dir / "fig18-ici-causal-factor-contributions.png")
@@ -700,7 +733,9 @@ def _tex_esc(val: object) -> str:
     ]
     for a, b in repl:
         s = s.replace(a, b)
-    return s
+    return s.replace(
+        "oncoref.target-selection.", r"oncoref.\allowbreak{}target-\allowbreak{}selection."
+    )
 
 
 def _tex_table(
@@ -769,7 +804,11 @@ def _md_to_tex_inline(text: str) -> str:
     def _hold_bold(m: re.Match[str]) -> str:
         inner = m.group(1)
         # Allow nested italics inside bold
-        inner_i = re.sub(r"\*([^*]+)\*", lambda im: f"\\emph{{{_tex_esc(im.group(1))}}}", inner)
+        inner_i = re.sub(
+            r"(?<!\w)\*(?!\s)([^*]+?)(?<!\s)\*(?!\w)",
+            lambda im: f"\\emph{{{_tex_esc(im.group(1))}}}",
+            inner,
+        )
         if inner_i == inner:
             inner_i = _tex_esc(inner)
         bold_slots.append(f"\\textbf{{{inner_i}}}")
@@ -783,7 +822,7 @@ def _md_to_tex_inline(text: str) -> str:
         ital_slots.append(f"\\emph{{{_tex_esc(m.group(1))}}}")
         return f"@@ITAL{len(ital_slots) - 1}@@"
 
-    s = re.sub(r"\*([^*]+)\*", _hold_ital, s)
+    s = re.sub(r"(?<!\w)\*(?!\s)([^*]+?)(?<!\s)\*(?!\w)", _hold_ital, s)
 
     s = _tex_esc(s)
     for i, val in enumerate(ital_slots):
@@ -802,16 +841,16 @@ def _md_to_tex_inline(text: str) -> str:
 # Concise bioRxiv-ready clinical toxicity summaries keyed by exact benchmark_id
 _CONCISE_TCR_TOXICITY: dict[str, str] = {
     "ny_eso_1_1g4_c259": "CRS/cytopenias; no attributed solid-organ destruction",
-    "ctag2_lete_cel_c259": "CRS/cytopenias; zero pulmonary or urothelial toxicity",
+    "ctag2_lete_cel_c259": "CRS/cytopenias; no attributed lung or bladder injury",
     "magea4_afami_cel": "CRS/cytopenias; zero MAGEA4-directed organ injury",
-    "prame_ima203": "Mostly Gr1–2 CRS; zero renal or adrenal toxicity",
+    "prame_ima203": "Mostly Gr1–2 CRS, one reversible Gr4 transaminitis",
     "magea10_adp_a2m10": "CRS (27%); zero MAGEA10-directed solid-organ toxicity",
     "ny_eso_1_tbi1301": "1 steroid-responsive Gr3 lung infiltrate (capillary leak vs. peptide)",
     "ceacam5_nci_tcr": "Severe colitis in 3/3 patients (Gr2–3 diarrhea)",
     "mlana_dmf5_tcr": "Severe skin rash, ocular uveitis, and Gr3 hearing loss",
     "pmel_gp100_tcr_imm": "Skin rash (15/16), uveitis (4/16), and Gr3 hearing loss",
     "tyr_til1383i_tcr": "On-target melanocyte destruction (vitiligo); no SAEs",
-    "magea3_a2_neuro": "2/9 fatal necrotizing leukoencephalopathy (CNS MAGEA12)",
+    "magea3_a2_neuro": "2/9 fatal CNS events, causal peptide unresolved [50]",
     "magea3_a1_titin": "2/2 fatal cardiogenic shock days 4–5 (cardiac TTN)",
     "magea3_dp4_6f9": "Transient CRS; zero neuro- or cardiotoxicity (MHC-II CD4+)",
     "afp_adp_a2afp": "Manageable CRS; no primary autoimmune hepatitis",
@@ -839,8 +878,8 @@ REFERENCES: list[tuple[str, str]] = [
         "Autologous T cell therapy for PRAME+ advanced solid tumors in HLA-A*02+ patients: a phase 1 trial. *Nat. Med.* 31, 2365–2374 (2025).",
     ),
     (
-        "Hamid O, Sato T, Davar D, et al.",
-        "Results from phase 1 dose escalation of IMC-F106C (brenetafusp), a PRAME × CD3 ImmTAC bispecific, in advanced solid tumors. *Nat. Med.* 31, 1188–1199 (2025).",
+        "D'Angelo SP, Druta M, Van Tine BA, et al.",
+        "Letetresgene autoleucel in advanced/metastatic myxoid/round cell liposarcoma. *J. Clin. Oncol.* 43, 1777–1788 (2025).",
     ),
     (
         "Morgan RA, Chinnasamy N, Abate-Daga D, et al.",
@@ -1018,11 +1057,16 @@ REFERENCES: list[tuple[str, str]] = [
         "Dannenfelser R, Allen GM, VanderSluis B, et al.",
         "Discriminatory power of combinatorial antigen recognition in cancer T cell therapies. *Cell Syst.* 11, 215–228 (2020).",
     ),
+    (
+        "Martin AD, Wang X, Sandberg ML, et al.",
+        "Re-examination of MAGE-A3 as a T-cell therapeutic target. *J. Immunother.* 44, 95–105 (2021).",
+    ),
 ]
 
 
 def build_biorxiv_preprint_texts(
     root: Path,
+    data_dir: Path,
     h_ts: pd.DataFrame,
     d_ts: pd.DataFrame,
     m_ts: pd.DataFrame,
@@ -1053,7 +1097,9 @@ def build_biorxiv_preprint_texts(
     h_cta_single_in_cl_pct = 100.0 * h_cta_single_in_cl_n / max(h_cta_single_n, 1)
     h_cl_purity_ratio = h_cta_rep_in_cl_pct / max(h_cta_single_in_cl_pct, 0.1)
 
+    h_n_cohorts = len(human.tumor_cohorts())
     d_coh = canine.tumor_cohorts()
+    d_n_lines = len(canine.cell_lines())
     m_coh = mouse.tumor_cohorts()
     m_cl = mouse.cell_lines()
     d_samples = int(pd.to_numeric(d_coh["n_samples"], errors="coerce").sum())
@@ -1132,7 +1178,7 @@ def build_biorxiv_preprint_texts(
     )
 
     # Load Ensembl Compara 115 human-mouse phylogenetic orthology summary when available
-    compara_csv = root / "docs/preprint/data/preprint-compara-human-mouse.csv"
+    compara_csv = data_dir / "preprint-compara-human-mouse.csv"
     comp_h_with_m, comp_h_cta_m_cta, comp_m_cta_uniq, comp_pairs_total, comp_1to1 = (
         229,
         43,
@@ -1170,7 +1216,7 @@ def build_biorxiv_preprint_texts(
         comp_h_none = len(h_cta_ids) - comp_h_with_m
 
     # Load MHCflurry 6-supertype HLA presentation tally on 2-mm-safe 9-mers when available
-    hla_csv = root / "docs/preprint/data/preprint-cta-hla-binders.csv"
+    hla_csv = data_dir / "preprint-cta-hla-binders.csv"
     hla_any_500, hla_any_pres2, hla_a02_500, hla_rep_500, hla_rep_pres2, hla_med_pres2 = (
         0,
         0,
@@ -1329,11 +1375,11 @@ def build_biorxiv_preprint_texts(
     spotlight_specs = [
         (
             "PRAME",
-            "Top US mortality (12.9%) & incidence (15.7%) CTA at ≥p90; IMA203 (52.5% ORR) & brenetafusp",
+            "IMA203 confirmed responses in 11/38 patients (28.9%) [4]",
         ),
-        ("NY-ESO-1", "Benchmark TCR-T target (57.9% ORR in synovial sarcoma; CTAG1A/CTAG1B)"),
+        ("NY-ESO-1", "1G4 responses in 11/18 synovial sarcomas and 11/20 melanomas [2]"),
         ("MAGEA4", "First FDA-approved solid-tumor TCR-T (afami-cel, 36.5% ORR)"),
-        ("CTAG2", "LAGE-1 homolog co-targeted with NY-ESO-1 (30.0% ORR); 0 healthy MS hits"),
+        ("CTAG2", "LAGE-1a shares the NY-ESO-1 epitope targeted by lete-cel [5]"),
         (
             "XAGE1A/B",
             "Top US mortality-weighted CTA at ≥p95 (10.2%); #2 at ≥p90 (11.4%) in lung & breast",
@@ -1484,14 +1530,11 @@ def build_biorxiv_preprint_texts(
     n_tcr_trials = len(gs_eval)
     n_tcr_excl = int(gs_eval["clinical_stratum"].eq("excluded_not_potency_proven").sum())
     n_tcr_active = n_tcr_trials - n_tcr_excl
-    n_tcr_safe_cta = int(gs_eval["clinical_stratum"].eq("safe_cta_potency_proven").sum())
-    n_tcr_safe_cal = int(
-        (
-            gs_eval["clinical_stratum"].eq("safe_cta_potency_proven")
-            & gs_eval["benchmark_id"].isin(calibrated_bids)
-        ).sum()
-    )
-    n_tcr_safe_oos = n_tcr_safe_cta - n_tcr_safe_cal
+    tolerated = gs_eval["clinical_stratum"].eq("safe_cta_potency_proven")
+    n_tcr_safe_cta = int(tolerated.sum())
+    n_retained = int((tolerated & gs_eval["oncoref_category"].eq("CTA")).sum())
+    n_tcr_safe_cal = int((tolerated & gs_eval["benchmark_id"].isin(calibrated_bids)).sum())
+    n_tcr_uncalibrated = n_tcr_safe_cta - n_tcr_safe_cal
     for r in gs_eval.itertuples(index=False):
         bid = str(getattr(r, "benchmark_id", ""))
         tgt = str(getattr(r, "target_symbol", ""))
@@ -1519,9 +1562,18 @@ def build_biorxiv_preprint_texts(
             bid, str(getattr(r, "observed_clinical_toxicities", ""))
         )
         prod_raw = str(getattr(r, "product_name", ""))
-        prod_short = (
-            "anzu-cel / IMA203 & brenetafusp" if bid == "prame_ima203" else prod_raw.split(" (")[0]
-        )
+        prod_short = {
+            "ny_eso_1_1g4_c259": "1G4-a95:LY [2]",
+            "ctag2_lete_cel_c259": "lete-cel [5]",
+            "prame_ima203": "IMA203 [4]",
+            "pmel_gp100_tcr_imm": "gp100 TCR-T [9]",
+        }.get(bid, prod_raw.split(" (")[0])
+        if bid == "ny_eso_1_1g4_c259":
+            pot = f"{pot}, sarcoma and melanoma"
+        elif bid == "ctag2_lete_cel_c259":
+            pot = f"{pot}, MRCLS"
+        elif bid == "prame_ima203":
+            pot = f"{pot} incl. unconfirmed, 11/38 confirmed (28.9%)"
         hla_short = str(getattr(r, "hla_restriction", "")).split(";")[0]
         ratio_v = float(getattr(r, "strongest_proxy_ratio", 0.0))
         t3_tcr_rows.append(
@@ -1577,7 +1629,7 @@ def build_biorxiv_preprint_texts(
             "Homo sapiens (9606)",
             "Ensembl 115 (GRCh38)",
             "19,893 (20,099)",
-            f"135 cohorts + {h_n_lines:,} lines",
+            f"{h_n_cohorts} cohorts + {h_n_lines:,} lines",
             f"{hc['cta']} ({hc['m']} M / {hc['p']} P / {hc['f']} F / {hc['mf']} MF)",
             f"{hc['ca_only']:,}",
             f"{hc['ra_only']:,}",
@@ -1588,7 +1640,7 @@ def build_biorxiv_preprint_texts(
             "Canis lupus familiaris (9615)",
             "Ensembl 98 (CanFam3.1)",
             "20,082 (20,199)",
-            f"{d_n_cohorts} cohorts ({d_samples} pts) + 12 lines",
+            f"{d_n_cohorts} cohorts ({d_samples} specimens) + {d_n_lines} lines",
             f"{dc['cta']} ({dc['m']} M / {dc['p']} P / {dc['f']} F / {dc['mf']} MF)",
             f"{dc['ca_only']:,}",
             f"{dc['ra_only']:,}",
@@ -1635,36 +1687,24 @@ def build_biorxiv_preprint_texts(
     ls_prame_inc = float(ls.get("us_incidence_p95", {}).get("top_cta_pct", 10.5))
     ls_top_inc_p90_gene = str(ls.get("us_incidence_p90", {}).get("top_cta", "PRAME"))
     ls_top_inc_p90_pct = float(ls.get("us_incidence_p90", {}).get("top_cta_pct", 15.7))
-    ls_n_ici = int(ls.get("apd1_response", {}).get("n_ici_scatter", 61))
-    fc = ls.get("factor_contributions", {})
-    ls_rho_tmb_apd1 = float(fc.get("median TMB", {}).get("rho_apd1", 0.675))
-    ls_rho_tmb_ici = float(fc.get("median TMB", {}).get("rho_ici", 0.669))
-    ls_rho_viral_apd1 = float(fc.get("viral status", {}).get("rho_apd1", 0.321))
-    ls_rho_viral_ici = float(fc.get("viral status", {}).get("rho_ici", 0.298))
-    ls_rho_cta_p90_apd1 = float(fc.get("CTA coverage p90", {}).get("rho_apd1", 0.131))
-    ls_rho_cta_p90_ici = float(fc.get("CTA coverage p90", {}).get("rho_ici", 0.140))
-    cm = ls.get("causal_model", {})
-    ls_causal_r2 = float(cm.get("r2", 0.566))
-    ls_causal_rho = float(cm.get("spearman", 0.677))
-    ls_causal_n = int(cm.get("n_cohorts", 44))
+    primary, all_ici = ici_cohorts(data_dir)
+    response = tmb_association(primary, "ici_orr")
+    sensitivity = tmb_association(all_ici, "ici_orr")
+    coverage = tmb_association(
+        pd.read_csv(data_dir / "preprint-fig5b-cta-tmb.csv"), "cta_coverage_p90"
+    )
+    factors = pd.read_csv(data_dir / "preprint-fig5c-factors.csv").set_index("factor")
+    cta = factors.loc["CTA coverage (≥p90)"]
+    pd1 = RankAssociation(int(cta.n_apd1), cta.rho_apd1, cta.ci_lo_apd1, cta.ci_hi_apd1)
+    ici = RankAssociation(int(cta.n_ici), cta.rho_ici, cta.ci_lo_ici, cta.ci_hi_ici)
 
-    # Load exact Figure 4b/5a/5b/5c statistics when saved CSVs exist
-    f4_data_p = root / "docs/preprint/data/preprint-fig4-us-burden.csv"
+    f4_data_p = data_dir / "preprint-fig4-us-burden.csv"
     ls_xage_mort_p90 = 11.4
     if f4_data_p.is_file():
         f4d = pd.read_csv(f4_data_p)
         xm = f4d[f4d["metric"].eq("us_mortality") & f4d["clean_symbol"].eq("XAGE1A/B")]
         if not xm.empty:
             ls_xage_mort_p90 = float(xm.iloc[0]["addressable"])
-    f5b_data_p = root / "docs/preprint/data/preprint-fig5b-cta-tmb.csv"
-    ls_n_cta_tmb, ls_rho_cta_tmb = 72, 0.129
-    if f5b_data_p.is_file():
-        from scipy.stats import spearmanr
-
-        f5bd = pd.read_csv(f5b_data_p)
-        ls_n_cta_tmb = len(f5bd)
-        r_ct = spearmanr(np.log10(f5bd["tmb"]), f5bd["cta_coverage_p90"])
-        ls_rho_cta_tmb = float(r_ct.statistic)
 
     # Table 6: Comparison of OncoRef against prior CTA & tumor-antigen resources
     t6_related_rows: list[list[object]] = [
@@ -1695,7 +1735,7 @@ def build_biorxiv_preprint_texts(
         [
             "CTexploreR (Loriot 2025) [44]",
             "Human only (R/Bioconductor)",
-            "Bulk GTEx/HPA/CCLE/TCGA; no rare-cell UMI gate",
+            "Bulk GTEx, HPA, CCLE and TCGA; no rare-cell UMI gate",
             "Testis + somatic bulk summary",
             "Gene-level; no peptide subtraction",
             "None; R exploration package",
@@ -1726,7 +1766,7 @@ def build_biorxiv_preprint_texts(
         ],
         [
             "OncoRef (this work)",
-            "Human (335), Dog (98), Mouse (194)",
+            f"Human ({hc['cta']}), Dog ({dc['cta']}), Mouse ({mc['cta']})",
             "Bulk + donor scRNA UMI + cornea + IHC + stimulated immune",
             "Germline + embryo + placenta; CTA-M/F/P/MF host routing",
             "ProteinGroups + 0/1/2-mm canonical & ncORF subtraction",
@@ -1754,15 +1794,16 @@ def build_biorxiv_preprint_texts(
         f"{hc['cta']} human ({h_cta_wit2} Tier 1 replicated, {h_cta_single_n} Tier 2), {dc['cta']} canine, "
         f"and {mc['cta']} murine CTAs alongside separate CA-only and RA-only sets. In humans, "
         f"{h_pub_unsafe_pct:.1f}% ({h_pub_unsafe:,}/{h_pub_n:,}) of published nominations fail somatic "
-        f"safety, while {h_novel_cta} newly surfaced CTAs ({h_novel_rep_n} replicated) are added. Across "
-        f"{n_tcr_trials} clinical TCR-T and ImmTAC regimens ({n_tcr_safe_cal} calibrated, {n_tcr_safe_oos} "
-        f"out-of-sample safe CTAs), OncoRef blocks both fatal MAGEA3 trials and all four non-CTA toxicity "
-        f"targets while retaining {n_tcr_safe_cta}/{n_tcr_safe_cta} safe CTAs; Tier 1 CTAs validate "
-        f"{h_cl_purity_ratio:.1f}-fold more often across {h_n_lines:,} cancer cell lines. CTA-positive "
-        f"tumors span {ls_us_mort_p90:.1f}% of US cancer mortality ({ls_us_inc_p90:.1f}% incidence; ≥p90 "
-        f"pan-HLA RNA reach), are orthogonal to TMB (ρ = {ls_rho_cta_tmb:.3f}) and ICI response "
-        f"(ρ = {ls_rho_cta_p90_apd1:.3f}–{ls_rho_cta_p90_ici:.3f}, vs. {ls_rho_tmb_apd1:.3f} for TMB), "
-        f"are mostly intracellular ({intracell_pct:.1f}%), and show limited cross-species conservation "
+        f"safety, while {h_novel_cta} newly surfaced CTAs ({h_novel_rep_n} replicated) are added. "
+        f"In a retrospective comparison of {n_tcr_trials} clinical benchmarks, the screen flagged both "
+        f"fatal MAGEA3 trials and retained {n_retained} of {n_tcr_safe_cta} tolerated active CTA examples, "
+        f"{n_tcr_safe_cal} of which informed calibration. Tier 1 CTAs showed expression in cancer cell "
+        f"lines {h_cl_purity_ratio:.1f} times as often as Tier 2 CTAs. At ≥p90, estimated RNA coverage "
+        f"was {ls_us_mort_p90:.1f}% weighted by US cancer mortality and {ls_us_inc_p90:.1f}% weighted by incidence. "
+        f"Across cancer types, CTA coverage correlated weakly with tumor mutational burden (TMB, "
+        f"ρ = {coverage.rho:.3f}) and checkpoint response (ρ = {pd1.rho:.3f} to {ici.rho:.3f}). "
+        f"Of {h_ca_total_n} human CAs, {n_intracell} ({intracell_pct:.1f}%) were intracellular or internal "
+        f"membrane proteins. CTA conservation was limited "
         f"({comp_h_cta_m_cta} human CTAs with Ensembl Compara murine CTA orthologs)."
     )
 
@@ -1771,12 +1812,10 @@ def build_biorxiv_preprint_texts(
             "The safety margin of targeted cancer immunotherapy depends on how tightly a target is excluded "
             "from healthy adult tissues. Unlike antibodies, antibody–drug conjugates (ADCs), and CAR-T cells "
             "that bind extracellular domains, TCR-T cells and soluble TCR bispecifics (ImmTACs) recognize "
-            "processed intracellular peptides on MHC molecules (pMHC). Because an engineered T cell can lyse a "
-            "target displaying fewer than ten pMHC copies, TCR-directed therapies against MAGEA4 (afami-cel), "
-            "NY-ESO-1/CTAG2 (lete-cel), and PRAME (IMA203, brenetafusp) have produced durable solid-tumor "
-            "regressions [1–5]. That same sensitivity makes trace normal-tissue expression or peptide "
-            "cross-reactivity dangerous: two affinity-enhanced anti-MAGEA3 TCR-T trials were fatal through "
-            "cross-recognition of MAGEA12 in rare brain neurons [6] and TTN in heart muscle [7], while "
+            "processed intracellular peptides on MHC molecules (pMHC). Trials targeting MAGEA4, NY-ESO-1 "
+            "and PRAME have reported solid-tumor responses [1–5]. Two MAGEA3-directed trials reported "
+            "fatal toxicity. The causal peptide for the neurologic events remains unresolved [6, 50]. "
+            "Cardiac injury involved titin cross-reactivity [7]. Other "
             "on-target trials against CEACAM5, MLANA, and PMEL caused severe colitis, uveitis, and "
             "hearing loss [8, 9]. Single-cell analysis of brain mural cells similarly explained CD19 CAR-T "
             "neurotoxicity that bulk brain RNA-seq had missed [48]."
@@ -1802,8 +1841,8 @@ def build_biorxiv_preprint_texts(
             "We developed OncoRef to address these gaps across humans, domestic dogs, and laboratory mice "
             "[15–26, 34–41]. Each evidence assay is gated in its native units without manual gene blacklists, "
             "and each species' proteome is partitioned into five mutually exclusive classes (CTA, CA-only, "
-            "RA-only, Other, and Unsafe). We calibrate and benchmark the human catalog against 17 clinical "
-            "TCR-T/ImmTAC regimens and 1,037 pure malignant cell lines, estimate US population reach relative "
+            "RA-only, Other, and Unsafe). We compare the human catalog with 17 "
+            "clinical benchmarks and 1,037 malignant cell lines, estimate US RNA coverage relative "
             "to tumor mutational burden (TMB) and checkpoint blockade, compare intracellular and cell-surface "
             "targets alongside peptide subtraction, and map conserved mammalian CTA orthologs. Full accession "
             "ledgers, threshold sweeps, and gene-level audits are provided in the companion "
@@ -1863,8 +1902,8 @@ def build_biorxiv_preprint_texts(
             f"only two proteins between 5× and 10× ({sw_rep_5} → {h_cta_wit2}) and retain {sw_rep_20}/"
             f"{h_cta_wit2} (82.5%) at 20×; tightening the global somatic bulk ceiling to 2, 4, or 8 TPM "
             f"yields 259, 302, or 330 CTAs, and varying rare-cell UMI detection from 0.5% to 2.0% leaves "
-            f"all {hc['cta']} CTAs unchanged. Clinical TCR-T benchmark recall ({n_tcr_safe_cta}/"
-            f"{n_tcr_safe_cta} active safe CTAs retained; 6/7 specificity-toxic regimens flagged) is "
+            f"all {hc['cta']} CTAs unchanged. Retrospective benchmark performance ({n_retained}/"
+            f"{n_tcr_safe_cta} tolerated examples retained, 6/7 flagged including the uncertain lung event) is "
             f"invariant across 5×–10× fold enrichment and 0.5%–2.0% rare-cell UMI thresholds, whereas "
             f"tightening enrichment to 20× drops canonical clinical anchors NY-ESO-1 and CTAG2 (3/5 "
             f"retained), empirically anchoring the symmetric 10× H₀ cutoff (Technical Report Appendix G, "
@@ -1906,7 +1945,7 @@ def build_biorxiv_preprint_texts(
     res_2_2_post_t1 = [
         (
             "Twelve widely studied literature near-CTAs (IGF2BP1, ROPN1, CLDN6, PRSS21, WT1, DDX43, "
-            "XAGE2, MAGEA3/MAGEA12, LY6K, HORMAD1, BIRC5, and AFP) all fail somatic safety on replicated "
+            "XAGE2, MAGEA3 (with MAGEA12), LY6K, HORMAD1, BIRC5, and AFP) all fail somatic safety on replicated "
             "healthy-tissue evidence (Table 2; full assay details in Technical Report Appendix G)."
         ),
         (
@@ -1936,30 +1975,27 @@ def build_biorxiv_preprint_texts(
 
     res_2_3 = [
         (
-            f"We calibrated and benchmarked OncoRef against {n_tcr_trials} curated clinical TCR-T and ImmTAC "
-            f"trial regimens (Figure 3a,b, Table 3) and independently cross-checked all {hc['cta']} human CTAs "
+            f"We compared OncoRef with {n_tcr_trials} clinical benchmarks (Figure 3a,b, Table 3) "
+            f"and independently cross-checked all {hc['cta']} human CTAs "
             f"in {h_n_lines:,} verified malignant cancer cell lines [22] (Figure 3c). Two CTA trials (MAGEA1 "
             f"IMA202 with 0% ORR and CT83 with a pending Phase 1 readout [30]) are retained as CTA by OncoRef "
             f"but held out of the clinical toxicity denominator ({n_tcr_active} active regimens) because an "
             f"inactive or unreported product does not test whether cytolytic engagement spares normal organs."
         ),
         (
-            f"To separate rule calibration from out-of-sample evaluation, two of the {n_tcr_safe_cta} active, "
-            f"safe CTA regimens—PRAME† (IMA203, 52.5% ORR [4]; brenetafusp [5]) and CTAG2† (co-targeted with "
-            f"NY-ESO-1, 30.0% ORR [3])—were retrospectively used to calibrate the matched negative-IHC RNA "
-            f"ceiling multiplier (2×/4×/8×) and LAGE-1a isoform-scoped lung/bladder clearance (Methods). "
-            f"Across the remaining uncalibrated, out-of-sample active regimens, OncoRef retains all "
-            f"{n_tcr_safe_oos}/{n_tcr_safe_oos} active safe solid-tumor CTA trials below 1.0× somatic breach—"
-            f"NY-ESO-1 (lete-cel, 57.9% ORR in synovial sarcoma [2, 3]), MAGEA4 (afami-cel, 36.5% ORR [1]), "
-            f"and MAGEA10 (9.1% ORR)—while flagging all four (4/4) non-CTA on-target toxicity targets: "
-            f"CEACAM5 (563×; colitis [8]), MLANA (451×; uveitis and grade 3 hearing loss [9]), PMEL (889×; "
-            f"uveitis and ototoxicity [9]), and TYR (75.3×; vitiligo). OncoRef also marks MAGEA3 itself "
-            f"Unsafe (13.3× colon scRNA breach), which would have blocked both fatal MAGEA3 trials a priori; "
-            f"in addition, rare-cell CNS MAGEA12 is caught by 1-mismatch subtraction [6], whereas cardiac TTN* "
-            f"(13,473×; 4-mismatch mimic [7]) is shown post hoc as an off-target reference beyond 0/1/2-mm "
-            f"filtering. Overall, OncoRef flags 6/7 specificity-toxic regimens; the sole exception is one "
-            f"steroid-responsive grade 3 lung infiltrate in an independent NY-ESO-1 trial (TBI-1301, 33.3% ORR) "
-            f"attributed mainly to cytokine-driven capillary leak [31]."
+            f"Of {n_tcr_safe_cta} tolerated active CTA examples, {n_tcr_safe_cal} informed calibration. For PRAME, "
+            "IMA203 had 21/40 responses including unconfirmed responses (52.5%) and 11/38 confirmed "
+            "responses (28.9%) [4]. For the LAGE-1a isoform of CTAG2, lete-cel targets an epitope shared "
+            "with NY-ESO-1. In myxoid/round cell liposarcoma (MRCLS), the two cohorts had 2/10 and 4/10 "
+            "responses [5]. The combined 6/20 (30.0%) cannot be attributed to CTAG2 alone. "
+            f"The {n_tcr_uncalibrated} examples outside calibration were NY-ESO-1, MAGEA4 and MAGEA10. "
+            "For NY-ESO-1, 1G4 produced 11/18 responses in synovial sarcoma and 11/20 in melanoma "
+            "(22/38 combined, 57.9%) [2]. A separate c259 study reported 6/12 confirmed responses "
+            "in synovial sarcoma [3]. The screen flagged CEACAM5, MLANA, PMEL and TYR, as well as "
+            "MAGEA3 in both fatal trials. The cardiac TTN comparison was post hoc. The neurologic "
+            "mechanism remains uncertain [6, 50]. Counting the TBI-1301 lung event as target-related "
+            "gives 6/7 flagged regimens, versus 6/6 if attributed to capillary leak [31]. "
+            "This retrospective comparison cannot establish clinical safety."
         ),
         (
             f"Three clinically active regimens classified as Unsafe did not cause severe organ failure in "
@@ -1977,16 +2013,27 @@ def build_biorxiv_preprint_texts(
         ),
     ]
 
+    section_24 = "CTA RNA coverage and correlations across cancer types"
+    fig5_caption = (
+        "**Tumor mutational burden, CTA coverage and checkpoint response across cancer types.** "
+        f"**a**, Median TMB versus selected ICI response rate for cancer types with ≥{MIN_ICI_PATIENTS} "
+        f"patients in the response denominator ({response}). Colors indicate lineage. "
+        "The dashed line shows the linear fit to log-transformed TMB. "
+        f"**b**, CTA RNA coverage at ≥p90 versus median TMB ({coverage}). "
+        "Shading marks coverage above 40% and TMB below 3 mutations/Mb. "
+        "**c**, Spearman correlations with anti-PD-1 and ICI response rates in separate, "
+        "factor-specific sets. Bars show 95% bootstrap intervals."
+    )
     res_2_4 = [
         (
-            f"To estimate clinical reach, we mapped the {hc['cta']} human CTAs ({h_cta_loci} loci) across "
+            f"To estimate RNA coverage, we mapped the {hc['cta']} human CTAs ({h_cta_loci} loci) across "
             f"{ls_n_samples_total:,} tumors in {ls_n_cohorts_total} cancer cohorts ({ls_n_burden_cohorts} "
             f"mapped onto {ls_n_burden_cats} deduplicated annual US cancer mortality and incidence categories; "
-            f"Figure 4). At ≥p90 within-sample expression (~31–37 TPM, top 10% of coding transcripts), tumors "
-            f"expressing at least one CTA represent {ls_us_mort_p90:.1f}% of US cancer mortality "
-            f"({ls_us_mort_p95:.1f}% at ≥p95, ~65–76 TPM) and {ls_us_inc_p90:.1f}% of US cancer incidence "
-            f"({ls_us_inc_p95:.1f}% at ≥p95; Figure 4a,b), defining a pan-HLA RNA-expression ceiling before "
-            f"patient HLA-type restriction. {ls_top_mort_p90_gene} leads both mortality "
+            f"Figure 4). We weighted the proportion expressing at least one CTA at ≥p90 within each "
+            f"sample (~31–37 TPM) by US cancer mortality ({ls_us_mort_p90:.1f}%) and incidence "
+            f"({ls_us_inc_p90:.1f}%). At ≥p95 (~65–76 TPM), the estimates were {ls_us_mort_p95:.1f}% and "
+            f"{ls_us_inc_p95:.1f}% (Figure 4a,b). These estimates measure RNA coverage before HLA filtering. "
+            f"They do not estimate treatment eligibility or deaths prevented. {ls_top_mort_p90_gene} leads both mortality "
             f"({ls_top_mort_p90_pct:.1f}%) and incidence ({ls_top_inc_p90_pct:.1f}%; {ls_prame_inc:.1f}% at "
             f"≥p95) at ≥p90, whereas {ls_top_mort_p95_gene} leads mortality at the stricter ≥p95 cutoff "
             f"({ls_xage_mort:.1f}%; {ls_xage_mort_p90:.1f}% at ≥p90). Removing all MAGE-A, -B, and -C genes "
@@ -1996,27 +2043,14 @@ def build_biorxiv_preprint_texts(
             f"esophageal, head-and-neck, and bladder cohorts (Figure 4c)."
         ),
         (
-            f"As a positive control, we correlated median TMB with published clinical anti-PD-1 and pooled ICI "
-            f"response rates across cohorts with matched clinical ORR and TMB (cohort counts vary by data-layer "
-            f"intersection; Figure 5). Across {ls_n_ici} cancer types with ≥20 ICI-treated patients [32], "
-            f"median TMB correlated strongly with pooled ICI ORR (Spearman ρ = 0.689, 95% CI 0.54–0.79; "
-            f"Figure 5a); within the multi-factor RNA-seq intersection, TMB yielded ρ = {ls_rho_tmb_apd1:.3f} "
-            f"(95% CI 0.49–0.79, n = 53) for anti-PD-1 monotherapy and ρ = {ls_rho_tmb_ici:.3f} "
-            f"(95% CI 0.49–0.79, n = 56) for pooled ICI, with viral etiology adding an independent signal "
-            f"(ρ = {ls_rho_viral_apd1:.3f}, 95% CI 0.08–0.51, n = 57 anti-PD-1; ρ = {ls_rho_viral_ici:.3f}, "
-            f"95% CI 0.09–0.49, n = 62 pooled ICI; multivariate model $R^2 = {ls_causal_r2:.3f}$, "
-            f"ρ = {ls_causal_rho:.3f} across n = {ls_causal_n} cohorts; Figure 5c)."
+            f"Across {response.n} cancer types with ≥{MIN_ICI_PATIENTS} patients in the objective response "
+            f"rate (ORR) denominator, median TMB correlated with immune checkpoint inhibitor (ICI) "
+            f"response ({response}, Figure 5a). Including smaller series gave {sensitivity}."
         ),
         (
-            f"In contrast, per-cancer CTA coverage (≥p90) was orthogonal to both median TMB "
-            f"(ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35, n = {ls_n_cta_tmb} cohorts; Figure 5b) and "
-            f"checkpoint-blockade response (ρ = {ls_rho_cta_p90_apd1:.3f}, 95% CI −0.23–0.41, n = 41 "
-            f"anti-PD-1; ρ = {ls_rho_cta_p90_ici:.3f}, 95% CI −0.21–0.43, n = 44 pooled ICI; Figure 5c). "
-            f"Several low-TMB, ICI-refractory cancers sit in the high-CTA, low-TMB quadrant, including "
-            f"synovial sarcoma, chordoma, rhabdomyosarcoma, medulloblastoma, ovarian carcinoma, uveal "
-            f"melanoma (PRAME), and triple-negative breast cancer. Because endogenous T cells rarely clear "
-            f"unmutated germline antigens under PD-1 blockade alone, engineered TCR-T, ImmTAC, and CTA "
-            f"vaccine approaches address a largely non-overlapping patient population."
+            f"CTA RNA coverage showed weak rank correlations with TMB ({coverage}, Figure 5b), "
+            f"anti-PD-1 monotherapy response ({pd1}) and ICI response ({ici}, Figure 5c). "
+            "All three intervals include zero. Patient-level overlap was not measured."
         ),
     ]
 
@@ -2072,7 +2106,7 @@ def build_biorxiv_preprint_texts(
         (
             f"Applying the same native-unit screen to domestic dog (CanFam3.1, 20,082 protein groups across "
             f"Bgee, BarkBase, 38-tissue proteomics, 8 healthy 10x scRNA-seq atlases, stimulated PBMC/T-cell "
-            f"panels, and {d_n_cohorts} spontaneous tumor cohorts / {d_samples} patients [34, 35, 41]) and "
+            f"panels, and {d_n_cohorts} spontaneous tumor cohorts / {d_samples} specimens and {d_n_lines} cell lines [34, 35, 41]) and "
             f"laboratory mouse (GRCm39, 21,433 protein groups across Bgee, ImmGen, WT IL-2/IL-15 CD8+ CTLs, "
             f"5.09 million adult somatic single cells across 26 organs, and {m_n_cohorts} in vivo tumor cohorts "
             f"/ {m_samples} tumors [34, 36, 37, 40]) yields {dc['cta']} canine CTAs ({dc['rep']} replicated; "
@@ -2111,7 +2145,7 @@ def build_biorxiv_preprint_texts(
             f"clusters), and {orth_dm_only} dog–mouse only ({dm_ital}). Because {d_unannot_n}/{dc['cta']} "
             f"({100.0 * d_unannot_n / max(int(dc['cta']), 1):.1f}%) canine CTAs and {m_unannot_n}/"
             f"{mc['cta']} ({100.0 * m_unannot_n / max(int(mc['cta']), 1):.1f}%) murine CTAs carry "
-            f"unannotated locus identifiers (ENSCAFG*, Gm*, *Rik), we complemented tri-species symbol "
+            f"unannotated locus identifiers (ENSCAFG or Gm prefixes or a Rik suffix), we complemented tri-species symbol "
             f"matching with phylogenetic Ensembl Compara 115 human–mouse orthology (Figure 7b, right). "
             f"Of {hc['cta']} human CTAs, {comp_h_with_m} ({100.0 * comp_h_with_m / max(int(hc['cta']), 1):.1f}%) "
             f"have ≥1 mouse Compara ortholog ({comp_h_none} primate-specific or unmapped): {comp_h_cta_m_cta} "
@@ -2143,8 +2177,7 @@ def build_biorxiv_preprint_texts(
         (
             "Combining donor-resolved scRNA-seq with endogenous immunopeptidomics clarifies how to use both "
             "assays in target vetting. Healthy bulk MHC-IP MS detected zero somatic peptides for IGF2BP1, "
-            "CLDN6, ROPN1, XAGE2, LY6K, HORMAD1, and MAGEA3, meaning healthy-organ MS alone would not have "
-            "prevented the fatal MAGEA3 CNS trial [6]. Bulk immunoprecipitation averages tens of millions of "
+            "CLDN6, ROPN1, XAGE2, LY6K, HORMAD1, and MAGEA3 despite the reported CNS toxicity [6]. Bulk immunoprecipitation averages tens of millions of "
             "cells and misses rare vital subpopulations (<1% of an organ), whereas scRNA-seq cannot verify "
             "proteasomal processing or HLA presentation. The two assays work best in sequence: "
             "donor-resolved scRNA-seq filters out rare somatic expression, and tumor MHC-IP MS confirms that "
@@ -2156,12 +2189,9 @@ def build_biorxiv_preprint_texts(
             f"of safety-gated human cancer antigens are intracellular, while all 24 clinical ADC, CAR-T, and "
             f"radioligand benchmarks fail TCR-level transcriptional silence. Extracellular binders rely on "
             f"density thresholds, internalization, or tight-junction shielding (as in CLDN6 [27]) that do not "
-            f"protect normal cells from MHC-I T-cell killing. Second, CTA prevalence across cancers is nearly "
-            f"independent of TMB and anti-PD-1 response (ρ = {ls_rho_cta_p90_apd1:.3f}–"
-            f"{ls_rho_cta_p90_ici:.3f}, versus ρ = {ls_rho_tmb_apd1:.3f} for TMB), covering "
-            f"{ls_us_mort_p90:.1f}% of US cancer mortality at ≥p90 (pan-HLA RNA reach) and concentrating in "
-            f"low-TMB, checkpoint-refractory tumors such as synovial sarcoma, chordoma, rhabdomyosarcoma, "
-            f"medulloblastoma, ovarian cancer, and uveal melanoma."
+            "protect normal cells from MHC-I T-cell killing. Second, the cancer-type correlations "
+            "do not establish independence or identify which individuals would respond to either "
+            "approach. Measuring overlap would require paired patient-level expression and outcome data."
         ),
         (
             "This screening catalog has four main limitations. Tumor RNA expression does not prove HLA-specific "
@@ -2189,7 +2219,7 @@ def build_biorxiv_preprint_texts(
                 "loci; 66,037 isoforms). CanFam3.1 (Ensembl 98) was retained for dog to match BarkBase [35], "
                 "Bgee 15.2 [34], and public canine scRNA-seq and spontaneous tumor alignments without lossy "
                 "coordinate lift-over; migration to UU_Cfam_GSD_1.0 is planned future work to resolve the "
-                "remaining unannotated ENSCAFG* loci. Genes encoding identical canonical amino-acid sequences within a "
+                "remaining unannotated ENSCAFG loci. Genes encoding identical canonical amino-acid sequences within a "
                 "species were merged into deterministic protein groups keyed by sequence SHA-256, and member "
                 "RNA counts or TPMs were summed within each sample prior to cohort aggregation. Every "
                 "annotated splice isoform of a candidate was checked against 9-mers from Unsafe proteins; "
@@ -2230,7 +2260,7 @@ def build_biorxiv_preprint_texts(
                 "Confirmed negative HPA IHC in a compartment raises its RNA ceiling by 2× (Uncertain), 4× "
                 "(Supported), or 8× (Enhanced), retrospectively calibrated on PRAME IMA203 safety [4]. "
                 "CTAG2 lung/bladder clearance is scoped to the LAGE-1a isoform (ENST00000369585, "
-                "retrospectively calibrated on lete-cel c259 [3]) while leaving LAGE-1b unverified, and "
+                "retrospectively calibrated on lete-cel [5]) while leaving LAGE-1b unverified, and "
                 "DUX4 sums its multicopy D4Z4 loci with nuclear snRNA spillover checks."
             ),
         ),
@@ -2242,9 +2272,10 @@ def build_biorxiv_preprint_texts(
                 "organs (GTEx v11, HPA tissue/immune, DICE, and Monaco) and $D$ is the maximum across "
                 "disposable somatic compartments (hair follicle, cutaneous melanocytes, gallbladder, tonsil, "
                 "appendix). CA admission required ≥10 × H₀ in at least one QC-passing in vivo patient tumor "
-                "(135 human, 14 canine, and 32 murine cohorts; pure cell lines—1,037 human [22], 12 canine, "
-                "7 murine—were excluded from tumor calling and used solely for purity checks), with Tier 1 "
-                "requiring ≥2 qualifying tumor observations and Tier 2 holding single-sample hits. RA "
+                f"({h_n_cohorts} human, {d_n_cohorts} canine and {m_n_cohorts} murine cohorts). "
+                f"We used {h_n_lines:,} human [22], {d_n_lines} canine and {m_n_lines} murine cell lines "
+                "only for purity checks. Tier 1 requires "
+                "≥2 qualifying tumor observations. Tier 2 includes single-sample hits. RA "
                 "admission required ≥10 × H₀ in adult germline, placenta, or native-TPM preimplantation embryo "
                 "and sorted spermatogenic datasets [23–26]. CTAs were defined as CA ∩ RA, with five explicit "
                 "human boundary rescues (3 protamine-diluted germline TFs and 2 replicated fetal UMI-CPM "
@@ -2262,15 +2293,20 @@ def build_biorxiv_preprint_texts(
                 "against patient anatomy (sex, pregnancy, lactation, or resection) while enforcing a ≥10× "
                 "tumor margin over protected host organs. Peptide subtraction indexes all 8–11-mers across "
                 "Unsafe isoforms, host-excluded isoforms, and somatic non-canonical ORFs (*nuORFdb* [47]) "
-                "for 0/1/2-mismatch Hamming filtering. Clinical calibration compared 17 human TCR-T and "
-                "ImmTAC regimens [1–9, 28–31] against peak healthy-tissue breach ratios for each target and "
+                "for 0/1/2-mismatch Hamming filtering. We compared 17 clinical benchmarks "
+                "[1–9, 28–31] against peak healthy-tissue breach ratios for each target and "
                 "known cross-reactive partner, explicitly separating retrospectively calibrated rules "
-                "(PRAME†, CTAG2†) from out-of-sample checks. US mortality and incidence reach mapped "
+                "(PRAME†, CTAG2†) from other retrospective comparisons. US mortality and incidence reach mapped "
                 f"{ls_n_samples_total:,} tumors across {ls_n_cohorts_total} cohorts ({ls_n_burden_cohorts} "
                 f"cohorts deduplicated onto {ls_n_burden_cats} SEER/ACS US cancer burden categories) at ≥p90 "
-                "and ≥p95 cutoffs. Cross-cohort associations with median TMB, viral etiology, TGF-β/Wnt "
-                "exclusion signatures, and anti-PD-1 / pooled ICI ORR [32] were evaluated in SciPy using "
-                "Spearman rank correlations with 2,000-resample bootstrap 95% confidence intervals. "
+                "and ≥p95 cutoffs. Following the cross-cancer comparison in [32], Figure 5a pairs median TMB with one ORR per cancer type, "
+                "prioritizing anti-PD-1, then anti-PD-L1, then anti-PD-1 plus anti-CTLA-4. "
+                f"We required ≥{MIN_ICI_PATIENTS} patients in the response denominator for this panel only. "
+                "The sensitivity analysis used all saved pairs, including small cohorts retained by "
+                "the landscape analysis when no broader cancer type represented them. "
+                f"For panels a and b we resampled cancer types with replacement {BOOTSTRAP_RESAMPLES:,} times "
+                "and took the 2.5th and 97.5th percentiles of Spearman correlations. Panel c uses "
+                "the landscape analysis with separate available cohorts for each factor and endpoint. "
                 "Subcellular localization and mature ectodomain bounds were extracted from pinned UniProt "
                 "annotations across 375 human CAs and 24 clinical surface benchmarks [42]. To assess MHC "
                 "class I presentation across unique 2-mismatch-safe 9-mers, canonical CTA peptides surviving "
@@ -2410,7 +2446,7 @@ def build_biorxiv_preprint_texts(
 
     md_lines.extend(
         [
-            "### 2.3 Clinical TCR-T calibration, out-of-sample benchmarking, and pure cancer cell-line corroboration",
+            "### 2.3 Retrospective clinical benchmarking and cell-line corroboration",
             "",
         ]
     )
@@ -2418,22 +2454,20 @@ def build_biorxiv_preprint_texts(
         md_lines.extend([p, ""])
     md_lines.extend(
         [
-            "![Clinical TCR-T and ImmTAC safety and efficacy calibration](figures/fig-main-3-clinical-tcr-benchmark.png)",
+            "![Retrospective clinical comparison and cell-line evidence](figures/fig-main-3-clinical-tcr-benchmark.png)",
             "",
-            f"**Figure 3 | Calibration and benchmarking against {n_tcr_trials} clinical TCR-T and ImmTAC "
-            f"trial regimens and {h_n_lines:,} pure malignant cancer cell lines.** "
+            f"**Figure 3 | Calibration and benchmarking against {n_tcr_trials} clinical benchmarks "
+            f"and {h_n_lines:,} pure malignant cancer cell lines.** "
             f"**a**, Maximum healthy-tissue safety breach ratio (signal / cutoff) across clinical targets "
             f"and known off-target partners († retrospectively calibrated PRAME and CTAG2 rules; * cardiac "
-            f"TTN ratio shown post hoc, while MAGEA3 itself fails at 13.3×). **b**, Curated clinical trial "
-            f"objective response rate (ORR, %) versus CTCAE specificity SAE severity (left; prophylactic "
-            f"WT1 100% RFS shown in a separate non-ORR top band) and trial-outcome distribution across "
+            f"TTN ratio shown post hoc, while MAGEA3 itself fails at 13.3×). **b**, Cohort ORR (including unconfirmed responses for IMA203, Table 3) versus CTCAE specificity SAE severity (left, "
+            f"WT1, CT83 and cardiac TTN shown separately above the ORR scale) and trial-outcome distribution across "
             f"all five OncoRef categories (right). **c**, Pure malignant cancer cell-line corroboration "
             f"across {h_n_lines:,} DepMap/HPA lines ({h_cta_rep_in_cl_pct:.1f}% of Tier 1 replicated vs. "
             f"{h_cta_single_in_cl_pct:.1f}% of Tier 2 single-sample CTAs; {h_cl_purity_ratio:.1f}× purity "
             f"separation) and peak expression of prominent clinical CTAs.",
             "",
-            "**Table 3 | Calibration and benchmarking of OncoRef against 17 curated human clinical TCR-T "
-            "and ImmTAC regimens.** † Retrospectively calibrated rules (negative-IHC RNA headroom for "
+            "**Table 3 | Retrospective comparison with 17 clinical benchmarks.** † Retrospectively calibrated rules (negative-IHC RNA headroom for "
             "PRAME; LAGE-1a isoform-scoped lung/bladder clearance for CTAG2). * Cardiac TTN (4-mismatch "
             "structural mimic) shown post hoc; MAGEA3 itself fails somatic safety at 13.3×. ‡ Prophylactic "
             "post-transplant AML relapse-free survival (non-ORR endpoint).",
@@ -2456,37 +2490,30 @@ def build_biorxiv_preprint_texts(
 
     md_lines.extend(
         [
-            f"### 2.4 Safety-gated CTAs span {ls_us_mort_p90:.0f}% of US cancer mortality and are orthogonal to TMB and checkpoint-blockade response",
+            f"### 2.4 {section_24}",
             "",
             res_2_4[0],
             "",
             "![US population mortality and incidence reach of safety-gated CTAs](figures/fig-main-4-population-reach.png)",
             "",
-            f"**Figure 4 | Population-scale US cancer mortality and incidence reach of OncoRef CTAs.** "
-            f"**a**, Annual US cancer mortality addressable by the top 20 individual CTAs and by all 335 "
+            f"**Figure 4 | CTA RNA coverage weighted by US cancer mortality and incidence.** "
+            f"**a**, US mortality-weighted RNA coverage for the top 20 individual CTAs and all 335 "
             f"CTAs combined at ≥p90 ({ls_us_mort_p90:.1f}% overall; {ls_us_mort_p90_nm:.1f}% excluding "
             f"MAGE-A/B/C; {ls_us_mort_p95:.1f}% at ≥p95), led by {ls_top_mort_p90_gene} "
-            f"({ls_top_mort_p90_pct:.1f}%). **b**, Annual US cancer incidence addressable at ≥p90 "
+            f"({ls_top_mort_p90_pct:.1f}%). **b**, US incidence-weighted RNA coverage at ≥p90 "
             f"({ls_us_inc_p90:.1f}% overall; {ls_us_inc_p95:.1f}% at ≥p95), led by {ls_top_inc_p90_gene} "
             f"({ls_top_inc_p90_pct:.1f}%). **c**, Greedy multi-antigen portfolio coverage across the top "
             f"20 cancer types (≥p90).",
             "",
             res_2_4[1],
             "",
-            "![TMB positive control and CTA orthogonality to TMB and ICI response](figures/fig-main-5-tmb-and-ici-orthogonality.png)",
+            "![Correlations between TMB, CTA coverage and ICI response](figures/fig-main-5-tmb-and-ici-orthogonality.png)",
             "",
-            f"**Figure 5 | Positive-control TMB recapitulation and orthogonality of CTA burden to TMB and "
-            f"checkpoint-blockade response.** **a**, Median TMB strongly predicts published pooled ICI "
-            f"ORR across {ls_n_ici} cancer types with ≥20 treated patients (Spearman ρ = 0.689, 95% CI "
-            f"0.54–0.79; dots colored by cancer lineage). **b**, Per-cancer CTA coverage (≥p90) versus "
-            f"median TMB across {ls_n_cta_tmb} cohorts (ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35), "
-            f"highlighting low-TMB, ICI-refractory cancers in the shaded upper-left quadrant. **c**, "
-            f"Comparative Spearman correlations (with 95% bootstrap CIs) of median TMB, viral etiology, "
-            f"CTA metrics, and TGF-β/Wnt exclusion signatures against anti-PD-1 monotherapy and pooled ICI ORR.",
+            "**Figure 5 | " + fig5_caption.removeprefix("**"),
             "",
             res_2_4[2],
             "",
-            "### 2.5 Most safety-gated Cancer Antigens are intracellular, separating TCR-T from antibody and CAR-T target space",
+            "### 2.5 Most human cancer antigens are intracellular or on internal membranes",
             "",
             res_2_5[0],
             "",
@@ -2620,10 +2647,12 @@ def build_biorxiv_preprint_texts(
     for idx_r, (auth, rest) in enumerate(REFERENCES, start=1):
         md_lines.append(f"{idx_r}. {auth} {rest}")
     md_text = "\n".join(md_lines) + "\n"
+    # Python-Markdown interprets intraword stars as emphasis across successive allele names.
+    md_text = re.sub(r"(?<=\w)\*(?=\w)", r"\\*", md_text)
 
     # ---------------- RENDER BIORXIV LATEX ----------------
     tex_lines: list[str] = [
-        r"\documentclass[10.5pt,letterpaper]{article}",
+        r"\documentclass[10pt,letterpaper]{article}",
         r"\usepackage[margin=0.82in]{geometry}",
         r"\usepackage{fontspec}",
         r"\setmainfont{Georgia}",
@@ -2655,6 +2684,8 @@ def build_biorxiv_preprint_texts(
         r"\renewcommand{\headrulewidth}{0.4pt}",
         r"\setlength{\parskip}{5pt}",
         r"\setlength{\parindent}{0pt}",
+        r"\setlength{\emergencystretch}{3em}",
+        r"\clubpenalty=10000",
         r"\begin{document}",
         r"\begin{center}",
         f"{{\\LARGE\\sffamily\\bfseries\\color{{NavyBlue}} {_tex_esc(title_str)}}}\\\\[8pt]",
@@ -2682,7 +2713,7 @@ def build_biorxiv_preprint_texts(
             [
                 r"\begin{figure}[htbp]",
                 r"\centering",
-                f"\\includegraphics[width={width}]{{figures/{stem}.pdf}}",
+                f"\\includegraphics[width={width},height=0.82\\textheight,keepaspectratio]{{figures/{stem}.pdf}}",
                 f"\\caption{{{_md_to_tex_inline(caption)}}}",
                 f"\\label{{{label}}}",
                 r"\end{figure}",
@@ -2762,18 +2793,18 @@ def build_biorxiv_preprint_texts(
         tex_lines.append(_md_to_tex_inline(p) + "\n")
 
     tex_lines.append(
-        r"\subsection{Clinical TCR-T calibration, out-of-sample benchmarking, and pure cancer cell-line corroboration}"
+        r"\subsection{Retrospective clinical benchmarking and cell-line corroboration}"
     )
     tex_lines.append(_md_to_tex_inline(res_2_3[0]) + "\n")
     tex_lines.append(
         _tex_fig(
             "fig-main-3-clinical-tcr-benchmark",
-            f"**Calibration and benchmarking against {n_tcr_trials} clinical TCR-T and ImmTAC trial "
-            f"regimens and {h_n_lines:,} pure malignant cancer cell lines.** "
+            f"**Calibration and benchmarking against {n_tcr_trials} clinical benchmarks "
+            f"and {h_n_lines:,} pure malignant cancer cell lines.** "
             f"**a**, Maximum healthy-tissue breach ratios across clinical targets and off-target partners "
             f"(† retrospectively calibrated PRAME and CTAG2; * TTN shown post hoc, while MAGEA3 itself fails "
-            f"at 13.3×). **b**, Curated clinical trial ORR (%) versus CTCAE specificity SAE severity "
-            f"(prophylactic WT1 100% RFS shown in a separate non-ORR top band) and trial-outcome counts "
+            f"at 13.3×). **b**, Cohort ORR (including unconfirmed responses for IMA203, Table 3) versus CTCAE specificity SAE severity "
+            f"(WT1, CT83 and cardiac TTN shown separately above the ORR scale) and trial-outcome counts "
             f"stratified across OncoRef categories. **c**, Pure malignant cell-line corroboration across "
             f"{h_n_lines:,} lines ({h_cl_purity_ratio:.1f}× Tier 1 replicated vs. Tier 2 single-sample "
             f"separation) and peak expression of prominent CTAs.",
@@ -2790,22 +2821,20 @@ def build_biorxiv_preprint_texts(
                 "OncoRef Call",
             ],
             t3_tcr_rows,
-            "p{2.4cm} p{3.3cm} p{2.2cm} X p{2.1cm}",
-            "Calibration and benchmarking of OncoRef against 17 curated human clinical TCR-T and ImmTAC regimens. $\\dagger$ Retrospectively calibrated rules (PRAME negative-IHC headroom; CTAG2 LAGE-1a isoform scope). * Cardiac TTN shown post hoc (MAGEA3 itself fails at 13.3$\\times$). $\\ddagger$ Prophylactic post-HCT AML RFS (non-ORR endpoint).",
+            ">{\\raggedright\\arraybackslash}p{2.4cm} >{\\raggedright\\arraybackslash}p{3.3cm} >{\\raggedright\\arraybackslash}p{2.2cm} X p{2.1cm}",
+            "Retrospective comparison with 17 clinical benchmarks. $\\dagger$ Retrospectively calibrated rules (PRAME negative-IHC headroom; CTAG2 LAGE-1a isoform scope). * Cardiac TTN shown post hoc (MAGEA3 itself fails at 13.3$\\times$). $\\ddagger$ Prophylactic post-HCT AML RFS (non-ORR endpoint).",
             "tab:tcr",
         )
     )
     for p in res_2_3[1:]:
         tex_lines.append(_md_to_tex_inline(p) + "\n")
 
-    tex_lines.append(
-        f"\\subsection{{Safety-gated CTAs span {ls_us_mort_p90:.0f}\\% of US cancer mortality and are orthogonal to TMB and checkpoint-blockade response}}"
-    )
+    tex_lines.append(f"\\subsection{{{section_24}}}")
     tex_lines.append(_md_to_tex_inline(res_2_4[0]) + "\n")
     tex_lines.append(
         _tex_fig(
             "fig-main-4-population-reach",
-            f"**Population-scale US cancer mortality and incidence reach of OncoRef CTAs.** "
+            f"**CTA RNA coverage weighted by US cancer mortality and incidence.** "
             f"**a**, US mortality coverage (top 20 CTAs + all 335 CTAs) at ≥p90 ({ls_us_mort_p90:.1f}%; "
             f"{ls_us_mort_p95:.1f}% at ≥p95), led by {ls_top_mort_p90_gene} ({ls_top_mort_p90_pct:.1f}%). "
             f"**b**, US incidence coverage ({ls_us_inc_p90:.1f}% at ≥p90; {ls_us_inc_p95:.1f}% at ≥p95), "
@@ -2818,19 +2847,14 @@ def build_biorxiv_preprint_texts(
     tex_lines.append(
         _tex_fig(
             "fig-main-5-tmb-and-ici-orthogonality",
-            f"**Positive-control TMB recapitulation and CTA orthogonality to TMB and ICI response.** "
-            f"**a**, Median TMB versus pooled ICI ORR across {ls_n_ici} cancer types (ρ = 0.689, 95% CI "
-            f"0.54–0.79; colored by lineage). **b**, CTA coverage (≥p90) versus median TMB across "
-            f"{ls_n_cta_tmb} cohorts (ρ = {ls_rho_cta_tmb:.3f}, 95% CI −0.11–0.35). **c**, "
-            f"Comparative Spearman correlations (with 95% bootstrap CIs) of TMB, viral etiology, CTA "
-            f"metrics, and TGF-β/Wnt exclusion signatures against anti-PD-1 and pooled ICI ORR.",
+            fig5_caption,
             "fig:tmb",
         )
     )
     tex_lines.append(_md_to_tex_inline(res_2_4[2]) + "\n")
 
     tex_lines.append(
-        r"\subsection{Most safety-gated Cancer Antigens are intracellular, separating TCR-T from antibody and CAR-T target space}"
+        r"\subsection{Most human cancer antigens are intracellular or on internal membranes}"
     )
     tex_lines.append(_md_to_tex_inline(res_2_5[0]) + "\n")
     tex_lines.append(
