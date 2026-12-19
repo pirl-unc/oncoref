@@ -25,4 +25,4 @@ OncoRef `1.52.0` unifies `CTA-E` and `CTA-P` into a mutually exclusive 4-way hos
 
 4. **Harmonized murine `<= 2.5%` ectopic `Olfr` gDNA bulk QC & complete three-species CTA ortholog concordance:**
    - Applies the `<= 2.5%` ectopic olfactory-receptor `>= 5 TPM` genomic-DNA ceiling and phase-invariant `step = 1` 31-mer + `ncRNA` paralog checks uniformly to murine `GRCm39` (`oncoref.mouse-grcm39-tpm.2026-11-26.1`, `305` `RA only`, `24` `CA only`, `12` `CTA`).
-   - Publishes complete 100%-coverage `human`–`dog`–`mouse` CTA ortholog concordance (`docs/antigen-whitepaper/cross-species-orthologs.csv` and [multi-species whitepaper](species-antigen-whitepaper.md#cross-species-cta-orthology-across-human-dog-and-mouse)).
+   - Publishes complete 100%-coverage `human`–`dog`–`mouse` CTA ortholog concordance (`docs/antigen-whitepaper/cross-species-orthologs.csv` and [cross-species comparison in Appendix J](antigen-technical-report.md#cross-species-cta-orthology-across-human-dog-and-mouse)).
