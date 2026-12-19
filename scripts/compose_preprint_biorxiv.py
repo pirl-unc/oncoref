@@ -20,7 +20,7 @@ import pandas as pd
 from PIL import Image
 from scipy.stats import rankdata, spearmanr
 
-from oncoref import canine, human, mouse, target_selection
+from oncoref import canine, human, ici_response, mouse, target_selection, tmb
 from oncoref import version as oncoref_version
 
 
@@ -58,13 +58,13 @@ class RankAssociation:
         return f"ρ = {self.rho:.3f}, 95% CI {self.interval}, n = {self.n}"
 
 
-def tmb_association(rows: pd.DataFrame, outcome: str) -> RankAssociation:
+def rank_association(rows: pd.DataFrame, feature: str, outcome: str) -> RankAssociation:
     """Resample paired cancer types, recomputing tied ranks within every draw."""
-    pairs = rows[["tmb", outcome]].to_numpy(dtype=float)
+    pairs = rows[[feature, outcome]].to_numpy(dtype=float)
     if (
         len(rows) < 2
         or not np.isfinite(pairs).all()
-        or (pairs[:, 0] <= 0).any()
+        or (feature == "tmb" and (pairs[:, 0] <= 0).any())
         or rows["cancer_code"].duplicated().any()
         or rows[["cancer_code", "lineage"]].isna().any().any()
     ):
@@ -81,13 +81,130 @@ def tmb_association(rows: pd.DataFrame, outcome: str) -> RankAssociation:
     return RankAssociation(len(rows), float(spearmanr(*pairs.T).statistic), low, high)
 
 
-def ici_cohorts(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return the Figure 5a primary set and the full sensitivity set."""
-    rows = pd.read_csv(data_dir / "preprint-fig5a-tmb-ici.csv")
-    n = rows["n_patients"]
-    if not (n.gt(0) & n.mod(1).eq(0)).all():
+def figure5_inputs(data_dir: Path) -> pd.DataFrame:
+    """Reconcile the saved pairs against exact-code TMB and response sources."""
+    a = pd.read_csv(data_dir / "preprint-fig5a-tmb-ici.csv")
+    b = pd.read_csv(data_dir / "preprint-fig5b-cta-tmb.csv")
+    if not (a.n_patients.gt(0) & a.n_patients.mod(1).eq(0)).all():
         raise ValueError("Each ICI response needs a positive integer patient denominator")
-    return rows[n.ge(MIN_ICI_PATIENTS)], rows
+    if not b.cta_coverage_p90.between(0, 100).all():
+        raise ValueError("Invalid p90 coverage")
+    rows = a.merge(b, how="outer", on=["cancer_code", "lineage", "tmb"], validate="one_to_one")
+    if rows.cancer_code.duplicated().any() or rows[["cancer_code", "lineage"]].isna().any().any():
+        raise ValueError("Conflicting or duplicate Figure 5 cancer types")
+    sources = []
+    for row in rows.itertuples():
+        code = row.cancer_code
+        record = tmb.cancer_tmb_record(code, inherit=False)
+        if (
+            not record
+            or record["resolved_cancer_code"] != code
+            or record["tmb_mut_mb"] != row.tmb
+            or not record["tmb_assay"]
+        ):
+            raise ValueError(f"Figure 5 TMB source mismatch for {code}")
+        source = {
+            key: record[key]
+            for key in (
+                "tmb_statistic",
+                "tmb_assay",
+                "estimate_type",
+                "source_scope",
+                "source_review_status",
+                "reference",
+                "source_locator",
+                "n_samples",
+            )
+        }
+        if pd.notna(row.n_patients):
+            response = ici_response.best_available_ici_response_record(code, inherit=False)
+            if (
+                not response
+                or response["resolved_cancer_code"] != code
+                or response["response_metric"] != "ORR"
+                or response["orr_pct"] != row.ici_orr
+                or not response["response_value_matches_anchor"]
+                or response["response_denominator"] != row.n_patients
+                or (response["selected_regimen"] == "PD-1") != pd.notna(row.strict_apd1_orr)
+                or (pd.notna(row.strict_apd1_orr) and row.strict_apd1_orr != row.ici_orr)
+            ):
+                raise ValueError(f"Figure 5 ORR source mismatch for {code}")
+            source.update(
+                regimen=response["selected_regimen"],
+                response_id=response["source_estimate_id"],
+                response_ref=response["source_anchor"],
+                response_population=response["endpoint_population"],
+                response_locator=response["source_locator"],
+                response_status=response["source_locator_status"],
+            )
+        sources.append(source)
+    rows = rows.join(pd.DataFrame(sources))
+    rows["checked_median"] = rows.tmb_statistic.eq("median") & rows.source_review_status.eq(
+        "source_checked"
+    )
+    rows["panel_a"] = (
+        rows.checked_median
+        & rows.n_patients.ge(MIN_ICI_PATIENTS)
+        & rows.response_status.eq("verified")
+    )
+    rows["panel_b"] = rows.checked_median & rows.cta_coverage_p90.notna()
+    rows["panel_c"] = rows.panel_a & rows.panel_b
+    return rows
+
+
+def figure5_estimates(rows: pd.DataFrame) -> dict[tuple[str, str, str], RankAssociation]:
+    """Use one pair of cancer-type sets for all primary, matched and sensitivity estimates."""
+    a = rows.n_patients.ge(MIN_ICI_PATIENTS)
+    b = rows.cta_coverage_p90.notna()
+    median = rows.tmb_statistic.eq("median")
+    verified = rows.response_status.eq("verified")
+    sets = {
+        "primary": rows.panel_a,
+        "include_pending_orr": a & rows.checked_median,
+        "include_proxy_medians": a & median & verified,
+        "all_medians_including_pending_orr": a & median,
+        "include_small_series": rows.checked_median & verified,
+        "all_statistics_and_pending_orr": a,
+        "all_pairs": rows.ici_orr.notna(),
+    }
+    estimates = {
+        (name, "tmb", "ici_orr"): rank_association(rows[mask], "tmb", "ici_orr")
+        for name, mask in sets.items()
+    }
+    for name, mask in (
+        ("primary", rows.panel_b),
+        ("include_proxy_medians", b & median),
+        ("all_pairs", b),
+    ):
+        estimates[name, "tmb", "cta_coverage_p90"] = rank_association(
+            rows[mask], "tmb", "cta_coverage_p90"
+        )
+    for outcome in ("strict_apd1_orr", "ici_orr"):
+        matched = rows[rows.panel_c & rows[outcome].notna()]
+        for feature in ("tmb", "cta_coverage_p90"):
+            estimates["matched", feature, outcome] = rank_association(matched, feature, outcome)
+    return estimates
+
+
+def figure5_tables(data_dir: Path) -> dict[str, str]:
+    """Return the membership ledger and all estimates, including those omitted from the plots."""
+    rows = figure5_inputs(data_dir)
+    results = [
+        {
+            "analysis": name,
+            "feature": feature,
+            "outcome": outcome,
+            "n": r.n,
+            "rho": r.rho,
+            "low": r.low,
+            "high": r.high,
+        }
+        for (name, feature, outcome), r in figure5_estimates(rows).items()
+    ]
+    return {
+        "figure5-sources.csv": rows.to_csv(index=False),
+        "figure5-estimates.csv": pd.DataFrame(results).to_csv(index=False, float_format="%.8f"),
+    }
 
 
 def tmb_limits(rows: pd.DataFrame) -> tuple[float, float]:
@@ -99,8 +216,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
     """Render legible, publication-sized preprint panels for Figures 4a-b and 5a-c."""
     data_dir = fig_dir.parent / "data"
     f4_csv = data_dir / "preprint-fig4-us-burden.csv"
-    f5b_csv = data_dir / "preprint-fig5b-cta-tmb.csv"
-    f5c_csv = data_dir / "preprint-fig5c-factors.csv"
+    rows = figure5_inputs(data_dir)
 
     plt.rcParams.update(
         {
@@ -199,7 +315,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             fig.tight_layout()
             _save_composite(fig, fig_dir, stem)
 
-    # --- Preprint-native Figure 5a, 5b, 5c (rebalanced layout, exact lineage colors, 95% CIs, zero p-values) ---
+    # Figure 5 uses a common palette and a separate key for each scatterplot.
     lin_palette = {
         "Epithelial": "#2563eb",
         "Sarcoma": "#d97706",
@@ -211,12 +327,9 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
         "Germ cell": "#65a30d",
     }
 
-    def _lin_col(lin: str) -> str:
-        return lin_palette.get(str(lin), "#64748b")
-
     def render_ici_response() -> None:
-        df5a, _ = ici_cohorts(data_dir)
-        r5a = tmb_association(df5a, "ici_orr")
+        df5a = rows[rows.panel_a]
+        r5a = rank_association(df5a, "tmb", "ici_orr")
         fig, ax = plt.subplots(figsize=(5.9, 5.0), facecolor="white")
         for lin_grp, gdf in df5a.groupby("lineage"):
             ax.scatter(
@@ -224,7 +337,7 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                 gdf["ici_orr"],
                 s=46,
                 alpha=0.86,
-                color=_lin_col(str(lin_grp)),
+                color=lin_palette[str(lin_grp)],
                 edgecolors="#0f172a",
                 lw=0.45,
                 label=str(lin_grp),
@@ -282,12 +395,21 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             pad=9,
         )
         ax.grid(True, linestyle=":", alpha=0.35)
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.145),
+            ncol=4,
+            fontsize=7.8,
+            columnspacing=1.0,
+            handletextpad=0.3,
+            frameon=False,
+        )
         fig.tight_layout()
         _save_composite(fig, fig_dir, "fig16-tmb-vs-ici-recapitulation")
 
     def render_cta_coverage() -> None:
-        df5b = pd.read_csv(f5b_csv)
-        r5b = tmb_association(df5b, "cta_coverage_p90")
+        df5b = rows[rows.panel_b]
+        r5b = rank_association(df5b, "tmb", "cta_coverage_p90")
         xmin, xmax = tmb_limits(df5b)
         fig, ax = plt.subplots(figsize=(5.9, 5.0), facecolor="white")
         # Highlight upper-left high-CTA, low-TMB quadrant
@@ -309,9 +431,10 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
                 gdf["cta_coverage_p90"],
                 s=46,
                 alpha=0.86,
-                color=_lin_col(str(lin_grp)),
+                color=lin_palette[str(lin_grp)],
                 edgecolors="#0f172a",
                 lw=0.45,
+                label=str(lin_grp),
             )
         callouts_5b = {
             "ATRT": (7, -6),
@@ -360,109 +483,69 @@ def _render_preprint_fig4_and_fig5_panels(fig_dir: Path) -> None:
             pad=9,
         )
         ax.grid(True, linestyle=":", alpha=0.35)
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.145),
+            ncol=4,
+            fontsize=7.8,
+            columnspacing=1.0,
+            handletextpad=0.3,
+            frameon=False,
+        )
         fig.tight_layout()
         _save_composite(fig, fig_dir, "fig17-cta-coverage-vs-tmb")
 
     def render_factors() -> None:
-        df5c = pd.read_csv(f5c_csv).iloc[::-1].reset_index(drop=True)
-        fig, ax = plt.subplots(figsize=(11.2, 4.0), facecolor="white")
-        y = np.arange(len(df5c))
-        h = 0.36
-        # Error bars (asymmetric 95% bootstrap CI)
-        err_apd1 = np.vstack(
-            [
-                np.clip(df5c["rho_apd1"] - df5c["ci_lo_apd1"], 0, None),
-                np.clip(df5c["ci_hi_apd1"] - df5c["rho_apd1"], 0, None),
-            ]
-        )
-        err_ici = np.vstack(
-            [
-                np.clip(df5c["rho_ici"] - df5c["ci_lo_ici"], 0, None),
-                np.clip(df5c["ci_hi_ici"] - df5c["rho_ici"], 0, None),
-            ]
-        )
-        ax.barh(
-            y + h / 2,
-            df5c["rho_apd1"],
-            height=h,
-            color="#1b6ca8",
-            edgecolor="#0f172a",
-            lw=0.45,
-            xerr=err_apd1,
-            error_kw={"ecolor": "#334155", "elinewidth": 0.9, "capsize": 2.2},
-            label="Anti-PD-1 monotherapy ORR",
-        )
-        ax.barh(
-            y - h / 2,
-            df5c["rho_ici"],
-            height=h,
-            color="#f59e0b",
-            edgecolor="#0f172a",
-            lw=0.45,
-            xerr=err_ici,
-            error_kw={"ecolor": "#78350f", "elinewidth": 0.9, "capsize": 2.2},
-            label="ICI ORR",
-        )
-        ax.axvline(0.0, color="#334155", lw=1.0)
-        # Separate drivers from immune-exclusion signatures
-        n_supp = int(df5c["group"].eq("suppressor").sum())
-        if 0 < n_supp < len(df5c):
-            ax.axhline(n_supp - 0.5, color="#475569", lw=1.1, ls="--")
-            ax.text(
-                1.21,
-                n_supp - 0.35,
-                "Tumor features",
-                ha="right",
-                va="bottom",
-                fontsize=8.2,
-                fontweight="bold",
-                color="#1b6ca8",
-            )
-            ax.text(
-                1.21,
-                n_supp - 0.65,
-                "Immune-exclusion signatures",
-                ha="right",
-                va="top",
-                fontsize=8.2,
-                fontweight="bold",
-                color="#b91c1c",
-            )
-        for yi, r in zip(y, df5c.itertuples(index=False)):
-            ci_excludes_zero = (float(r.ci_lo_apd1) > 0 and float(r.ci_lo_ici) > 0) or (
-                float(r.ci_hi_apd1) < 0 and float(r.ci_hi_ici) < 0
-            )
-            x_txt = max(float(r.ci_hi_apd1), float(r.ci_hi_ici), 0.0) + 0.03
-            ax.text(
-                x_txt,
-                yi,
-                f"ρ={float(r.rho_apd1):.2f}/{float(r.rho_ici):.2f} (n={int(r.n_apd1)}/{int(r.n_ici)})",
-                va="center",
-                ha="left",
-                fontsize=7.9,
-                fontweight="bold" if ci_excludes_zero else "normal",
-                color="#0f172a" if ci_excludes_zero else "#64748b",
-            )
-        ax.set_yticks(y)
-        ax.set_yticklabels(df5c["factor"].astype(str).tolist(), fontsize=9.0, fontweight="bold")
-        ax.set_xlim(-0.50, 1.24)
-        ax.set_xlabel(
-            "Spearman ρ vs. clinical objective response rate (error bars: 95% bootstrap CI)",
-            fontsize=9.0,
-        )
+        estimates = figure5_estimates(rows)
+        fig, ax = plt.subplots(figsize=(11.2, 2.85), facecolor="white")
+        for index, (feature, label) in enumerate(
+            (("tmb", "Median TMB"), ("cta_coverage_p90", "CTA coverage at p90"))
+        ):
+            for j, (outcome, name, color) in enumerate(
+                (
+                    ("strict_apd1_orr", "Anti-PD-1 monotherapy", "#1b6ca8"),
+                    ("ici_orr", "Prioritized ICI regimen", "#a65100"),
+                )
+            ):
+                r = estimates["matched", feature, outcome]
+                y = 3 - index * 2 - j
+                ax.errorbar(
+                    r.rho,
+                    y,
+                    xerr=[[r.rho - r.low], [r.high - r.rho]],
+                    fmt="o",
+                    color=color,
+                    lw=1.8,
+                    capsize=4,
+                )
+                ax.text(
+                    -1.05,
+                    y,
+                    f"{label}   ·   {name}",
+                    va="center",
+                    ha="right",
+                    fontsize=10,
+                    color=color,
+                )
+                ax.text(
+                    1.05,
+                    y,
+                    f"{r.rho:.3f}  ({r.interval})     {r.n}",
+                    va="center",
+                    fontsize=10,
+                    color=color,
+                )
+        ax.text(1.05, 3.83, "ρ  (95% CI)             n", fontweight="bold", fontsize=10)
+        ax.axvline(0, color="#475569", ls="--", lw=1)
+        ax.axhline(1.5, color="#cbd5e1", lw=0.8)
+        ax.set(yticks=[], xlim=(-1, 1), ylim=(-0.55, 3.6), xticks=np.linspace(-1, 1, 5))
+        ax.spines["left"].set_visible(False)
+        ax.set_xlabel("Spearman ρ with objective response rate", fontsize=10)
         ax.set_title(
-            "Correlations with checkpoint response by cancer type",
-            loc="left",
-            fontsize=10.0,
-            fontweight="bold",
-            pad=8,
+            "Matched cancer types within each regimen", fontweight="bold", fontsize=11, pad=10
         )
-        ax.grid(axis="x", linestyle=":", alpha=0.38)
-        ax.legend(
-            loc="lower right", frameon=True, facecolor="white", edgecolor="#cbd5e1", fontsize=8.3
-        )
-        fig.tight_layout()
-        _save_composite(fig, fig_dir, "fig18-ici-causal-factor-contributions")
+        fig.subplots_adjust(left=0.365, right=0.768, bottom=0.22, top=0.83)
+        _save_composite(fig, fig_dir, "fig18-matched-checkpoint-response")
 
     render_ici_response()
     render_cta_coverage()
@@ -602,60 +685,7 @@ def compose_main_figures(fig_dir: Path) -> list[str]:
     _save_composite(fig4, fig_dir, "fig-main-4-population-reach")
     stems.append("fig-main-4-population-reach")
 
-    # Fig 5: Cross-cancer associations with a shared lineage legend.
-    im5a = _load_trimmed_image(fig_dir / "fig16-tmb-vs-ici-recapitulation.png")
-    im5b = _load_trimmed_image(fig_dir / "fig17-cta-coverage-vs-tmb.png")
-    im5c = _load_trimmed_image(fig_dir / "fig18-ici-causal-factor-contributions.png")
-    w5 = 10.8
-    h5_top = (w5 / 2.04) * max(im5a.shape[0] / im5a.shape[1], im5b.shape[0] / im5b.shape[1])
-    h5_leg = 0.44
-    h5_bot = (w5 * 0.90) * (im5c.shape[0] / im5c.shape[1])
-    fig5 = plt.figure(figsize=(w5, h5_top + h5_leg + h5_bot + 0.55), facecolor="white")
-    gs5 = gridspec.GridSpec(3, 2, height_ratios=[h5_top, h5_leg, h5_bot], hspace=0.14, wspace=0.07)
-    _draw_panel(fig5.add_subplot(gs5[0, 0]), im5a, "a")
-    _draw_panel(fig5.add_subplot(gs5[0, 1]), im5b, "b")
-    ax_leg = fig5.add_subplot(gs5[1, :])
-    ax_leg.axis("off")
-    lin_legend_items = [
-        ("Epithelial", "#2563eb"),
-        ("Sarcoma", "#d97706"),
-        ("Embryonal", "#059669"),
-        ("Heme", "#dc2626"),
-        ("Neuroendocrine", "#db2777"),
-        ("CNS", "#7c3aed"),
-        ("Melanoma", "#0891b2"),
-        ("Germ cell", "#65a30d"),
-    ]
-    leg_handles = [
-        plt.Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            markerfacecolor=col,
-            markeredgecolor="#0f172a",
-            markeredgewidth=0.5,
-            markersize=6.8,
-            label=lbl,
-        )
-        for lbl, col in lin_legend_items
-    ]
-    ax_leg.legend(
-        handles=leg_handles,
-        title="Cancer lineage (panels a–b):",
-        title_fontsize=8.3,
-        fontsize=8.1,
-        loc="center",
-        ncol=8,
-        frameon=True,
-        facecolor="#f8fafc",
-        edgecolor="#cbd5e1",
-        columnspacing=1.0,
-        handletextpad=0.35,
-    )
-    _draw_panel(fig5.add_subplot(gs5[2, :]), im5c, "c")
-    _save_composite(fig5, fig_dir, "fig-main-5-tmb-and-ici-orthogonality")
-    stems.append("fig-main-5-tmb-and-ici-orthogonality")
+    # Figure 5 uses the standalone vector panels rendered above.
 
     # Fig 6: Subcellular modality routing, surface ectodomain map & paralog-aware peptide subtraction
     _compose_vertical_trio(
@@ -1623,16 +1653,12 @@ def build_biorxiv_preprint_texts(
     ls_us_inc_p90_nm = float(ls["us_incidence_p90_nomage"]["all_ctas_pct"])
     ls_top_inc_p90_gene = str(ls["us_incidence_p90"]["top_cta"])
     ls_top_inc_p90_pct = float(ls["us_incidence_p90"]["top_cta_pct"])
-    primary, all_ici = ici_cohorts(data_dir)
-    response = tmb_association(primary, "ici_orr")
-    sensitivity = tmb_association(all_ici, "ici_orr")
-    coverage = tmb_association(
-        pd.read_csv(data_dir / "preprint-fig5b-cta-tmb.csv"), "cta_coverage_p90"
-    )
-    factors = pd.read_csv(data_dir / "preprint-fig5c-factors.csv").set_index("factor")
-    cta = factors.loc["CTA coverage (≥p90)"]
-    pd1 = RankAssociation(int(cta.n_apd1), cta.rho_apd1, cta.ci_lo_apd1, cta.ci_hi_apd1)
-    ici = RankAssociation(int(cta.n_ici), cta.rho_ici, cta.ci_lo_ici, cta.ci_hi_ici)
+    estimates = figure5_estimates(figure5_inputs(data_dir))
+    response = estimates["primary", "tmb", "ici_orr"]
+    pending = estimates["include_pending_orr", "tmb", "ici_orr"]
+    coverage = estimates["primary", "tmb", "cta_coverage_p90"]
+    pd1 = estimates["matched", "cta_coverage_p90", "strict_apd1_orr"]
+    ici = estimates["matched", "cta_coverage_p90", "ici_orr"]
 
     t6_related_rows = [
         [
@@ -1722,7 +1748,8 @@ def build_biorxiv_preprint_texts(
         "[Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · "
         "[Technical report](../antigen-technical-report.md) · "
         "[Report PDF](../antigen-whitepaper/oncoref-antigen-technical-report.pdf) · "
-        "[Supplementary Table S1](tables/candidate-surface-topology.csv)",
+        "[Supplementary Table S1](tables/candidate-surface-topology.csv) · "
+        "[Table S2](tables/figure5-sources.csv) · [Table S3](tables/figure5-estimates.csv)",
         "",
         "## Abstract",
         "",
@@ -2124,26 +2151,43 @@ def build_biorxiv_preprint_texts(
         "successive antigen adds previously uncovered tumors.",
     )
     paragraph(
-        "We next compared tumor mutational burden (TMB) with response to immune checkpoint "
-        f"inhibitors (ICIs). Across {response.n} cancer types with at least {MIN_ICI_PATIENTS} "
-        f"patients in the response denominator, median TMB correlated with ORR ({response}, "
-        f"Figure 5a). Including smaller series gave {sensitivity}."
-    )
-    paragraph(
-        f"CTA RNA coverage correlated weakly with TMB ({coverage}, Figure 5b), "
-        f"anti-PD-1 monotherapy response ({pd1}) and ICI response ({ici}, Figure 5c). "
-        "All three confidence intervals include zero. Patient-level overlap was not measured."
+        "Cancer types with higher median tumor mutational burden (TMB) had higher objective "
+        f"response rates to immune checkpoint inhibitors (ICIs) ({response}, Figure 5a). "
+        "The chordoma response count awaits confirmation in the full report. Including this "
+        f"series gave {pending}."
     )
     figure(
         5,
-        "tmb-and-ici-orthogonality",
+        "fig16-tmb-vs-ici-recapitulation",
         "tmb",
-        "TMB, CTA coverage and checkpoint response",
-        f"**a**. Median TMB and ICI response for cancer types with at least {MIN_ICI_PATIENTS} "
-        f"evaluable patients ({response}). The dashed line fits log-transformed TMB. "
-        f"**b**. CTA RNA coverage at p90 and median TMB ({coverage}). Shading marks coverage "
-        "above 40% and TMB below 3 mutations/Mb. **c**. Spearman correlations and 95% "
-        "bootstrap intervals. Each comparison uses the cancer types with both measurements available.",
+        "Median TMB and checkpoint response",
+        f"Each point represents a cancer type with at least {MIN_ICI_PATIENTS} patients in the "
+        "response denominator. The dashed line shows a linear fit to log-transformed TMB.",
+        panel="a",
+    )
+    paragraph(
+        f"CTA RNA coverage showed little association with median TMB ({coverage}, Figure 5b). "
+        "The correlation between coverage and response was imprecise for anti-PD-1 monotherapy "
+        f"({pd1}, Figure 5c). Adding the combination-therapy cohort gave a similar estimate "
+        f"({ici}). Patient-level overlap was not measured."
+    )
+    figure(
+        5,
+        "fig17-cta-coverage-vs-tmb",
+        "tmb",
+        "CTA RNA coverage and median TMB",
+        "Shading marks cancer types with coverage above 40% and TMB below 3 mutations/Mb.",
+        panel="b",
+    )
+    figure(
+        5,
+        "fig18-matched-checkpoint-response",
+        "tmb",
+        "Correlations with objective response",
+        "Both features use the same cancer types within each analysis. The prioritized ICI "
+        "series adds adrenocortical carcinoma treated with nivolumab and ipilimumab to the "
+        "anti-PD-1 series. Bars show 95% bootstrap intervals.",
+        panel="c",
     )
 
     section("2.5", "Protein location and peptide similarity narrow the candidate list")
@@ -2428,16 +2472,23 @@ def build_biorxiv_preprint_texts(
         "threshold by annual deaths or new cases in the corresponding category."
     )
     paragraph(
-        "**Correlations.** Following Yarchoan and colleagues [32], we paired median TMB with "
-        "one response rate per cancer type. We prioritized anti-PD-1, followed by anti-PD-L1 "
-        f"and then anti-PD-1 plus anti-CTLA-4. Only Figure 5a required at least {MIN_ICI_PATIENTS} "
-        "patients in the response denominator. The sensitivity analysis included all available pairs."
+        "**Correlations.** We compared TMB with response across cancer types [32], matching exact registry codes. We included "
+        "source-checked TMB medians from exomes, genomes and targeted panels. We excluded "
+        "proxy cohorts, means and unspecified statistics. Assay footprints, variant filters "
+        "and patient populations differed across studies."
     )
     paragraph(
-        f"For Figures 5a and 5b we resampled cancer types with replacement {BOOTSTRAP_RESAMPLES:,} "
-        "times. The 2.5th and 97.5th percentiles of the Spearman correlations define the 95% "
-        "intervals. Figure 5c uses the available cancer types for each factor and endpoint, "
-        "so the samples can differ across comparisons."
+        "For response analyses we required a verified ORR source location and at least "
+        f"{MIN_ICI_PATIENTS} patients in the response denominator. We selected anti-PD-1 first, "
+        "then anti-PD-L1, then anti-PD-1 plus anti-CTLA-4. Figure 5c restricts each comparison "
+        "to cancer types with both TMB and CTA coverage. The analyses are exploratory. "
+        "Some categories include related subtypes."
+    )
+    paragraph(
+        f"We resampled cancer types with replacement {BOOTSTRAP_RESAMPLES:,} times, recomputing "
+        "Spearman correlations with tied ranks in each sample. The 2.5th and 97.5th percentiles "
+        "give the 95% intervals. Supplementary Tables S2 and S3 list the sources, exclusions "
+        "and sensitivity analyses."
     )
     paragraph(
         "**Surface domains and peptides.** We used UniProt topology and signal peptide annotations "
@@ -2464,8 +2515,12 @@ def build_biorxiv_preprint_texts(
         f"analysis scripts and Python package (v{pkg_ver}, policy {active_policy_id}). "
         f"The [technical report]({tech_report_url}) includes source accessions, threshold "
         "analyses and individual gene assessments. "
-        "[Supplementary Table S1](https://pirl-unc.github.io/oncoref/preprint/tables/candidate-surface-topology.csv) "
-        "contains the surface topology data."
+        f"[Table S1](https://github.com/pirl-unc/oncoref/blob/v{pkg_ver}/docs/preprint/tables/candidate-surface-topology.csv) "
+        "gives surface topology. "
+        f"[Table S2](https://github.com/pirl-unc/oncoref/blob/v{pkg_ver}/docs/preprint/tables/figure5-sources.csv) "
+        "lists Figure 5 inputs and "
+        f"[Table S3](https://github.com/pirl-unc/oncoref/blob/v{pkg_ver}/docs/preprint/tables/figure5-estimates.csv) "
+        "reports all estimates."
     )
     end_matter = [
         (

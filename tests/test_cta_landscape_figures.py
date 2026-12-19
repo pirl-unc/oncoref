@@ -85,7 +85,14 @@ def test_cta_landscape_outline_doc_exists():
     text = outline.read_text(encoding="utf-8")
     for token in (
         "fig13-cta-addressable-us-mortality.png",
-        "fig18-ici-causal-factor-contributions.png",
+        "fig18-matched-checkpoint-response.png",
         "scripts/build_cta_landscape_figures.py",
     ):
         assert token in text
+
+
+def test_tmb_map_uses_colorectal_tier_medians():
+    values = _shared.tmb_map()
+    assert values["CRC"] == 4.5
+    assert values["CRC_MSI"] == 46.8
+    assert "COAD" not in values and "READ" not in values

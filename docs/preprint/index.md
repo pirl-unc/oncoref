@@ -6,9 +6,9 @@
 
 [alex.rubinsteyn@unc.edu](mailto:alex.rubinsteyn@unc.edu)
 
-Working draft · December 2026 · OncoRef v1.67.27
+Working draft · December 2026 · OncoRef v1.67.28
 
-[Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · [Technical report](../antigen-technical-report.md) · [Report PDF](../antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Supplementary Table S1](tables/candidate-surface-topology.csv)
+[Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · [Technical report](../antigen-technical-report.md) · [Report PDF](../antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Supplementary Table S1](tables/candidate-surface-topology.csv) · [Table S2](tables/figure5-sources.csv) · [Table S3](tables/figure5-estimates.csv)
 
 ## Abstract
 
@@ -172,13 +172,21 @@ PRAME had the highest mortality-weighted coverage at p90 (12.9%). PRAME also led
 
 **Figure 4 | Tumors expressing at least one CTA at p90.** **a, b**. RNA coverage for individual CTAs and the full catalog, weighted by US cancer mortality (a) or incidence (b). **c**. Additional coverage in each cancer type as each successive antigen adds previously uncovered tumors.
 
-We next compared tumor mutational burden (TMB) with response to immune checkpoint inhibitors (ICIs). Across 45 cancer types with at least 20 patients in the response denominator, median TMB correlated with ORR (ρ = 0.642, 95% CI 0.41 to 0.79, n = 45, Figure 5a). Including smaller series gave ρ = 0.689, 95% CI 0.54 to 0.79, n = 61.
+Cancer types with higher median tumor mutational burden (TMB) had higher objective response rates to immune checkpoint inhibitors (ICIs) (ρ = 0.653, 95% CI 0.40 to 0.82, n = 41, Figure 5a). The chordoma response count awaits confirmation in the full report. Including this series gave ρ = 0.633, 95% CI 0.39 to 0.80, n = 42.
 
-CTA RNA coverage correlated weakly with TMB (ρ = 0.129, 95% CI −0.11 to 0.35, n = 72, Figure 5b), anti-PD-1 monotherapy response (ρ = 0.131, 95% CI −0.23 to 0.42, n = 41) and ICI response (ρ = 0.141, 95% CI −0.21 to 0.43, n = 44, Figure 5c). All three confidence intervals include zero. Patient-level overlap was not measured.
+![Median TMB and checkpoint response](figures/fig16-tmb-vs-ici-recapitulation.png)
 
-![TMB, CTA coverage and checkpoint response](figures/fig-main-5-tmb-and-ici-orthogonality.png)
+**Figure 5a | Median TMB and checkpoint response.** Each point represents a cancer type with at least 20 patients in the response denominator. The dashed line shows a linear fit to log-transformed TMB.
 
-**Figure 5 | TMB, CTA coverage and checkpoint response.** **a**. Median TMB and ICI response for cancer types with at least 20 evaluable patients (ρ = 0.642, 95% CI 0.41 to 0.79, n = 45). The dashed line fits log-transformed TMB. **b**. CTA RNA coverage at p90 and median TMB (ρ = 0.129, 95% CI −0.11 to 0.35, n = 72). Shading marks coverage above 40% and TMB below 3 mutations/Mb. **c**. Spearman correlations and 95% bootstrap intervals. Each comparison uses the cancer types with both measurements available.
+CTA RNA coverage showed little association with median TMB (ρ = 0.081, 95% CI −0.17 to 0.35, n = 67, Figure 5b). The correlation between coverage and response was imprecise for anti-PD-1 monotherapy (ρ = 0.237, 95% CI −0.21 to 0.62, n = 29, Figure 5c). Adding the combination-therapy cohort gave a similar estimate (ρ = 0.241, 95% CI −0.20 to 0.64, n = 30). Patient-level overlap was not measured.
+
+![CTA RNA coverage and median TMB](figures/fig17-cta-coverage-vs-tmb.png)
+
+**Figure 5b | CTA RNA coverage and median TMB.** Shading marks cancer types with coverage above 40% and TMB below 3 mutations/Mb.
+
+![Correlations with objective response](figures/fig18-matched-checkpoint-response.png)
+
+**Figure 5c | Correlations with objective response.** Both features use the same cancer types within each analysis. The prioritized ICI series adds adrenocortical carcinoma treated with nivolumab and ipilimumab to the anti-PD-1 series. Bars show 95% bootstrap intervals.
 
 ### 2.5 Protein location and peptide similarity narrow the candidate list
 
@@ -301,9 +309,11 @@ For CA status we required at least one qualifying tumor at or above 10 × H₀ (
 
 **RNA coverage.** We applied p90 and p95 thresholds separately within each tumor. We mapped 89 cohorts to 26 distinct US cancer categories and counted each category once. We weighted the fraction of tumors above threshold by annual deaths or new cases in the corresponding category.
 
-**Correlations.** Following Yarchoan and colleagues [32], we paired median TMB with one response rate per cancer type. We prioritized anti-PD-1, followed by anti-PD-L1 and then anti-PD-1 plus anti-CTLA-4. Only Figure 5a required at least 20 patients in the response denominator. The sensitivity analysis included all available pairs.
+**Correlations.** We compared TMB with response across cancer types [32], matching exact registry codes. We included source-checked TMB medians from exomes, genomes and targeted panels. We excluded proxy cohorts, means and unspecified statistics. Assay footprints, variant filters and patient populations differed across studies.
 
-For Figures 5a and 5b we resampled cancer types with replacement 2,000 times. The 2.5th and 97.5th percentiles of the Spearman correlations define the 95% intervals. Figure 5c uses the available cancer types for each factor and endpoint, so the samples can differ across comparisons.
+For response analyses we required a verified ORR source location and at least 20 patients in the response denominator. We selected anti-PD-1 first, then anti-PD-L1, then anti-PD-1 plus anti-CTLA-4. Figure 5c restricts each comparison to cancer types with both TMB and CTA coverage. The analyses are exploratory. Some categories include related subtypes.
+
+We resampled cancer types with replacement 2,000 times, recomputing Spearman correlations with tied ranks in each sample. The 2.5th and 97.5th percentiles give the 95% intervals. Supplementary Tables S2 and S3 list the sources, exclusions and sensitivity analyses.
 
 **Surface domains and peptides.** We used UniProt topology and signal peptide annotations [42] to determine exposed domains. We excluded candidates sharing at least 95% of their 9-mers with proteins classified as Unsafe. For retained candidates we removed 9-mers that differed by zero, one or two residues from any peptide in the reference isoforms.
 
@@ -313,7 +323,7 @@ Before predicting HLA binding, we also filtered against noncanonical open readin
 
 ## 5. Data and Code Availability
 
-The [OncoRef repository](https://github.com/pirl-unc/oncoref/tree/v1.67.27) provides the catalog, analysis scripts and Python package (v1.67.27, policy oncoref.target-selection.2026-12-08.2). The [technical report](https://github.com/pirl-unc/oncoref/blob/v1.67.27/docs/antigen-technical-report.md) includes source accessions, threshold analyses and individual gene assessments. [Supplementary Table S1](https://pirl-unc.github.io/oncoref/preprint/tables/candidate-surface-topology.csv) contains the surface topology data.
+The [OncoRef repository](https://github.com/pirl-unc/oncoref/tree/v1.67.28) provides the catalog, analysis scripts and Python package (v1.67.28, policy oncoref.target-selection.2026-12-08.2). The [technical report](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/antigen-technical-report.md) includes source accessions, threshold analyses and individual gene assessments. [Table S1](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/preprint/tables/candidate-surface-topology.csv) gives surface topology. [Table S2](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/preprint/tables/figure5-sources.csv) lists Figure 5 inputs and [Table S3](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/preprint/tables/figure5-estimates.csv) reports all estimates.
 
 **Author Contributions.** A.R. designed the study, curated the datasets and clinical benchmarks, developed OncoRef, performed the analyses and wrote the manuscript.
 

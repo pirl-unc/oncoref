@@ -1,0 +1,387 @@
+# Screening cancer–testis antigens across humans, dogs and mice
+
+**Alex Rubinsteyn**
+
+*Department of Genetics, Computational Medicine Program, and Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA*
+
+[alex.rubinsteyn@unc.edu](mailto:alex.rubinsteyn@unc.edu)
+
+Preprint · 19 December 2026 · OncoRef v1.67.28
+
+[Download PDF](oncoref-antigen-preprint.pdf) · [LaTeX source](oncoref-antigen-preprint.tex) · [Technical report](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/antigen-technical-report.md) · [Report PDF](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Supplementary Table S1](tables/candidate-surface-topology.csv) · [Table S2](tables/figure5-sources.csv) · [Table S3](tables/figure5-estimates.csv)
+
+## Abstract
+
+Cancer–testis antigens (CTAs) are potential targets for T-cell therapy. Bulk tissue surveys can miss expression in rare healthy cells. We developed OncoRef to compare tumor and reproductive expression with measurements from healthy organs, individual cell types and activated immune cells. Of 2,233 human protein groups nominated in 149 studies, 253 met our CTA criteria. Screening the full proteome identified 82 additional groups, bringing the total to 335. We found 257 in at least two tumor observations, including 225 in at least two identified patients. In a separate panel of 1,037 malignant cell lines, 47.5% of candidates with repeated tumor observations reached the expression threshold in at least one line, compared with 7.7% of single-sample candidates. In a retrospective comparison of 17 clinical examples, the screen flagged MAGEA3, the target of two trials with fatal events. It retained all 5 active CTA examples with tolerable toxicity, including 2 that informed the screening rules. In dogs and mice, we identified 102 and 194 CTAs, respectively. Only 43 human CTAs had a mouse ortholog that also qualified. These results help prioritize candidates for experimental testing. Clinical safety remains specific to the receptor and treatment setting.
+
+## 1. Introduction
+
+A tumor antigen can be abundant in cancer and still pose a risk if a small population of healthy cells expresses it. T cells engineered with a T-cell receptor (TCR-T cells) recognize peptides displayed by human leukocyte antigen (HLA) molecules. These peptides can come from intracellular proteins as well as surface proteins.
+
+Trials targeting MAGEA4, NY-ESO-1 and PRAME reported responses in solid tumors [1–5]. Two MAGEA3-directed trials reported fatal events. In one, the receptor cross-reacted with a peptide from cardiac titin [7]. In the other, the peptide responsible for neurologic injury remains unresolved [6, 50]. Trials targeting CEACAM5, MLANA and PMEL also reported injury to healthy tissues [8, 9].
+
+Whole-organ RNA measurements can dilute signals from rare cells. For example, single-cell analysis identified CD19 in cells surrounding brain blood vessels. The finding suggests a possible mechanism for neurotoxicity after CD19-directed chimeric antigen receptor (CAR) T-cell therapy [48].
+
+Cancer–testis antigens (CTAs) were first studied as proteins expressed in tumors and germ cells [10–14]. A testis survey alone can miss proteins expressed during early development, pregnancy or lactation. Published catalogs also differ in which healthy tissues they examine and how they count genes that encode identical proteins [11–14, 43, 44].
+
+We asked which published candidates meet a common set of expression criteria, which additional candidates emerge from a proteome-wide screen and how often these findings carry across species. We applied OncoRef separately to humans, dogs and mice, using each species’ own healthy tissue and tumor measurements [15–26, 34–41].
+
+## 2. Results
+
+### 2.1 Screening the human proteome identified 335 CTAs
+
+We grouped 20,099 human protein-coding loci into 19,893 groups by their canonical protein sequence (Figure 1). For example, CTAG1A and CTAG1B encode the same NY-ESO-1 protein. We summed the RNA measurements for genes in each group within each sample.
+
+Of these groups, 18,256 exceeded a healthy-tissue limit. OncoRef labels these groups **Unsafe**. This label records a screening decision. It does not establish that a particular therapy will cause injury. A group that passes the screen still requires experimental evaluation.
+
+We classified proteins enriched in tumors as cancer antigens (CA) and those enriched in reproductive or developmental tissues as reproductive antigens (RA). A CTA meets both criteria. The usual threshold for each is ten times the healthy tissue baseline (H₀), with a minimum of 10 transcripts per million (TPM).
+
+![How OncoRef classifies human proteins](figures/fig-main-1-framework-and-partition.png)
+
+**Figure 1 | How OncoRef classifies human proteins.** **a**. We group identical proteins, assess healthy tissues and check sequence overlap before measuring enrichment. We then consider the relevant organs and compare peptides. **b**. Each protein group contributes to one category. The axis is logarithmic.
+
+The 335 human CTAs represent 371 loci. Another 40 groups met only the tumor criterion and 174 met only the reproductive criterion. The remaining 1,088 groups were ineligible or lacked sufficient evidence for either designation.
+
+Of the 335 CTAs, 330 met both tenfold thresholds directly. We retained 3 transcription factors under a separate rule for germ cells because abundant protamine transcripts dilute their signal in bulk testis RNA (FOXR2, PPP4R3C and SPATA31A3). The other 2, AMELX and HOXB1, qualified on repeated single-cell measurements in fetal tissues. The catalog records these exceptions.
+
+Tier 1 comprises 257 CTAs with at least two qualifying tumor observations. We count each identified patient once and each sample without a patient identifier once. For 225 CTAs we could confirm expression in at least two distinct patients. For the other 32, the available identifiers do not establish this. Tier 2 comprises the 78 CTAs supported by a single sample.
+
+Lowering the enrichment threshold to fivefold increased the total to 422, with 259 in Tier 1. Raising it to twentyfold reduced the total to 232, with 212 in Tier 1. At twentyfold, NY-ESO-1 and CTAG2 no longer qualified. The full sensitivity analysis appears in Appendix G of the technical report.
+
+### 2.2 Most published candidates exceeded a healthy-tissue limit
+
+Across 149 studies, investigators nominated 2,233 distinct human protein groups. Of these, 1,760 (78.8%) exceeded a healthy-tissue limit and 220 fell outside the CTA definition for other reasons. The remaining 253 qualified as CTAs (Figure 2a).
+
+The proteome screen added 82 CTAs absent from these lists. Of these, 63 had repeated tumor observations and 40 belonged to the pregnancy or lactation class.
+
+We checked the new candidates against a separate panel of malignant cell lines. At least one line reached 10 × H₀ for 17/82 candidates, including 16/63 in Tier 1. Among the 17, the three with the most tumor observations were MBD3L2 (EW8, 30.3 nTPM), MBD3L3 (EW8, 1,031.1 nTPM) and TSPY8 (U266B1, 15.0 nTPM).
+
+Some candidates showed a different pattern in culture. KHDC3L reached the threshold in 106 patients and ERVV-2 in 13 identified patients. Neither reached its threshold in any cell line.
+
+We grouped candidates by the reproductive tissues in which they were expressed (Figure 2b). Male-restricted CTAs (CTA-M, 229) outnumbered female-restricted CTAs (CTA-F, 12) by 19.1 to one. The latter were *ACCSL*, *CPSF4L*, *CSN2*, *DPPA3*, *IZUMO1R*, *KHDC3L*, *LALBA*, *PRR23E*, *TBXT*, *VRTN*, *ZAR1L*, *ZP4*. Another 54 belonged to the pregnancy or lactation class (CTA-P), and 40 showed reproductive expression in both sexes (CTA-MF).
+
+The organs present in a given patient determine which normal tissues require review. In the model for nonpregnant, nonlactating female adults, 283 candidates lacked an exposed reproductive organ and 271 also met the tenfold margin over protected organs. For male adults the corresponding counts were 66 and 62. Table 1 lists examples across the four classes.
+
+![Published candidates and reproductive expression](figures/fig-main-2-literature-and-sex-asymmetry.png)
+
+**Figure 2 | Published candidates and reproductive expression.** **a**. Classification of the 2,233 previously nominated groups. The 82 additional CTAs fall outside this denominator. **b**. Reproductive expression classes and the number of candidates that meet the organ-specific expression margin under each anatomical assumption.
+
+**Table 1 | Twenty human CTAs.** Patients are distinct individuals with a tumor at or above 10 × H₀. Peak values show the highest tumor expression in TPM and the highest cell-line expression in normalized TPM (nTPM), even when the cell line falls below threshold.
+
+| CTA | Class | Patients | Peak tumor (TPM) | Top line (nTPM) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| PRAME | CTA-MF | 1,206 | SCLC (3,692) | K-562 (651) | IMA203 confirmed responses in 11/38 patients (28.9%) [4] |
+| NY-ESO-1 | CTA-M | 552 | SARC_SYN (944) | LCLC-103H (626) | 1G4 responses in 11/18 synovial sarcomas and 11/20 melanomas [2] |
+| MAGEA4 | CTA-M | 745 | SCLC (3,202) | C-33 A (1,322) | Afami-cel response rate of 36.5% in SPEARHEAD-1 [1] |
+| CTAG2 | CTA-MF | 375 | OV (604) | HuH28 (455) | LAGE-1a shares the NY-ESO-1 epitope targeted by lete-cel [5] |
+| XAGE1A/B | CTA-M | 988 | BRCA (4,069) | NCI-H1355 (2,525) | Highest mortality-weighted RNA coverage at the 95th percentile (10.2%) |
+| MAGEA6 | CTA-M | 1,545 | SCLC (539) | DMS 454 (341) | Shares 71.9% of its nine-residue peptides with MAGEA3 |
+| MAGEA1 | CTA-M | 697 | SCLC (346) | NCI-H1930 (202) | Early MAGE antigen expressed in SCLC, melanoma, and HNSCC |
+| MAGEA10 | CTA-M | 287 | SCLC (511) | NCI-H446 (179) | Clinical TCR-T target in lung, urothelial, and head-and-neck tumors |
+| MAGEC2 | CTA-M | 557 | NET_LUNG (682) | Hs 695T (488) | Frequent reactivation in melanoma, lung, and neuroendocrine tumors |
+| CSAG1 | CTA-M | 960 | THCA (891) | CAL-78 (238) | Broad Xq28 antigen across thyroid, sarcoma, and melanoma |
+| SSX1 | CTA-M | 241 | SARC_OS (267) | SNU-738 (358) | Synovial sarcoma and osteosarcoma cancer-germline target |
+| SSX2/B | CTA-M | 31 | KIRC (340) | KM-H2 (314) | SSX2 and SSX2B encode identical proteins |
+| PAGE2 | CTA-M | 483 | NBL (1,466) | U266B1 (751) | High-abundance neuroblastoma, lung, and multiple myeloma antigen |
+| CT83 | CTA-M | 22 | CESC (193) | NCI-H1869 (195) | Also known as KK-LC-1 [30] |
+| PLAC1 | CTA-M | 50 | WILMS (153) | KMS-20 (39) | Secreted trophoblast antigen reactivated in Wilms and epithelial tumors |
+| TBXT | CTA-F | 6 | SARC_CHOR (1,126) | NCI-H460 (983) | Brachyury, a transcription factor in chordoma |
+| DUX4 | CTA-P | 2 | B_ALL (28) | KMS-27 (82) | Early embryonic transcription factor in B-ALL and solid tumors |
+| ADAM2 | CTA-M | 54 | BRCA (100) | HUTU80 (8) | Cell-surface metalloprotease (512 aa ectodomain) in breast and lung cancer |
+| FMR1NB | CTA-M | 49 | MM (363) | HuH28 (208) | Cell-surface ectodomain CTA (94 aa) in myeloma, melanoma, and sarcoma |
+| BTN1A1 | CTA-P | 6 | BRCA (428) | DMS 53 (19) | Lactation-associated antibody target [33] |
+
+The reasons for exclusion differed by tissue and assay (Table 2). For example, pancreatic duct cells expressed CLDN6 at up to 64.8 nTPM, above the 8 nTPM limit. CLDN6 has also been studied as a CAR T-cell target [27]. Surface accessibility matters for a CAR, whereas a TCR can recognize a processed peptide even if the intact protein is inaccessible.
+
+**Table 2 | Twelve published candidates that exceeded healthy-tissue limits.** The ratio is the highest measured signal divided by the corresponding assay limit. A ratio above one exceeds that limit. Each row lists selected observations.
+
+| Protein | Ratio | Healthy tissue evidence | Interpretation |
+| --- | --- | --- | --- |
+| IGF2BP1 | 1.73× | Kidney collecting ducts (7.0–8.7 nTPM) and bronchus (8.4 nTPM) | Staining and single-cell RNA agree in both organs |
+| ROPN1 | 4.11× | Cardiomyocytes (13.0 nTPM) and salivary cells (32.9 nTPM) | The related protein ROPN1B is also expressed in heart and brain |
+| CLDN6 | 8.10× | Pancreatic duct cells (up to 64.8 nTPM), whole pancreas and basal ganglia | Pancreatic expression exceeds the 8 nTPM limit |
+| PRSS21 | 8.25× | Eosinophils (33.0 nTPM), progenitor cells (10.0 TPM) and lung macrophages | Five assays flag expression in healthy tissues |
+| WT1 | 9.91× | Mesothelial cells (79.3 nTPM), renal podocytes and marrow | Mass spectrometry detected seven peptides in healthy tissue |
+| DDX43 | 11.6× | Lung macrophages, kidney, liver, vascular cells and immune cells | Five assays flag expression despite no detected healthy-tissue peptides |
+| XAGE2 | 12.5× | Type I and II alveolar cells (up to 49.9 nTPM) and whole lung (5.3 nTPM) | Type I cell signal across 39 donors in eight studies |
+| MAGEA3 | 13.3× | Colonic cells (53.1 nTPM). The ratio refers to MAGEA3 alone | The neurologic trial did not establish which peptide caused injury [6, 50] |
+| LY6K | 14.8× | Conjunctiva, cornea, esophagus (12.0 nTPM) and tongue (106 nTPM) | Nine donors contributed conjunctival evidence |
+| HORMAD1 | 33.9× | Corneal basal cells, tongue, skin and monocytes | Seven donors across three studies contributed ocular evidence |
+| BIRC5 | 54.2× | Colon crypts (199 nTPM), marrow progenitors and cornea | Mass spectrometry detected 12 peptides in healthy tissue |
+| AFP | 98.3× | Kidney proximal tubules (393 nTPM), cornea and adult liver | Renal expression exceeds the 4 nTPM limit |
+
+Bulk mass spectrometry and single-cell RNA measurements address different questions. We found no healthy-tissue peptides from IGF2BP1, CLDN6, ROPN1, DDX43, XAGE2, LY6K, HORMAD1 or MAGEA3 in the surveyed mass spectrometry data [46]. The RNA screen flagged all eight. Rare cell populations may contribute too little material for detection in whole organs.
+
+### 2.3 Clinical outcomes and evidence from malignant cell lines
+
+We compared the screen retrospectively with 17 clinical examples (Figure 3, Table 3). The toxicity analysis included 15 regimens. We excluded IMA202 because it produced no objective responses and the CT83 trial because the benchmark had no clinical readout [30].
+
+OncoRef retained 5 of 5 active CTA examples with tolerable toxicity. Of these, 2 informed the screening rules. The other 3 targeted NY-ESO-1, MAGEA4 or MAGEA10. This retrospective comparison cannot establish clinical safety.
+
+![Healthy-tissue expression by regimen](figures/fig9-clinical-tcr-proxy-ratios.png)
+
+**Figure 3a | Healthy-tissue expression by regimen.** Each bar shows the highest signal relative to its tissue limit for the target or a potential cross-reactive protein. The vertical line marks the limit.
+
+![Clinical activity and reported toxicity](figures/fig10-clinical-tcr-concordance.png)
+
+**Figure 3b | Clinical activity and reported toxicity.** The objective response rate (ORR) for IMA203 includes unconfirmed responses. Entries without an ORR appear above the scale. The right panel groups regimens by the classification of their targets.
+
+**Table 3 | Clinical benchmarks by regimen.** Arrows indicate known or proposed cross-reactivity. † PRAME and CTAG2 informed calibration. * We examined titin (TTN) after the cardiac events. MAGEA3 alone exceeded its limit by a factor of 13.3. ‡ Relapse-free survival (RFS) after transplant. CRS denotes cytokine release syndrome.
+
+| Target | Regimen (HLA) | Activity | Reported toxicity | Screen (ratio) |
+| --- | --- | --- | --- | --- |
+| NY-ESO-1 | 1G4-a95:LY [2] (HLA-A\*02:01) | n=38, 57.9% ORR, synovial sarcoma and melanoma | CRS and cytopenias. No attributed solid-organ destruction | CTA (0.062×) |
+| CTAG2† | lete-cel [5] (HLA-A\*02:01) | n=20, 30.0% ORR, MRCLS | CRS and cytopenias. No attributed lung or bladder injury | CTA (0.78×) |
+| MAGEA4 | afami-cel / c1032 (HLA-A\*02:01) | n=52, 36.5% ORR | CRS and cytopenias. No MAGEA4-directed organ injury | CTA (0.013×) |
+| PRAME† | IMA203 [4] (HLA-A\*02:01) | n=40, 52.5% ORR including unconfirmed, 11/38 confirmed (28.9%) | Mostly grade 1–2 CRS, one reversible grade 4 transaminitis | CTA (0.75×) |
+| MAGEA10 | ADP-A2M10 / c796 SPEAR T-cells (HLA-A\*02:01) | n=11, 9.1% ORR | CRS (27%). No MAGEA10-directed solid-organ toxicity | CTA (0.30×) |
+| NY-ESO-1 | TBI-1301 (HLA-A\*02:01) | n=9, 33.3% ORR | 1 steroid-responsive grade 3 lung infiltrate (capillary leak vs. peptide) | CTA (0.062×) |
+| CEACAM5 | NCI murine anti-CEA(691-699) TCR-T (HLA-A\*02:01) | n=3, 33.3% ORR | Severe colitis in 3/3 patients (grade 2–3 diarrhea) | Unsafe (563×) |
+| MLANA | NCI DMF5 anti-MART-1 TCR-T (HLA-A\*02:01) | n=20, 30.0% ORR | Severe skin rash, ocular uveitis, and grade 3 hearing loss | Unsafe (451×) |
+| PMEL | gp100 TCR-T [9] (HLA-A\*02:01) | n=16, 18.8% ORR | Skin rash (15/16), uveitis (4/16), and grade 3 hearing loss | Unsafe (889×) |
+| TYR | TIL1383I CD8-independent anti-tyrosinase TCR-T (HLA-A\*02:01) | n=3, 33.3% ORR | On-target melanocyte destruction (vitiligo). No serious events | Unsafe (75.3×) |
+| MAGEA3 → MAGEA12, EPS8L2 | NCI murine anti-MAGE-A3(112-120) TCR-T (HLA-A\*02:01) | n=9, 55.6% ORR | 2/9 fatal CNS events, causal peptide unresolved [50] | Unsafe (13.3×) |
+| MAGEA3 → TTN* | Affinity-enhanced anti-MAGE-A3 a3a TCR-T (HLA-A\*01:01) | n=2, ORR unavailable | 2/2 fatal cardiogenic shock days 4–5 (cardiac TTN) | Unsafe (13,473×) |
+| MAGEA3 | NCI 6F9 patient-Treg-derived CD4+ TCR-T (HLA-DPB1\*04:01) | n=17, 23.5% ORR | Transient CRS. No neuro- or cardiotoxicity (MHC-II CD4+) | Unsafe (13.3×) |
+| AFP | ADP-A2AFP SPEAR TCR-T (HLA-A\*02:01) | n=21, 9.5% ORR | Manageable CRS. No primary autoimmune hepatitis | Unsafe (98.3×) |
+| WT1 | TTCR-C4 EBV-specific CD8+ TCR-T (HLA-A\*02:01) | n=12, 100% RFS‡ | No WT1-attributed toxicity (prophylactic post-HCT AML) | Unsafe (9.91×) |
+| MAGEA1 | IMA202 (HLA-A\*02:01) | n=16, 0% ORR | Cytopenias and CRS. No objective responses | CTA (0×) |
+| CT83 | NCI / Rutgers anti-KK-LC-1 TCR-T (HLA-A\*01:01) | Phase 1 pending | Phase 1 clinical readout pending | CTA (0.33×) |
+
+In the PRAME trial, IMA203 produced 21/40 responses including unconfirmed responses (52.5%) and 11/38 confirmed responses (28.9%) [4]. Lete-cel targets a peptide shared by NY-ESO-1 and the LAGE-1a isoform of CTAG2. Two cohorts with myxoid/round cell liposarcoma (MRCLS) had 2/10 and 4/10 responses [5]. The combined 6/20 (30.0%) cannot be attributed to CTAG2 alone.
+
+In the NY-ESO-1 trial of 1G4, responses occurred in 11/18 patients with synovial sarcoma and 11/20 with melanoma (22/38 combined, 57.9%) [2]. A separate c259 study reported 6/12 confirmed responses in synovial sarcoma [3].
+
+The screen flagged CEACAM5, MLANA, PMEL and TYR and both fatal MAGEA3-directed trials. One patient receiving TBI-1301 developed a lung infiltrate [31]. If the event was target-related, the screen flagged six of seven regimens associated with tissue injury. If it resulted from capillary leak, the screen flagged all six.
+
+Three other regimens flagged by the screen caused no reported severe organ failure in the settings studied. These were prophylactic WT1 therapy after transplantation [28], low-avidity AFP therapy and a class II-restricted MAGEA3 receptor [29]. For WT1 the study measured relapse-free survival, so its outcome cannot be compared directly with ORR.
+
+We used 1,037 malignant cell lines [22] to check whether tumor cells could express the candidates in culture. At least one line reached 10 × H₀ for 122/257 Tier 1 CTAs (47.5%) and 6/78 Tier 2 CTAs (7.7%). The proportion was 6.2 times as high in Tier 1 (Figure 3c).
+
+![Expression in malignant cell lines](figures/fig19-malignant-cell-line-purity.png)
+
+**Figure 3c | Expression in malignant cell lines.** The left panel shows the fraction of CTAs that reached 10 × H₀ in at least one of 1,037 lines. The right panel identifies the highest-expressing line for each selected antigen.
+
+### 2.4 CTA RNA coverage and checkpoint response across cancer types
+
+We examined 10,796 tumors across 93 cohorts. We counted a tumor as covered if it expressed at least one CTA at or above the 90th percentile of expression within that sample (p90). Weighting by US cancer mortality gave an estimated RNA coverage of 37.0%. Weighting by incidence gave 41.2%. At the 95th percentile (p95), these estimates fell to 27.6% and 31.1% (Figure 4). These estimates precede HLA filtering. They do not measure treatment eligibility or deaths prevented.
+
+PRAME had the highest mortality-weighted coverage at p90 (12.9%). PRAME also led by incidence (15.7%). At p95, XAGE1A/B led by mortality (10.2%). Excluding all MAGE-A, MAGE-B and MAGE-C genes left p90 coverage of 33.5% by mortality and 38.0% by incidence.
+
+![Tumors expressing at least one CTA at p90](figures/fig-main-4-population-reach.png)
+
+**Figure 4 | Tumors expressing at least one CTA at p90.** **a, b**. RNA coverage for individual CTAs and the full catalog, weighted by US cancer mortality (a) or incidence (b). **c**. Additional coverage in each cancer type as each successive antigen adds previously uncovered tumors.
+
+Cancer types with higher median tumor mutational burden (TMB) had higher objective response rates to immune checkpoint inhibitors (ICIs) (ρ = 0.653, 95% CI 0.40 to 0.82, n = 41, Figure 5a). The chordoma response count awaits confirmation in the full report. Including this series gave ρ = 0.633, 95% CI 0.39 to 0.80, n = 42.
+
+![Median TMB and checkpoint response](figures/fig16-tmb-vs-ici-recapitulation.png)
+
+**Figure 5a | Median TMB and checkpoint response.** Each point represents a cancer type with at least 20 patients in the response denominator. The dashed line shows a linear fit to log-transformed TMB.
+
+CTA RNA coverage showed little association with median TMB (ρ = 0.081, 95% CI −0.17 to 0.35, n = 67, Figure 5b). The correlation between coverage and response was imprecise for anti-PD-1 monotherapy (ρ = 0.237, 95% CI −0.21 to 0.62, n = 29, Figure 5c). Adding the combination-therapy cohort gave a similar estimate (ρ = 0.241, 95% CI −0.20 to 0.64, n = 30). Patient-level overlap was not measured.
+
+![CTA RNA coverage and median TMB](figures/fig17-cta-coverage-vs-tmb.png)
+
+**Figure 5b | CTA RNA coverage and median TMB.** Shading marks cancer types with coverage above 40% and TMB below 3 mutations/Mb.
+
+![Correlations with objective response](figures/fig18-matched-checkpoint-response.png)
+
+**Figure 5c | Correlations with objective response.** Both features use the same cancer types within each analysis. The prioritized ICI series adds adrenocortical carcinoma treated with nivolumab and ipilimumab to the anti-PD-1 series. Bars show 95% bootstrap intervals.
+
+### 2.5 Protein location and peptide similarity narrow the candidate list
+
+Of 375 human cancer antigens, 315 (84.0%) were intracellular or on internal membranes. Another 36 (9.6%) were secreted or associated with the extracellular matrix. Only 24 (6.4%) exposed a domain on the cell surface (Figure 6a). All 24 reference targets for antibodies, CAR T cells or radioligands exceeded at least one healthy-tissue limit in the TCR screen.
+
+Among the 24 surface candidates, 19 had a continuous extracellular domain of at least 50 amino acids and 5 had shorter segments of 15–49 amino acids (Figure 6b). Table 4 lists the 17 with repeated tumor observations, including the lactation-associated protein BTN1A1 [33]. Supplementary Table S1 gives coordinates for all surface candidates.
+
+![Predicted protein location](figures/fig11-cancer-antigen-localization.png)
+
+**Figure 6a | Predicted protein location.** Bars separate CTAs from other cancer antigens. Percentages refer to all human cancer antigens.
+
+![Surface candidates](figures/fig12-surface-ectodomain-map.png)
+
+**Figure 6b | Surface candidates.** Circle size reflects the number of identified patients. Diamonds mark reference targets at a fixed height independent of their expression.
+
+**Table 4 | Surface candidates with at least two tumor observations.** ECD gives the longest continuous extracellular domain in amino acids, followed by the total exposed length. Peak is tumor TPM. Samples count all qualifying specimens. Observations count each identified patient once plus each anonymous sample. The patient count excludes anonymous samples. The final column counts nine-residue peptides remaining after the catalog sequence filter.
+
+| Protein | Class | Architecture | ECD | Peak | Samples | Obs. | Patients | 9-mers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ADAM2 | CTA-M | Single-pass Type I membrane | 512 (512) | 100.4 | 55 | 54 | 54 | 683 |
+| FMR1NB | CTA-M | Multi-pass transmembrane (2 TM) | 94 (94) | 363.4 | 51 | 51 | 49 | 240 |
+| ADAM18 | CTA-M | Single-pass Type I membrane | 503 (503) | 150.0 | 40 | 40 | 40 | 691 |
+| CT83 | CTA-M | Single-pass Type II membrane | 92 (92) | 193.2 | 22 | 22 | 22 | 102 |
+| ERVV-2 | CTA-P | Multi-pass transmembrane (2 TM) | 300 (358) | 221.2 | 19 | 19 | 13 | 511 |
+| IZUMO1R | CTA-F | GPI-anchored ectodomain | 209 (209) | 87.0 | 18 | 18 | 0 | 208 |
+| CIROP | CTA-P | Single-pass Type I membrane | 715 (715) | 74.4 | 17 | 17 | 0 | 708 |
+| CRIPTO3 | CTA-P | Glycosylated surface coreceptor | 188 (188) | 71.2 | 12 | 12 | 11 | 0 |
+| ZP4 | CTA-F | Single-pass Type I membrane | 444 (444) | 74.4 | 11 | 11 | 11 | 518 |
+| BTN1A1 | CTA-P | Single-pass Type I membrane | 216 (216) | 427.5 | 6 | 6 | 6 | 444 |
+| SPACA1 | CTA-M | Single-pass Type I membrane | 192 (192) | 23.6 | 5 | 5 | 4 | 280 |
+| ERVV-1 | CTA-P | Single-pass Type I membrane | 300 (300) | 236.4 | 4 | 4 | 4 | 457 |
+| LYPD4 | CTA-MF | GPI-anchored ectodomain | 199 (199) | 73.7 | 4 | 4 | 4 | 234 |
+| ZAN | CTA-M | Single-pass Type I membrane | 2740 (2740) | 10.5 | 2 | 2 | 2 | 2,529 |
+| KCNU1 | CTA-M | Multi-pass transmembrane (7 TM) | 24 (65) | 43.4 | 10 | 10 | 10 | 1,077 |
+| TMEM89 | CTA-M | Single-pass Type I membrane | 39 (39) | 125.8 | 3 | 3 | 0 | 141 |
+| SLC36A3 | CTA-M | Multi-pass transmembrane (11 TM) | 32 (112) | 79.4 | 3 | 3 | 3 | 351 |
+
+Distinct proteins can give rise to the same nine-residue peptide (9-mer). Of 335 human CTAs, 202 shared at least one 9-mer with a protein classified as Unsafe. For 51, the overlap exceeded 20%. Removing sequences that matched a reference peptide with at most two substitutions left a median of 220 peptides per CTA (Figure 6c).
+
+Adding noncanonical translation products from nuORFdb [47] reduced the counts for 46 CTAs. For PRAME, the count fell from 457 to 454. We used this expanded reference for HLA predictions.
+
+Across six HLA class I alleles, 320/335 CTAs had at least one predicted binder at ≤500 nM, including 243/257 in Tier 1. For HLA-A\*02:01 alone the count was 305. Using a separate presentation rank cutoff of 2% gave 321 CTAs, including 244 in Tier 1 (median 39 peptides per CTA). These predictions require experimental confirmation.
+
+![Peptides remaining after sequence filtering](figures/fig20-peptide-subtraction-landscape.png)
+
+**Figure 6c | Peptides remaining after sequence filtering.** The horizontal axis shows the fraction of 9-mers shared with proteins classified as Unsafe. The vertical axis shows the count remaining after removing matches within two substitutions, before adding noncanonical sequences. We added one to each count to display zeros.
+
+### 2.6 Few human CTAs also qualified in dogs or mice
+
+Applying the screen separately to each species identified 102 canine and 194 murine CTAs (Figure 7a, Table 5). Of these, 59 in dogs and 148 in mice had repeated tumor observations. The canine data covered 24 cohorts (826 specimens) and 19 cell lines. The mouse data covered 32 cohorts (599 tumors) and 7 cell lines.
+
+![Candidate counts and conservation across species](figures/fig-main-7-mammalian-orthology.png)
+
+**Figure 7 | Candidate counts and conservation across species.** **a**. Protein groups meeting both expression criteria (CTA) or only one (CA only or RA only). **b**. Shared gene symbols across species (left) and the classifications of mouse orthologs for each human CTA in Ensembl Compara (right).
+
+**Table 5 | Classification of protein groups in each species.** Loci appear in parentheses. Only tumor specimens contribute to the tumor criterion. The five rightmost columns are mutually exclusive.
+
+| Species | Assembly | Groups (loci) | Tumors and cell lines | CTA | CA only | RA only | Other | Unsafe |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Human | GRCh38 | 19,893 (20,099) | 135 cohorts + 1,037 lines | 335 | 40 | 174 | 1,088 | 18,256 |
+| Dog | CanFam3.1 | 20,082 (20,199) | 24 cohorts (826 specimens) + 19 lines | 102 | 99 | 371 | 2,284 | 17,226 |
+| Mouse | GRCm39 | 21,433 (21,760) | 32 cohorts (599 tumors) + 7 lines | 194 | 91 | 989 | 2,344 | 17,815 |
+
+Activated immune cells revealed expression that resting cells can miss. In dogs, stimulated blood cells and activated T cells expressed PDCD1, IFNG and CD70 [41]. In mice, stimulated CD8+ T cells expressed several granzymes [40]. Single-cell data from 26 mouse organs also identified expression in rare cell types, including *Sycp1* in cerebellar Purkinje cells.
+
+The mouse antigen P1A (*Trap1a*) illustrates why cell lines alone cannot qualify a CTA [38, 39]. Reproductive expression reached 1,023.5 times baseline. The P815 cell line expressed 811 TPM, but the highest value in the 32 tumor cohorts was only 6.26 times baseline, in CT26. None of these cohorts contained a P815 graft. OncoRef therefore classified P1A as Reproductive Antigen only in this dataset.
+
+Of 594 groups compared by gene symbol, 33 qualified as CTAs in at least two species (Figure 7b). Only 3 qualified in all three (*CSN2*, *DMRT1*, *LUZP4*). Another 18 qualified in humans and mice, 10 in humans and dogs, and 2 in dogs and mice (*CHRNG*, *ENTHD1*).
+
+Symbol matching can miss orthologs. For example, 25 canine and 28 murine CTAs carried provisional identifiers. Ensembl Compara identified mouse orthologs for 229 human CTAs. Of these, 43 had a mouse ortholog that also qualified as a CTA, compared with 21 by symbol alone. These links connected 33 mouse CTAs through 64 pairs, of which 15 were one-to-one.
+
+Another 95 human CTAs had a mouse ortholog classified as RA only and 91 mapped to other categories. For 106, we found no mouse ortholog. The human catalog therefore offers limited guidance about which antigens will reproduce the same expression pattern in a mouse model.
+
+## 3. Discussion
+
+Only 253 of 2,233 published candidates met our CTA definition. Most exclusions reflected expression in healthy tissue. Conversely, looking beyond adult testis identified candidates that earlier surveys could miss. Of the 82 additional CTAs, 40 belonged to the pregnancy or lactation class. Table 6 summarizes the distinct questions addressed by existing resources.
+
+**Table 6 | Sources of evidence for antigen selection.** The comparisons describe the cited studies and resource versions.
+
+| Resource | Scope | Evidence | Main use |
+| --- | --- | --- | --- |
+| CTDatabase [11] | Curated human genes | RT-PCR and expressed sequence tags | Testis expression and published tumor observations |
+| Wang and da Silva [12, 43] | Human gene surveys | GTEx and TCGA bulk RNA | Testis enrichment and tumor activation |
+| Bruggeman [13] | Human germ cells | Microdissected germ cells and somatic tissues | Expression during spermatogenesis |
+| CTexploreR [44] | Human genes | GTEx, HPA, CCLE and TCGA | Exploration of testis and tumor expression in R |
+| TANTIGEN 2.0 [45] | Human epitopes | Published antigen and T-cell studies | Experimentally reported epitopes |
+| HLA Ligand Atlas and nuORFdb [46, 47] | Human peptides | Mass spectrometry and ribosome profiling | Presented ligands and noncanonical translation products |
+| Dannenfelser [49] | Human surface proteins | GTEx and HPA | Surface antigen pairs for combinatorial recognition |
+| OncoRef | Human (335), Dog (102), Mouse (194) | Bulk, single-cell, immune and protein measurements | Tissue screening, tumor replication, anatomy and peptide similarity |
+
+The difference between the two tiers provides a reason to prioritize repeated tumor observations. A larger share of Tier 1 candidates also reached the threshold in cultured malignant cells. Culture conditions and the mix of cancer types represented in cell lines can influence this comparison. Evidence from additional patients would be particularly useful for single-sample candidates and cohorts without patient identifiers.
+
+The clinical examples illustrate the limits of a gene-level screen. Three regimens showed activity without severe organ failure despite a flag for healthy-tissue expression. Receptor affinity, peptide presentation and the treatment setting all affect the risk of injury. Surface-directed therapies also depend on antigen density and accessibility [27, 49]. Prospective validation would require predefined rules and a new set of trials.
+
+A tumor RNA signal alone cannot establish that the relevant HLA molecule presents a peptide. Mass spectrometry can supply direct evidence of presentation, while single-cell RNA data can reveal expression in rare healthy populations [46, 48]. Neither assay rules out cross-reactivity with a more distant sequence, as the cardiac titin case illustrates [7].
+
+Healthy tissue atlases still sample sensory tissues unevenly. The catalog flags 1 developmental concern (AMELX in developing teeth) and 2 inner-ear findings (ADAD1 and CIMIP4). The organs sampled also differ across species. A missing ortholog or a negative tumor cohort can reflect gaps in annotation or sampling.
+
+Finally, the weak correlations across cancer types do not establish independence between CTA expression and checkpoint response. Identifying patients who might benefit from either approach requires paired measurements of expression and clinical outcomes.
+
+## 4. Methods
+
+**Protein groups.** We used Ensembl release 115 for humans (GRCh38) and mice (GRCm39). For dogs we used release 98 (CanFam3.1) to match the canine tissue and tumor datasets [34, 35]. Within each species we grouped genes by identical canonical amino acid sequence. We retained annotated splice isoforms for sequence comparisons.
+
+**Quality control.** We required replication across healthy donors to limit the influence of isolated sequencing artifacts. We compared bulk RNA, nuclear RNA and protein data to identify transcriptional readthrough, including at PLAC1 and ZAN. We excluded tumor libraries in which olfactory receptor reads exceeded 2.5% of the total, a marker of possible genomic DNA contamination.
+
+**Healthy tissues.** We screened bulk RNA from GTEx, the Human Protein Atlas (HPA), Bgee and BarkBase [15, 16, 34, 35]. Immune panels included DICE, Monaco and HPA blood for humans [19, 20], ImmGen and stimulated CD8+ cells for mice [37, 40], and resting and stimulated blood cells for dogs [41]. We assessed each assay in its original units.
+
+**Tissue limits.** In the human screen, baseline RNA limits were 4 TPM for Vital tissues (including brain and heart) and 8 TPM for Protected tissues (including pancreas and peripheral nerves). Manageable tissues such as thyroid had a review threshold of 16 TPM and an Unsafe threshold above 128 TPM. The Disposable tier, which includes hair follicles and gallbladder, had a 32 TPM cap. We applied the corresponding numerical limits to nTPM measurements separately.
+
+**Rare cells.** We examined donor-level single-cell data from Tabula Sapiens, CELLxGENE, Tabula Muris and eight canine atlases [18, 36], alongside HPA clusters [17]. For human Vital tissues we required at least ten cells per donor and cell type. At least 1% of cells had to contain two or more unique molecular identifiers in each of two independent study groups, or at least 5% in one group. Protected tissues used twice these percentages. We evaluated adult cornea separately at 0.04 counts per 10,000.
+
+**Retrospective calibration.** We used the PRAME trial [4] to calibrate how negative immunohistochemistry in the corresponding tissue modifies the human RNA limit. The multiplier depends on HPA antibody reliability (2× for Approved, 4× for Supported and 8× for Enhanced). For CTAG2, the lung and bladder assessment informed by lete-cel [5] applies only to LAGE-1a (ENST00000369585). LAGE-1b remains unverified.
+
+**Enrichment.** Within each tissue with at least two donors we used the lower of the 95th percentile and the second-highest biological replicate. We took the maximum across nondisposable tissues (N) and separately across disposable tissues (D), excluding adult thymus and reproductive tissues. The healthy baseline H₀ was the largest of N, D and 1 TPM.
+
+For CA status we required at least one qualifying tumor at or above 10 × H₀ (135 human, 24 canine and 32 murine cohorts). We evaluated 1,037 human [22], 19 canine and 7 murine cell lines separately. For RA status we applied the same fold threshold to germ cell, placental and early developmental data [23–26], with the exceptions described in Section 2.1. The anatomy filter then required a tenfold tumor margin over protected organs present in the modeled patient.
+
+**Clinical comparisons.** For each target and recorded cross-reactive protein, we compared the largest healthy-tissue ratio with reported clinical outcomes [1–9, 28–31]. We distinguished the two calibration examples and the retrospective titin comparison. We evaluated the uncertain TBI-1301 lung event under both possible attributions.
+
+**RNA coverage.** We applied p90 and p95 thresholds separately within each tumor. We mapped 89 cohorts to 26 distinct US cancer categories and counted each category once. We weighted the fraction of tumors above threshold by annual deaths or new cases in the corresponding category.
+
+**Correlations.** We compared TMB with response across cancer types [32], matching exact registry codes. We included source-checked TMB medians from exomes, genomes and targeted panels. We excluded proxy cohorts, means and unspecified statistics. Assay footprints, variant filters and patient populations differed across studies.
+
+For response analyses we required a verified ORR source location and at least 20 patients in the response denominator. We selected anti-PD-1 first, then anti-PD-L1, then anti-PD-1 plus anti-CTLA-4. Figure 5c restricts each comparison to cancer types with both TMB and CTA coverage. The analyses are exploratory. Some categories include related subtypes.
+
+We resampled cancer types with replacement 2,000 times, recomputing Spearman correlations with tied ranks in each sample. The 2.5th and 97.5th percentiles give the 95% intervals. Supplementary Tables S2 and S3 list the sources, exclusions and sensitivity analyses.
+
+**Surface domains and peptides.** We used UniProt topology and signal peptide annotations [42] to determine exposed domains. We excluded candidates sharing at least 95% of their 9-mers with proteins classified as Unsafe. For retained candidates we removed 9-mers that differed by zero, one or two residues from any peptide in the reference isoforms.
+
+Before predicting HLA binding, we also filtered against noncanonical open reading frames from nuORFdb [47]. We scored the remaining canonical peptides with MHCflurry 2 for HLA-A\*02:01, A\*01:01, A\*03:01, A\*24:02, B\*07:02 and B\*08:01. We evaluated predicted binding affinity (≤500 nM) and presentation rank (top 2%) separately.
+
+**Orthology.** We matched gene symbols across all three species and used Ensembl Compara 115 for the human–mouse comparison. When a human CTA had multiple mouse orthologs, we counted it once, prioritizing a CTA match, then RA only, then any other classification. We counted individual ortholog pairs separately.
+
+## 5. Data and Code Availability
+
+The [OncoRef repository](https://github.com/pirl-unc/oncoref/tree/v1.67.28) provides the catalog, analysis scripts and Python package (v1.67.28, policy oncoref.target-selection.2026-12-08.2). The [technical report](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/antigen-technical-report.md) includes source accessions, threshold analyses and individual gene assessments. [Table S1](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/preprint/tables/candidate-surface-topology.csv) gives surface topology. [Table S2](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/preprint/tables/figure5-sources.csv) lists Figure 5 inputs and [Table S3](https://github.com/pirl-unc/oncoref/blob/v1.67.28/docs/preprint/tables/figure5-estimates.csv) reports all estimates.
+
+**Author Contributions.** A.R. designed the study, curated the datasets and clinical benchmarks, developed OncoRef, performed the analyses and wrote the manuscript.
+
+**Competing Interests.** The author declares no competing financial interests beyond academic immunotherapy target-discovery software development at UNC Chapel Hill.
+
+**Funding.** This work was supported by the Lineberger Comprehensive Cancer Center and the Department of Genetics at the University of North Carolina at Chapel Hill.
+
+**Acknowledgments.** We thank study participants and the contributors to GTEx, the Human Protein Atlas, Tabula Sapiens, CELLxGENE, TCGA, DepMap, CCLE, BarkBase, Bgee, ImmGen, Tabula Muris, UniProt, the HLA Ligand Atlas and nuORFdb.
+
+## References
+
+1. D'Angelo SP, Araujo DM, Abdul Razak AR, et al. Afamitresgene autoleucel for advanced synovial sarcoma and myxoid round cell liposarcoma (SPEARHEAD-1): an international, open-label, phase 2 trial. *Lancet* 403, 1460–1471 (2024).
+2. Robbins PF, Kassim SH, Tran TL, et al. A pilot trial using lymphocytes genetically engineered with an NY-ESO-1-reactive T-cell receptor: long-term follow-up and correlates with response. *Clin. Cancer Res.* 21, 1019–1027 (2015).
+3. D'Angelo SP, Melchiori L, Merchant MS, et al. Antitumor activity associated with prolonged persistence of adoptively transferred NY-ESO-1 c259T cells in synovial sarcoma. *Cancer Discov.* 8, 944–957 (2018).
+4. Wermke M, Araujo DM, Chatterjee M, et al. Autologous T cell therapy for PRAME+ advanced solid tumors in HLA-A\*02+ patients: a phase 1 trial. *Nat. Med.* 31, 2365–2374 (2025).
+5. D'Angelo SP, Druta M, Van Tine BA, et al. Letetresgene autoleucel in advanced/metastatic myxoid/round cell liposarcoma. *J. Clin. Oncol.* 43, 1777–1788 (2025).
+6. Morgan RA, Chinnasamy N, Abate-Daga D, et al. Cancer regression and neurological toxicity following anti-MAGE-A3 TCR gene therapy. *J. Immunother.* 36, 133–151 (2013).
+7. Linette GP, Stadtmauer EA, Maus MV, et al. Cardiovascular toxicity and titin cross-reactivity of affinity-enhanced T cells in myeloma and melanoma. *Blood* 122, 863–871 (2013).
+8. Parkhurst MR, Yang JC, Langan RC, et al. T cells targeting carcinoembryonic antigen can mediate regression of metastatic colorectal cancer but induce severe transient colitis. *Mol. Ther.* 19, 620–626 (2011).
+9. Johnson LA, Morgan RA, Dudley ME, et al. Gene therapy with human and mouse T-cell receptors mediates cancer regression and targets normal tissues expressing cognate antigen. *Blood* 114, 535–546 (2009).
+10. van der Bruggen P, Traversari C, Chomez P, et al. A gene encoding an antigen recognized by cytolytic T lymphocytes on a human melanoma. *Science* 254, 1643–1647 (1991).
+11. Almeida LG, Sakabe NJ, deOliveira AR, et al. CTdatabase: a knowledge-base of high-throughput and curated data on cancer-testis antigens. *Nucleic Acids Res.* 37, D816–D819 (2009).
+12. Wang C, Gu Y, Zhang K, et al. Systematic identification of genes with a cancer-testis expression pattern in 19 cancer types. *Nat. Commun.* 7, 10499 (2016).
+13. Bruggeman JW, Koster J, Lodder P, Repping S, Hamer G. Massive expression of germ cell-specific genes is a hallmark of cancer and a potential target for cancer treatment. *Oncogene* 37, 5694–5700 (2018).
+14. Carter JA, Matta B, Battaglia J, et al. Identification of pan-cancer/testis genes and validation of therapeutic targeting in triple-negative breast cancer. *Cancer Immunol. Res.* 11, 435–448 (2023).
+15. GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. *Science* 369, 1318–1330 (2020).
+16. Uhlén M, Fagerberg L, Hallström BM, et al. Tissue-based map of the human proteome. *Science* 347, 1260419 (2015).
+17. Karlsson M, Zhang C, Méar L, et al. A single-cell type transcriptomics map of human tissues. *Sci. Adv.* 7, eabh2169 (2021).
+18. Tabula Sapiens Consortium. The Tabula Sapiens: a multiple-organ, single-cell transcriptomic atlas of humans. *Science* 376, eabl4896 (2022).
+19. Schmiedel BJ, Singh D, Madrigal A, et al. Impact of genetic polymorphisms on human immune cell gene expression (DICE). *Cell* 175, 1701–1715 (2018).
+20. Monaco G, Lee B, Xu W, et al. RNA-seq signatures normalized by mRNA abundance allow absolute deconvolution of human immune cell types. *Cell Rep.* 26, 1627–1640 (2019).
+21. Cancer Genome Atlas Research Network. The Cancer Genome Atlas Pan-Cancer analysis project. *Nat. Genet.* 45, 1113–1120 (2013).
+22. Ghandi M, Huang FW, Jané-Valbuena J, et al. Next-generation characterization of the Cancer Cell Line Encyclopedia. *Nature* 569, 503–508 (2019).
+23. Yan L, Yang M, Guo H, et al. Single-cell RNA-seq profiling of human preimplantation embryos and embryonic stem cells. *Nat. Struct. Mol. Biol.* 20, 1131–1139 (2013).
+24. Xue Z, Huang K, Cai C, et al. Genetic programs in human and mouse early embryos revealed by single-cell RNA sequencing. *Nature* 500, 593–597 (2013).
+25. Wang M, Liu X, Chang G, et al. Single-cell RNA sequencing analysis reveals sequential cell fate transition during human spermatogenesis. *Cell Stem Cell* 23, 599–614 (2018).
+26. Gong S, Gaccioli F, Dopierala J, et al. The RNA landscape of the human placenta in health and disease. *Nat. Commun.* 12, 2639 (2021).
+27. Mackensen A, Haanen JBAG, Koenecke C, et al. CLDN6-specific CAR-T cells plus amplifying RNA vaccine in relapsed or refractory solid tumors: the phase 1 BNT211-01 trial. *Nat. Med.* 29, 2844–2853 (2023).
+28. Chapuis AG, Egan DN, Bar M, et al. T cell receptor gene therapy targeting WT1 prevents acute myeloid leukemia relapse post-transplant. *Nat. Med.* 25, 1064–1072 (2019).
+29. Lu YC, Parker LL, Lu T, et al. Treatment of patients with metastatic cancer using a major histocompatibility complex class II-restricted T-cell receptor targeting the cancer germline antigen MAGE-A3. *J. Clin. Oncol.* 35, 3322–3329 (2017).
+30. Marcinkowski B, Stevanović S, Helman SR, et al. Cancer targeting by TCR gene-engineered T cells directed against Kita-Kyushu lung cancer antigen-1. *J. Immunother. Cancer* 7, 229 (2019).
+31. Ishihara M, Kitano S, Kageyama S, et al. NY-ESO-1-specific redirected T cells with endogenous TCR knockdown mediate tumor response and cytokine release syndrome. *J. Immunother. Cancer* 10, e003811 (2022).
+32. Yarchoan M, Hopkins A, Jaffee EM. Tumor mutational burden and response rate to PD-1 inhibition. *N. Engl. J. Med.* 377, 2500–2501 (2017).
+33. Kim YS, Lin Q, Glazer PM, et al. BTN1A1 is a novel immune checkpoint mutually exclusive to PD-L1 and targetable with the humanized antibody hSTC810. *J. Immunother. Cancer* 12, e008303 (2024).
+34. Bastian FB, Roux J, Niknejad A, et al. The Bgee suite: integrated curated expression atlas and comparative transcriptomics in animals. *Nucleic Acids Res.* 49, D831–D847 (2021).
+35. Megquier K, Genereux DP, Hekman J, et al. BarkBase: epigenomic annotation of canine genomes. *Genes* 10, 433 (2019).
+36. Tabula Muris Consortium. Single-cell transcriptomics of 20 mouse organs creates a Tabula Muris. *Nature* 562, 367–372 (2018).
+37. Yoshida H, Lareau CA, Ramirez RN, et al. The cis-regulatory atlas of the mouse immune system (ImmGen). *Cell* 176, 897–912 (2019).
+38. Van den Eynde B, Lethé B, Van Pel A, De Plaen E, Boon T. The gene coding for a major tumor rejection antigen of tumor P815 is identical to the normal gene of syngeneic DBA/2 mice. *J. Exp. Med.* 173, 1373–1384 (1991).
+39. Sarma S, Guo Y, Guilloux Y, Lee C, Bai XF, Liu Y. Cytotoxic T lymphocytes to an unmutated tumor rejection antigen P1A: normal development but restrained effector function in vivo. *J. Exp. Med.* 189, 811–820 (1999).
+40. Marchingo JM, Sinclair LV, Howden AJM, Cantrell DA. Pim1 and Pim2 kinases regulate CD8+ T cell expansion and effector differentiation in response to IL-2 and IL-15 (GSE261667). *eLife* 14, RP103069 (2025).
+41. Gingrich AA, Reiter TE, Judge SJ, et al. Comparative immunogenomics of canine and human activated leukocytes and CAR-T cells (GSE226767; GSE247355). *Mol. Ther. Oncol.* 32, 200790 (2024).
+42. UniProt Consortium. UniProt: the universal protein knowledgebase in 2025. *Nucleic Acids Res.* 53, D609–D617 (2025).
+43. da Silva VL, Fonseca AF, Fonseca M, et al. Genome-wide identification of cancer/testis genes and their association with prognosis in a pan-cancer analysis. *Oncotarget* 8, 92966–92977 (2017).
+44. Loriot A, Devis J, Gatto L, De Smet C. CTexploreR: a Bioconductor package for the systematic exploration of cancer-testis genes. *PLOS Genet.* 21, e1011734 (2025).
+45. Zhang G, Chitkushev L, Olsen LR, Keskin DB, Brusic V. TANTIGEN 2.0: a knowledge base of tumor T cell antigens and epitopes. *BMC Bioinformatics* 22(Suppl 8), 40 (2021).
+46. Marcu A, Bichmann L, Kuchenbecker L, et al. HLA Ligand Atlas: a benign reference of HLA-presented peptides to improve T-cell-based cancer immunotherapy. *J. Immunother. Cancer* 9, e002071 (2021).
+47. Ouspenskaia T, Law T, Clauser KR, et al. Unannotated proteins expand the MHC-I-restricted immunopeptidome in cancer. *Nat. Biotechnol.* 40, 209–217 (2022).
+48. Parker KR, Migliorini D, Perkey E, et al. Single-cell analyses identify brain mural cells expressing CD19 as potential off-tumor targets for CAR-T immunotherapies. *Cell* 183, 126–142 (2020).
+49. Dannenfelser R, Allen GM, VanderSluis B, et al. Discriminatory power of combinatorial antigen recognition in cancer T cell therapies. *Cell Syst.* 11, 215–228 (2020).
+50. Martin AD, Wang X, Sandberg ML, et al. Re-examination of MAGE-A3 as a T-cell therapeutic target. *J. Immunother.* 44, 95–105 (2021).

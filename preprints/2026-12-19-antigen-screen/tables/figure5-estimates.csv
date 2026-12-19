@@ -1,0 +1,15 @@
+analysis,feature,outcome,n,rho,low,high
+primary,tmb,ici_orr,41,0.65328738,0.39803294,0.81573655
+include_pending_orr,tmb,ici_orr,42,0.63328329,0.39277751,0.79912264
+include_proxy_medians,tmb,ici_orr,43,0.64191184,0.40713663,0.79428512
+all_medians_including_pending_orr,tmb,ici_orr,44,0.62608513,0.37773567,0.77861443
+include_small_series,tmb,ici_orr,55,0.69205284,0.52212964,0.80437366
+all_statistics_and_pending_orr,tmb,ici_orr,45,0.64173100,0.41442803,0.78828224
+all_pairs,tmb,ici_orr,61,0.68869798,0.54022230,0.79323321
+primary,tmb,cta_coverage_p90,67,0.08122618,-0.17000526,0.34975420
+include_proxy_medians,tmb,cta_coverage_p90,69,0.09643882,-0.16163473,0.35693964
+all_pairs,tmb,cta_coverage_p90,72,0.12910489,-0.11331762,0.35198959
+matched,tmb,strict_apd1_orr,29,0.64225838,0.31885394,0.83915851
+matched,cta_coverage_p90,strict_apd1_orr,29,0.23706262,-0.20888783,0.61599297
+matched,tmb,ici_orr,30,0.64269013,0.32878126,0.84089394
+matched,cta_coverage_p90,ici_orr,30,0.24081908,-0.20420084,0.63704879

@@ -19,22 +19,28 @@ A full run generates **153 single-panel figures** (high-resolution `.png` + vect
 | **US Annual Cancer Incidence Addressable (`≥p95`)** | **31.1%** (`28.5%` excl. MAGE-A/B/C) | Top CTA **`PRAME` (`10.5%`)**, followed by **`XAGE1A/B` (`~8.0%`)**, **`MAGE-A4`**, **`RLN1`**, **`CSAG1`**, **`TGM4`**, **`MAGE-A6`**, **`CTAG2`**, **`NY-ESO-1`** (`89` cohorts → `26` deduplicated categories, `90.1%` ceiling; `41.2%` at `≥p90`) |
 | **US Annual Cancer Deaths Addressable (`≥p95`)** | **27.6%** (`24.6%` excl. MAGE-A/B/C) | Top CTA **`XAGE1A/B` (`10.2%`)** driven by lung cancer, followed by **`PRAME` (`~7.1%`)**, **`MAGE-A4`**, **`MAGE-A6`**, **`CTAG2`**, **`CSAG1`**, **`NY-ESO-1`** (`83.8%` ceiling; `37.0%` at `≥p90`) |
 | **Worldwide Burden Addressable (`≥p95`)** | **25.7%** incidence / **27.4%** deaths | `35.6%` / `38.0%` at `≥p90`; **`XAGE1A/B`** leads global `≥p95` mortality (`10.2%`) and **`PRAME`** leads `≥p90` (`11.6%`) |
-| **TMB vs Checkpoint Recapitulation** | **ρ = +0.675** (strict aPD-1) / **+0.669** (broad ICI) | Strongly recapitulates Yarchoan/Goodman across `61` curated ICI cohorts (`58` strict anti-PD-1); viral etiology **ρ = +0.321 / +0.298** |
-| **CTA Burden vs Checkpoint & TMB** | **ρ = +0.06 to +0.14** vs ORR | CTAs are largely **orthogonal to TMB**: mutation-poor sarcomas (`SARC_CHOR`, `SARC_SYN`, `SARC_DSRCT`, `SARC_RMS_ERMS`), `TGCT`, and `UCEC_CNL`/`CNH` occupy the high-coverage `"antigen-rich / mutation-poor"` quadrant |
-| **Immune Exclusion & Causal Model** | **R² = 0.566, ρ = +0.677** (`n = 44`) | Curated `TGF-β` (**ρ = −0.152**) and `Wnt` (**ρ = −0.125** ICI) signatures track inversely with response; **83.9%** (`52/62`) of cancer types carry at least one antigen or suppression handle |
+| **Median TMB and checkpoint response** | ρ = 0.653 (41 cancer types) | The primary analysis uses a verified response rate with at least 20 patients and a source-checked median TMB. |
+| **CTA coverage and median TMB** | ρ = 0.081 (67 cancer types) | The 95% bootstrap interval runs from −0.17 to 0.35. |
+| **CTA coverage and checkpoint response** | ρ = 0.237 (29 types, anti-PD-1) and 0.241 (30 types, prioritized ICI) | Both intervals include zero. These associations do not measure patient-level overlap. |
 
 ---
 
 ## Six Figures Selected for the OncoRef Preprint
 
-Six high-signal figures from this suite are composed directly into **Section 2.4 (Figures 4–5)** of the [OncoRef Antigen Preprint](../preprint/index.md) using the primary `≥p90` within-sample cutoff (with strict `≥p95` companion plots retained as Supplementary Figures S8–S11):
+Section 2.4 of the [antigen preprint](../preprint/index.md) reports p90 RNA coverage. The Figure 5 analysis below uses a reviewed subset of the landscape data.
 
 1. **[Preprint Figure 4a / panel `fig13`](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p90`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**37.0%** at `≥p90`; **27.6%** at `≥p95`).
 2. **[Preprint Figure 4b / panel `fig14`](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p90`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**41.2%** at `≥p90`; **31.1%** at `≥p95`).
 3. **[Preprint Figure 4c / panel `fig15`](../preprint/figures/fig15-cta-stacked-coverage-top20.png)** (`cta_stacked_coverage/p90_top20`): Per-cancer greedy co-occurrence-aware CTA composition across the top 20 cancer types (`≥p90`).
-4. **[Preprint Figure 5a / panel `fig16`](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png)** (`apd1_vs_tmb_ici/xlog_ylin_minn20`): Pan-cancer TMB vs broad ICI objective response recapitulation across `61` curated cancer types.
-5. **[Preprint Figure 5b / panel `fig17`](../preprint/figures/fig17-cta-coverage-vs-tmb.png)** (`cta_coverage_vs_tmb/p90`): Per-cancer CTA patient coverage (`≥p90`) vs curated TMB, highlighting the `"antigen-rich / mutation-poor"` therapeutic quadrant.
-6. **[Preprint Figure 5c / panel `fig18`](../preprint/figures/fig18-ici-causal-factor-contributions.png)** (`apd1_ici_factor_contributions`): Grouped Spearman ρ associations for antigen drivers (`TMB`, 6 CTA metrics, `viral status`) and `TGF-β`/`Wnt` immune suppressors against strict anti-PD-1 monotherapy vs broad ICI ORR.
+4. [Figure 5a](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png) compares median tumor mutational burden (TMB) with objective response to immune checkpoint inhibitors (ICIs).
+5. [Figure 5b](../preprint/figures/fig17-cta-coverage-vs-tmb.png) compares coverage at p90 with median TMB.
+6. [Figure 5c](../preprint/figures/fig18-matched-checkpoint-response.png) compares TMB and coverage on the same cancer types within each response analysis.
+
+[Table S2](../preprint/tables/figure5-sources.csv) records sources, assays, response populations, denominators and panel membership. [Table S3](../preprint/tables/figure5-estimates.csv) reports bootstrap intervals and sensitivity analyses. The primary sets exclude TMB proxies, means and unspecified statistics. They retain differences in assay design, case mix and variant filters. A checked source can describe a disease subset. Categories such as head and neck cancer and its HPV subtypes can overlap.
+
+In panel a, adding the pending chordoma response gives ρ = 0.633 (42 types). Restoring proxy medians and unspecified statistics as well gives 0.642 (45 types). Removing the denominator cutoff from this mixed set gives 0.689 (61 types). Panel b uses the [reported colorectal median](https://jgo.amegroups.org/article/view/21425/html) of 4.5 mutations/Mb for 6,004 specimens. Its mixed set gives ρ = 0.129 (72 types).
+
+The earlier [factor summary](https://github.com/pirl-unc/oncoref/blob/v1.67.27/docs/preprint/data/preprint-fig5c-factors.csv) used different cancer types across features and did not record their identities. It cannot establish a matched comparison.
 
 ---
 

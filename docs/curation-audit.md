@@ -87,6 +87,23 @@ remaining unverified endpoint locators correspond to three paywalled journal bod
 mesothelioma `PMID:33836153`), three modeled prevalence blends (`COAD`, `READ`, `UCEC`),
 or three intentionally retained rejected-context rows in `LUAD_STK11`.
 
+The 19 December 2026 recheck covered 1,114 audit rows. Of 787 endpoint
+locators, 761 are verified and 20 still need primary full-text review.
+Three prevalence blends have no observed denominator and three rejected
+LUAD_STK11 estimates remain excluded. Those six account for every missing
+denominator flag. A small denominator alone does not imply a source error.
+
+| Primary report | Pending | Evidence still needed |
+| --- | ---: | --- |
+| [AcSé sarcomas](https://doi.org/10.1016/S1470-2045(23)00282-6) | 12 | Histology-specific best response, disease control and survival, plus overall survival. The abstract reports the week-12 endpoint across histologies. |
+| [KEYNOTE-028 nasopharyngeal carcinoma](https://doi.org/10.1200/JCO.2017.73.3675) | 6 | Progression-free and overall survival landmarks and medians, plus response duration at the published cutoff. |
+| [KEYNOTE-158 mesothelioma](https://doi.org/10.1016/S2213-2600(20)30515-4) | 2 | Six- and twelve-month progression-free survival. The median in the abstract cannot verify these rates. |
+
+For these 20 rows, `source_section` identifies where to check a claim.
+It does not confirm its value. Fourteen rows previously pointed to abstract
+findings that did not report those endpoints. All 20 now link to the reports
+through their DOIs. The primary Figure 5 analysis excludes pending responses.
+
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
 maps the union of those remaining flags to 74 records and 21 cited references: zero
 TMB references and 21 response references. Its bibliographic snapshot
@@ -714,6 +731,3 @@ records without relying on any secondary summary site (`numeric_source_location_
     conference abstracts (`SARC028` expansion, `KEYNOTE-427` cohort B interim, `SNO 2021`
     meningioma), three modeled prevalence blends (`COAD`, `READ`, `UCEC`), and three
     intentionally retained rejected-context `LUAD_STK11` rows.
-
-
-
