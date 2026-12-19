@@ -1238,7 +1238,7 @@ def render_figures(
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig8-ca-only-functional-review")
 
-    # --- Figure 9: Healthy-Tissue Safety Ratio Across 16 Clinical TCR-T / ImmTAC Trials ---
+    # --- Figure 9: Healthy-tissue ratios in the clinical benchmark ---
     fig, ax1 = plt.subplots(figsize=(9.0, 5.6))
     gs_sorted = gs_eval.sort_values(
         ["strongest_proxy_ratio", "target_symbol"], ascending=[True, True]
@@ -1251,9 +1251,9 @@ def render_figures(
         "excluded_not_potency_proven": "#94a3b8",
     }
     stratum_names = {
-        "safe_cta_potency_proven": "Safe, active CTA trial (5/5 CTA)",
-        "toxic_on_target": "On-target organ toxicity (grade 3 or ungraded)",
-        "toxic_cross_reactivity": "Fatal off-target cross-reactivity (2/2 Unsafe)",
+        "safe_cta_potency_proven": "Tolerated active CTA examples",
+        "toxic_on_target": "Organ events or vitiligo (attribution varies)",
+        "toxic_cross_reactivity": "Fatal events (2/2 Unsafe)",
         "conservative_gene_level_unsafe": "Tolerated non-CTA epitope (3 conservative Unsafe)",
         "excluded_not_potency_proven": "Excluded: 0% ORR or readout pending (2)",
     }
@@ -1299,7 +1299,12 @@ def render_figures(
         if bid == "magea3_a1_titin":
             cross += "*"
         dagger = "†" if bid in calibrated_bids else ""
-        short_prod = str(r.product_name).split(" / ")[0]
+        short_prod = {
+            "prame_ima203": "IMA203",
+            "pmel_gp100_tcr_imm": "gp100 TCR-T",
+            "mlana_dmf5_tcr": "DMF5",
+            "ct83_kklc1_phase1": "anti-KK-LC-1",
+        }.get(bid, str(r.product_name).split(" / ")[0])
         lbls_g.append(f"{r.target_symbol}{dagger}{cross} ({short_prod})")
     ax1.set_yticks(yg)
     ax1.set_yticklabels(lbls_g, fontsize=8.4)
@@ -1307,7 +1312,7 @@ def render_figures(
         "Strongest healthy-organ or cross-reactive paralog ratio (signal / cutoff, log scale)"
     )
     ax1.set_title(
-        f"Healthy-Tissue Safety Ratio Across {len(gs_sorted)} Clinical TCR-T and ImmTAC Trials",
+        f"Healthy-Tissue Safety Ratio Across {len(gs_sorted)} Clinical Benchmarks",
         loc="left",
         pad=8,
     )
@@ -1368,7 +1373,7 @@ def render_figures(
         1, 2, figsize=(11.2, 4.7), gridspec_kw={"width_ratios": [1.55, 1.0]}
     )
 
-    # Shaded "Clinically Effective (ORR >= 20%) & Safe (No Gr3-5 Organ SAE)" sweet spot
+    # Keep non-response endpoints out of the numerical ORR scale.
     ax_sc.axvspan(
         -0.50, 0.58, ymin=29.0 / 91.0, ymax=74.0 / 91.0, color="#ecfdf5", alpha=0.85, zorder=0
     )
@@ -1378,8 +1383,8 @@ def render_figures(
     ax_sc.axvline(1.5, color="#dc2626", linestyle=":", linewidth=1.0, alpha=0.65, zorder=1)
     ax_sc.text(
         3.32,
-        79.2,
-        "Non-ORR prophylaxis band (RFS)",
+        81.2,
+        "No ORR endpoint",
         fontsize=7.3,
         fontstyle="italic",
         color="#475569",
@@ -1406,38 +1411,35 @@ def render_figures(
 
     # Deterministic small x-offsets and annotation offsets (dx, dy, ha) so zero trial labels overlap
     # X bins: 0 = No specificity SAE, 1 = Skin only (vitiligo), 2 = Gr3 organ SAE, 3 = Gr5 fatal SAE
-    plot_specs: dict[str, tuple[float, float, str, tuple[float, float, str]]] = {
-        "ny_eso_1_1g4_c259": (-0.02, 57.9, "NY-ESO-1 (lete-cel)", (8, 0, "left")),
-        "prame_ima203": (0.04, 52.5, "PRAME† (IMA203)", (8, -2, "left")),
-        "magea4_afami_cel": (-0.04, 36.5, "MAGEA4 (afami-cel, FDA)", (9, 2, "left")),
-        "ctag2_lete_cel_c259": (0.02, 30.0, "CTAG2† (lete-cel)", (8, 0, "left")),
-        "magea3_dp4_6f9": (0.14, 23.5, "MAGEA3 CD4+ (DP4)", (8, -2, "left")),
-        "afp_adp_a2afp": (0.16, 9.5, "AFP (low-avidity)", (8, 0, "left")),
-        "magea10_adp_a2m10": (-0.12, 9.1, "MAGEA10", (0, 9, "center")),
-        "wt1_ttcr_c4": (0.08, 72.5, "WT1 (100% RFS, post-HCT AML; non-ORR)", (9, 0, "left")),
-        "magea1_ima202": (-0.14, 0.0, "MAGEA1 (0% ORR)", (0, -14, "center")),
-        "ct83_kklc1_phase1": (0.18, 0.0, "CT83 (Ph1 pending)", (8, -2, "left")),
-        "tyr_til1383i_tcr": (1.00, 33.3, "TYR (vitiligo)", (0, -15, "center")),
-        "ceacam5_nci_tcr": (1.92, 33.3, "CEACAM5 (colitis)", (-8, 6, "right")),
-        "ny_eso_1_tbi1301": (2.12, 33.3, "NY-ESO-1 TBI-1301\n(1 Gr3 lung)", (8, -3, "left")),
-        "mlana_dmf5_tcr": (1.98, 30.0, "MLANA (ear/eye)", (-9, -6, "right")),
-        "pmel_gp100_tcr_imm": (2.02, 18.8, "PMEL (ear/eye)", (-9, -4, "right")),
-        "magea3_a2_neuro": (3.00, 55.6, "MAGEA3→MAGEA12\n(2/9 fatal CNS)", (-9, -3, "right")),
-        "magea3_a1_titin": (3.00, 4.5, "MAGEA3→TTN*\n(2/2 fatal heart, d4–5)", (-9, 4, "right")),
+    plot_specs: dict[str, tuple[float, str, tuple[float, float, str]]] = {
+        "ny_eso_1_1g4_c259": (-0.02, "1G4 (sarcoma + melanoma)", (8, 0, "left")),
+        "prame_ima203": (0.04, "IMA203† (incl. unconfirmed)", (8, -2, "left")),
+        "magea4_afami_cel": (-0.04, "MAGEA4 (afami-cel, FDA)", (9, 2, "left")),
+        "ctag2_lete_cel_c259": (0.02, "lete-cel† (MRCLS)", (8, 0, "left")),
+        "magea3_dp4_6f9": (0.14, "MAGEA3 CD4+ (DP4)", (8, -2, "left")),
+        "afp_adp_a2afp": (0.16, "AFP (low-avidity)", (8, 0, "left")),
+        "magea10_adp_a2m10": (-0.12, "MAGEA10", (0, 9, "center")),
+        "wt1_ttcr_c4": (0.08, "WT1 (100% RFS)", (9, 0, "left")),
+        "magea1_ima202": (-0.14, "MAGEA1 (0% ORR)", (0, -14, "center")),
+        "ct83_kklc1_phase1": (1.5, "CT83 pending", (8, 0, "left")),
+        "tyr_til1383i_tcr": (1.00, "TYR (vitiligo)", (0, -15, "center")),
+        "ceacam5_nci_tcr": (1.92, "CEACAM5 (colitis)", (-8, 6, "right")),
+        "ny_eso_1_tbi1301": (2.12, "NY-ESO-1 TBI-1301\n(1 Gr3 lung)", (8, -3, "left")),
+        "mlana_dmf5_tcr": (1.98, "MLANA (ear/eye)", (-9, -6, "right")),
+        "pmel_gp100_tcr_imm": (2.02, "PMEL (ear/eye)", (-9, -4, "right")),
+        "magea3_a2_neuro": (3.00, "MAGEA3\n(2/9 fatal CNS)", (-9, -3, "right")),
+        "magea3_a1_titin": (3.00, "TTN* (fatal)", (-9, 0, "right")),
     }
 
     for r in gs_eval.itertuples(index=False):
         bid = str(getattr(r, "benchmark_id", ""))
         cat_lbl = str(getattr(r, "oncoref_category", "Other"))
         col, mk = cat_style.get(cat_lbl, (PALETTE["other"], "o"))
-        x_v, y_v, txt, (dx, dy, ha) = plot_specs.get(
-            bid,
-            (
-                0.0,
-                float(getattr(r, "orr_pct", 0.0) or 0.0),
-                str(getattr(r, "target_symbol", "")),
-                (6, 2, "left"),
-            ),
+        x_v, txt, (dx, dy, ha) = plot_specs[bid]
+        y_v = (
+            72.5
+            if bid in {"wt1_ttcr_c4", "magea3_a1_titin", "ct83_kklc1_phase1"}
+            else float(r.orr_pct)
         )
         n_pts = getattr(r, "patients_treated", np.nan)
         sz = 42.0 + 3.2 * (float(n_pts) if pd.notna(n_pts) else 6.0)
@@ -1480,11 +1482,9 @@ def render_figures(
     ax_sc.set_ylim(-9, 82)
     ax_sc.set_yticks([0, 10, 20, 30, 40, 50, 60])
     ax_sc.set_ylabel("Clinical Objective Response Rate (ORR, %)", fontsize=8.8)
-    ax_sc.set_xlabel(
-        "Observed On-Target / Off-Target Specificity SAE Severity (CTCAE)", fontsize=8.8
-    )
+    ax_sc.set_xlabel("Reported toxicity category", fontsize=8.8)
     ax_sc.set_title(
-        "Clinical Trial ORR vs. Specificity SAE Grade by OncoRef Label (n = 17)",
+        f"Clinical response and toxicity across {len(gs_eval)} benchmarks",
         loc="left",
         fontsize=9.5,
         fontweight="bold",
@@ -1574,9 +1574,9 @@ def render_figures(
     ax_bar.set_yticks(yb)
     ax_bar.set_yticklabels(short_cats, fontsize=8.5, fontweight="bold")
     ax_bar.set_xlim(0, 12.2)
-    ax_bar.set_xlabel("Curated clinical TCR-T / ImmTAC trials", fontsize=8.8)
+    ax_bar.set_xlabel("Clinical benchmarks", fontsize=8.8)
     ax_bar.set_title(
-        "Trial Safety & Activity by OncoRef Category",
+        "Clinical outcomes by OncoRef category",
         loc="left",
         fontsize=9.5,
         fontweight="bold",
@@ -2077,6 +2077,7 @@ def _tex_table(
 
 
 def build_preprint_texts(
+    data_dir: Path,
     h_ts: pd.DataFrame,
     d_ts: pd.DataFrame,
     m_ts: pd.DataFrame,
@@ -2091,6 +2092,7 @@ def build_preprint_texts(
 
     return compose_preprint_biorxiv.build_biorxiv_preprint_texts(
         ROOT,
+        data_dir,
         h_ts,
         d_ts,
         m_ts,
@@ -2124,6 +2126,14 @@ def compile_xelatex(out_dir: Path, tex_filename: str = "oncoref-antigen-preprint
             )
             if proc.returncode != 0:
                 raise RuntimeError(f"xelatex failed:\n{proc.stdout[-2500:]}\n{proc.stderr[-1000:]}")
+        log = (tmp / Path(tex_filename).with_suffix(".log")).read_text(errors="replace")
+        problems = [
+            line
+            for line in log.splitlines()
+            if "Float too large" in line or "Overfull" in line or "Missing character:" in line
+        ]
+        if problems:
+            raise RuntimeError("Preprint layout errors:\n" + "\n".join(problems))
         pdf_name = tex_filename.replace(".tex", ".pdf")
         dest_pdf = out_dir / pdf_name
         shutil.copy2(tmp / pdf_name, dest_pdf)
@@ -2212,6 +2222,7 @@ def main() -> None:
 
     csv_payload = topo_df.to_csv(index=False, lineterminator="\n")
     md_text, tex_text = build_preprint_texts(
+        data_dir,
         h_ts,
         d_ts,
         m_ts,
