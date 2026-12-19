@@ -76,7 +76,7 @@ def test_umbrella_expression_coverage_surfaces_thym_complete_and_proxy_members()
     assert cov.loc["SARC_LPS", "non_comparable_member_codes"] == "SARC_MYXLPS"
 
 
-def test_non_comparable_expression_cohorts_inventories_all_9_non_linear_cohorts():
+def test_non_comparable_expression_cohorts_inventories_the_remaining_proxies():
     all_nc = oncoref.non_comparable_expression_cohorts()
     assert set(all_nc["cancer_code"]) == {
         "CMN",
@@ -84,16 +84,13 @@ def test_non_comparable_expression_cohorts_inventories_all_9_non_linear_cohorts(
         "EPN",
         "HCL",
         "MTC",
-        "NUTM",
         "SARC_ESS_HG",
         "SARC_ESS_LG",
         "SARC_MYXLPS",
     }
     assert "public_rnaseq_audit_status" in all_nc.columns
     assert all_nc["public_rnaseq_audit_status"].astype(str).str.strip().ne("").all()
-    nutm = all_nc.set_index("cancer_code").loc["NUTM"]
-    assert bool(nutm["is_invalid_withheld"]) is True
-    assert nutm["allowed_uses"] == "none_withheld"
+    assert not all_nc["is_invalid_withheld"].any()
 
     proxy_only = oncoref.non_comparable_expression_cohorts(include_invalid=False)
     assert len(proxy_only) == 8

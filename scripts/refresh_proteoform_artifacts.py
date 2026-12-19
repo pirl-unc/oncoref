@@ -74,7 +74,7 @@ def refresh(base: Path, out: Path, *, unavailable: frozenset[str] = frozenset())
             try:
                 read_raw(source)
             except ValueError as error:
-                reason = str(error)
+                reason = str(error).replace(str(source), source.name)
             else:
                 raise ValueError(f"{code}: unavailable exception no longer applies")
             for dataset in builds:
@@ -91,7 +91,7 @@ def refresh(base: Path, out: Path, *, unavailable: frozenset[str] = frozenset())
                     "cancer_code": code,
                     "status": "unavailable",
                     "reason": reason,
-                    "source_matrix": str(source),
+                    "source_matrix": source.name,
                     "gene_artifacts_verified": False,
                 }
             )
@@ -130,7 +130,7 @@ def refresh(base: Path, out: Path, *, unavailable: frozenset[str] = frozenset())
                 "cancer_code": code,
                 "status": "refreshed",
                 "gene_artifacts_verified": True,
-                "source_matrix": str(source),
+                "source_matrix": source.name,
                 "n_samples": len(samples),
                 "n_genes": len(bio),
                 "n_proteoforms": len(grouped),

@@ -112,6 +112,6 @@ def test_docs_no_conversation_references_and_version_constants_preserved():
     assert "Vital 2/4/6/12" in manageability
     assert "{policy.POLICY_ID}" in policy_script
 
-    assert version.DATA_VERSION == "5.23.32"
-    assert version.SOURCE_MATRIX_VERSION == "5.22.16"
+    assert version.DATA_VERSION == "5.23.33"
+    assert version.SOURCE_MATRIX_VERSION == "5.22.17"
     assert (root / "docs/data-bundle-history.md").is_file()

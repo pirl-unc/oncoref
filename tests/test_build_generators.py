@@ -2748,6 +2748,11 @@ def test_merge_expression_artifact_rebuild_replaces_only_focused_codes(tmp_path)
             "sample_qc_fallback_reason": [""],
         }
     )
+    old_metadata["source_matrix_path"] = [
+        "/private/build/old.parquet",
+        "/private/build/original.parquet",
+    ]
+    new_metadata["source_matrix_path"] = [r"C:\private\build\sample.parquet"]
     old_metadata.to_csv(bundle / script.EXPRESSION_ARTIFACT_BUILD_METADATA_PATH, index=False)
     new_metadata.to_csv(rebuild / script.EXPRESSION_ARTIFACT_BUILD_METADATA_PATH, index=False)
     pd.DataFrame({"cancer_code": ["KEEP", "REPLACE"], "sample_id": ["a", "b"]}).to_csv(
@@ -2756,7 +2761,10 @@ def test_merge_expression_artifact_rebuild_replaces_only_focused_codes(tmp_path)
     pd.DataFrame({"cancer_code": ["REPLACE"], "sample_id": ["c"]}).to_csv(
         rebuild / script.SOURCE_MATRIX_SAMPLE_QC_MANIFEST_PATH, index=False
     )
-    (bundle / script.EXPRESSION_ARTIFACT_BUILD_METADATA_JSON_PATH).write_text("{}\n")
+    unavailable = [{"cancer_code": "KEEP"}, {"cancer_code": "REPLACE"}]
+    (bundle / script.EXPRESSION_ARTIFACT_BUILD_METADATA_JSON_PATH).write_text(
+        json.dumps({"unavailable_proteoform_cohorts": unavailable})
+    )
 
     assert script.merge(bundle, rebuild) == {"REPLACE"}
     assert (
@@ -2774,6 +2782,10 @@ def test_merge_expression_artifact_rebuild_replaces_only_focused_codes(tmp_path)
     merged_metadata = pd.read_csv(bundle / script.EXPRESSION_ARTIFACT_BUILD_METADATA_PATH)
     assert set(merged_metadata["cancer_code"]) == {"KEEP", "REPLACE"}
     indexed_metadata = merged_metadata.set_index("cancer_code")
+    assert indexed_metadata["source_matrix_path"].to_dict() == {
+        "KEEP": "KEEP_per_sample_tpm.parquet",
+        "REPLACE": "REPLACE_per_sample_tpm.parquet",
+    }
     assert indexed_metadata.loc["REPLACE", "n_source_samples"] == 5
     assert indexed_metadata.loc["KEEP", "build_source_cohort"] == "KEEP_OLD"
     assert indexed_metadata.loc["REPLACE", "build_source_cohort"] == "REPLACE_BUILD"
@@ -2783,6 +2795,7 @@ def test_merge_expression_artifact_rebuild_replaces_only_focused_codes(tmp_path)
     assert merged_reference.loc["REPLACE", "n_samples"] == 4
     assert merged_reference.loc["REPLACE", "value"] == 3.0
     summary = json.loads((bundle / script.EXPRESSION_ARTIFACT_BUILD_METADATA_JSON_PATH).read_text())
+    assert summary["unavailable_proteoform_cohorts"] == [{"cancer_code": "KEEP"}]
     assert summary["n_cohorts"] == 2
     assert summary["n_source_samples"] == 7
     assert summary["n_cohort_samples"] == 5
@@ -5446,6 +5459,10 @@ def test_rebuild_expression_artifacts_defaults_to_qc_passing_samples(tmp_path, m
     assert list(qc["sample_id"]) == ["pass_sample", "warn_sample", "fail_sample"]
 
     build_meta = pd.read_csv(out / "expression-artifact-build-metadata.csv")
+    for frame in (qc, prov, build_meta):
+        assert set(frame.source_matrix_path) == {
+            f"{build_meta.cancer_code.iat[0]}_per_sample_tpm.parquet"
+        }
     assert build_meta.loc[0, "source_cohort"] == "TEST_SOURCE"
     assert build_meta.loc[0, "build_source_cohort"] == "TEST_SOURCE"
     assert build_meta.loc[0, "n_source_samples"] == 3
@@ -5752,9 +5769,9 @@ def test_rebuild_expression_artifacts_disambiguates_source_by_registry_sample_co
 
     build_meta = pd.read_csv(tmp_path / "out" / "expression-artifact-build-metadata.csv")
     assert build_meta.loc[0, "n_source_samples"] == 2
-    assert build_meta.loc[0, "source_matrix_path"].endswith(
-        "source-b/derived/X_per_sample_tpm.parquet"
-    )
+    assert build_meta.loc[0, "source_matrix_path"] == "X_per_sample_tpm.parquet"
+    clean = pd.read_parquet(tmp_path / "out" / "clean" / "X.parquet")
+    assert list(clean.columns[2:]) == ["s1", "s2"]
 
 
 def test_rebuild_expression_artifacts_prefers_aggregate_source_directory(tmp_path):

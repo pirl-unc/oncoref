@@ -212,9 +212,23 @@ def test_staging_validates_all_inputs_before_copying_any(tmp_path, monkeypatch):
     assert not list(release.glob("*.parquet"))
 
 
-def test_nutm_source_is_not_advertised_as_comparable_linear_tpm():
+def test_repaired_nutm_uses_a_new_salmon_matrix_and_distinct_treehouse_summary():
+    from oncoref import source_matrices
+
     metadata = expression.cancer_reference_expression_source_metadata("NUTM")
-    assert metadata["source_scale_class"] == "invalid_legacy_tpm"
-    assert metadata["linear_tpm_comparable"] is False
-    assert metadata["unit"] == "unverified transformed expression"
-    assert "2163 negative" in metadata["notes"]
+    assert metadata["source_scale_class"] == "salmon_gene_tpm"
+    assert metadata["linear_tpm_comparable"] is True
+    assert metadata["unit"] == "TPM"
+    assert "Salmon 1.10.1" in metadata["source_version"]
+    assert source_matrices.release_url("NUTM").endswith(
+        "source-v5.22.17/NUTM_per_sample_tpm.parquet"
+    )
+    assert source_matrices.local_path("NUTM") != source_matrices.local_path("NUTM", "5.22.10")
+    assert "NUTM" not in expression._invalid_selected_source_codes()
+    inventory = expression.cancer_reference_expression_availability(
+        "NUTM", reference_source="summary_rows_all", sample_qc="all", all_sources=True
+    ).set_index("source_cohort")
+    assert set(inventory.index) == {"UNC_NUTM1", "TREEHOUSE_POLYA_25_01"}
+    assert inventory.available.all()
+    assert inventory.loc["UNC_NUTM1", "n_reference_samples"] == 3
+    assert inventory.loc["UNC_NUTM1", "n_reference_genes"] == 77653
