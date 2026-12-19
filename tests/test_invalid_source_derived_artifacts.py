@@ -6,28 +6,49 @@
 
 """Derived artifacts of an invalid-scale source are withheld by every reader (#604).
 
-The legacy UNC NUTM1 source is registered ``invalid_legacy_tpm``. ``per_sample_expression``
+Recreate the legacy UNC NUTM1 registration as ``invalid_legacy_tpm``. ``per_sample_expression``
 already rejects it; every artifact derived from it (percentiles, representatives,
 within-sample fractions, cohort reference summaries) must be withheld too, and a named
 cohort must raise rather than come back empty.
 """
 
 import warnings
+from dataclasses import replace
 
 import pandas as pd
 import pytest
 
 import oncoref
-from oncoref import expression
+from oncoref import expression, expression_registry
 
 INVALID = "NUTM"
 
 
 @pytest.fixture(autouse=True)
-def fresh_caches():
+def legacy_registration(monkeypatch):
+    # Reproduce the pre-repair selection while preserving the real Treehouse rows.
+    registered = expression_registry.sources_for_cancer_code
+
+    def legacy_sources(code, **kwargs):
+        return [
+            replace(source, source_scale_class="invalid_legacy_tpm", linear_tpm_comparable=False)
+            if source.source_cohort == "UNC_NUTM1"
+            else source
+            for source in registered(code, **kwargs)
+        ]
+
+    monkeypatch.setattr(expression_registry, "sources_for_cancer_code", legacy_sources)
+    table = expression._reference_summary_availability_table().copy()
+    selected = table.source_cohort.eq("UNC_NUTM1")
+    assert selected.sum() == 1
+    table.loc[selected, "source_scale_class"] = "invalid_legacy_tpm"
+    table.loc[selected, "linear_tpm_comparable"] = False
+    monkeypatch.setattr(expression, "_reference_summary_availability_table", lambda: table)
+    expression._reference_summary_source_table.cache_clear()
     expression._invalid_selected_source_codes.cache_clear()
     yield
     expression._invalid_selected_source_codes.cache_clear()
+    expression._reference_summary_source_table.cache_clear()
 
 
 def test_manifest_marks_the_nutm_selected_source_invalid():
@@ -173,17 +194,6 @@ def test_valid_cohorts_and_codes_are_not_affected():
 
 @pytest.fixture
 def two_source_table(monkeypatch):
-    columns = list(expression._reference_summary_source_table().columns)
-    rows = [
-        {"cancer_code": INVALID, "source_cohort": "UNC_NUTM1", "selected": True,
-         "source_scale_class": "invalid_legacy_tpm", "linear_tpm_comparable": False,
-         "source_type": "unc-case-series"},
-        {"cancer_code": INVALID, "source_cohort": "TREEHOUSE_POLYA_25_01", "selected": False,
-         "source_scale_class": "linear_rnaseq_tpm", "linear_tpm_comparable": True,
-         "source_type": "treehouse-compendium"},
-    ]  # fmt: skip
-    table = pd.DataFrame(rows).reindex(columns=columns)
-    monkeypatch.setattr(expression, "_reference_summary_source_table", lambda: table)
     seen = {}
 
     def record(code, sources, **kwargs):

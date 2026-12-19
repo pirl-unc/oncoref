@@ -1585,7 +1585,7 @@ def cancer_reference_expression(
     }
     request_lookup = {
         (str(r.requested_code), str(r.cancer_code), str(r.normalization)): r
-        for r in availability.loc[availability["available"]].itertuples(index=False)
+        for r in availability.loc[availability["available"]].itertuples()
     }
 
     long_parts: list[pd.DataFrame] = []
@@ -1632,6 +1632,19 @@ def cancer_reference_expression(
                 genes=genes,
                 summary_shard_cache=summary_shard_cache,
             )
+            if (
+                method == _REFERENCE_RECOMPUTED_METHOD
+                and load_sample_qc != "all"
+                and "n_samples" in ref.attrs
+            ):
+                # A cold source can first become available during cohort_stats.
+                count = ref.attrs["n_samples"]
+                if pd.isna(request_row.n_samples) or request_row.n_samples != count:
+                    availability.loc[request_row.Index, ["n_samples", "n_reference_samples"]] = (
+                        count
+                    )
+                    request_row = request_row._replace(n_samples=count, n_reference_samples=count)
+                    _source_matrix_effective_sample_count.cache_clear()
             if method not in {_REFERENCE_SUMMARY_METHOD, _REFERENCE_SUMMARY_ALL_METHOD}:
                 ref = ref[_gene_filter_mask(ref, genes)].reset_index(drop=True)
             ref = _apply_artifact_gene_universe(
@@ -3107,6 +3120,7 @@ def cohort_stats(
     if not samples:
         raise ValueError(f"no per-sample columns to summarize for {cancer_type!r}")
     out = df[id_cols].copy()
+    out.attrs["n_samples"] = len(samples)
     _write_cohort_stat_columns(out, df[samples].to_numpy(dtype=float))
     return out
 

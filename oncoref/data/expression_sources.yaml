@@ -2212,14 +2212,12 @@ sources:
     expected_samples_by_code: {NUTM: 3}
     source_project: UNC NUTM1 case series
     source_cohort: UNC_NUTM1
-    source_version: UNC NUTM1 case series; Ensembl 112
-    salmon_source_version: Controlled UNC NUTM1 paired-end RNA-seq case series; Salmon against Ensembl release 115 (GRCh38.p14 cDNA + ncRNA); harmonized to Ensembl gene space
-    unit: unverified transformed expression
-    source_scale_class: invalid_legacy_tpm
-    linear_tpm_comparable: false
+    source_version: Controlled UNC NUTM1 paired-end RNA-seq case series, Salmon 1.10.1 against Ensembl 115 GRCh38.p14 cDNA and ncRNA
+    unit: TPM
+    source_scale_class: salmon_gene_tpm
+    linear_tpm_comparable: true
     tumor_origin: primary
-    processing_pipeline: INVALID legacy rescaling of gene_tpm_cognizant_corrector to 1e6; original transform requires verification
-    salmon_processing_pipeline: local_fastq_salmon_ensembl115_gene_tpm_oncoref_canonical_clean_tpm_16_9_75
+    processing_pipeline: local_fastq_salmon_ensembl115_gene_tpm_oncoref_canonical_clean_tpm_16_9_75
     pipeline_stem: unc_nutm1_salmon
     reference:
       combined_file: Homo_sapiens.GRCh38.115.cdna_ncrna.fa.gz
@@ -2231,13 +2229,7 @@ sources:
         - file_name: Homo_sapiens.GRCh38.ncrna.fa.gz
           url: https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/ncrna/Homo_sapiens.GRCh38.ncrna.fa.gz
           sha256: 7825db09257902df82172928537c1da16cfe79edcca56425556f74f1507437a0
-    special_handling: >
-      Invalid expression scale in source-v5.22.10: the importer treated the
-      transformed gene_tpm_cognizant_corrector field as linear TPM, producing
-      2163 negative measurements. Existing NUTM expression artifacts remain
-      withheld (source_scale_class=invalid_legacy_tpm) until rebuilt from the
-      controlled three-case paired-FASTQ manifest via
-      scripts/build_local_fastq_salmon_source.py --source-id unc-nutm1 --manifest <manifest.yaml>.
+    special_handling: Three de-identified primary tumors. Only one passes sample QC. Two exceed the 70% zero-expression limit. Treat the all-sample summary as a sensitivity analysis. The Treehouse series is separate.
 
   - id: gse30929-lps
     category: expression

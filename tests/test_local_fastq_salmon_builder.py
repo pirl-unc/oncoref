@@ -85,7 +85,7 @@ def _write_quant_dir(
     return paths
 
 
-def test_unc_nutm1_registry_entry_keeps_legacy_artifact_withheld_while_binding_salmon_builder():
+def test_unc_nutm1_registry_entry_binds_the_released_salmon_source():
     src = expression_registry.expression_source("unc-nutm1")
     assert src is not None
     assert src.builder == "scripts/build_local_fastq_salmon_source.py"
@@ -93,9 +93,8 @@ def test_unc_nutm1_registry_entry_keeps_legacy_artifact_withheld_while_binding_s
     assert src.external_build_exemption is None
     assert src.access_level == "controlled"
     assert src.acquisition_status == "local_manifest_required"
-    # Legacy v5.22.10 artifact stays explicitly withheld until rebuilt from controlled reads (#604).
-    assert src.source_scale_class == "invalid_legacy_tpm"
-    assert src.linear_tpm_comparable is False
+    assert src.source_scale_class == "salmon_gene_tpm"
+    assert src.linear_tpm_comparable is True
 
     entries = expression_builders.local_fastq_salmon_source_entries()
     assert any(entry["id"] == "unc-nutm1" for entry in entries)

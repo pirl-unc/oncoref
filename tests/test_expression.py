@@ -2949,6 +2949,8 @@ def test_cancer_reference_expression_raw_tpm_uses_source_stats(monkeypatch):
             "p75": [30.0],
         }
     )
+    stats.attrs["n_samples"] = 3
+    monkeypatch.setattr(expression, "_source_matrix_effective_sample_count", lambda *args: 3)
     seen = {}
     monkeypatch.setattr(expression, "available_percentile_cohorts", lambda: ["X"])
     monkeypatch.setattr(expression.source_matrices, "available_cohorts", lambda: ["X"])
@@ -2981,6 +2983,7 @@ def test_cancer_reference_expression_raw_tpm_uses_source_stats(monkeypatch):
     assert long["source_cohort"].tolist() == ["SRC_X"]
     assert long["source_type"].tolist() == ["gdc"]
     assert long["reference_method"].tolist() == ["source_matrix_stats"]
+    assert long["n_samples"].tolist() == [3]
     assert long["expression"].tolist() == [20.0]
 
 
@@ -4111,6 +4114,8 @@ def test_cancer_reference_expression_summary_rows_qc_filtered_recomputes(monkeyp
             "p75": [3.0],
         }
     )
+    # A cold matrix becomes available only while computing the statistics.
+    stats.attrs["n_samples"] = 2
     seen = {}
     expression._reference_summary_source_table.cache_clear()
     monkeypatch.setattr(expression, "available_percentile_cohorts", lambda: [])
@@ -4143,6 +4148,7 @@ def test_cancer_reference_expression_summary_rows_qc_filtered_recomputes(monkeyp
         "x",
         reference_source="summary_rows",
         sample_qc="pass_or_warn",
+        on_missing="empty",
         auto_fetch=True,
         normalize="tpm_clean",
     )
@@ -4156,7 +4162,9 @@ def test_cancer_reference_expression_summary_rows_qc_filtered_recomputes(monkeyp
     assert out["reference_method"].tolist() == ["source_matrix_stats"]
     assert out["sample_qc"].tolist() == ["pass_or_warn"]
     assert out["source_cohort"].tolist() == ["SRC_X"]
-    assert out["n_reference_samples"].tolist() == [7]
+    assert out["n_reference_samples"].tolist() == [2]
+    assert out["n_samples"].tolist() == [2]
+    assert out.attrs["availability"][0]["n_samples"] == 2
     assert out["expression"].tolist() == [2.0]
 
 
@@ -4203,6 +4211,7 @@ def test_cancer_reference_expression_summary_rows_reports_no_samples_after_qc(mo
     )
     assert availability["available"].tolist() == [False]
     assert availability["missing_reason"].tolist() == ["no_source_matrix_samples_matching_pass_qc"]
+    assert availability["n_samples"].tolist() == [0]
 
     out = expression.cancer_reference_expression(
         "x", reference_source="summary_rows", sample_qc="pass_or_warn"
@@ -4214,6 +4223,8 @@ def test_cancer_reference_expression_summary_rows_reports_no_samples_after_qc(mo
         "auto_fetch": False,
         "sample_qc": "pass_or_warn",
     }
+    assert out["n_reference_samples"].tolist() == [2]
+    assert out["n_samples"].tolist() == [2]
     assert out["expression"].tolist() == [2.0]
     assert out["sample_qc"].tolist() == ["pass_or_warn"]
     expression._source_matrix_effective_sample_count.cache_clear()

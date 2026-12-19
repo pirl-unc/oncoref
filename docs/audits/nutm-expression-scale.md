@@ -1,4 +1,8 @@
-# NUTM expression-scale incident
+# UNC NUT carcinoma expression rebuild
+
+**19 December 2026 · OncoRef 1.67.29**
+
+## Superseded source
 
 The published `source-v5.22.10/NUTM_per_sample_tpm.parquet` is not valid linear
 TPM. Its 20,061 gene rows and three samples contain 2,163 negative measurements
@@ -83,13 +87,10 @@ had parquet minimum statistics. This does not validate uncached sources or
 exclude all-positive transformed inputs, sample-label mistakes or other
 provenance defects. It also does not retroactively repair derived artifacts.
 
-## Repair status
+## Protection for invalid inputs
 
-The source registry and availability metadata flag NUTM as an invalid legacy
-scale, with `linear_tpm_comparable=False`. The public per-sample reader rejects
-the invalid artifact in every normalization mode.
-
-### Derived artifacts are withheld (1.27.1)
+Readers reject negative measurements in the historical file. The original
+registry explicitly marked that source as invalid and withheld its derivatives.
 
 Before 1.27.1 the per-sample reader rejected the source, but artifacts derived from
 it were still served: `cancer_reference_expression("NUTM")` and
@@ -111,20 +112,65 @@ multi-cohort request. Valid cohorts are unaffected. Regression tests link the
 registry's source scale to every derived-artifact reader
 (`tests/test_invalid_source_derived_artifacts.py`).
 
-### Still open
+## Replacement and scope
 
-This does not repair the source. Issue #604 stays open until:
+[Source v5.22.17](https://github.com/pirl-unc/oncoref/releases/tag/source-v5.22.17)
+replaces the transformed field with gene TPM from the paired reads.
+[Bundle v5.23.33](https://github.com/pirl-unc/oncoref/releases/tag/v5.23.33)
+replaces the UNC summaries, gene and protein percentiles, within-sample
+fractions, representatives, provenance, sample QC and build metadata.
+The source matrix SHA-256 is
+`2de6d31a1e05d5d4cfb381e26b749453578a5ce51f1a15027fa18e04680fdb50`.
+The separate Treehouse source remains available in the all-source view.
 
-1. The exact source-field transform is established, or verified linear TPM and the
-   quantification reference are obtained. Do not infer an inverse solely from the
-   field name or from current publications using a similarly named output.
-2. The selected source is rebuilt with explicit scale and sample provenance and
-   published under a new per-cohort source-matrix version.
-3. Every derived NUTM reference artifact is rebuilt, figures and fitted comparisons
-   are regenerated, and NUTM1 ranks are reassessed on that verified input.
-4. Cross-source p90/p95 comparisons declare a common ranking universe.
+### Reconciliation and quantification
 
-The controlled three-case input is not publicly downloadable and is not included in
-this repository, so none of these steps can be done here. Until then NUTM stays
-withheld. Consumers that read raw artifact files directly (for example the PirlyGenes
-compatibility reader) bypass these guards and must apply the same rule.
+The three paired tumor RNA libraries matched three distinct cases in the
+delivery inventory. We checked the read checksums, paired read identifiers,
+record lengths and completion of every pair. The reads, identity map and local
+manifest remain controlled. The released columns use study-specific aliases.
+
+The registered `unc-nutm1` builder used Salmon 1.10.1 with automatic library
+inference (ISF and ISR) against the [Ensembl 115](https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/)
+GRCh38 cDNA and ncRNA files. The source registry pins the two inputs and
+combined reference by SHA-256. Each quantification contained the same
+532,617 transcript targets. All had gene assignments. We summed
+[transcript TPM](https://salmon.readthedocs.io/en/latest/file_formats.html)
+by gene and reconciled the totals independently for every sample.
+
+Of 85,266 input gene rows, 77,653 matched the primary chromosomes directly.
+Another 5,139 scaffold rows mapped to known aliases and contributed to the
+corresponding gene totals. The remaining 2,474 scaffold rows had no canonical
+match, including 175 flagged for high expression. They accounted for 0.78%
+of total input TPM across the series. The released matrix retains the
+measured canonical sums without redistributing that residual. Every value
+is finite and nonnegative. No missing value was filled or negative value clipped.
+
+### What each denominator means
+
+Two samples exceeded the existing 70% zero-expression cutoff. Only one
+passed. The reference offers no independent validation set for this series.
+A one-sample reference cannot estimate population variability.
+
+| View | UNC samples | Intended use |
+|---|---:|---|
+| Default percentiles, within-sample fractions and representatives | 1 | QC-passing sample only |
+| `reference_source="summary_rows", sample_qc="pass"` | 1 | Recomputed, QC-filtered summary |
+| `reference_source="summary_rows", sample_qc="all"` | 3 | Sensitivity analysis |
+| `reference_source="summary_rows_all", sample_qc="all"` | 3 | Source-specific summaries with a separate Treehouse row |
+
+### Coverage sensitivity
+
+The replacement analysis uses [Pirlygenes at ca6f88e](https://github.com/pirl-unc/pirlygenes/tree/ca6f88e)
+and compares 90 source matrices after clean-TPM normalization and collapsing
+identical coding sequences. The shared percentile background contains 34,400
+features measured in every sample. The alternate calculation uses each
+sample's observed features. For the three UNC tumors, no panel member
+reached the shared 90th or 95th percentile. With source-specific cutoffs, one
+sample had a hit at the 90th percentile and none at the 95th. NUTM1 itself
+did not reach either cutoff under either definition. The calculations retain
+zero-hit cohorts and count incomplete panels separately.
+
+These results supersede the UNC expression comparisons from the 13 October
+2026 run. The dated 19 December preprint used the earlier screen that
+excluded UNC and is unchanged. The source update does not revise its figures.

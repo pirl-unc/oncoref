@@ -10,19 +10,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-__version__ = "1.67.28"
+__version__ = "1.67.29"
 
 # Derived reference bundle version (per-cohort percentile + representative shards).
 # Bump when derived reference artifacts change; pins the bundle filename, GitHub-release
 # tag (data-v<DATA_VERSION>), and on-disk bundle cache directory. Decoupled from
 # __version__ so code-only releases reuse the last uploaded bundle.
 # Full release history: docs/data-bundle-history.md.
-DATA_VERSION = "5.23.32"
+DATA_VERSION = "5.23.33"
 
 # Per-cohort raw source-matrix release version (oncoref.source_matrices).
 # Bump only when a cohort's raw source matrix changes; pins the source-v<SOURCE_MATRIX_VERSION>
 # release tag and raw source-matrix cache without orphaning cached raw matrices on derived bumps.
-SOURCE_MATRIX_VERSION = "5.22.16"
+SOURCE_MATRIX_VERSION = "5.22.17"
 
 version_string = f"v{__version__}"
 

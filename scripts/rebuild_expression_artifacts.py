@@ -593,12 +593,15 @@ def rebuild(
     corrs: list[float] = []
     for code in codes:
         source_path = _select_source(code, by_code[code], code_to_source, code_to_n_samples)
+        # Use the public asset name in all release tables. The input path can
+        # contain private identifiers or the location of a controlled manifest.
+        source_asset = f"{code}_per_sample_tpm.parquet"
         raw_df = read_raw(source_path)
         source_samples = [c for c in raw_df.columns if c not in _BASE]
         n_negative_values_clipped = 0  # read_raw rejects invalid inputs before folding.
         qc = sample_expression_qc_from_matrix(raw_df, cancer_type=code)
         if not qc.empty:
-            qc = qc.assign(source_matrix_path=str(source_path))
+            qc = qc.assign(source_matrix_path=source_asset)
             qc_manifest.append(qc)
         samples, effective_sample_qc, sample_qc_fallback_reason = _sample_selection_for_qc(
             source_samples, qc, sample_qc
@@ -653,7 +656,7 @@ def rebuild(
             "source_cohort": source_cohort,
             "build_source_cohort": source_cohort,
             "source_version": source_version,
-            "source_matrix_path": str(source_path),
+            "source_matrix_path": source_asset,
             "sample_qc": sample_qc,
             "sample_qc_effective": effective_sample_qc,
             "sample_qc_fallback_reason": sample_qc_fallback_reason,
@@ -697,7 +700,7 @@ def rebuild(
                     "representative_id": rep_id,
                     "source_cohort": source_cohort,
                     "source_version": source_version,  # harmonized Ensembl release
-                    "source_matrix_path": str(source_path),
+                    "source_matrix_path": source_asset,
                     "source_sample": source_sample,
                     "source_group_id": source_group_id,
                     # Row-level sample_qc is the selected source sample's actual

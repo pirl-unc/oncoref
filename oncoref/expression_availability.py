@@ -48,7 +48,8 @@ def cancer_reference_expression_availability(
     ``n_reference_samples``. With current build metadata it is the selected sample
     count used to build the artifact, not necessarily the wider raw source-matrix
     count; legacy bundles without build metadata fall back to the registered matrix
-    width.
+    width. For live QC-filtered summaries the count is unknown until a
+    matrix is cached. The reader reports the actual number once it loads.
     """
     modes = _reference_normalize_modes(normalize)
     sample_qc = _expr()._validate_artifact_sample_qc(sample_qc)
@@ -422,6 +423,19 @@ def _reference_expression_availability_for_requests(
                 if selected_count is not None:
                     row["n_reference_samples"] = selected_count
                     row["n_samples"] = selected_count
+            elif method == _REFERENCE_RECOMPUTED_METHOD and sample_qc != "all":
+                # Do not label a QC subset with the unfiltered registry size.
+                # A cold matrix has no known filtered count until the first read.
+                selected_count = (
+                    _expr()._source_matrix_effective_sample_count(code, sample_qc)
+                    if code in source_matrix_available
+                    else None
+                )
+                if selected_count == 0:
+                    row["available"] = False
+                    row["missing_reason"] = f"no_source_matrix_samples_matching_{sample_qc}_qc"
+                row["n_reference_samples"] = selected_count
+                row["n_samples"] = selected_count
             rows.append(row)
     return _reference_availability_frame(rows)
 
@@ -447,7 +461,6 @@ _NON_COMPARABLE_REPLACEMENT_PLANS: dict[str, str] = {
     "EPN": "Supplement diagnosis malignant-cell scRNA pseudobulk (GSE141460) with OpenPBTA/CBTN primary bulk RNA-seq (#737).",
     "HCL": "Supplement malignant-cell scRNA pseudobulk nTPM (Zenodo 14917813) with sorted primary HCL bulk RNA-seq (#737).",
     "MTC": "Replace GPL6480 microarray TPM-proxy (GSE32662) with primary medullary thyroid bulk RNA-seq (#737).",
-    "NUTM": "Rebuild controlled 3-case paired-FASTQ cohort with scripts/build_local_fastq_salmon_source.py (#604, #665).",
     "SARC_ESS_HG": "Replace GPL22303 microarray TPM-proxy (GSE85383) with fusion-annotated HG-ESS bulk RNA-seq (#737).",
     "SARC_ESS_LG": "Replace GPL22303 microarray TPM-proxy (GSE85383) with fusion-annotated LG-ESS bulk RNA-seq (#737).",
     "SARC_MYXLPS": "Replace GPL96 microarray TPM-proxy (GSE30929) with FUS::DDIT3 bulk RNA-seq (#737).",
@@ -459,7 +472,6 @@ _NON_COMPARABLE_PUBLIC_RNASEQ_AUDIT: dict[str, str] = {
     "EPN": "diagnosis_malignant_scrna_retained_pending_subtype_resolved_openpbta_split",
     "HCL": "sorted_malignant_scrna_only_public_cohort (Zenodo 14917813; no public sorted bulk RNA-seq)",
     "MTC": "controlled_access_only (EGAS00001001473 primary MTC RNA-seq; public GEO GSE114069/GSE114070 are TT/MZ-CRC-1 cell lines)",
-    "NUTM": "controlled_local_fastq_builder_ready (scripts/build_local_fastq_salmon_source.py)",
     "SARC_ESS_HG": "no_public_hg_ess_bulk_rnaseq (GEO audit 2026-11-22: 0 public HG-ESS bulk RNA-seq matrices)",
     "SARC_ESS_LG": "underpowered_public_rnaseq_only (GSE196757 has 2 patients with technical replicates vs n=9 in GSE85383)",
     "SARC_MYXLPS": "unsubtyped_3prime_tag_seq_only (GSE352573 uses Lexogen QuantSeq 3' tag-seq without histological subtype labels)",
@@ -469,7 +481,7 @@ _NON_COMPARABLE_PUBLIC_RNASEQ_AUDIT: dict[str, str] = {
 def non_comparable_expression_cohorts(*, include_invalid: bool = True) -> pd.DataFrame:
     """Structured inventory of selected expression cohorts that are not linear-TPM comparable (#737).
 
-    Separates withheld invalid-scale sources (``NUTM`` / ``invalid_legacy_tpm``) from
+    Separates withheld invalid-scale sources (``invalid_legacy_tpm``) from
     rank-preserving proxy cohorts (microarray TPM-proxies, scRNA malignant-cell
     pseudobulk nTPM, and gene-length-unnormalized nCPM proxies) so callers never pool
     them into absolute-TPM thresholds by accident.
@@ -735,9 +747,7 @@ def _reference_mode_availability(
             return (True, "") if code in summary_available else (False, "no_reference_summary_rows")
         if code not in source_matrix_available:
             return False, "no_source_matrix"
-        n_samples = _source_matrix_effective_sample_count(code, sample_qc)
-        if n_samples == 0:
-            return False, f"no_source_matrix_samples_matching_{sample_qc}_qc"
+        # Live denominators and empty subsets are handled together with raw TPM.
         return True, ""
     if mode in {"tpm_clean", "tpm_clean_biological", "tpm_clean_log1p"}:
         if code not in percentile_available:

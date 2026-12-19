@@ -62,6 +62,9 @@ def _replace_rows(
     rebuilt = pd.read_csv(rebuild_path, low_memory=False)
     kept = existing[~existing["cancer_code"].astype(str).isin(cancer_codes)]
     merged = pd.concat([kept, rebuilt], ignore_index=True, sort=False)
+    if "source_matrix_path" in merged:
+        # Retained rows from historical bundles can contain private build paths.
+        merged["source_matrix_path"] = merged["cancer_code"] + "_per_sample_tpm.parquet"
     bundle_path.unlink(missing_ok=True)
     merged.to_csv(bundle_path, index=False)
     return merged
@@ -82,6 +85,9 @@ def _merge_representative_provenance(
     merged = assign_representative_partitions(
         pd.concat([kept, rebuilt], ignore_index=True, sort=False)
     )
+    if "source_matrix_path" in merged:
+        # Retained rows from historical bundles can contain private build paths.
+        merged["source_matrix_path"] = merged["cancer_code"] + "_per_sample_tpm.parquet"
     bundle_path.unlink(missing_ok=True)
     merged.to_csv(bundle_path, index=False)
     return merged
@@ -258,6 +264,14 @@ def merge(bundle_dir: Path, rebuild_dir: Path) -> set[str]:
 
     summary_path = bundle_dir / EXPRESSION_ARTIFACT_BUILD_METADATA_JSON_PATH
     summary = json.loads(summary_path.read_text())
+    # The focused rebuild above requires every protein shard. Drop only the
+    # superseded exclusions so other unavailable cohorts stay visible.
+    if "unavailable_proteoform_cohorts" in summary:
+        summary["unavailable_proteoform_cohorts"] = [
+            item
+            for item in summary["unavailable_proteoform_cohorts"]
+            if item["cancer_code"] not in cancer_codes
+        ]
     fallback = metadata.get("sample_qc_fallback_reason", pd.Series(dtype="string"))
     derived_artifacts = list(summary.get("derived_artifacts") or [])
     if _REFERENCE_SUMMARY_DIR not in derived_artifacts:
