@@ -1036,3 +1036,24 @@ def test_gap_note_quoted_values_match_the_curated_anchors():
     assert orr("SARC_UPS") == 23.0
     assert orr("SARC_SMARCA4") == 25.0
     assert orr("SARC_GIST") == 0.0
+
+
+def test_unmatched_abstract_does_not_supply_an_endpoint_locator():
+    from scripts.audit_ici_source_locators import (
+        SourceBlock,
+        SourceDocument,
+        _source_section_fallback,
+    )
+
+    abstract = SourceBlock(
+        "Abstract, Findings", "Median progression-free survival was 2.1 months.", "text"
+    )
+    doc = SourceDocument(
+        "https://pubmed.ncbi.nlm.nih.gov/33836153/", "pubmed_abstract", (abstract,)
+    )
+    assert not _source_section_fallback(doc)
+    audit = ici.cancer_ici_source_locator_audit_df()
+    pending = audit[audit["source_locator_status"].eq("source_section")]
+    assert set(pending["ref"]) == {"PMID:33836153", "PMID:37429302", "PMID:28837405"}
+    assert pending["source_document_url"].str.startswith("https://doi.org/").all()
+    assert not pending["source_locator"].str.contains("Abstract").any()

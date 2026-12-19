@@ -4402,21 +4402,39 @@ def salmon_gene_tpm_matrix(
     quant_paths: Mapping[str, str | Path],
     transcript_to_gene: Mapping[str, str],
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Aggregate Salmon transcript TPMs into a gene-by-run TPM matrix."""
+    """Aggregate runs quantified against a common set of Salmon targets.
+
+    A missing transcript is not a measured zero. Compare the quantified target
+    sets before summing isoforms, since even a partial gene can have a plausible
+    total. Salmon may collapse identical sequences when building its index, so
+    the reference set comes from the first run, not the original FASTA.
+    """
     gene_tpm: dict[str, pd.Series] = {}
     audit_rows = []
+    reference_targets: set[str] | None = None
     for run_accession, quant_path in quant_paths.items():
-        quant = pd.read_csv(Path(quant_path), sep="\t")
+        quant = pd.read_csv(Path(quant_path), sep="\t", dtype={"Name": str}, keep_default_na=False)
         required = {"Name", "TPM"}
         missing = sorted(required - set(quant.columns))
         if missing:
             raise ValueError(f"{quant_path} lacks Salmon columns: {missing}")
-        if quant["Name"].astype(str).duplicated().any():
+        names = quant["Name"]
+        if names.str.strip().eq("").any():
+            raise ValueError(f"{quant_path} contains empty transcript identifiers")
+        targets = set(names)
+        if len(targets) != len(names):
             raise ValueError(f"{quant_path} contains duplicate transcript identifiers")
+        if reference_targets is None:
+            reference_targets = targets
+        elif targets != reference_targets:
+            raise ValueError(
+                f"{quant_path} has a different Salmon transcript inventory "
+                f"({len(reference_targets - targets)} missing, {len(targets - reference_targets)} extra)"
+            )
         tpm = pd.to_numeric(quant["TPM"], errors="coerce")
         if tpm.isna().any() or not np.isfinite(tpm).all() or (tpm < 0).any():
             raise ValueError(f"{quant_path} contains invalid Salmon TPM values")
-        gene_ids = quant["Name"].astype(str).map(transcript_to_gene)
+        gene_ids = names.map(transcript_to_gene)
         missing_gene = gene_ids.isna()
         missing_nonzero_tpm = float(tpm[missing_gene].sum())
         if missing_nonzero_tpm > 1e-6:
@@ -4450,7 +4468,7 @@ def salmon_gene_tpm_matrix(
         )
     if not gene_tpm:
         raise ValueError("no Salmon quantification paths were provided")
-    matrix = pd.DataFrame(gene_tpm).fillna(0.0)
+    matrix = pd.DataFrame(gene_tpm)
     matrix.index.name = "Ensembl_Gene_ID"
     return matrix.reset_index(), pd.DataFrame(audit_rows)
 

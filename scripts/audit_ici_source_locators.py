@@ -1138,7 +1138,8 @@ def _curated_note_locator(row: pd.Series) -> str | None:
 
 
 def _source_section_fallback(document: SourceDocument | None) -> str:
-    if document is None:
+    # An abstract without an endpoint match supplies a citation only.
+    if document is None or document.kind in {"pubmed_abstract", "pmc_abstract"}:
         return ""
     preferred = (
         block
@@ -1147,22 +1148,40 @@ def _source_section_fallback(document: SourceDocument | None) -> str:
         and (
             any(label in _normalized(block.locator) for label in ("finding", "outcome", "result"))
             or block.kind == "trial_results"
-            or _normalized(block.locator) == "abstract"
         )
+        and not _normalized(block.locator).startswith("abstract")
     )
     block = next(preferred, None)
     return block.locator if block else ""
 
 
-def build_audit(estimates: pd.DataFrame, cache_dir: Path) -> pd.DataFrame:
-    refs = sorted(ref for ref in estimates["ref"].astype(str).unique() if ref)
+def build_audit(
+    estimates: pd.DataFrame, cache_dir: Path, *, previous: pd.DataFrame | None = None
+) -> pd.DataFrame:
+    """Keep manually deferred report checks pending until the locator is reviewed."""
+    pending = {}
+    if previous is not None:
+        deferred = previous[
+            previous["source_locator_status"].eq("source_section")
+            & previous["source_document_kind"].eq("doi_record")
+        ]
+        pending = {row["estimate_id"]: row for row in deferred.to_dict("records")}
+    rows_by_position = {}
+    positioned = estimates.copy()
+    positioned["_audit_position"] = range(len(positioned))
+    for _, estimate in positioned[positioned["estimate_id"].isin(pending)].iterrows():
+        prior = pending[estimate["estimate_id"]]
+        if all(
+            estimate.get(key) == prior[key]
+            for key in ("ref", "source_locator", "source_locator_status")
+        ):
+            rows_by_position[int(estimate["_audit_position"])] = prior
+    positioned = positioned[~positioned["_audit_position"].isin(rows_by_position)]
+    refs = sorted(ref for ref in positioned["ref"].astype(str).unique() if ref)
     conversions = _id_conversion(refs, cache_dir)
     pmids = sorted(ref.split(":", 1)[1] for ref in refs if ref.startswith("PMID:"))
     pubmed = _pubmed_documents(pmids, cache_dir)
-    rows_by_position = {}
     today = date.today().isoformat()
-    positioned = estimates.copy()
-    positioned["_audit_position"] = range(len(positioned))
     for ref, ref_rows in positioned.groupby("ref", sort=False):
         ref = str(ref or "")
         document = _source_document(
@@ -1220,7 +1239,7 @@ def build_audit(estimates: pd.DataFrame, cache_dir: Path) -> pd.DataFrame:
                 "audited_on": today,
             }
         del document
-    rows = [rows_by_position[position] for position in range(len(positioned))]
+    rows = [rows_by_position[position] for position in range(len(estimates))]
     return pd.DataFrame(rows, columns=AUDIT_COLUMNS)
 
 
@@ -1383,7 +1402,12 @@ def main() -> None:
     # the same numeric match signals as every later run. Locator-dependent
     # unavailable/not-reported states are finalized again in apply_audit().
     estimates = complete_value_and_ci_provenance(estimates)
-    audit = build_audit(estimates, args.cache_dir)
+    previous = (
+        pd.read_csv(args.audit_output, keep_default_na=False, dtype=object)
+        if args.audit_output.is_file()
+        else None
+    )
+    audit = build_audit(estimates, args.cache_dir, previous=previous)
     _write_csv(audit, args.audit_output)
     if args.write_estimates:
         _write_csv(apply_audit(estimates, audit), args.estimates)

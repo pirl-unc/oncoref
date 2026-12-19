@@ -19,12 +19,12 @@
   "references_with_pmc": 14,
   "lookup_errors": [],
   "source_files": {
-    "docs/audits/tmb-ici-apd1.csv": "ae8ec4e43bd638e6a89cc408738a8f787fa8cfc2ba48e9cc0a8fcf88a56d42ba",
+    "docs/audits/tmb-ici-apd1.csv": "c5ab5cf485e23e44b7cce9067de5529213281382e621893c2799a29997035f77",
     "docs/audits/source-citations.csv": "bba96e2cefd21c2376e1e01e30494d4e9b881e3ccab9e417dd0c4190d7a0712b",
     "oncoref/data/cancer-tmb.csv": "4a2793999addd48d694388668548e10382e48964f2f912a0aeb0a778e0122453",
     "oncoref/data/cancer-tmb-source-audit.csv": "ccac0502e979771e5b61e646f013c53163056fe3edeb3284f7e7128ba9cb559f",
-    "oncoref/data/cancer-ici-response-estimates.csv": "a0890ce7755c0e418010a75a09f9989c1b38d3d8d52b72f4e2dfcf8242a6540c",
-    "oncoref/data/cancer-ici-source-locator-audit.csv": "4884976cd8722c2c86ed5291ac376411fb5481080f6896725f40d8f030a830af"
+    "oncoref/data/cancer-ici-response-estimates.csv": "85068a867e48d7d93cb1787fe274240f27ec502d6e04f604902fd8fed4d2f029",
+    "oncoref/data/cancer-ici-source-locator-audit.csv": "f160c8d6cb494bb157a1f604473b739f834120690d80172efa2a779619428b2c"
   },
   "verification_scope": "Live bibliographic identity and available document links; numerical values, source populations and denominators remain pending scientific review.",
   "additional_primary_references": 1,

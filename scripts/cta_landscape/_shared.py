@@ -514,8 +514,11 @@ def with_parent(d: dict, code: str, default=None):
 
 
 def tmb_map() -> dict[str, float]:
-    raw = {str(k): float(v) for k, v in tmb.cancer_tmb().items() if pd.notna(v)}
-    return pool_colorectal_axis(raw, keep_source_codes=False)
+    """Use reported colorectal tier estimates. Subsite medians cannot be averaged."""
+    subsites = crc_pool()
+    return {
+        str(k): float(v) for k, v in tmb.cancer_tmb().items() if k not in subsites and pd.notna(v)
+    }
 
 
 def indel_map() -> dict[str, float]:

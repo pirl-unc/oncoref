@@ -4382,6 +4382,29 @@ def test_salmon_gene_tpm_matrix_rejects_unmapped_expression(tmp_path):
         )
 
 
+def test_salmon_gene_tpm_preserves_measured_zero_and_checks_isoforms(tmp_path):
+    first, second = tmp_path / "first.sf", tmp_path / "second.sf"
+    paths = {"first": first, "second": second}
+    mapping = {"tx1": "gene1", "tx2": "gene1", "tx3": "gene2"}
+    first.write_text("Name\tTPM\ntx1\t700000\ntx2\t299999\ntx3\t1\n")
+    second.write_text("Name\tTPM\ntx3\t0\ntx2\t200000\ntx1\t800000\n")
+    matrix, _ = expression_builders.salmon_gene_tpm_matrix(paths, mapping)
+    values = matrix.set_index("Ensembl_Gene_ID")
+    assert values.loc["gene1"].tolist() == [999999, 1000000]
+    assert values.loc["gene2"].tolist() == [1, 0]
+
+    for rows, reason in (
+        ("tx1\t1000000\ntx2\t0", "1 missing"),
+        ("tx1\t1000000\ntx3\t0", "1 missing"),
+        ("tx1\t1000000\ntx2\t0\ntx4\t0", "1 missing, 1 extra"),
+        ("tx1\t1000000\ntx1\t0", "duplicate transcript"),
+        ("tx1\t1000000\n\t0", "empty transcript"),
+    ):
+        second.write_text(f"Name\tTPM\n{rows}\n")
+        with pytest.raises(ValueError, match=reason):
+            expression_builders.salmon_gene_tpm_matrix(paths, mapping)
+
+
 def test_ncbi_gene_lengths_use_exon_union_gene_fallback_and_primary_assembly(tmp_path):
     annotation = tmp_path / "annotation.gff.gz"
     assembly_report = _write_synthetic_ncbi_assembly_report(tmp_path)

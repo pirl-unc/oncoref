@@ -33,7 +33,6 @@ def test_preprint_artifacts_exist_and_match_policy():
         "fig-main-2-literature-and-sex-asymmetry",
         "fig-main-3-clinical-tcr-benchmark",
         "fig-main-4-population-reach",
-        "fig-main-5-tmb-and-ici-orthogonality",
         "fig-main-6-modality-routing",
         "fig-main-7-mammalian-orthology",
         "graphical-abstract",
@@ -54,7 +53,7 @@ def test_preprint_artifacts_exist_and_match_policy():
         "fig15-cta-stacked-coverage-top20",
         "fig16-tmb-vs-ici-recapitulation",
         "fig17-cta-coverage-vs-tmb",
-        "fig18-ici-causal-factor-contributions",
+        "fig18-matched-checkpoint-response",
         "figS1-threshold-sensitivity",
         "figS2-almost-cta-prss21",
         "figS3-almost-cta-birc5",
@@ -182,7 +181,9 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
         "fig10-clinical-tcr-concordance",
         "fig19-malignant-cell-line-purity",
         "fig-main-4-population-reach",
-        "fig-main-5-tmb-and-ici-orthogonality",
+        "fig16-tmb-vs-ici-recapitulation",
+        "fig17-cta-coverage-vs-tmb",
+        "fig18-matched-checkpoint-response",
         "fig11-cancer-antigen-localization",
         "fig12-surface-ectodomain-map",
         "fig20-peptide-subtraction-landscape",
@@ -194,33 +195,52 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
             assert (PREPRINT_DIR / "figures" / f"{stem}.{extension}").is_file()
 
 
-def test_figure5_uses_response_denominators_and_includes_extreme_tmb_values():
-    from compose_preprint_biorxiv import ici_cohorts, tmb_association, tmb_limits
+def test_figure5_reconciles_sources_and_uses_comparable_cohorts():
+    from compose_preprint_biorxiv import (
+        figure5_estimates,
+        figure5_inputs,
+        figure5_tables,
+        tmb_limits,
+    )
 
-    from oncoref import ici_response
+    rows = figure5_inputs(PREPRINT_DIR / "data")
+    sources = rows.set_index("cancer_code")
+    assert sources.loc["CRC", "tmb"] == 4.5
+    assert sources.loc["CRC", "reference"] == "PMID:30151257"
+    assert not sources.loc[["HL", "CTCL", "NPC", "SARC_CHOR"], "panel_a"].any()
+    assert not sources.loc[["RB", "UCEC_CNH", "UCEC_CNL", "LUAD_EGFR", "NPC"], "panel_b"].any()
+    assert sources.loc["SARC_CHOR", "response_status"] == "source_section"
+    assert sources.loc["SARC_CHOR", "panel_b"]
+    assert sources.loc["ACC", "panel_c"]
+    assert pd.isna(sources.loc["ACC", "strict_apd1_orr"])
+    assert rows.panel_c.equals(rows.panel_a & rows.panel_b)
+    assert rows.loc[rows.panel_a, "n_patients"].min() >= 20
+    for cohort in (rows[rows.panel_a], rows[rows.panel_b]):
+        assert cohort.tmb_statistic.eq("median").all()
+        assert cohort.source_review_status.eq("source_checked").all()
+        left, right = tmb_limits(cohort)
+        assert cohort.tmb.between(left, right, inclusive="neither").all()
 
-    primary, sensitivity = ici_cohorts(PREPRINT_DIR / "data")
-    for row in sensitivity.itertuples():
-        record = ici_response.best_available_ici_response_record(row.cancer_code)
-        assert row.n_patients == record["response_denominator"]
-        assert row.ici_orr == record["orr_pct"]
-    assert (len(primary), len(sensitivity)) == (45, 61)
-    assert set(primary.cancer_code) == set(sensitivity.query("n_patients >= 20").cancer_code)
-    coverage = pd.read_csv(PREPRINT_DIR / "data/preprint-fig5b-cta-tmb.csv")
+    results = figure5_estimates(rows)
     md = (PREPRINT_DIR / "index.md").read_text()
     tex = (PREPRINT_DIR / "oncoref-antigen-preprint.tex").read_text()
-    for rows, outcome, expected in (
-        (primary, "ici_orr", 0.642),
-        (sensitivity, "ici_orr", 0.689),
-        (coverage, "cta_coverage_p90", 0.129),
+    for key, n, rho in (
+        (("primary", "tmb", "ici_orr"), 41, 0.653),
+        (("include_pending_orr", "tmb", "ici_orr"), 42, 0.633),
+        (("primary", "tmb", "cta_coverage_p90"), 67, 0.081),
+        (("matched", "cta_coverage_p90", "strict_apd1_orr"), 29, 0.237),
+        (("matched", "cta_coverage_p90", "ici_orr"), 30, 0.241),
     ):
-        estimate = tmb_association(rows, outcome)
-        assert round(estimate.rho, 3) == expected
+        estimate = results[key]
+        assert (estimate.n, round(estimate.rho, 3)) == (n, rho)
         assert estimate.low < estimate.rho < estimate.high
         assert str(estimate) in md
-        assert f"{expected:.3f}" in tex
-        left, right = tmb_limits(rows)
-        assert rows.tmb.between(left, right, inclusive="neither").all()
+        assert f"{rho:.3f}" in tex
+    assert round(results["all_pairs", "tmb", "ici_orr"].rho, 3) == 0.689
+    assert round(results["all_statistics_and_pending_orr", "tmb", "ici_orr"].rho, 3) == 0.642
+    assert round(results["all_pairs", "tmb", "cta_coverage_p90"].rho, 3) == 0.129
+    for name, content in figure5_tables(PREPRINT_DIR / "data").items():
+        assert (PREPRINT_DIR / "tables" / name).read_text() == content
 
 
 def test_preprint_consistent_species_counts_and_clinical_endpoints():
@@ -330,19 +350,23 @@ def test_preprint_distinguishes_references_and_ihc_reliability():
         assert "explained CD19 CAR-T neurotoxicity" not in text
 
 
-def test_figure5_includes_twenty_and_rejects_missing_denominators(tmp_path):
+def test_figure5_rejects_drift_in_saved_response_and_tmb_pairs(tmp_path):
     import pytest
-    from compose_preprint_biorxiv import ici_cohorts
+    from compose_preprint_biorxiv import figure5_inputs
 
-    file = "preprint-fig5a-tmb-ici.csv"
-    small = pd.read_csv(PREPRINT_DIR / "data" / file).iloc[:2].copy()
-    small["n_patients"] = [19, 20]
-    small.to_csv(tmp_path / file, index=False)
-    primary, all_rows = ici_cohorts(tmp_path)
-    assert primary.cancer_code.tolist() == [small.cancer_code.iloc[1]]
-    assert len(all_rows) == 2
-
-    small.loc[0, "n_patients"] = None
-    small.to_csv(tmp_path / file, index=False)
-    with pytest.raises(ValueError, match="patient denominator"):
-        ici_cohorts(tmp_path)
+    response = "preprint-fig5a-tmb-ici.csv"
+    coverage = "preprint-fig5b-cta-tmb.csv"
+    (tmp_path / coverage).write_bytes((PREPRINT_DIR / "data" / coverage).read_bytes())
+    small = pd.read_csv(PREPRINT_DIR / "data" / response).iloc[:2].copy()
+    for field, value, message in (
+        ("n_patients", None, "patient denominator"),
+        ("n_patients", 20, "ORR source mismatch"),
+        ("ici_orr", 3, "ORR source mismatch"),
+        ("strict_apd1_orr", 6, "ORR source mismatch"),
+        ("tmb", 1, "TMB source mismatch"),
+    ):
+        changed = small.copy()
+        changed.loc[1, field] = value
+        changed.to_csv(tmp_path / response, index=False)
+        with pytest.raises(ValueError, match=message):
+            figure5_inputs(tmp_path)

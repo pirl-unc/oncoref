@@ -180,3 +180,14 @@ def test_build_audit_releases_each_document_and_preserves_row_order(monkeypatch,
 
     assert loaded_refs == ["PMID:1", "PMID:2"]
     assert result["estimate_id"].tolist() == ["ICI-1", "ICI-2", "ICI-3"]
+
+
+def test_pending_full_text_check_survives_abstract_rescoring(tmp_path):
+    previous = pd.read_csv(audit.DEFAULT_AUDIT, keep_default_na=False)
+    estimates = pd.read_csv(audit.DEFAULT_ESTIMATES, keep_default_na=False)
+    pending = estimates[estimates["estimate_id"].isin(["ICI-17009f0210-01", "ICI-0a58ba9e67-01"])]
+    result = audit.build_audit(pending, tmp_path, previous=previous)
+    assert result.estimate_id.tolist() == pending.estimate_id.tolist()
+    assert result.source_locator_status.eq("source_section").all()
+    assert result.source_document_kind.eq("doi_record").all()
+    assert result.locator_match_basis.str.contains("pending").all()

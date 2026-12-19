@@ -89,17 +89,11 @@ PALETTE = {
     "light": "#f8fafc",
 }
 
-# Six pirlygenes-parity landscape figures plucked into Section 7 of the preprint (p90 default).
+# Figure 4 uses the landscape run. Figure 5 is regenerated from the paired source tables.
 PLUCKED_LANDSCAPE_FIGURES: tuple[tuple[str, str], ...] = (
     ("fig13-cta-addressable-us-mortality", "cta_addressable/cta_addressable_us_mortality_p90"),
     ("fig14-cta-addressable-us-incidence", "cta_addressable/cta_addressable_us_incidence_p90"),
     ("fig15-cta-stacked-coverage-top20", "cta_stacked_coverage/p90_top20"),
-    ("fig16-tmb-vs-ici-recapitulation", "apd1_response/apd1_vs_tmb_ici/xlog_ylin_minn20"),
-    ("fig17-cta-coverage-vs-tmb", "cta_coverage_vs_tmb/p90"),
-    (
-        "fig18-ici-causal-factor-contributions",
-        "apd1_ici_contributions/apd1_ici_factor_contributions",
-    ),
 )
 
 # Four strict >=p95 (~65-76 TPM) companion figures for Appendix C.
@@ -112,7 +106,7 @@ SUPPLEMENTARY_LANDSCAPE_FIGURES: tuple[tuple[str, str], ...] = (
 
 
 def sync_landscape_figures(landscape_dir: Path, fig_dir: Path, summary_path: Path) -> dict:
-    """Copy the 6 main (p90) + 4 supplementary (p95) PNG/PDF figures and write summary receipt."""
+    """Copy Figure 4 and the four supplementary landscape plots and record their inputs."""
     manifest_path = landscape_dir / "figure-manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Missing CTA landscape manifest: {manifest_path}")
@@ -120,8 +114,6 @@ def sync_landscape_figures(landscape_dir: Path, fig_dir: Path, summary_path: Pat
     fig_dir.mkdir(parents=True, exist_ok=True)
     print_tuned = {
         "fig15-cta-stacked-coverage-top20",
-        "fig16-tmb-vs-ici-recapitulation",
-        "fig17-cta-coverage-vs-tmb",
         "figS10-cta-stacked-coverage-p95-top20",
         "figS11-cta-coverage-vs-tmb-p95",
     }
@@ -1983,7 +1975,7 @@ def render_figures(
     # --- Appendix Figures S1-S7 (threshold sensitivity sweep + 6 almost-CTA safety audits) ---
     plot_almost_cta_appendix.render_appendix_figures(fig_dir, h_ts)
 
-    # --- BioRxiv 7 composite multi-panel main figures (fig-main-1 through fig-main-7) ---
+    # Compose the manuscript figures and render standalone print panels.
     import compose_preprint_biorxiv
 
     compose_preprint_biorxiv.compose_main_figures(fig_dir)
@@ -2146,7 +2138,7 @@ def main() -> None:
         "--landscape-dir",
         type=Path,
         default=None,
-        help="Optional CTA landscape run directory (syncs fig13-fig18 and summary receipt)",
+        help="Optional CTA landscape run directory (syncs Figure 4, supplements and summary)",
     )
     parser.add_argument(
         "--compile-pdf", action="store_true", help="Compile LaTeX to PDF via xelatex"
@@ -2221,7 +2213,10 @@ def main() -> None:
         landscape_summary=landscape_summary,
     )
 
+    from compose_preprint_biorxiv import figure5_tables
+
     expected_files = {
+        **{tables_dir / name: table for name, table in figure5_tables(data_dir).items()},
         uniprot_meta: meta_payload,
         tables_dir / "candidate-surface-topology.csv": csv_payload,
         out_dir / "index.md": md_text,
