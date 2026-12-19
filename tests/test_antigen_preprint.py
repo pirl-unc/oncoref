@@ -169,7 +169,7 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     for near in ("IGF2BP1", "CLDN6", "ROPN1", "DDX43", "XAGE2", "LY6K", "HORMAD1", "WT1"):
         assert f"| {near} |" in md_text
 
-    # Synchronized LaTeX tables and 7 composite bioRxiv main figures
+    # Synchronized LaTeX tables and seven figures, including standalone print panels.
     assert r"\label{tab:spotlight}" in tex_text
     assert r"\label{tab:nearcta}" in tex_text
     assert r"\label{tab:tcr}" in tex_text
@@ -178,14 +178,20 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     for stem in (
         "fig-main-1-framework-and-partition",
         "fig-main-2-literature-and-sex-asymmetry",
-        "fig-main-3-clinical-tcr-benchmark",
+        "fig9-clinical-tcr-proxy-ratios",
+        "fig10-clinical-tcr-concordance",
+        "fig19-malignant-cell-line-purity",
         "fig-main-4-population-reach",
         "fig-main-5-tmb-and-ici-orthogonality",
-        "fig-main-6-modality-routing",
+        "fig11-cancer-antigen-localization",
+        "fig12-surface-ectodomain-map",
+        "fig20-peptide-subtraction-landscape",
         "fig-main-7-mammalian-orthology",
     ):
         assert f"figures/{stem}.pdf" in tex_text
         assert f"figures/{stem}.png" in md_text
+        for extension in ("pdf", "png"):
+            assert (PREPRINT_DIR / "figures" / f"{stem}.{extension}").is_file()
 
 
 def test_figure5_uses_response_denominators_and_includes_extreme_tmb_values():
@@ -245,6 +251,83 @@ def test_preprint_preserves_literal_stars_and_markdown_emphasis():
     assert _md_to_tex_inline(text) == (
         r"HLA-A*02:01, A*01:01, \emph{PRAME} and \emph{SSX2} (ENSCAFG*, Gm*, *Rik)"
     )
+
+
+def test_preprint_cell_line_examples_and_replication_use_distinct_evidence():
+    import pytest
+    from compose_preprint_biorxiv import cell_line_support
+
+    ctas = (
+        target_selection.results()
+        .query("category == 'CTA'")
+        .set_index("protein_group_label", drop=False)
+    )
+    new = ctas.loc[~ctas.published_nomination.astype(bool)]
+    qualifying = new.loc[cell_line_support(new)]
+    assert (len(qualifying), len(new)) == (17, 82)
+    assert not {"KHDC3L", "ERVV-2"}.intersection(qualifying.index)
+    assert {"MBD3L2", "MBD3L3", "TSPY8"} <= set(qualifying.index)
+    patients = ctas.independent_patients_at_tenfold.ge(2)
+    replicated = ctas.patient_or_sample_witnesses_at_tenfold.ge(2)
+    for file in ("index.md", "oncoref-antigen-preprint.tex"):
+        text = (PREPRINT_DIR / file).read_text()
+        assert f"{replicated.sum()} in at least two tumor observations" in text
+        assert f"{patients.sum()} in at least two identified patients" in text
+        assert f"{len(qualifying)}/{len(new)} candidates" in text
+        examples = text.split("the three with the most tumor observations were ")[1].split("\n")[0]
+        for symbol, row in qualifying.nlargest(
+            3, "patient_or_sample_witnesses_at_tenfold"
+        ).iterrows():
+            assert (
+                f"{symbol} ({row.cell_line_top_model}, {row.cell_line_max_tpm:,.1f} nTPM)"
+                in examples
+            )
+        assert "KHDC3L" not in examples and "ERVV-2" not in examples
+        assert "Neither reached its threshold in any cell line" in text
+
+    inconsistent = new.loc[["KHDC3L"]].copy()
+    inconsistent["qualifying_cell_lines"] = inconsistent["cell_line_top_model"]
+    with pytest.raises(ValueError, match="KHDC3L"):
+        cell_line_support(inconsistent)
+
+
+def test_surface_table_reports_samples_observations_and_identified_patients():
+    from compose_preprint_biorxiv import tumor_counts
+
+    catalog = target_selection.results().set_index("protein_group_label", drop=False)
+    assert tumor_counts(catalog.loc["ADAM2"]) == (55, 54, 54)
+    assert tumor_counts(catalog.loc["TRIM43B"]) == (30, 29, 26)
+    assert tumor_counts(catalog.loc["MSGN1"]) == (24, 23, 21)
+    assert tumor_counts(catalog.loc["IZUMO1R"]) == (18, 18, 0)
+    md = (PREPRINT_DIR / "index.md").read_text().split("**Table 4 |")[1].split("\n\n")[1]
+    rows = md.splitlines()[2:]
+    assert len(rows) == 17
+    for line in rows:
+        cells = [part.strip() for part in line.strip("|").split("|")]
+        row = catalog.loc[cells[0]]
+        counts = tuple(map(int, cells[5:8]))
+        assert counts == tumor_counts(row)
+        assert counts[1] >= 2
+        assert counts[1] == counts[2] + row.anonymous_samples_at_tenfold
+
+
+def test_preprint_distinguishes_references_and_ihc_reliability():
+    from oncoref.species_policies import species_policy
+
+    hla = pd.read_csv(PREPRINT_DIR / "data/preprint-cta-hla-binders.csv")
+    prame = hla.set_index("protein_group_label").loc["PRAME"]
+    assert prame.safe_2mm_9mers_catalog > prame.safe_2mm_9mers_with_ncorf
+    changed = hla.safe_2mm_9mers_catalog.ne(hla.safe_2mm_9mers_with_ncorf).sum()
+    multipliers = species_policy("human").thresholds.negative_ihc_multipliers
+    assert multipliers
+    for name in ("index.md", "oncoref-antigen-preprint.tex"):
+        text = (PREPRINT_DIR / name).read_text().replace(r"$\times$", "×")
+        assert f"reduced the counts for {changed} CTAs" in text
+        assert f"from {prame.safe_2mm_9mers_catalog} to {prame.safe_2mm_9mers_with_ncorf}" in text
+        for grade, factor in multipliers.items():
+            assert f"{factor:g}× for {grade}" in text
+        assert "MAGEA3 caused fatal CNS toxicity" not in text
+        assert "explained CD19 CAR-T neurotoxicity" not in text
 
 
 def test_figure5_includes_twenty_and_rejects_missing_denominators(tmp_path):

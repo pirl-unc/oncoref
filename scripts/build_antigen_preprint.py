@@ -543,7 +543,7 @@ def render_figures(
     ax_a.text(
         0.10,
         4.32,
-        "OncoRef Four-Stage Antigen Screening Pipeline (Applied Natively per Species)",
+        "How OncoRef screens each species",
         fontsize=11.4,
         fontweight="bold",
         color=PALETTE["navy"],
@@ -556,13 +556,13 @@ def render_figures(
             "#f1f5f9",
             "#334155",
             "Stage 0",
-            "Group Proteins & Clean",
+            "Protein grouping",
             [
-                "• Collapse identical proteins",
-                "  into ProteinGroups",
+                "• Group genes encoding",
+                "  identical proteins",
                 "• Keep all splice isoforms",
-                "• Deconvolve GTEx bleed,",
-                "  gDNA & snRNA spillover",
+                "• Screen for contamination",
+                "  and nuclear readthrough",
             ],
             None,
         ),
@@ -571,45 +571,45 @@ def render_figures(
             "#fef2f2",
             "#b91c1c",
             "Stage 1",
-            "Adult Somatic Safety",
+            "Healthy tissues",
             [
-                "• Bulk RNA donor P95:",
+                "• Bulk RNA limits (TPM)",
                 "  Vital ≤4 · Protected ≤8",
-                "• Donor scRNA UMI screen",
-                "• Tissue IHC / MS proteomics",
-                "• Sorted immune & literature",
+                "• Single-cell RNA by donor",
+                "• Staining and proteomics",
+                "• Activated immune cells",
             ],
-            ("Normal-tissue hazard → Unsafe\n(83%–92% of proteome)", "#fee2e2", "#991b1b"),
+            ("Above tissue limit → Unsafe\n(83%–92% of proteome)", "#fee2e2", "#991b1b"),
         ),
         (
             5.42,
             "#f8fafc",
             "#334155",
             "Stage 2",
-            "Eligibility & Purity",
+            "Sequence and coverage",
             [
                 "• Complete organ coverage",
-                "• <95% Unsafe 9-mer overlap",
-                "• Screen protein home organ",
-                "• Hold unvalidated OR / TAS",
-                "• Segregate lab cell lines",
+                "• Check shared 9-mers",
+                "• Check tissue of origin",
+                "• Review sensory receptors",
+                "• Assess cell lines separately",
             ],
-            ("Unresolved / ≥95% 9-mer\n/ OR·TAS → Other", "#e2e8f0", "#334155"),
+            ("Insufficient evidence or\n≥95% overlap → Other", "#e2e8f0", "#334155"),
         ),
         (
             8.08,
             "#f0fdfa",
             "#0f766e",
             "Stage 3",
-            "Symmetric 10× H₀",
+            "Expression thresholds",
             [
                 "• Baseline H₀ = max(N, D, 1)",
                 "• In-vivo tumor ≥10× → CA",
-                "• Repro / embryo ≥10× → RA",
+                "• Reproductive ≥10× → RA",
                 "• CTA = CA ∩ RA",
-                "• Tag ectopic vs. lineage",
+                "• Assess tumor lineage",
             ],
-            ("Stage 4: HostContext (M/P/F/MF)\n+ 0/1/2-mm PeptideIndex", "#ede9fe", "#5b21b6"),
+            ("Stage 4   Patient anatomy\nand peptide similarity", "#ede9fe", "#5b21b6"),
         ),
     ]
     card_w = 2.38
@@ -739,10 +739,9 @@ def render_figures(
     ax_b.set_xlim(15, 75000)
     ax_b.set_yticks(y_pos)
     ax_b.set_yticklabels([c[0] for c in cats_order], fontsize=9.0)
-    ax_b.set_xlabel("Human Ensembl 115 protein groups (log scale; n = 19,893)")
-    policy_short = target_selection.POLICY_ID.removeprefix("oncoref.target-selection.")
+    ax_b.set_xlabel("Human protein groups (log scale)")
     ax_b.set_title(
-        f"Classification of All 19,893 Human Protein Groups (Policy {policy_short})",
+        f"Classification of {len(h_ts):,} human protein groups",
         loc="left",
         pad=8,
     )
@@ -1067,8 +1066,10 @@ def render_figures(
     ax1.set_xticks(xl)
     ax1.set_xticklabels([x[0] for x in lit_bars], fontsize=9.2)
     ax1.set_ylim(0, 2120)
-    ax1.set_ylabel("Published nominated protein groups (n = 2,233)")
-    ax1.set_title("How 2,233 Published CTA Nominations Score in OncoRef", loc="left", pad=8)
+    ax1.set_ylabel("Number of protein groups")
+    ax1.set_title(
+        f"Classification of {int(pub_mask.sum()):,} published candidates", loc="left", pad=8
+    )
     for xp, (_, cv, _) in zip(xl, lit_bars):
         ax1.text(
             xp,
@@ -1082,12 +1083,12 @@ def render_figures(
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig6-published-cta-nominations")
 
-    # --- Figure 7: Sex and Pregnancy Breakdown of 468 Human RAs ---
+    # Figure 7. Reproductive expression classes.
     fig, ax2 = plt.subplots(figsize=(7.6, 4.5))
     h_sex = human.sex_restricted_antigens()
     sex_classes = [
         "Male-Only\n(CTA-M / RA-M)",
-        "Pregnancy-Only\n(CTA-P / RA-P)",
+        "Pregnancy or lactation\n(CTA-P / RA-P)",
         "Both Sexes\n(CTA-MF / RA-MF)",
         "Female-Only\n(CTA-F / RA-F)",
     ]
@@ -1116,7 +1117,7 @@ def render_figures(
     ax2.set_ylabel(f"Human Reproductive Antigens (n = {n_h_cta + n_h_ra})")
     m_to_f = cta_s[0] / max(cta_s[3], 1)
     ax2.set_title(
-        f"Sex and Pregnancy Breakdown of Human Reproductive Antigens ({m_to_f:.1f}:1)",
+        f"Reproductive expression classes (CTA-M to CTA-F ratio of {m_to_f:.1f} to 1)",
         loc="left",
         pad=8,
     )
@@ -1128,9 +1129,9 @@ def render_figures(
     ax2.text(
         0.98,
         0.68,
-        f"Adult host eligibility (≥10× margin):\n"
-        f"• Non-pregnant female: {n_fem_screen} CTAs ({cta_s[0] + cta_s[1]} organ-absent)\n"
-        f"• Adult male: {n_male_screen} CTAs ({cta_s[3] + cta_s[1]} organ-absent)",
+        f"CTAs meeting the tenfold organ margin\n"
+        f"• Female, no pregnancy or lactation   {n_fem_screen}\n"
+        f"• Male   {n_male_screen}",
         transform=ax2.transAxes,
         ha="right",
         va="top",
@@ -1254,7 +1255,7 @@ def render_figures(
         "safe_cta_potency_proven": "Tolerated active CTA examples",
         "toxic_on_target": "Organ events or vitiligo (attribution varies)",
         "toxic_cross_reactivity": "Fatal events (2/2 Unsafe)",
-        "conservative_gene_level_unsafe": "Tolerated non-CTA epitope (3 conservative Unsafe)",
+        "conservative_gene_level_unsafe": "Tolerated therapy with flagged target (3)",
         "excluded_not_potency_proven": "Excluded: 0% ORR or readout pending (2)",
     }
     yg = np.arange(len(gs_sorted))
@@ -1266,7 +1267,7 @@ def render_figures(
     ax1.text(
         1.18,
         len(gs_sorted) + 0.25,
-        "1.0x OncoRef safety limit",
+        "Screening limit",
         fontsize=8.6,
         fontweight="bold",
         color="#0f172a",
@@ -1308,11 +1309,9 @@ def render_figures(
         lbls_g.append(f"{r.target_symbol}{dagger}{cross} ({short_prod})")
     ax1.set_yticks(yg)
     ax1.set_yticklabels(lbls_g, fontsize=8.4)
-    ax1.set_xlabel(
-        "Strongest healthy-organ or cross-reactive paralog ratio (signal / cutoff, log scale)"
-    )
+    ax1.set_xlabel("Largest signal relative to its tissue limit (log scale)")
     ax1.set_title(
-        f"Healthy-Tissue Safety Ratio Across {len(gs_sorted)} Clinical Benchmarks",
+        f"Healthy-tissue expression across {len(gs_sorted)} clinical examples",
         loc="left",
         pad=8,
     )
@@ -1358,8 +1357,8 @@ def render_figures(
     fig.text(
         0.50,
         -0.02,
-        "† Retrospectively used to calibrate negative-IHC ceiling (PRAME) or LAGE-1a isoform scope (CTAG2). "
-        "* TTN ratio shown post hoc; MAGEA3 itself fails somatic safety (13.3×).",
+        "† PRAME and CTAG2 informed calibration.  "
+        "* Titin was assessed retrospectively. MAGEA3 alone reached 13.3× its limit.",
         ha="center",
         va="top",
         fontsize=7.6,
@@ -1384,7 +1383,7 @@ def render_figures(
     ax_sc.text(
         3.32,
         81.2,
-        "No ORR endpoint",
+        "ORR unavailable or inapplicable",
         fontsize=7.3,
         fontstyle="italic",
         color="#475569",
@@ -1601,27 +1600,27 @@ def render_figures(
     loc_order = [
         (
             "Intracellular (nuclear / cytoplasmic / cytoskeletal)",
-            "Intracellular\n(needs TCR-T / ImmTAC)",
+            "Intracellular",
             "#334155",
         ),
         (
             "Internal organelle / minimal-ECD membrane",
-            "Internal or minimal-loop\nmembrane (needs TCR-T)",
+            "Internal membrane or\nminimal exposed loop",
             "#64748b",
         ),
         (
             "Secreted / extracellular matrix",
-            "Secreted / outer matrix\n(TCR-T / matrix drugs)",
+            "Secreted or extracellular matrix",
             "#0284c7",
         ),
         (
             "Cell-surface short ectodomain / loop (15-49 aa)",
-            "Surface short loop, 15–49 aa\n(loop mAb / CAR-T / RLT)",
+            "Surface loop, 15–49 aa",
             "#f59e0b",
         ),
         (
             "Cell-surface ectodomain (>=50 aa)",
-            "Surface outer domain ≥50 aa\n(CAR-T / ADC / RLT / TCE)",
+            "Surface domain ≥50 aa",
             PALETTE["cta"],
         ),
     ]
@@ -1647,8 +1646,8 @@ def render_figures(
     ax1.set_yticks(yl)
     ax1.set_yticklabels([lbl for _, lbl, _ in loc_order], fontsize=8.9)
     ax1.set_xlim(0, 335)
-    ax1.set_xlabel("Human Cancer Antigens (CTA + CA only = 375)")
-    ax1.set_title("Where All 375 Human Cancer Antigens Sit in the Cell", loc="left", pad=8)
+    ax1.set_xlabel("Number of human cancer antigens")
+    ax1.set_title(f"Predicted location of {len(ca_topo)} human cancer antigens", loc="left", pad=8)
     ax1.legend(frameon=False, fontsize=9.0, loc="upper right")
     for yp, v1, v2 in zip(yl, cta_l, cao_l):
         tot = v1 + v2
@@ -1667,9 +1666,9 @@ def render_figures(
     fig, ax2 = plt.subplots(figsize=(9.0, 5.4))
     surf_cand = ca_topo[ca_topo["cell_surface_exposed"]].copy()
     for code_label, grp_label, col_v in [
-        ("CTA-P", "CTA-P (pregnancy-only; absent in non-pregnant adults)", PALETTE["cta_p"]),
-        ("CTA-M", "CTA-M (male-only; passes female organ screen)", PALETTE["cta_m"]),
-        ("CTA-F", "CTA-F (female-only; passes male organ screen)", PALETTE["cta_f"]),
+        ("CTA-P", "CTA-P (pregnancy or lactation)", PALETTE["cta_p"]),
+        ("CTA-M", "CTA-M (male)", PALETTE["cta_m"]),
+        ("CTA-F", "CTA-F (female)", PALETTE["cta_f"]),
         ("CTA-MF", "CTA-MF (both sexes)", PALETTE["cta_mf"]),
         ("", "CA only (kept after review)", PALETTE["ca_only"]),
     ]:
@@ -1701,7 +1700,7 @@ def render_figures(
         color="#cbd5e1",
         edgecolor=PALETTE["unsafe"],
         linewidth=0.95,
-        label="24 Clinical ADC/CAR-T/RLT targets (all Unsafe at TCR sensitivity)",
+        label="Clinical surface targets (reference only)",
         zorder=3,
     )
     bench_offsets = {
@@ -1731,7 +1730,7 @@ def render_figures(
     ax2.text(
         54.0,
         680.0,
-        "≥50 aa continuous outer domain (antibody / CAR-T / ADC)",
+        "Continuous domain of at least 50 amino acids",
         fontsize=8.5,
         color="#0f766e",
         fontweight="bold",
@@ -1781,7 +1780,7 @@ def render_figures(
     ax2.set_xlabel("Longest continuous mature extracellular domain (amino acids, log scale)")
     ax2.set_ylabel("Peak in-vivo human tumor RNA (TPM, log scale)")
     ax2.set_title(
-        "Cell-Surface Domain Size vs. Tumor Expression (24 Surface CAs vs. 24 Clinical Targets)",
+        "Surface domain length and peak tumor expression",
         loc="left",
         pad=8,
     )
@@ -1794,11 +1793,9 @@ def render_figures(
         1, 2, figsize=(10.5, 4.1), gridspec_kw={"width_ratios": [1.0, 1.55]}
     )
     h_ctas = h_ts[h_ts["is_cta"].astype(bool)].copy()
-    cl_qual = (
-        h_ctas["qualifying_cell_lines"].fillna("").astype(str).str.strip().ne("")
-        if "qualifying_cell_lines" in h_ctas.columns
-        else pd.Series(False, index=h_ctas.index)
-    )
+    from compose_preprint_biorxiv import cell_line_support
+
+    cl_qual = cell_line_support(h_ctas)
     rep_m = h_ctas["tumor_support"].eq("replicated")
     sgl_m = h_ctas["tumor_support"].eq("single_sample")
     rep_n, rep_q = int(rep_m.sum()), int((rep_m & cl_qual).sum())
@@ -1827,9 +1824,9 @@ def render_figures(
             color="#0f172a",
         )
     ax_cl1.set_ylim(0, 62)
-    ax_cl1.set_ylabel("CTAs reaching ≥10× H₀ in pure cell lines (%)")
+    ax_cl1.set_ylabel("CTAs reaching 10× H₀ in any line (%)")
     ax_cl1.set_title(
-        f"Pure Malignant Cell-Line Purity ({purity_ratio:.1f}× Separation)",
+        f"Cell-line support by tier ({purity_ratio:.1f}×)",
         loc="left",
         pad=8,
         fontsize=9.8,
@@ -1888,9 +1885,9 @@ def render_figures(
             color="#334155",
         )
     ax_cl2.set_xlim(10, 45000)
-    ax_cl2.set_xlabel("Peak pure malignant cell-line expression (nTPM, 1,037 lines)")
+    ax_cl2.set_xlabel("Peak expression in malignant cell lines (nTPM)")
     ax_cl2.set_title(
-        "Prominent CTA Expression in Pure Cancer Cell Lines",
+        "Highest expression by antigen and cell line",
         loc="left",
         pad=8,
         fontsize=9.8,
@@ -1938,27 +1935,18 @@ def render_figures(
     ax_p.text(
         56.0,
         1.15,
-        "High-homology families\n(0–16 safe 2-mm 9-mers)",
+        "Related proteins\n(0–16 retained 9-mers)",
         fontsize=8.0,
         color="#991b1b",
         fontweight="bold",
     )
     pep_labels = {
-        "ADAM2": (18, 14),
-        "PRAME": (24, 15),
-        "DUX4": (28, -11),
-        "BTN1A1": (16, 12),
-        "PLAC1": (42, -5),
-        "CTAG2": (24, -14),
-        "NY-ESO-1": (44, -22),
-        "XAGE1A/B": (14, -14),
-        "MAGEA4": (14, 10),
-        "TBXT": (14, 14),
-        "SSX1": (-28, -16),
-        "SSX2/B": (10, -14),
+        "ADAM2": (50, 16),
+        "PRAME": (65, 2),
+        "NY-ESO-1": (68, -9),
+        "XAGE1A/B": (42, -18),
         "MAGEA6": (-46, 10),
-        "GAGE1": (-56, 22),
-        "CT45A1": (-26, 34),
+        "GAGE1": (-50, 22),
         "POTEH": (-18, 12),
     }
     for r in h_ctas.itertuples(index=False):
@@ -1978,10 +1966,10 @@ def render_figures(
                 arrowprops={"arrowstyle": "-", "lw": 0.5, "color": "#64748b"},
             )
     ax_p.set_xlabel("9-mer sequence overlap with Unsafe somatic proteome (%)")
-    ax_p.set_ylabel("2-mismatch-safe 9-mer peptides (+1, log scale)")
+    ax_p.set_ylabel("Retained 9-mers (+1, log scale)")
     ax_p.set_title(
-        f"Paralog-Aware Peptide Subtraction Across All {len(h_ctas)} Safety-Gated Human CTAs "
-        f"(Median {int(s2.median())} Safe 2-mm 9-mers; {int((ov > 0).sum())} Share ≥1 Unsafe 9-mer)",
+        f"Peptide similarity across {len(h_ctas)} human CTAs "
+        f"(median {int(s2.median())} retained 9-mers)",
         loc="left",
         pad=8,
         fontsize=9.8,
