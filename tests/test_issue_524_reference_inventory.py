@@ -105,7 +105,7 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         for row in ledger
         if set(row["findings"].split(";")) & inventory.FLAGS
     }
-    assert len(report["records"]) == len(selected) == 74
+    assert len(report["records"]) == len(selected) == 67
     for row in report["records"]:
         original = selected[(row["dataset"], row["row_key"])]
         assert {key: row[key] for key in original} == original
@@ -119,9 +119,10 @@ def test_scientific_review_annotations_and_bibliographic_snapshot_are_preserved(
         flags
         == report["summary"]["flags"]
         == {
-            "numeric_source_location_not_verified": 33,
+            "numeric_source_location_not_verified": 25,
+            "endpoint_locator_pending": 20,
             "response_denominator_missing": 6,
-            "small_denominator": 50,
+            "small_denominator": 46,
         }
     )
     snapshot = json.loads((inventory.DEFAULT_DIRECTORY / "bibliographic-metadata.json").read_text())
@@ -644,3 +645,29 @@ def test_round12_final_four_papers_verifications_and_corrections():
     }
     assert len(not_verified_ids) == 3
     assert all(estimates[eid]["cancer_code"] == "LUAD_STK11" for eid in not_verified_ids)
+
+
+def test_inventory_keeps_every_pending_endpoint_including_unreached_medians(report):
+    pending = {
+        row["row_key"]: row
+        for row in report["records"]
+        if "endpoint_locator_pending" in row["findings"].split(";")
+    }
+    estimates = inventory.read_csv(inventory.ROOT / inventory.SOURCE_FILES[4])
+    assert set(pending) == {
+        row["estimate_id"] for row in estimates if row["source_locator_status"] == "source_section"
+    }
+    assert Counter(row["reference"] for row in pending.values()) == {
+        "PMID:37429302": 12,
+        "PMID:28837405": 6,
+        "PMID:33836153": 2,
+    }
+    median = pending["ICI-ee5536cda9-01"]
+    assert median["source_review_status"] == "prior_locator_source_section"
+    assert (median["metric"], median["timepoint"], median["value_status"]) == (
+        "OS",
+        "median",
+        "not_reached",
+    )
+    assert median["value"] == "" and median["ci_low"] == "14.9"
+    assert "numeric_source_location_not_verified" not in median["findings"]

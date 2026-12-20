@@ -92,6 +92,8 @@ def figure5_inputs(data_dir: Path) -> pd.DataFrame:
     rows = a.merge(b, how="outer", on=["cancer_code", "lineage", "tmb"], validate="one_to_one")
     if rows.cancer_code.duplicated().any() or rows[["cancer_code", "lineage"]].isna().any().any():
         raise ValueError("Conflicting or duplicate Figure 5 cancer types")
+    evidence = ici_response.ici_response_estimates_df()
+    primary_orr = evidence.loc[evidence.metric.eq("ORR") & evidence.role.eq("primary")]
     sources = []
     for row in rows.itertuples():
         code = row.cancer_code
@@ -118,24 +120,37 @@ def figure5_inputs(data_dir: Path) -> pd.DataFrame:
         }
         if pd.notna(row.n_patients):
             response = ici_response.best_available_ici_response_record(code, inherit=False)
+            if not response or response["resolved_cancer_code"] != code:
+                raise ValueError(f"Figure 5 ORR source mismatch for {code}")
+            candidates = primary_orr.loc[primary_orr.cancer_code.eq(code)]
+            if response["source_scope"] == "pending_endpoint_verification":
+                # The frozen sensitivity analysis retained candidate estimates
+                # that are now withheld from representative clinical lookups.
+                candidates = candidates.loc[
+                    candidates.ref.eq(response["pmid_doi"])
+                    & candidates.source_locator_status.eq("source_section")
+                ]
+            else:
+                if response["orr_pct"] != row.ici_orr or not response["response_value_matches_anchor"]:
+                    raise ValueError(f"Figure 5 ORR source mismatch for {code}")
+                candidates = candidates.loc[candidates.estimate_id.eq(response["source_estimate_id"])]
+            if len(candidates) != 1:
+                raise ValueError(f"Figure 5 ORR source mismatch for {code}")
+            endpoint = candidates.iloc[0]
             if (
-                not response
-                or response["resolved_cancer_code"] != code
-                or response["response_metric"] != "ORR"
-                or response["orr_pct"] != row.ici_orr
-                or not response["response_value_matches_anchor"]
-                or response["response_denominator"] != row.n_patients
-                or (response["selected_regimen"] == "PD-1") != pd.notna(row.strict_apd1_orr)
+                endpoint.value != row.ici_orr
+                or endpoint.metric_n != row.n_patients
+                or (endpoint.regimen == "PD-1") != pd.notna(row.strict_apd1_orr)
                 or (pd.notna(row.strict_apd1_orr) and row.strict_apd1_orr != row.ici_orr)
             ):
                 raise ValueError(f"Figure 5 ORR source mismatch for {code}")
             source.update(
-                regimen=response["selected_regimen"],
-                response_id=response["source_estimate_id"],
-                response_ref=response["source_anchor"],
-                response_population=response["endpoint_population"],
-                response_locator=response["source_locator"],
-                response_status=response["source_locator_status"],
+                regimen=endpoint.regimen,
+                response_id=endpoint.estimate_id,
+                response_ref=endpoint.ref,
+                response_population=endpoint.setting,
+                response_locator=endpoint.source_locator,
+                response_status=endpoint.source_locator_status,
             )
         sources.append(source)
     rows = rows.join(pd.DataFrame(sources))

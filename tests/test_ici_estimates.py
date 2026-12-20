@@ -1007,3 +1007,72 @@ def test_pooled_result_contract():
     # n_studies is the full evidence count; n_pooled (proportion only) is what entered the
     # responder-weighted pool, so it can only be <= n_studies.
     assert r["n_pooled"] is None or r["n_pooled"] <= r["n_studies"]
+
+
+@pytest.mark.parametrize("code", ["SARC_CHOR", "SARC_DSRCT", "SARC_EPITH", "SARC_SMARCA4"])
+def test_pending_acse_subgroup_response_is_a_gap_in_both_anchor_tables(code):
+    from oncoref import apd1
+
+    assert ici.cancer_ici_response(code) is None
+    assert apd1.cancer_apd1_response(code) is None
+    for record in (ici.cancer_ici_response_record(code), apd1.cancer_apd1_response_record(code)):
+        assert record["source_scope"] == "pending_endpoint_verification"
+        assert record["missing_reason"]
+        assert not record["is_inherited_evidence"]
+    result = ici.pooled_ici_response(code)
+    assert result["sources"] == [] and result["pooled_pct"] is None
+    if code == "SARC_SMARCA4":
+        # Even a verified result in the combined SMARCA4/rhabdoid population
+        # cannot be attributed to thoracic sarcoma.
+        for metric in ("ORR", "DCR", "DOR", "PFS"):
+            assert (
+                ici.pooled_ici_response(code, metric=metric, verified_only=False)["sources"] == []
+            )
+    else:
+        assert result["pooling_block_reason"] == "unverified_endpoint"
+
+
+def test_verified_single_response_without_a_denominator_cannot_replace_pending_acse_rate():
+    result = ici.pooled_ici_response("SARC_EPITH", include_alternates=True)
+    (source,) = result["sources"]
+    assert source["trial_name"] == "KEYNOTE-051"
+    assert source["responders"] == 1 and source["n"] is None
+    assert result["pooled_pct"] is None and result["n_pooled"] == 0
+
+
+def test_acse_study_wide_alternates_never_describe_chordoma():
+    def inspect(metric):
+        return ici.pooled_ici_response(
+            "SARC_CHOR", metric=metric, verified_only=False, include_alternates=True
+        )
+
+    orr = inspect("ORR")
+    assert orr["pooled_pct"] is None and orr["n_pooled"] == 0
+    assert orr["pooling_block_reason"] == "unverified_endpoint"
+    (pending,) = orr["sources"]
+    assert (pending["responders"], pending["n"]) == (4, 34)
+    assert pending["timepoint"] == "best response"
+    assert pending["source_locator_status"] == "source_section"
+    (pfs,) = inspect("PFS")["sources"]
+    assert (pfs["value"], pfs["n"]) == (6.1, 34)
+    assert pfs["source_locator_status"] == "verified"
+    (os,) = inspect("OS")["sources"]
+    assert (os["value"], os["n"]) == (None, 34)
+
+
+def test_citation_alone_cannot_reinstate_an_unchecked_primary_orr():
+    import pandas as pd
+
+    candidate = pd.DataFrame([{"cancer_code": "SARC_CHOR", "regimen": "PD-1", "orr_pct": 12.0}])
+    with pytest.raises(ValueError, match="unsupported primary ORR for: SARC_CHOR"):
+        ici.response_anchor_evidence_df(candidate, value_col="orr_pct")
+
+
+def test_endpoint_verification_is_specific_to_outcome_and_requires_locator_text():
+    rows = ici.cancer_ici_response_estimates_df()
+    npc = rows[(rows.cancer_code == "NPC") & (rows.ref == "PMID:28837405")].copy()
+    assert ici.pooled_ici_response("NPC", regimen="PD-1")["pooled_pct"] is not None
+    assert ici.pooled_ici_response("NPC", regimen="PD-1", metric="PFS")["sources"] == []
+    assert "ORR" in set(npc.loc[ici.verified_ici_endpoints(npc), "metric"])
+    npc["source_locator"] = " "
+    assert not ici.verified_ici_endpoints(npc).any()

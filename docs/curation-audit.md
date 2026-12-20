@@ -1,6 +1,6 @@
 # TMB, ICI and aPD1 curation audit
 
-Reviewed 2026-09-16, against repository baseline `52f423e`.
+Updated 19 December 2026 for OncoRef 1.67.31. The initial review used baseline `52f423e` on 16 September 2026.
 
 The former `UCEC_POLE` 100% response anchor was a selected exceptional-responder
 case, not a population response rate. It has been withdrawn. The broader audit
@@ -26,7 +26,7 @@ Issues were filed before their corresponding fixes:
 
 Every row in the four numerical reference tables is inventoried, including blanks
 and contextual estimates: 131 TMB, 111 ICI anchors, 85 aPD1 anchors, and 787 endpoint
-estimates (1,114 total). No estimate IDs were deleted. The
+estimates (1,114 total). All estimate IDs are preserved. The
 [row ledger](audits/tmb-ici-apd1.csv) records each value, citation, locator status and
 unresolved checks. Run:
 
@@ -45,53 +45,19 @@ citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
 
-After Round 7–12 primary-source verification, **all 116 numeric TMB rows** have reviewed
-source dispositions (`tmb_source_not_revalidated = 0`): 112 have direct source checks
-(54 published medians, two published means, 52 sample-recomputed medians, and four
-reported summaries whose statistic is unspecified), three use explicit population
-proxies (`CTCL`, `LUAD_EGFR`, and `NPC`), and one (`HCL`) is a reviewed capture-size
-approximation; 15 explicit `audited_gap` rows complete the 131-row table. Across the
-ICI/aPD1 endpoint inventory, source-by-source full-text, erratum, primary abstract,
-ClinicalTrials.gov v2, FDA USPI/Multi-Discipline Review, and EMA EPAR CHMP Assessment
-Report verification upgraded endpoint locators to `verified` (`761/787`, 96.7% —
-including 34 in Round 8, 24 newly verified plus two denominator-enriched endpoints in
-Round 9, 18 newly verified plus two denominator-enriched endpoints in Round 10, 34
-newly verified plus three denominator-enriched endpoints in Round 11, and seven newly
-verified endpoints plus three honest abstract false-positive demotions in Round 12,
-eliminating all `located_unverified`, `citation_only`, and clinical `not_verified`
-rows outside `LUAD_STK11`), corrected primary-source numeric, citation, timepoint, and
-denominator discrepancies (including Round 12 fixes: KEYNOTE-158 cervical DCR reported
-95% CI `21.7–40.7%` per Chung et al. *JCO* 2019 Table 2 p. 1473, AcSé chordoma median
-PFS `6.6 -> 6.1` mo per the official *Lancet Oncol* Oct 2023 `e405` correction
-`PMID:37797643`, AcSé chordoma 12-month PFS `31.2%` and OS `76.6%` re-attributed and
-verified verbatim against ASCO 2021 Abstract 11520 `DOI:10.1200/JCO.2021.39.15_suppl.11520`,
-AcSé chordoma DCR `83% -> 82.4%` [`28/34`], AcSé epithelioid sarcoma `1/6` best response
-corrected from PR to CR, AcSé SMARCA4 `3/12` timepoint corrected from `week-12` to
-`best response`, all six KEYNOTE-028 NPC survival/DOR rows restored from 7.8-month
-interim figures to the 20-month *JCO* 2017 published estimates [`PFS 6.5 (3.6–13.4)`,
-`PFS6 50.0%`, `PFS12 33.4%`, `OS 16.5 (10.1–NR)`, `OS12 63.0%`, `DOR 17.1`], and
-KEYNOTE-158 mesothelioma CRR `0/118` and 12-month OS `45%` verified against Yap et al.
-*J Thorac Oncol* 2021; plus Round 7–11 corrections including CheckMate 032 `SCLC`
-nivo+ipi DOR `11.7 -> 7.7` mo `[4.0–NR]` with `n = 14` responders, KEYNOTE-158 MSI-H
-pancreatic DOR responder `metric_n: 22 -> 4`, Meningioma SNO 2021 CTIM-30 `N = 24`
-citations `PMID:35289329 -> DOI:10.1093/neuonc/noab196.222` / `PMC8598876`, CheckMate 648
-all-randomized DOR lower CI `7.1 -> 8.3` mo and responder count `n = 90`, KEYNOTE-048
-`CPS>=1` DOR arm `N = 257` and responder counts `49/51/31`, KEYNOTE-158 MSI-H pancreatic
-PFS `2 -> 2.1` mo `[1.9–3.4]`, CheckMate 743 3-year citation `PMID:33485464 -> PMID:35124183`,
-and Study 1620 laBCC exact EMA decimal precision), reducing
-`numeric_source_location_not_verified` from **338 to 33** (`25` endpoint rows plus `8`
-linked canonical anchor rows) and `response_denominator_missing` from **33 to 6**
-(alongside 50 genuine small-sample cohorts or responder subsets with `n < 10`). All
-remaining unverified endpoint locators correspond to three paywalled journal bodies
-(AcSé Pembrolizumab `PMID:37429302`, KEYNOTE-028 NPC `PMID:28837405`, and KEYNOTE-158
-mesothelioma `PMID:33836153`), three modeled prevalence blends (`COAD`, `READ`, `UCEC`),
-or three intentionally retained rejected-context rows in `LUAD_STK11`.
+### Round 13. Which results can support a clinical lookup?
 
-The 19 December 2026 recheck covered 1,114 audit rows. Of 787 endpoint
-locators, 761 are verified and 20 still need primary full-text review.
-Three prevalence blends have no observed denominator and three rejected
-LUAD_STK11 estimates remain excluded. Those six account for every missing
-denominator flag. A small denominator alone does not imply a source error.
+Of 131 TMB rows, 116 contain estimates and 15 are reviewed gaps. Direct source
+checks cover 54 published medians, two published means, 52 medians recomputed
+from samples and four summaries with an unspecified statistic. Three estimates
+use population proxies (`CTCL`, `LUAD_EGFR` and `NPC`). The `HCL` estimate uses a
+reviewed approximation of the capture size.
+
+Of 787 response endpoints, **761 have verified locators**. Twenty still need
+review against the original reports. Three prevalence blends and three
+rejected `LUAD_STK11` estimates account for the other six rows and all six
+missing denominator flags. The audit retains the distinctions between these
+groups even when a single record has several flags.
 
 | Primary report | Pending | Evidence still needed |
 | --- | ---: | --- |
@@ -99,20 +65,50 @@ denominator flag. A small denominator alone does not imply a source error.
 | [KEYNOTE-028 nasopharyngeal carcinoma](https://doi.org/10.1200/JCO.2017.73.3675) | 6 | Progression-free and overall survival landmarks and medians, plus response duration at the published cutoff. |
 | [KEYNOTE-158 mesothelioma](https://doi.org/10.1016/S2213-2600(20)30515-4) | 2 | Six- and twelve-month progression-free survival. The median in the abstract cannot verify these rates. |
 
-For these 20 rows, `source_section` identifies where to check a claim.
-It does not confirm its value. Fourteen rows previously pointed to abstract
-findings that did not report those endpoints. All 20 now link to the reports
-through their DOIs. The primary Figure 5 analysis excludes pending responses.
+Filter the [record mapping](audits/issue-524-references/flagged-records.csv)
+for `endpoint_locator_pending` to see all 20 rows, including the chordoma
+median overall survival recorded as **not reached**. That row has a lower
+confidence bound of 14.9 months to check even though its median is blank.
+Each pending record links to the article through its DOI. The `source_section`
+status identifies where to look.
+
+#### Why the other reports cannot confirm these values
+
+* The [2021 AcSé abstract](https://doi.org/10.1200/JCO.2021.39.15_suppl.11520)
+  reports three best responses among 34 patients with chordoma. The later
+  candidate is four of 34. The [2023 abstract](https://pubmed.ncbi.nlm.nih.gov/37429302/)
+  reports six responses at week 12 among 97 patients across histologies.
+  It groups SMARCA4-deficient sarcomas with malignant rhabdoid tumours.
+  Neither figure establishes a thoracic sarcoma response rate.
+* The [posted KEYNOTE-028 results](https://clinicaltrials.gov/study/NCT02054806?tab=results)
+  describe later follow-up. Median progression-free survival was 6.4 months
+  and median response duration was 15.0 months. The range of response duration
+  (4.8–34.0 months) describes seven responders. It cannot be used as a confidence
+  interval or to verify the [2017 report](https://pubmed.ncbi.nlm.nih.gov/28837405/).
+* The [KEYNOTE-158 abstract](https://pubmed.ncbi.nlm.nih.gov/33836153/) gives
+  median progression-free survival. A median alone cannot establish the
+  proportions progression-free at six and twelve months.
+
+#### Effect on clinical estimates
+
+Both compact tables now return a documented gap for `SARC_CHOR`, `SARC_DSRCT`,
+`SARC_EPITH` and `SARC_SMARCA4` ([#947](https://github.com/pirl-unc/oncoref/issues/947)).
+The provisional rates remain in the endpoint table for review.
+The four outcomes in the combined SMARCA4 and rhabdoid group remain context
+for thoracic sarcoma. The study-wide AcSé response rate and median progression-free
+and overall survival are context only for chordoma ([#948](https://github.com/pirl-unc/oncoref/issues/948)).
+The [corrected chordoma median progression-free survival](https://pubmed.ncbi.nlm.nih.gov/37797643/)
+of 6.1 months remains available. The primary Figure 5 analysis already excluded
+pending responses. Historical sensitivity inputs still reconcile to the original
+endpoint records.
 
 The [issue #524 reference inventory](audits/issue-524-references/bibliography.html)
-maps the union of those remaining flags to 74 records and 21 cited references: zero
-TMB references and 21 response references. Its bibliographic snapshot
-resolves every cited identifier through PubMed or the DOI registry and includes
-14 snapshot PMCIDs (14 references with PMC document links; all remaining PMC-linked
-records carry only `small_denominator < 10` rather than unverified open-text
-locators). Known PMID, DOI and PMCID values are displayed
-and searchable; existing document links retain their source-locator provenance and
-review status. Download the
+contains 67 flagged records across 21 cited response references and three
+uncited blends. Of the 67 records, 46 have small denominators, 25 have
+unverified numeric locators, 20 need endpoint review and six lack denominators.
+These counts overlap. Small samples alone do not imply a source error.
+Fourteen references have PubMed Central identifiers and document links.
+Download the
 [reference list](audits/issue-524-references/references.csv),
 [record mapping](audits/issue-524-references/flagged-records.csv), and
 [source-chain notes](audits/issue-524-references/source-traces.csv).
@@ -302,6 +298,11 @@ these values are preserved in git history and described in row notes.
 
 ## Interpretation and safeguards
 
+* `source_verified` concerns the citation. Use `verified_ici_endpoints(rows)`
+  to require both citation verification and a verified, nonempty endpoint
+  locator. Default pooling applies that filter. Setting `verified_only=False`
+  shows unresolved evidence and blocks a numerical pool if any selected
+  endpoint is unverified.
 * Default pooling selects one regimen and primary evidence only. Opting into
   alternates retains source rows, but shared citation/NCT/trial identities block
   a numerical pool because overlap has not been excluded. Invalid count/rate
@@ -332,12 +333,8 @@ reviewed = tmb.cancer_tmb_df().query("source_review_status == 'source_checked'")
 # Keep tmb_assay, source_scope, source_review_notes and n_samples in comparisons.
 ```
 
-Remaining open source work under #524 is strictly scoped to the `84` paywalled or
-abstract-only ICI/anti-PD-1 records (`74` endpoint rows plus `10` linked canonical
-anchor rows) whose exact numeric table locators require subscription full text and the
-`15` response estimates whose subgroup denominators were not printed in the cited
-publications. No inference from TMB, mutation mechanism, binding predictions, or a
-response-rate ranking fills those gaps.
+The [current review queue](#round-13-which-results-can-support-a-clinical-lookup)
+lists the remaining primary reports and endpoints for #524.
 
 ## Typed means and continued verification (#532)
 
@@ -722,12 +719,28 @@ records without relying on any secondary summary site (`numeric_source_location_
     [PMID:35777186](https://pubmed.ncbi.nlm.nih.gov/35777186/) abstract (`25.7%` of
     `N = 109` = `28` PD-L1+; `3/28 = 10.7% [2.3–28.2]` and `2/77 = 2.6% [0.3–9.1]`)
     clear the two `SGC` `response_denominator_missing` flags.
-  * **Exhausted public tail:** The remaining 60 unverified numeric endpoint rows (plus
-    10 linked canonical anchors) consist exclusively of closed/paywalled journal bodies
-    or anti-bot-gated publisher tables (`AcSé` `PMID:37429302`, `KEYNOTE-028` `NPC`,
-    `KEYNOTE-158` `MESO`/`CESC`/`PAAD` 2018 DOR, `CheckMate 032` `SCLC`, `CheckMate 140`
-    `FL`, `KEYNOTE-059` `STAD`, `CheckMate 227` `CRR 5.8%`, `KEYNOTE-013` `MM`,
-    `GEM-1402` `UVM`, `SKYSCRAPER-04` `CESC`, `KEYNOTE-177` 5-year), unprinted ASCO/SNO
-    conference abstracts (`SARC028` expansion, `KEYNOTE-427` cohort B interim, `SNO 2021`
-    meningioma), three modeled prevalence blends (`COAD`, `READ`, `UCEC`), and three
-    intentionally retained rejected-context `LUAD_STK11` rows.
+  * At the end of round 10, 60 numeric endpoint rows and 10 linked clinical
+    lookups still lacked verified locations.
+
+## Rounds 11 and 12. Corrections and publication cutoffs
+
+Round 11 verified 34 further endpoint locators and recovered three denominators.
+Round 12 verified seven more and returned three incorrect abstract matches to
+review. This brought the total to 761 verified locators.
+
+* The [AcSé correction](https://pubmed.ncbi.nlm.nih.gov/37797643/) changes the
+  chordoma median progression-free survival from 6.6 to 6.1 months. The
+  12-month progression-free and overall survival figures of 31.2% and 76.6%
+  belong to [ASCO abstract 11520](https://doi.org/10.1200/JCO.2021.39.15_suppl.11520).
+  Those landmarks retain the earlier source.
+* The [KEYNOTE-158 cervical cancer report](https://doi.org/10.1200/JCO.18.01265)
+  gives the disease control rate confidence interval of 21.7–40.7% in Table 2.
+  The mesothelioma analysis has a separate cohort and report.
+* Recorded best responses, response types and disease control in the rare
+  sarcoma subgroups remain provisional. In particular, 28 of 34 rounds to
+  82.4% for chordoma disease control. The calculation checks the arithmetic
+  only. The 2017 KEYNOTE-028 candidates also remain separate from the earlier
+  7.8-month analysis and the later registry follow-up.
+
+See [round 13](#round-13-which-results-can-support-a-clinical-lookup) for the
+current evidence and the effects on clinical lookups.

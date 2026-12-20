@@ -185,11 +185,15 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
                     if not review.get("tmb_assay"):
                         findings.append("assay_not_structured")
             else:
+                # A median reported as not reached still needs a source check.
+                pending = source.get("source_locator_status") == "source_section"
                 status = (
                     "prior_locator_" + source.get("source_locator_status", "missing")
-                    if value is not None
+                    if value is not None or pending
                     else "audited_gap"
                 )
+                if pending:
+                    findings.append("endpoint_locator_pending")
                 locator = source.get("source_locator", "")
                 findings += regimen_findings(row)
                 if value is not None and source.get("source_locator_status") != "verified":

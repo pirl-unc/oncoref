@@ -1030,11 +1030,10 @@ def test_gap_note_quoted_values_match_the_curated_anchors():
     # BRCA note: "pembrolizumab 5.0% ... atezolizumab 10.0%"
     assert orr("BRCA_TNBC") == 5.3
     assert orr("BRCA_TNBC", "PD-L1") == 10.0
-    # SARC note: "0% in SARC_LMS and SARC_EWS ... 23% in SARC_UPS ... 25% in
-    # SARC_SMARCA4 ... 0% in SARC_GIST"
+    # SARC uses only confirmed, histology-specific responses.
     assert orr("SARC_LMS") == 0.0 and orr("SARC_EWS") == 0.0
     assert orr("SARC_UPS") == 23.0
-    assert orr("SARC_SMARCA4") == 25.0
+    assert ici.cancer_ici_response("SARC_SMARCA4") is None
     assert orr("SARC_GIST") == 0.0
 
 

@@ -23,6 +23,7 @@ DEFAULT_DIRECTORY = audit_archive.audit_dir("issue-524-references", root=ROOT)
 FLAGS = {
     "tmb_source_not_revalidated",
     "numeric_source_location_not_verified",
+    "endpoint_locator_pending",
     "response_denominator_missing",
     "small_denominator",
 }
@@ -110,7 +111,9 @@ def bibliography_html(references, records, traces, summary):
             "row_key",
             "cancer_code",
             "metric",
+            "timepoint",
             "value",
+            "value_status",
             "findings",
             "source_locator",
         )
@@ -131,7 +134,8 @@ def bibliography_html(references, records, traces, summary):
             f"<p><b>Flags:</b> {escape(reference['review_flags'])}</p>{trace_html}"
             f"<details><summary>Show {len(rows)} mapped records and existing locators</summary>"
             '<div class="table"><table><thead><tr><th>Dataset</th><th>Row key</th>'
-            "<th>Cancer</th><th>Metric</th><th>Value</th><th>Flags</th><th>Existing locator</th>"
+            "<th>Cancer</th><th>Metric</th><th>Timepoint</th><th>Value</th><th>Status</th>"
+            "<th>Flags</th><th>Existing locator</th>"
             f"</tr></thead><tbody>{table_rows}</tbody></table></div></details></article>"
         )
     trace_rows = "".join(
@@ -316,6 +320,13 @@ def build_inventory(root=ROOT, directory=DEFAULT_DIRECTORY):
                 "underlying_estimate_id": source.get("estimate_id", ""),
                 "source_document_url": locator.get("source_document_url", ""),
                 "source_document_kind": locator.get("source_document_kind", ""),
+                "timepoint": source.get("timepoint", ""),
+                "value_status": source.get("value_status", ""),
+                "ci_low": source.get("ci_low", ""),
+                "ci_low_status": source.get("ci_low_status", ""),
+                "ci_high": source.get("ci_high", ""),
+                "ci_high_status": source.get("ci_high_status", ""),
+                "ci_basis": source.get("ci_basis", ""),
                 "metric_n": source.get("metric_n", ""),
                 "responders": source.get("responders", ""),
                 "source_n": source.get("source_n", source.get("n_samples", "")),
@@ -332,6 +343,7 @@ def build_inventory(root=ROOT, directory=DEFAULT_DIRECTORY):
         )
     summary = json.loads((directory / "lookup-audit.json").read_text())
     summary.update(
+        selection="Union of " + ", ".join(sorted(FLAGS)),
         flagged_records=len(records),
         cited_reference_identifiers=len(references),
         distinct_canonical_references=len(
