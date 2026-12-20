@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 
 import numpy as np
 import pandas as pd
 
-from oncoref import canine, mouse
+from oncoref import canine, cta_literature, mouse
+from oncoref.species_policies import species_policy
+from oncoref.species_target_selection import classify_tumor_activation_mode
 
 
 def definition_panels(catalog):
@@ -24,7 +27,7 @@ def definition_panels(catalog):
         {
             "published": nominated,
             "published_after_exclusions": nominated & rows.category.ne("Unsafe"),
-            "retained": nominated & cta,
+            "nominated_ctas": nominated & cta,
             "additional": ~nominated & cta,
             "all_ctas": cta,
             "testis_supported": cta & compartments.map(lambda parts: "testis" in parts),
@@ -32,6 +35,53 @@ def definition_panels(catalog):
             "two_patients": cta & rows.independent_patients_at_tenfold.ge(2),
         }
     )
+
+
+def nomination_sources(catalog):
+    """Count protein groups once per eligible source, including later curated claims."""
+    papers = catalog.nomination_source_ids.map(json.loads)
+    if not papers.map(bool).eq(catalog.published_nomination).all():
+        raise ValueError("Nomination flag disagrees with the recorded source IDs")
+    links = catalog[["entity_id", "is_cta"]].assign(source_id=papers).explode("source_id").dropna()
+    if links.duplicated(["entity_id", "source_id"]).any():
+        raise ValueError("Duplicate source for a protein group")
+    counts = links.groupby("source_id").agg(
+        nominated_groups=("entity_id", "size"), ctas=("is_cta", "sum")
+    )
+    records = {row["source_id"]: row for row in cta_literature.registry()["sources"]}
+    records.update(
+        {row["source_id"]: row for row in cta_literature.publication_registry()["sources"]}
+    )
+    metadata = pd.DataFrame([records[key] for key in counts.index]).set_index("source_id")
+    return counts.join(metadata[["citation", "title", "url"]]).reset_index()
+
+
+def lineage_matches(ctas, cohorts, samples):
+    """Identify lineage matches by protein and specimen independently of expression rank.
+
+    Inherit the catalog's organ mappings and cancer subtypes. Overlapping diagnoses
+    must agree on the assignment for any specimen they share.
+    """
+    patterns = {}
+    for code, columns in cohorts.items():
+        matched = tuple(
+            row.Index
+            for row in ctas.itertuples()
+            if classify_tumor_activation_mode(
+                is_cancer_antigen=True,
+                qualifying_cancer_codes=[code],
+                reproductive_qualifying_compartments=row.reproductive_qualifying_compartments,
+                home_tissue=row.home_tissue,
+            )
+            == "lineage_retained"
+        )
+        for column in columns:
+            if patterns.setdefault(column, matched) != matched:
+                raise ValueError(
+                    f"Inconsistent lineage assignments across overlapping cohorts at {code}"
+                )
+    masks = {matches: ctas.index.isin(matches) for matches in set(patterns.values())}
+    return pd.DataFrame({col: masks[patterns[col]] for col in samples}, index=ctas.index)
 
 
 def paired_coverage(catalog, matrix, cohorts, cutoffs):
@@ -60,6 +110,14 @@ def paired_coverage(catalog, matrix, cohorts, cutoffs):
     measured = matrix.loc[loci].copy()
     measured.index = loci.index
     summed = measured.groupby(level=0, sort=False).sum(min_count=1)
+    ctas = selected.loc[panels.all_ctas].fillna(
+        {"home_tissue": "", "reproductive_qualifying_compartments": ""}
+    )
+    matches = lineage_matches(ctas, cohorts, samples)
+    prostate = ctas.reproductive_qualifying_compartments.str.split(" | ", regex=False).map(
+        lambda x: "prostate" in x
+    )
+    unlisted = panels.index[panels.additional]
     counts, contributions = [], []
     for percentile in ("p90", "p95"):
         threshold = cutoffs.loc[samples, percentile]
@@ -67,12 +125,27 @@ def paired_coverage(catalog, matrix, cohorts, cutoffs):
             raise ValueError(f"Missing or invalid {percentile} threshold")
         hits = summed.ge(threshold, axis="columns")
         covered = pd.DataFrame({key: hits.loc[keep].any() for key, keep in panels.items()})
+        cta_hits = hits.loc[ctas.index]
+        ectopic = cta_hits & ~matches
+        local = (cta_hits & matches).any()
+        outside = ectopic.any()
+        covered["lineage_only"] = local & ~outside
+        covered["ectopic_only"] = outside & ~local
+        covered["both"] = local & outside
+        covered["nominated_ectopic"] = ectopic.loc[panels.index[panels.nominated_ctas]].any()
+        covered["gained_lineage_only"] = covered.lineage_only & ~covered.nominated_ctas
+        covered["gained_ectopic_only"] = covered.ectopic_only & ~covered.nominated_ctas
+        covered["gained_both"] = covered.both & ~covered.nominated_ctas
+        covered["gained_without_prostate_groups"] = (
+            cta_hits.loc[unlisted.difference(prostate.index[prostate])].any()
+            & ~covered.nominated_ctas
+        )
         available = pd.DataFrame(
             {key: summed.loc[panels[key]].notna().sum() for key in ("published", "all_ctas")}
         )
         for code, columns in {"ALL": list(samples), **cohorts}.items():
             block = covered.loc[columns]
-            gained = block.index[block.all_ctas & ~block.retained]
+            gained = block.index[block.all_ctas & ~block.nominated_ctas]
             counts.append(
                 dict(
                     cancer_code=code,
@@ -91,15 +164,20 @@ def paired_coverage(catalog, matrix, cohorts, cutoffs):
                     },
                 )
             )
-            for eid, n in hits.loc[panels.additional, gained].sum(axis=1).items():
-                if n:
+            totals = hits.loc[unlisted, columns].sum(axis=1)
+            added = hits.loc[unlisted, gained].sum(axis=1)
+            ectopic_totals = ectopic.loc[unlisted, columns].sum(axis=1)
+            for eid, n in totals.items():
+                if n or code == "ALL":
                     contributions.append(
                         {
                             "cancer_code": code,
                             "cutoff": percentile,
                             "entity_id": eid,
                             "protein": selected.at[eid, "protein_group_label"],
-                            "specimens": int(n),
+                            "above_cutoff": int(n),
+                            "ectopic": int(ectopic_totals[eid]),
+                            "gained_specimens": int(added[eid]),
                         }
                     )
     return pd.DataFrame(counts), pd.DataFrame(contributions)
@@ -215,7 +293,29 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
         "mouse": (mouse, mouse_catalog, mouse_observations),
         "dog": (canine, dog_catalog, dog_observations),
     }
-    tables = {}
+    inputs = []
+    for name, catalog in [("human", human_catalog), ("mouse", mouse_catalog), ("dog", dog_catalog)]:
+        if (
+            not (catalog.is_cancer_antigen & catalog.is_reproductive_antigen)
+            .eq(catalog.is_cta)
+            .all()
+        ):
+            raise ValueError(f"{name} CTA membership differs from CA intersection RA")
+        policy = species_policy(name)
+        for source in policy.datasets:
+            inputs.append(
+                {
+                    "species": name,
+                    "policy_id": policy.policy_id,
+                    "enrichment_fold": policy.thresholds.enrichment_fold,
+                    "detection_floor": policy.thresholds.detection_floor,
+                    **asdict(source),
+                }
+            )
+    tables = {
+        "nomination-sources.csv": nomination_sources(human_catalog),
+        "species-inputs.csv": pd.DataFrame(inputs),
+    }
     registry = []
     for name, (module, catalog, loader) in species.items():
         cohorts = module.tumor_cohorts()
@@ -234,6 +334,17 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
                 raise ValueError("Unknown mouse ortholog in the Compara data")
             frame = frame.drop(columns=["human_cta_orthologs"], errors="ignore")
             frame.insert(2, "human_cta_orthologs", frame.entity_id.map(labels).fillna(""))
+        evidence = [
+            "reproductive_qualifying_compartments",
+            "reproductive_qualifying_route",
+            "reproductive_qualifying_source",
+        ]
+        frame = frame.drop(columns=[c for c in evidence if c in frame])
+        indexed_catalog = catalog.set_index("entity_id")
+        for position, column in enumerate(
+            evidence, frame.columns.get_loc("tumor_activation_mode") + 1
+        ):
+            frame.insert(position, column, frame.entity_id.map(indexed_catalog[column]))
         tables[path.name] = frame
 
     if refresh:
@@ -254,7 +365,17 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
     indexed = coverage.set_index(["cancer_code", "cutoff"])
     if (
         not indexed.index.is_unique
-        or not indexed.all_ctas.sub(indexed.retained).eq(indexed.gained).all()
+        or not indexed.all_ctas.sub(indexed.nominated_ctas).eq(indexed.gained).all()
+        or not indexed[["lineage_only", "ectopic_only", "both"]]
+        .sum(axis=1)
+        .eq(indexed.all_ctas)
+        .all()
+        or not indexed[["gained_lineage_only", "gained_ectopic_only", "gained_both"]]
+        .sum(axis=1)
+        .eq(indexed.gained)
+        .all()
+        or (indexed.gained_without_prostate_groups > indexed.gained).any()
+        or (indexed.nominated_ectopic > indexed.nominated_ctas).any()
         or not indexed.all_ctas.sub(indexed.testis_supported).eq(indexed.beyond_testis).all()
         or not indexed.loc["ALL"].specimens.eq(10796).all()
         or not indexed.xs("p90", level="cutoff").specimens.equals(
@@ -266,8 +387,16 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
     if (
         not pd.MultiIndex.from_frame(gains[["cancer_code", "cutoff"]]).isin(indexed.index).all()
         or not gains.entity_id.isin(members.index[members.additional]).all()
+        or gains.duplicated(["cancer_code", "cutoff", "entity_id"]).any()
+        or not gains.loc[gains.cancer_code.eq("ALL")]
+        .groupby("cutoff")
+        .size()
+        .eq(members.additional.sum())
+        .all()
+        or (gains.gained_specimens > gains.above_cutoff).any()
+        or (gains.ectopic > gains.above_cutoff).any()
         or (
-            gains.set_index(["cancer_code", "cutoff"]).specimens
+            gains.set_index(["cancer_code", "cutoff"]).gained_specimens
             > indexed.gained.reindex(pd.MultiIndex.from_frame(gains[["cancer_code", "cutoff"]]))
         ).any()
     ):
@@ -276,7 +405,13 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
         "entity_id",
         "protein_group_label",
         "category",
+        "published_nomination",
+        "nomination_source_ids",
+        "paper_source_ids",
         "tumor_support",
+        "qualifying_cancer_codes",
+        "reproductive_qualifying_route",
+        "reproductive_qualifying_source",
         "sex_restriction_code",
         "reproductive_qualifying_compartments",
         "tumor_activation_mode",
@@ -286,7 +421,7 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
     ]
     tables["human-candidates.csv"] = (
         human_catalog.loc[human_catalog.is_cta, cols]
-        .join(members[["retained", "testis_supported"]], on="entity_id")
+        .join(members[["testis_supported"]], on="entity_id")
         .sort_values("entity_id")
     )
     tables["animal-cohorts.csv"] = pd.concat(registry, ignore_index=True)

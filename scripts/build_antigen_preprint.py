@@ -498,189 +498,121 @@ def _save_fig(fig: plt.Figure, fig_dir: Path, stem: str) -> None:
     plt.close(fig)
 
 
-def render_figures(
-    fig_dir: Path,
-    h_ts: pd.DataFrame,
-    d_ts: pd.DataFrame,
-    m_ts: pd.DataFrame,
-    ca_rev: pd.DataFrame,
-    gs_eval: pd.DataFrame,
-    topo_df: pd.DataFrame,
-) -> None:
-    plt.rcParams.update(
-        {
-            "font.family": "sans-serif",
-            "font.size": 9.5,
-            "axes.titlesize": 11.0,
-            "axes.titleweight": "bold",
-            "axes.labelsize": 9.8,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-        }
-    )
-
-    # --- Graphical Abstract (real-data multi-modal + 2D Tumor x Testis overview) ---
-    from scripts import plot_almost_cta_appendix, plot_antigen_graphical_abstract
-
-    plot_antigen_graphical_abstract.render_graphical_abstract(
-        output_png=fig_dir / "graphical-abstract.png",
-        output_pdf=fig_dir / "graphical-abstract.pdf",
-    )
-
-    # --- Figure 1: Horizontal Four-Stage Screening Pipeline with Explicit Exits ---
-    fig, ax_a = plt.subplots(figsize=(10.2, 4.1))
-    ax_a.set_xlim(0, 10.6)
-    ax_a.set_ylim(0, 4.6)
-    ax_a.axis("off")
-    ax_a.text(
-        0.10,
-        4.32,
-        "How expression evidence defines a candidate",
-        fontsize=11.4,
-        fontweight="bold",
-        color=PALETTE["navy"],
+def render_definition(fig_dir: Path, h_ts: pd.DataFrame) -> None:
+    """Draw the shared definition and the resulting human protein partition."""
+    # A shared rule with independent tumor and reproductive evidence.
+    fig, ax = plt.subplots(figsize=(9.6, 3.7))
+    ax.set(xlim=(0, 10), ylim=(0, 4))
+    ax.axis("off")
+    navy = PALETTE["navy"]
+    ax.text(
+        0.05,
+        3.74,
+        "Which protein groups qualify as cancer–testis antigens?",
+        color=navy,
+        weight="bold",
+        fontsize=14,
         va="center",
     )
-
-    cards = [
+    ax.text(
+        0.05,
+        3.32,
+        "Within one species, group genes that encode identical proteins and estimate each group’s healthy baseline.",
+        color="#364D5B",
+        fontsize=10.4,
+        va="center",
+    )
+    boxes = [
         (
-            0.10,
-            "#f1f5f9",
-            "#334155",
-            "Stage 0",
-            "Protein grouping",
-            [
-                "• Group genes encoding",
-                "  identical proteins",
-                "• Keep all splice isoforms",
-                "• Check contamination",
-                "  and nuclear readthrough",
-            ],
-            None,
+            0.06,
+            0.81,
+            2.59,
+            2.02,
+            "Eligibility",
+            "Sufficient evidence\nHealthy tissue limits met\nSequence checks passed",
+            "#EAF0F7",
+            navy,
         ),
         (
-            2.76,
-            "#fef2f2",
-            "#b91c1c",
-            "Stage 1",
-            "Healthy tissues",
-            [
-                "• Bulk RNA limits (TPM)",
-                "  Vital ≤4 · Protected ≤8",
-                "• Single-cell RNA by donor",
-                "• Staining and proteomics",
-                "• Activated immune cells",
-            ],
-            ("Above tissue limit → Unsafe\n(83%–92% of proteome)", "#fee2e2", "#991b1b"),
+            3.2,
+            1.99,
+            3.85,
+            0.98,
+            "Cancer antigen (CA)",
+            "Enriched in at least one tumor",
+            "#FDF0DC",
+            "#874504",
         ),
         (
-            5.42,
-            "#f8fafc",
-            "#334155",
-            "Stage 2",
-            "Sequence and coverage",
-            [
-                "• Complete organ coverage",
-                "• Check shared 9-mers",
-                "• Check tissue of origin",
-                "• Review sensory receptors",
-                "• Assess cell lines separately",
-            ],
-            ("Insufficient evidence or\n≥95% overlap → Other", "#e2e8f0", "#334155"),
+            3.2,
+            0.67,
+            3.85,
+            0.98,
+            "Reproductive antigen (RA)",
+            "Reproductive or developmental enrichment",
+            "#E2F4F1",
+            "#0B6058",
         ),
         (
-            8.08,
-            "#f0fdfa",
-            "#0f766e",
-            "Stage 3",
-            "Expression thresholds",
-            [
-                "• Baseline H₀ = max(N, D, 1)",
-                "• In-vivo tumor ≥10× → CA",
-                "• Reproductive ≥10× → RA",
-                "• CTA = CA ∩ RA",
-                "• Assess tumor lineage",
-            ],
-            ("Stage 4   Patient anatomy\nand peptide similarity", "#ede9fe", "#5b21b6"),
+            7.62,
+            0.81,
+            2.30,
+            2.02,
+            "CTA = CA ∩ RA",
+            "The same group\nmeets both criteria",
+            "#173F58",
+            "white",
         ),
     ]
-    card_w = 2.38
-    card_y = 1.38
-    card_h = 2.58
-    for x0, bg, border, stg, head, bullets, pill in cards:
-        box = mpatches.FancyBboxPatch(
-            (x0, card_y),
-            card_w,
-            card_h,
-            boxstyle="round,pad=0.06,rounding_size=0.14",
-            facecolor=bg,
-            edgecolor=border,
-            linewidth=1.4,
+    for x, y, w, h, heading, body, fill, ink in boxes:
+        ax.add_patch(
+            mpatches.FancyBboxPatch(
+                (x, y),
+                w,
+                h,
+                boxstyle="round,pad=0.025,rounding_size=0.08",
+                facecolor=fill,
+                edgecolor="none",
+            )
         )
-        ax_a.add_patch(box)
-        ax_a.text(
-            x0 + 0.12,
-            card_y + card_h - 0.24,
-            stg.upper(),
-            fontsize=7.6,
-            fontweight="bold",
-            color=border,
+        ax.text(
+            x + w / 2,
+            y + 0.7 * h,
+            heading,
+            fontsize=12.5,
+            weight="bold",
+            ha="center",
             va="center",
+            color=ink,
         )
-        ax_a.text(
-            x0 + 0.12,
-            card_y + card_h - 0.54,
-            head,
-            fontsize=9.4,
-            fontweight="bold",
-            color=PALETTE["navy"],
+        ax.text(
+            x + w / 2,
+            y + 0.31 * h,
+            body,
+            fontsize=10.2,
+            ha="center",
             va="center",
+            linespacing=1.35,
+            color=ink,
         )
-        for j, line in enumerate(bullets):
-            ax_a.text(
-                x0 + 0.12,
-                card_y + card_h - 0.94 - j * 0.30,
-                line,
-                fontsize=7.55,
-                color="#1e293b",
-                va="center",
-            )
-        if pill is not None:
-            ptxt, pbg, pcol = pill
-            pbox = mpatches.FancyBboxPatch(
-                (x0 + 0.04, 0.14),
-                card_w - 0.08,
-                0.80,
-                boxstyle="round,pad=0.05,rounding_size=0.12",
-                facecolor=pbg,
-                edgecolor=pcol,
-                linewidth=1.15,
-            )
-            ax_a.add_patch(pbox)
-            ax_a.text(
-                x0 + card_w / 2,
-                0.54,
-                ptxt,
-                fontsize=7.6,
-                fontweight="bold",
-                color=pcol,
-                ha="center",
-                va="center",
-            )
-            ax_a.annotate(
+    for y in [1.16, 2.48]:
+        for a, b in [(2.67, 3.18), (7.07, 7.6)]:
+            ax.annotate(
                 "",
-                xy=(x0 + card_w / 2, 1.00),
-                xytext=(x0 + card_w / 2, card_y - 0.05),
-                arrowprops={"arrowstyle": "-|>", "lw": 1.3, "color": pcol},
+                xy=(b, y),
+                xytext=(a, y),
+                arrowprops={"arrowstyle": "-|>", "color": "#577689", "lw": 1.6},
             )
-    for x_left in (0.10, 2.76, 5.42):
-        ax_a.annotate(
-            "",
-            xy=(x_left + card_w + 0.23, card_y + card_h / 2),
-            xytext=(x_left + card_w + 0.04, card_y + card_h / 2),
-            arrowprops={"arrowstyle": "-|>", "lw": 1.6, "color": "#475569"},
-        )
-    fig.tight_layout()
+    ax.text(
+        0.05,
+        0.19,
+        "After classification, compare each tumor with the group’s tissue of origin to interpret its expression.",
+        color=navy,
+        fontsize=10.6,
+        weight="bold",
+        va="center",
+    )
+    fig.tight_layout(pad=0.2)
     _save_fig(fig, fig_dir, "fig1-pipeline-architecture")
 
     # --- Figure 2: Human Proteome Partition ---
@@ -696,14 +628,14 @@ def render_figures(
             int(h_ts["classification"].eq("Other:Review").sum()),
             "#64748b",
         ),
-        ("CTA (CA & RA ≥10× H₀)", int(h_ts["category"].eq("CTA").sum()), PALETTE["cta"]),
+        ("CTA (both CA and RA)", int(h_ts["category"].eq("CTA").sum()), PALETTE["cta"]),
         (
             "Other:Expression (<10× H₀)",
             int(h_ts["classification"].eq("Other:Expression").sum()),
             "#94a3b8",
         ),
         (
-            "RA only (reproductive / embryo ≥10×)",
+            "RA only (reproduction or development)",
             int(h_ts["category"].eq("Reproductive Antigen only").sum()),
             PALETTE["ra_only"],
         ),
@@ -750,6 +682,38 @@ def render_figures(
         )
     fig.tight_layout()
     _save_fig(fig, fig_dir, "fig2-human-proteome-partition")
+
+
+def render_figures(
+    fig_dir: Path,
+    h_ts: pd.DataFrame,
+    d_ts: pd.DataFrame,
+    m_ts: pd.DataFrame,
+    ca_rev: pd.DataFrame,
+    gs_eval: pd.DataFrame,
+    topo_df: pd.DataFrame,
+) -> None:
+    plt.rcParams.update(
+        {
+            "font.family": "sans-serif",
+            "font.size": 9.5,
+            "axes.titlesize": 11.0,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 9.8,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+        }
+    )
+
+    # --- Graphical Abstract (real-data multi-modal + 2D Tumor x Testis overview) ---
+    from scripts import plot_almost_cta_appendix, plot_antigen_graphical_abstract
+
+    plot_antigen_graphical_abstract.render_graphical_abstract(
+        output_png=fig_dir / "graphical-abstract.png",
+        output_pdf=fig_dir / "graphical-abstract.pdf",
+    )
+
+    render_definition(fig_dir, h_ts)
 
     # --- Figure 3: Candidate Sets Across Human, Dog, and Mouse ---
     fig, ax1 = plt.subplots(figsize=(7.6, 4.4))
@@ -1060,7 +1024,7 @@ def render_figures(
     ax1.set_ylim(0, 2120)
     ax1.set_ylabel("Number of protein groups")
     ax1.set_title(
-        f"Classification of {int(pub_mask.sum()):,} published candidates", loc="left", pad=8
+        f"Classification of {int(pub_mask.sum()):,} nominated protein groups", loc="left", pad=8
     )
     for xp, (_, cv, _) in zip(xl, lit_bars):
         ax1.text(

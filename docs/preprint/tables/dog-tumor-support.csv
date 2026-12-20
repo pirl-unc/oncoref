@@ -1,103 +1,103 @@
-entity_id,protein_group_label,tumor_activation_mode,single_tumor_threshold_tpm,OSA_NCI,CMT,HSA,LYM,GLIOMA,LYM_CHOP,GLIOMA_G23,URO,STS,COSCC,HS,THCA,LEUK,MNG,PCPG,PRAD,PTCL,BCL,NRSTS,CMT_2026,CMT_CPMV,OSA_PM,OSA_GR,OSA_BON
-PEG:0066367ceb05e95f8e3b,ENSCAFG00000023585,ectopic,46.723405,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:01c342bd2a3e142e65cc,HORMAD2,ectopic,22.378376,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0
-PEG:0498ace308b9880aeaee,ENSCAFG00000013842,ectopic,10,4,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:0911fbf12b01a7c6ea72,TBATA,ectopic,15.9032073,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0
-PEG:0ae3bf6aed201969b8bd,ENSCAFG00000031663,ectopic,10,9,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:0fbacff29fcf90043395,OTOG,ectopic,11.8188438,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
-PEG:103738b876147340c6f9,ENSCAFG00000029428,ectopic,10,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
-PEG:133831ab4ddfd315868e,ASZ1,ectopic,16.1238879,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:17282262a438851daa51,ENSCAFG00000023625,ectopic,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
-PEG:1856b40f39c9d732e2f6,MROH9,ectopic,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:1a4355dee6f913ba5a65,HCRTR2,ectopic,31.169611,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0
-PEG:1b625bb4f5448a24a61c,REC114,ectopic,30.654434,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:1c5301a692ef3ff166e4,GPAT2,ectopic,21.6141964,6,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,4,0
-PEG:1f022067106854f6f506,CSTL1,ectopic,10,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
-PEG:207f88113ac951731892,SLC38A11,ectopic,42.3470454,0,0,0,9,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:20dc374d934b53358169,OXTR,ectopic_and_lineage_retained,22.262775,0,26,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,4,0,0,0
-PEG:211f646d7cf25dde8af2,GPC2,ectopic,102.47009,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:2234c8b3de54276b4a3e,TRIM42,ectopic,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:24e13b86414ee03badf5,ENSCAFG00000010638,lineage_retained,18.5812147,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,2,0,0,0
-PEG:31bf925575a08f9532df,DEFB124,ectopic,12.4136717,0,1,0,0,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:33fffa710603837ea4ad,ENSCAFG00000000485,ectopic,10,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0
-PEG:3549f76d0e7106bf870b,ENSCAFG00000019046,ectopic,10,11,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:368f8d4c63cbc61575d5,SPACA3,ectopic,13.32326,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:38dc752f2dfe923ba7f9,TDRD9,ectopic,20.8269089,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
-PEG:39a1ecbfd19a385ac872,DNAH8,ectopic,72.077765,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
-PEG:3c4e69501ce4e76f3034,ENSCAFG00000031144,ectopic,26.4965143,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
-PEG:3d1ce639ffc0521c0ccc,WFDC10B,ectopic,16.6705156,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
-PEG:3da89e3aef11f4f1fc31,ENSCAFG00000016056,ectopic,10,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0
-PEG:42bb818997fd5faf80e6,SAMD15,ectopic,77.2573031,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:47c90a257079929c17eb,ENTHD1,ectopic,10,0,0,0,4,0,2,0,0,0,0,1,0,2,0,0,0,1,0,0,0,0,0,0,0
-PEG:4b10682a38f68e678842,CYLC1,ectopic,15.891065,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:4d9a1b974c25bc7af91b,CLDN6,ectopic,13.367302,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0
-PEG:5026a8059d47e2f0fbaa,TEX47,ectopic,27.4089753,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
-PEG:5096764b0c9360089681,PRDM14,ectopic,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:50cfe331417521b0a41c,OLIG3,ectopic,25.9164565,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:5754617c59817ec77a38,HORMAD1,ectopic,34.6906633,49,5,2,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,1,0,0,8,0
-PEG:599d58373288946f51bf,BIRC7,ectopic,22.7328535,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
-PEG:5af9e34b0681da165823,ENSCAFG00000023185,ectopic,10.7956333,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
-PEG:5dea66ee8ebb3bc3ae5a,TRIML2,ectopic,10,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,2,0
-PEG:5e9f9f5af47df789acaf,ENSCAFG00000019160,ectopic,10,24,0,0,0,0,0,0,0,0,0,7,0,7,0,0,0,0,0,1,0,0,0,0,0
-PEG:616a8063fc960bd9b671,ZNF541,ectopic,10,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:650d46844fabddb0a071,ANTXRL,ectopic,17.957866,1,0,0,0,0,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,0,0
-PEG:652f959303ab4c102d1c,RFPL4B,ectopic,10.192425,1,1,0,0,0,0,0,0,13,0,0,0,0,0,0,1,0,0,3,0,0,0,0,0
-PEG:665fd9f46e6126d378fc,ENSCAFG00000003964,ectopic,10,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:6890b8495c57d1e2289a,MAGEB18,ectopic,14.8125747,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:6c6705a16de0447bf98c,ENSCAFG00000012690,ectopic,28.4854072,0,1,0,3,0,1,0,1,0,0,10,0,22,0,0,0,1,0,0,0,0,0,0,0
-PEG:6dbd51109809ccb2520e,SLC9B1,ectopic,37.3762428,1,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:720ecad4e8904d0efed5,WFDC13,ectopic,10,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
-PEG:74dd897a97f2b1b3cc06,CSN1S1,ectopic_and_lineage_retained,25.1238669,0,22,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,13,1,0,0,0
-PEG:755de9d64ed08e55096d,MYF5,ectopic,15.1517237,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:7c026d57f2ce548889b7,SSX6,ectopic,10,9,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,1,0
-PEG:839b8e158d2b4ecab003,ENSCAFG00000028640,ectopic,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:861a03e796c97e007338,LIN28A,ectopic,10,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:8ba3d0ce63760e95dacc,GLIPR1L2,ectopic,38.0606519,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:8ded0064fa1c83d911d9,TRIML1,ectopic,10,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:8f2eced92b6837333d2f,ZNF334,ectopic,13.4640637,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:917124e7def951641e2c,TMCO5A,ectopic,29.031919,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:9595d1500f89cbea043f,CCDC178,ectopic,10,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:9a384617792534465ee2,TBC1D21,ectopic,10,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:9e5fcdddf747bf6af7e6,IQCF6,ectopic,12.566565,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:aa8af43a25971235ae69,ENSCAFG00000001473,ectopic,10.3559558,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:abee5dee1bfa12ade394,MEIOC,ectopic,14.2737033,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:ae62193e7bca96a8f590,PASD1,ectopic,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:b0ebca3ce321fc57932d,IGF2BP1,ectopic,10,90,4,4,2,0,0,0,0,1,4,1,0,0,0,0,5,0,0,1,0,0,2,16,1
-PEG:b181c1954df3d7f1dfe8,DDX43,ectopic,16.2840253,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:b1a9fe87e31a137f5958,ENSCAFG00000013603,ectopic,22.1071393,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
-PEG:b2bfd68e97a3581c5ad4,FSHR,ectopic,16.447285,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
-PEG:b325615476cc61c7c3dd,IZUMO3,ectopic,10,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:b4efef7a8463508b4343,C9H17orf53,ectopic,33.0799873,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
-PEG:b5f1b168223dafad7dac,PSMA8,ectopic,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:b6433cee5930b0ac63a1,CHRNG,ectopic,24.0743981,7,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0
-PEG:bbb9430023640ad383c3,LUZP4,ectopic,10,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:bdfaa050f5b4f3dc8a7c,ENSCAFG00000032604,ectopic_and_lineage_retained,10,5,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,13,0,0,0,0
-PEG:c1579c07956d009ec1cf,ARRDC5,ectopic,33.6555254,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
-PEG:c3715f74267d44d33d33,CSN3,lineage_retained,49.9579394,0,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,3,0,0,0
-PEG:c752022abe2eea135136,CAPZA3,ectopic,64.531214,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:cae16b550d5379dd2397,STK31,ectopic,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:cb48592ec368994ad0e0,ENSCAFG00000032105,ectopic,10,9,3,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,2,0,0,2,0
-PEG:cc0dedc08fa5507212e2,ZMYND15,ectopic,26.2881044,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
-PEG:ceba52ef3391d2ffad4e,FAM71F2,ectopic,41.5336227,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:d1e2e9f7890bdad8c881,FER1L5,ectopic,10,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:dc75ac4d272afb359a74,PLD6,ectopic,14.957723,6,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:dd2268dda33b407294fa,PRAME,ectopic,10,6,0,3,2,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:de7f6f5958c916dbe5e3,ENSCAFG00000030994,ectopic,10,0,0,0,0,0,0,0,0,0,0,2,0,1,1,0,0,0,0,0,0,0,0,0,0
-PEG:e0a25f263df96d21eaed,CCDC105,ectopic,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:e16a8d03d808eeeb9fd3,ENSCAFG00000003142,ectopic_and_lineage_retained,10,0,0,0,0,0,0,0,0,0,0,0,0,69,0,0,0,0,0,0,12,2,0,0,0
-PEG:e1dfd19b780ac050ea4c,TESMIN,ectopic,22.3277089,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
-PEG:e77a3f01136aca0e47ff,LIPI,ectopic,33.426168,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:ea4deeb869bac5c3fb20,ENSCAFG00000023133,lineage_retained,10,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:ec42db08c526404ce6c4,DAZL,ectopic,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0
-PEG:ee80643464b0b37cb489,ENSCAFG00000028723,ectopic,10,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:f15fed36c9df7151bc82,SMC1B,ectopic,14.3677657,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:f1cb386ba8097d15a1e8,ADAD2,ectopic,10,0,1,1,0,0,0,0,0,3,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:f2895d01889f1ef39141,CFAP97D1,ectopic,23.506848,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:f3ee18df6e8705bda757,ENSCAFG00000031231,ectopic,25.3728625,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:f4b59bf1a8b0b541a218,PFN4,ectopic,11.4175978,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:f501c5d2182b4178e0f6,ENSCAFG00000003820,ectopic,10,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
-PEG:f5ec05af501bfc1e505d,DMRT1,ectopic,28.522506,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0
-PEG:f8237b5e1da5d893a2d6,CNBD1,ectopic,11.783685,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:fcd990ae2103176b973c,DPPA5,ectopic,15.5717564,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:fd3bc92a655f5f881f45,FKBP6,ectopic,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-PEG:fed6fcaed009a415f639,CSN2,lineage_retained,54.3413693,0,28,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,1,0,0,0
+entity_id,protein_group_label,tumor_activation_mode,reproductive_qualifying_compartments,reproductive_qualifying_route,reproductive_qualifying_source,single_tumor_threshold_tpm,OSA_NCI,CMT,HSA,LYM,GLIOMA,LYM_CHOP,GLIOMA_G23,URO,STS,COSCC,HS,THCA,LEUK,MNG,PCPG,PRAD,PTCL,BCL,NRSTS,CMT_2026,CMT_CPMV,OSA_PM,OSA_GR,OSA_BON
+PEG:0066367ceb05e95f8e3b,ENSCAFG00000023585,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,46.723405,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:01c342bd2a3e142e65cc,HORMAD2,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,22.378376,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0
+PEG:0498ace308b9880aeaee,ENSCAFG00000013842,ectopic,ovary,native_tpm_enrichment,gse256514_dog_oocyte,10,4,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:0911fbf12b01a7c6ea72,TBATA,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,15.9032073,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0
+PEG:0ae3bf6aed201969b8bd,ENSCAFG00000031663,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,9,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:0fbacff29fcf90043395,OTOG,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,11.8188438,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
+PEG:103738b876147340c6f9,ENSCAFG00000029428,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+PEG:133831ab4ddfd315868e,ASZ1,ectopic,testis | ovary,native_tpm_enrichment,gse256514_dog_oocyte,16.1238879,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:17282262a438851daa51,ENSCAFG00000023625,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+PEG:1856b40f39c9d732e2f6,MROH9,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:1a4355dee6f913ba5a65,HCRTR2,ectopic,embryo,native_tpm_enrichment,gse347336_dog_prenatal_brain,31.169611,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0
+PEG:1b625bb4f5448a24a61c,REC114,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,30.654434,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:1c5301a692ef3ff166e4,GPAT2,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,21.6141964,6,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,4,0
+PEG:1f022067106854f6f506,CSTL1,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,10,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+PEG:207f88113ac951731892,SLC38A11,ectopic,prostate,native_tpm_enrichment,gse219045-dog-atlas,42.3470454,0,0,0,9,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:20dc374d934b53358169,OXTR,ectopic_and_lineage_retained,testis | lactating_mammary,native_tpm_enrichment,bgee-dog-srp009687,22.262775,0,26,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,4,0,0,0
+PEG:211f646d7cf25dde8af2,GPC2,ectopic,embryo | testis,native_tpm_enrichment,bgee-dog-srp114662,102.47009,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:2234c8b3de54276b4a3e,TRIM42,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:24e13b86414ee03badf5,ENSCAFG00000010638,lineage_retained,placenta | lactating_mammary,native_tpm_enrichment,gse79121-canine-term-placenta,18.5812147,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,2,0,0,0
+PEG:31bf925575a08f9532df,DEFB124,ectopic,testis | epididymis,native_tpm_enrichment,gse219045-dog-atlas,12.4136717,0,1,0,0,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:33fffa710603837ea4ad,ENSCAFG00000000485,ectopic,embryo,native_tpm_enrichment,gse92283_dog_embryonic_gonad,10,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0
+PEG:3549f76d0e7106bf870b,ENSCAFG00000019046,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,11,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:368f8d4c63cbc61575d5,SPACA3,ectopic,embryo | testis,native_tpm_enrichment,gse347336_dog_prenatal_brain,13.32326,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:38dc752f2dfe923ba7f9,TDRD9,ectopic,testis | ovary,native_tpm_enrichment,gse219045-dog-atlas,20.8269089,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+PEG:39a1ecbfd19a385ac872,DNAH8,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,72.077765,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+PEG:3c4e69501ce4e76f3034,ENSCAFG00000031144,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,26.4965143,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+PEG:3d1ce639ffc0521c0ccc,WFDC10B,ectopic,testis | epididymis,native_tpm_enrichment,gse219045-dog-atlas,16.6705156,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+PEG:3da89e3aef11f4f1fc31,ENSCAFG00000016056,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0
+PEG:42bb818997fd5faf80e6,SAMD15,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,77.2573031,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:47c90a257079929c17eb,ENTHD1,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,10,0,0,0,4,0,2,0,0,0,0,1,0,2,0,0,0,1,0,0,0,0,0,0,0
+PEG:4b10682a38f68e678842,CYLC1,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,15.891065,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:4d9a1b974c25bc7af91b,CLDN6,ectopic,embryo | placenta,native_tpm_enrichment,bgee-dog-srp114662,13.367302,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0
+PEG:5026a8059d47e2f0fbaa,TEX47,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,27.4089753,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
+PEG:5096764b0c9360089681,PRDM14,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:50cfe331417521b0a41c,OLIG3,ectopic,embryo,native_tpm_enrichment,bgee-dog-srp114662,25.9164565,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:5754617c59817ec77a38,HORMAD1,ectopic,placenta | testis,native_tpm_enrichment,bgee-dog-erp019830,34.6906633,49,5,2,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,1,0,0,8,0
+PEG:599d58373288946f51bf,BIRC7,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,22.7328535,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+PEG:5af9e34b0681da165823,ENSCAFG00000023185,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10.7956333,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+PEG:5dea66ee8ebb3bc3ae5a,TRIML2,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,10,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,2,0
+PEG:5e9f9f5af47df789acaf,ENSCAFG00000019160,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,24,0,0,0,0,0,0,0,0,0,7,0,7,0,0,0,0,0,1,0,0,0,0,0
+PEG:616a8063fc960bd9b671,ZNF541,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:650d46844fabddb0a071,ANTXRL,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,17.957866,1,0,0,0,0,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,0,0
+PEG:652f959303ab4c102d1c,RFPL4B,ectopic,ovary,native_tpm_enrichment,gse200470_dog_oocyte,10.192425,1,1,0,0,0,0,0,0,13,0,0,0,0,0,0,1,0,0,3,0,0,0,0,0
+PEG:665fd9f46e6126d378fc,ENSCAFG00000003964,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:6890b8495c57d1e2289a,MAGEB18,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,14.8125747,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:6c6705a16de0447bf98c,ENSCAFG00000012690,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,28.4854072,0,1,0,3,0,1,0,1,0,0,10,0,22,0,0,0,1,0,0,0,0,0,0,0
+PEG:6dbd51109809ccb2520e,SLC9B1,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,37.3762428,1,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:720ecad4e8904d0efed5,WFDC13,ectopic,testis | epididymis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+PEG:74dd897a97f2b1b3cc06,CSN1S1,ectopic_and_lineage_retained,testis | lactating_mammary | resting_mammary,native_tpm_enrichment,gse119810-normal-mammary,25.1238669,0,22,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,13,1,0,0,0
+PEG:755de9d64ed08e55096d,MYF5,ectopic,embryo,native_tpm_enrichment,bgee-dog-srp114662,15.1517237,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:7c026d57f2ce548889b7,SSX6,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,9,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,1,0
+PEG:839b8e158d2b4ecab003,ENSCAFG00000028640,ectopic,testis,native_tpm_enrichment,bgee-dog-srp061328,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:861a03e796c97e007338,LIN28A,ectopic,embryo | ovary,native_tpm_enrichment,gse256514_dog_oocyte,10,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:8ba3d0ce63760e95dacc,GLIPR1L2,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,38.0606519,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:8ded0064fa1c83d911d9,TRIML1,ectopic,testis | ovary,native_tpm_enrichment,gse219045-dog-atlas,10,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:8f2eced92b6837333d2f,ZNF334,ectopic,embryo,native_tpm_enrichment,gse347336_dog_prenatal_brain,13.4640637,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:917124e7def951641e2c,TMCO5A,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,29.031919,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:9595d1500f89cbea043f,CCDC178,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,10,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:9a384617792534465ee2,TBC1D21,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:9e5fcdddf747bf6af7e6,IQCF6,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,12.566565,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:aa8af43a25971235ae69,ENSCAFG00000001473,ectopic,embryo,native_tpm_enrichment,gse92283_dog_embryonic_gonad,10.3559558,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:abee5dee1bfa12ade394,MEIOC,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,14.2737033,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:ae62193e7bca96a8f590,PASD1,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:b0ebca3ce321fc57932d,IGF2BP1,ectopic,embryo | placenta,native_tpm_enrichment,bgee-dog-srp114662,10,90,4,4,2,0,0,0,0,1,4,1,0,0,0,0,5,0,0,1,0,0,2,16,1
+PEG:b181c1954df3d7f1dfe8,DDX43,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,16.2840253,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:b1a9fe87e31a137f5958,ENSCAFG00000013603,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,22.1071393,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+PEG:b2bfd68e97a3581c5ad4,FSHR,ectopic,embryo | testis | ovary,native_tpm_enrichment,gse219045-dog-atlas,16.447285,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
+PEG:b325615476cc61c7c3dd,IZUMO3,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:b4efef7a8463508b4343,C9H17orf53,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,33.0799873,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
+PEG:b5f1b168223dafad7dac,PSMA8,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:b6433cee5930b0ac63a1,CHRNG,ectopic,embryo,native_tpm_enrichment,bgee-dog-srp114662,24.0743981,7,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0
+PEG:bbb9430023640ad383c3,LUZP4,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:bdfaa050f5b4f3dc8a7c,ENSCAFG00000032604,ectopic_and_lineage_retained,testis | resting_mammary,native_tpm_enrichment,bgee-dog-erp019830,10,5,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,13,0,0,0,0
+PEG:c1579c07956d009ec1cf,ARRDC5,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,33.6555254,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+PEG:c3715f74267d44d33d33,CSN3,lineage_retained,lactating_mammary | resting_mammary,native_tpm_enrichment,gse119810-normal-mammary,49.9579394,0,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,3,0,0,0
+PEG:c752022abe2eea135136,CAPZA3,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,64.531214,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:cae16b550d5379dd2397,STK31,ectopic,testis | ovary,native_tpm_enrichment,gse200470_dog_oocyte,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:cb48592ec368994ad0e0,ENSCAFG00000032105,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,10,9,3,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,2,0,0,2,0
+PEG:cc0dedc08fa5507212e2,ZMYND15,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,26.2881044,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+PEG:ceba52ef3391d2ffad4e,FAM71F2,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,41.5336227,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:d1e2e9f7890bdad8c881,FER1L5,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,10,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:dc75ac4d272afb359a74,PLD6,ectopic,testis,native_tpm_enrichment,bgee-dog-srp009687,14.957723,6,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:dd2268dda33b407294fa,PRAME,ectopic,testis | ovary,native_tpm_enrichment,gse200470_dog_oocyte,10,6,0,3,2,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:de7f6f5958c916dbe5e3,ENSCAFG00000030994,ectopic,placenta | testis,native_tpm_enrichment,gse126031-canine-placenta,10,0,0,0,0,0,0,0,0,0,0,2,0,1,1,0,0,0,0,0,0,0,0,0,0
+PEG:e0a25f263df96d21eaed,CCDC105,ectopic,testis,native_tpm_enrichment,bgee-dog-srp009687,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:e16a8d03d808eeeb9fd3,ENSCAFG00000003142,ectopic_and_lineage_retained,resting_mammary,native_tpm_enrichment,gse219045-dog-atlas,10,0,0,0,0,0,0,0,0,0,0,0,0,69,0,0,0,0,0,0,12,2,0,0,0
+PEG:e1dfd19b780ac050ea4c,TESMIN,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,22.3277089,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+PEG:e77a3f01136aca0e47ff,LIPI,ectopic,epididymis,native_tpm_enrichment,gse219045-dog-atlas,33.426168,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:ea4deeb869bac5c3fb20,ENSCAFG00000023133,lineage_retained,testis | lactating_mammary | resting_mammary,native_tpm_enrichment,gse119810-normal-mammary,10,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:ec42db08c526404ce6c4,DAZL,ectopic,testis | ovary,native_tpm_enrichment,gse256514_dog_oocyte,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0
+PEG:ee80643464b0b37cb489,ENSCAFG00000028723,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,10,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:f15fed36c9df7151bc82,SMC1B,ectopic,testis | ovary,native_tpm_enrichment,gse200470_dog_oocyte,14.3677657,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:f1cb386ba8097d15a1e8,ADAD2,ectopic,testis,native_tpm_enrichment,bgee-dog-srp009687,10,0,1,1,0,0,0,0,0,3,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:f2895d01889f1ef39141,CFAP97D1,ectopic,testis,native_tpm_enrichment,bgee-dog-srp181218,23.506848,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:f3ee18df6e8705bda757,ENSCAFG00000031231,ectopic,testis | epididymis,native_tpm_enrichment,gse219045-dog-atlas,25.3728625,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:f4b59bf1a8b0b541a218,PFN4,ectopic,testis | ovary,native_tpm_enrichment,bgee-dog-erp019830,11.4175978,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:f501c5d2182b4178e0f6,ENSCAFG00000003820,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,10,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+PEG:f5ec05af501bfc1e505d,DMRT1,ectopic,testis,native_tpm_enrichment,bgee-dog-erp019830,28.522506,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0
+PEG:f8237b5e1da5d893a2d6,CNBD1,ectopic,testis,native_tpm_enrichment,gse219045-dog-atlas,11.783685,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:fcd990ae2103176b973c,DPPA5,ectopic,embryo | testis | ovary,native_tpm_enrichment,gse256514_dog_oocyte,15.5717564,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:fd3bc92a655f5f881f45,FKBP6,ectopic,testis | ovary,native_tpm_enrichment,gse256514_dog_oocyte,10,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+PEG:fed6fcaed009a415f639,CSN2,lineage_retained,lactating_mammary | resting_mammary,native_tpm_enrichment,gse119810-normal-mammary,54.3413693,0,28,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,1,0,0,0
