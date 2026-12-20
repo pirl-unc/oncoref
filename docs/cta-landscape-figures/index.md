@@ -27,7 +27,7 @@ A full run generates **153 single-panel figures** (high-resolution `.png` + vect
 
 ## RNA coverage and supplementary figures in the preprint
 
-Section 2.4 of the [antigen preprint](../preprint/index.md) compares candidate definitions on the same 10,796 tumor specimens. [Figure 4](../preprint/figures/fig-definition-gains.png) shows how the additional candidates change coverage. [Table S5](../preprint/tables/definition-coverage.csv) gives the paired counts for every source cohort. The checkpoint analysis uses a reviewed subset of the landscape data.
+Section 2.4 of the [antigen preprint](../preprint/index.md) compares candidate definitions on the same 10,796 tumor specimens. [Figure 4](../preprint/figures/fig-definition-gains.png) separates expression within a mapped tissue lineage from ectopic expression. [Table S11](../preprint/tables/nomination-sources.csv) lists the sources used to compare nominations. [Table S5](../preprint/tables/definition-coverage.csv) gives the paired counts for every source cohort. The checkpoint analysis uses a reviewed subset of the landscape data.
 
 1. **[Preprint Figure S3a / panel `fig13`](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p90`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**37.0%** at `≥p90`; **27.6%** at `≥p95`).
 2. **[Preprint Figure S3b / panel `fig14`](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p90`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**41.2%** at `≥p90`; **31.1%** at `≥p95`).

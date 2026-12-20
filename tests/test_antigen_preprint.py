@@ -175,8 +175,10 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     assert r"\label{tab:surface}" in tex_text
     assert r"\label{tab:species}" in tex_text
     for stem in (
-        "fig-main-1-framework-and-partition",
-        "fig-main-2-literature-and-sex-asymmetry",
+        "fig1-pipeline-architecture",
+        "fig2-human-proteome-partition",
+        "fig6-published-cta-nominations",
+        "fig7-sex-restriction-asymmetry",
         "fig9-clinical-tcr-proxy-ratios",
         "fig10-clinical-tcr-concordance",
         "fig19-malignant-cell-line-purity",
@@ -295,8 +297,11 @@ def test_preprint_cell_line_examples_and_replication_use_distinct_evidence():
     replicated = ctas.patient_or_sample_witnesses_at_tenfold.ge(2)
     for file in ("index.md", "oncoref-antigen-preprint.tex"):
         text = (PREPRINT_DIR / file).read_text()
-        assert f"{replicated.sum()} in at least two tumor observations" in text
-        assert f"{patients.sum()} in at least two identified patients" in text
+        assert f"{replicated.sum()} CTAs with at least two qualifying tumor observations" in text
+        assert (
+            f"{patients.sum()} CTAs we could confirm expression in at least two distinct patients"
+            in text
+        )
         assert f"{len(qualifying)}/{len(new)} candidates" in text
         examples = text.split("the three with the most tumor observations were ")[1].split("\n")[0]
         for symbol, row in qualifying.nlargest(
@@ -377,6 +382,7 @@ def test_checkpoint_rejects_drift_in_saved_response_and_tmb_pairs(tmp_path):
 
 
 def test_paired_coverage_uses_identical_samples_and_counts_overlapping_hits_once():
+    import pytest
     from cta_landscape.definition_coverage import paired_coverage
 
     from oncoref import human
@@ -394,16 +400,28 @@ def test_paired_coverage_uses_identical_samples_and_counts_overlapping_hits_once
         index=[json.loads(s)[0] for s in catalog.member_gene_ids],
         columns=["p1", "p2", "p3"],
     )
-    cohorts = {"PRAD": ["p1", "p2", "p3"], "subset": ["p2"]}
+    cohorts = {"PRAD": ["p1", "p2"], "BRCA": ["p3"], "BRCA_LumA": ["p3"]}
     cuts = pd.DataFrame({"p90": [30, 30, 30], "p95": [50, 50, 50]}, index=["p3", "p2", "p1"])
     counts, gains = paired_coverage(catalog, matrix, cohorts, cuts)
     pooled = counts[counts.cancer_code.eq("ALL")].set_index("cutoff")
     assert tuple(
-        pooled.loc["p90", ["specimens", "retained", "additional", "all_ctas", "gained"]]
+        pooled.loc["p90", ["specimens", "nominated_ctas", "additional", "all_ctas", "gained"]]
     ) == (3, 1, 2, 2, 1)
     assert pooled.loc["p95", "gained"] == 0
     assert pooled.loc["p90", "all_ctas_measured_min"] == 3
-    assert set(gains.loc[gains.cancer_code.eq("ALL"), "protein"]) == {"RLN1", "TGM4"}
+    added = gains.loc[gains.cancer_code.eq("ALL") & gains.gained_specimens.gt(0)]
+    assert set(added.protein) == {"RLN1", "TGM4"}
+    assert pooled.loc["p90", "gained_lineage_only"] == 1
+    assert pooled.loc["p90", "gained_without_prostate_groups"] == 0
+    # In breast cancer the same TGM4 observation lies outside the prostate lineage.
+    matrix.iloc[2, 2] = 40
+    counts, gains = paired_coverage(catalog, matrix, cohorts, cuts)
+    row = counts.loc[(counts.cancer_code == "ALL") & (counts.cutoff == "p90")].iloc[0]
+    assert (row.gained_lineage_only, row.gained_ectopic_only, row.gained) == (1, 1, 2)
+    assert row.gained_without_prostate_groups == 0
+    assert row.both == 1
+    with pytest.raises(ValueError, match="Inconsistent lineage"):
+        paired_coverage(catalog, matrix, {**cohorts, "BRCA": ["p1", "p3"]}, cuts)
 
 
 def test_definition_comparison_and_supplement_report_reconciled_counts():
@@ -412,12 +430,16 @@ def test_definition_comparison_and_supplement_report_reconciled_counts():
     gains = pd.read_csv(tables / "additional-coverage.csv")
     primary = coverage.loc[("ALL", "p90")]
     prostate = coverage.loc[("PRAD", "p90")]
-    assert tuple(primary[["specimens", "retained", "all_ctas", "gained"]]) == (
+    assert tuple(primary[["specimens", "nominated_ctas", "all_ctas", "gained"]]) == (
         10796,
         4171,
         4467,
         296,
     )
+    assert (primary.lineage_only, primary.ectopic_only, primary.both) == (390, 4016, 61)
+    assert primary.gained_lineage_only == 245 and primary.gained_ectopic_only == 51
+    assert primary.gained_without_prostate_groups == 49
+    assert prostate.gained_lineage_only == 240 and prostate.gained_ectopic_only == 0
     assert primary.all_ctas - primary.testis_supported == 424
     assert primary.all_ctas - primary.two_patients == 5
     assert prostate.gained == 240 and coverage.loc[("ALL", "p95"), "gained"] == 236
@@ -425,7 +447,11 @@ def test_definition_comparison_and_supplement_report_reconciled_counts():
     chordoma = gains.loc[(gains.cancer_code == "SARC_CHOR") & (gains.cutoff == "p90")].set_index(
         "protein"
     )
-    assert chordoma.at["TBXT", "specimens"] == coverage.loc[("SARC_CHOR", "p90"), "gained"] == 16
+    assert (
+        chordoma.at["TBXT", "gained_specimens"]
+        == coverage.loc[("SARC_CHOR", "p90"), "gained"]
+        == 16
+    )
     text = (PREPRINT_DIR / "index.md").read_text()
     main, supplement = text.split("## Supplementary analyses")
     assert "4,171" in main and "4,467" in main
@@ -456,3 +482,63 @@ def test_animal_cohort_tables_reconcile_support_and_preserve_non_detections():
         matrix.loc[0, cohorts.cancer_code.iloc[0]] += 1
         with pytest.raises(ValueError, match="support disagrees"):
             check_support(matrix, catalog, cohorts)
+
+
+def test_nomination_sources_include_curated_updates_and_exclude_other_paper_roles():
+    import pytest
+    from cta_landscape.definition_coverage import nomination_sources
+
+    from oncoref import human
+
+    rows = human.target_selection()
+    sources = nomination_sources(rows)
+    assert len(sources) == 11
+    assert sources.set_index("source_id").at["10.1186/s40425-019-0678-x", "ctas"] == 1
+    assert "10.1136/jitc-2020-001649" not in set(sources.source_id)
+    assert sources.equals(pd.read_csv(PREPRINT_DIR / "tables/nomination-sources.csv"))
+    tgm4 = rows.loc[rows.protein_group_label.eq("TGM4")].copy()
+    assert "10.1136/jitc-2020-001649" in json.loads(tgm4.paper_source_ids.item())
+    assert tgm4.is_cta.item() and not tgm4.published_nomination.item()
+    tgm4["published_nomination"] = True
+    with pytest.raises(ValueError, match="Nomination flag"):
+        nomination_sources(tgm4)
+
+
+def test_shared_membership_and_species_specific_evidence_in_supplements():
+    from oncoref import canine, human, mouse
+
+    for module, table in [
+        (human, "human-candidates"),
+        (mouse, "mouse-tumor-support"),
+        (canine, "dog-tumor-support"),
+    ]:
+        records = module.target_selection()
+        eligible = records[records.is_cancer_antigen & records.is_reproductive_antigen].set_index(
+            "entity_id"
+        )
+        data = pd.read_csv(PREPRINT_DIR / f"tables/{table}.csv").set_index("entity_id")
+        assert data.index.is_unique and set(data.index) == set(eligible.index)
+        for column in [
+            "reproductive_qualifying_source",
+            "reproductive_qualifying_route",
+            "reproductive_qualifying_compartments",
+            "tumor_activation_mode",
+        ]:
+            assert data[column].fillna("").equals(eligible.loc[data.index, column].fillna(""))
+        assert set(data.tumor_activation_mode) == {
+            "ectopic",
+            "ectopic_and_lineage_retained",
+            "lineage_retained",
+        }
+    inputs = pd.read_csv(PREPRINT_DIR / "tables/species-inputs.csv").set_index(["species", "role"])
+    assert inputs.index.is_unique
+    for key, reference in [
+        ("human", "gtex_v11"),
+        ("mouse", "bgee_v15_2_mouse"),
+        ("dog", "bgee_v15_2_dog"),
+    ]:
+        assert reference in inputs.at[(key, "healthy_baseline_rna"), "source_id"]
+        assert inputs.at[(key, "tumor_rna"), "enrichment_fold"] == 10
+    text = (PREPRINT_DIR / "index.md").read_text()
+    assert "CTA = CA ∩ RA" in text
+    assert "149 studies" not in text
