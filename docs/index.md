@@ -26,7 +26,7 @@ cancer-type ontology, RNA-seq cohorts, clean-TPM normalization, tumor mutational
 
 Across **19,893** human protein groups (**20,099** Ensembl 115 coding loci), OncoRef
 classifies **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and
-18,256 Unsafe**—using the same mathematical screening architecture across **human**, **domestic dog** (**98** CTAs), and **laboratory mouse** (**194** *in vivo* CTAs):
+18,256 Unsafe**. Applying the same criteria to each species’ own data identified **102** CTAs in dogs and **194** in mice.
 
 1. **Normal-tissue safety screen:** Bulk RNA (GTEx v11, HPA v23), sorted and activated immune subsets,
    single-cell clusters, donor-resolved rare-cell UMI atlases (CELLxGENE + Siletti), adult cornea scRNA,

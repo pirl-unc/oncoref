@@ -89,7 +89,7 @@ PALETTE = {
     "light": "#f8fafc",
 }
 
-# Figure 4 uses the landscape run. Figure 5 is regenerated from the paired source tables.
+# Figure S3 uses the landscape run. Figure S1 is regenerated from the paired source tables.
 PLUCKED_LANDSCAPE_FIGURES: tuple[tuple[str, str], ...] = (
     ("fig13-cta-addressable-us-mortality", "cta_addressable/cta_addressable_us_mortality_p90"),
     ("fig14-cta-addressable-us-incidence", "cta_addressable/cta_addressable_us_incidence_p90"),
@@ -535,7 +535,7 @@ def render_figures(
     ax_a.text(
         0.10,
         4.32,
-        "How OncoRef screens each species",
+        "How expression evidence defines a candidate",
         fontsize=11.4,
         fontweight="bold",
         color=PALETTE["navy"],
@@ -553,7 +553,7 @@ def render_figures(
                 "• Group genes encoding",
                 "  identical proteins",
                 "• Keep all splice isoforms",
-                "• Screen for contamination",
+                "• Check contamination",
                 "  and nuclear readthrough",
             ],
             None,
@@ -1259,7 +1259,7 @@ def render_figures(
     ax1.text(
         1.18,
         len(gs_sorted) + 0.25,
-        "Screening limit",
+        "Tissue limit",
         fontsize=8.6,
         fontweight="bold",
         color="#0f172a",
@@ -1979,6 +1979,7 @@ def render_figures(
     import compose_preprint_biorxiv
 
     compose_preprint_biorxiv.compose_main_figures(fig_dir)
+    compose_preprint_biorxiv.render_cohort_figures(fig_dir)
 
 
 def _md_table(headers: list[str], rows: list[list[object]]) -> str:
@@ -2138,13 +2139,18 @@ def main() -> None:
         "--landscape-dir",
         type=Path,
         default=None,
-        help="Optional CTA landscape run directory (syncs Figure 4, supplements and summary)",
+        help="Optional CTA landscape run directory (syncs population plots and summary)",
     )
     parser.add_argument(
         "--compile-pdf", action="store_true", help="Compile LaTeX to PDF via xelatex"
     )
     parser.add_argument(
         "--check", action="store_true", help="Verify committed CSV, Markdown, and TeX match"
+    )
+    parser.add_argument(
+        "--refresh-cohorts",
+        action="store_true",
+        help="Recompute paired coverage and animal matrices from the cached primary tumor data",
     )
     args = parser.parse_args()
 
@@ -2200,6 +2206,13 @@ def main() -> None:
     else:
         landscape_summary = None
 
+    from cta_landscape.definition_coverage import cohort_tables
+
+    evidence = cohort_tables(tables_dir, h_ts, d_ts, m_ts, refresh=args.refresh_cohorts)
+    if args.refresh_cohorts and not args.check:
+        tables_dir.mkdir(parents=True, exist_ok=True)
+        for name, text in evidence.items():
+            (tables_dir / name).write_text(text, encoding="utf-8")
     csv_payload = topo_df.to_csv(index=False, lineterminator="\n")
     md_text, tex_text = build_preprint_texts(
         data_dir,
@@ -2213,10 +2226,11 @@ def main() -> None:
         landscape_summary=landscape_summary,
     )
 
-    from compose_preprint_biorxiv import figure5_tables
+    from compose_preprint_biorxiv import checkpoint_tables
 
     expected_files = {
-        **{tables_dir / name: table for name, table in figure5_tables(data_dir).items()},
+        **{tables_dir / name: value for name, value in evidence.items()},
+        **{tables_dir / name: table for name, table in checkpoint_tables(data_dir).items()},
         uniprot_meta: meta_payload,
         tables_dir / "candidate-surface-topology.csv": csv_payload,
         out_dir / "index.md": md_text,

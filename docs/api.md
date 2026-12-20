@@ -639,7 +639,7 @@ comparison plots and the downstream migration contract.
 
 ## CTA Antigens
 
-The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-12-08.2`; see also the [Preprint](preprint/index.md) and [Technical Report](antigen-technical-report.md)) classifies **19,893** human Ensembl 115 protein groups (**20,099** coding loci) into **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and 18,256 Unsafe** (`549` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` protein groups, `98` CTAs) and murine (`21,433` `GRCm39` protein groups, `194` *in vivo* CTAs) catalogs.
+The active [Cancer and Reproductive Antigen catalog](target-selection.md) (`oncoref.target-selection.2026-12-08.2`; see also the [Preprint](preprint/index.md) and [Technical Report](antigen-technical-report.md)) classifies **19,893** human Ensembl 115 protein groups (**20,099** coding loci) into **335 CTA, 40 Cancer Antigen only, 174 Reproductive Antigen only, 1,088 Other and 18,256 Unsafe** (`549` candidate union `CA ∪ RA`), alongside native genome-wide canine (`20,082` `CanFam3.1` protein groups, `102` CTAs) and murine (`21,433` `GRCm39` protein groups, `194` *in vivo* CTAs) catalogs.
 
 > **Mental model (`oncoref.antigens` vs. `<species>.antigens`, and `ProteinGroup`):**
 > - `oncoref.antigens` is a **Python module** — the single high-level, cross-species query front door (`resolve()`, `table()`, `explain()`, `funnel()`, `sequences()`, `subtract()`, `evaluate()`, `sweep()`, `summary()`).
@@ -929,7 +929,7 @@ mouse.cta_selection_coverage()
 human.cta_sources(category="normal_protein")
 ```
 
-That human `1.36.0` compatibility snapshot (`human.cta_selection()`, now deprecated and scheduled for removal in `oncoref 2.0.0`) selects **607 proteins / 655 loci**, distinct from the active multi-species catalogs (`human.target_selection()` with **335 CTAs, 40 CA only, and 174 RA only**, `canine.target_selection()` evaluated genome-wide across **20,082 Ensembl 98 CanFam3.1 protein groups** with **98 CTAs, 89 CA only, and 375 RA only**, and `mouse.target_selection()` evaluated genome-wide across **21,433 Ensembl 115 GRCm39 protein groups** with **194 CTAs, 91 CA only, and 989 RA only**; see [Technical Report Appendices H–J](antigen-technical-report.md#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger)). The
+That human `1.36.0` compatibility snapshot (`human.cta_selection()`, now deprecated and scheduled for removal in `oncoref 2.0.0`) selects **607 proteins / 655 loci**, distinct from the active multi-species catalogs (`human.target_selection()` with **335 CTAs, 40 CA only, and 174 RA only**, `canine.target_selection()` evaluated genome-wide across **20,082 Ensembl 98 CanFam3.1 protein groups** with **102 CTAs, 99 CA only, and 371 RA only**, and `mouse.target_selection()` evaluated genome-wide across **21,433 Ensembl 115 GRCm39 protein groups** with **194 CTAs, 91 CA only, and 989 RA only**; see [Technical Report Appendices H–J](antigen-technical-report.md#appendix-h-canine-9615-parameterization-spontaneous-cohorts-cell-lines-and-nomination-ledger)). The
 [selection guide](cta-selection.md) documents common fields, native units,
 source categories, identity gaps and the independent sequence-background policy.
 The [four assessments](cta-evidence-axes.md) separate normal safety, one qualifying
