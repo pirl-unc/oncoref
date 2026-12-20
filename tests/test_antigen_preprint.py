@@ -168,7 +168,7 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     for near in ("IGF2BP1", "CLDN6", "ROPN1", "DDX43", "XAGE2", "LY6K", "HORMAD1", "WT1"):
         assert f"| {near} |" in md_text
 
-    # Synchronized LaTeX tables and seven figures, including standalone print panels.
+    # Main and supplementary figures must be available in both formats.
     assert r"\label{tab:spotlight}" in tex_text
     assert r"\label{tab:nearcta}" in tex_text
     assert r"\label{tab:tcr}" in tex_text
@@ -180,7 +180,11 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
         "fig9-clinical-tcr-proxy-ratios",
         "fig10-clinical-tcr-concordance",
         "fig19-malignant-cell-line-purity",
-        "fig-main-4-population-reach",
+        "fig-definition-gains",
+        "fig-mouse-models",
+        "fig13-cta-addressable-us-mortality",
+        "fig14-cta-addressable-us-incidence",
+        "fig15-cta-stacked-coverage-top20",
         "fig16-tmb-vs-ici-recapitulation",
         "fig17-cta-coverage-vs-tmb",
         "fig18-matched-checkpoint-response",
@@ -195,15 +199,15 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
             assert (PREPRINT_DIR / "figures" / f"{stem}.{extension}").is_file()
 
 
-def test_figure5_reconciles_sources_and_uses_comparable_cohorts():
+def test_checkpoint_reconciles_sources_and_uses_comparable_cohorts():
     from compose_preprint_biorxiv import (
-        figure5_estimates,
-        figure5_inputs,
-        figure5_tables,
+        checkpoint_estimates,
+        checkpoint_inputs,
+        checkpoint_tables,
         tmb_limits,
     )
 
-    rows = figure5_inputs(PREPRINT_DIR / "data")
+    rows = checkpoint_inputs(PREPRINT_DIR / "data")
     sources = rows.set_index("cancer_code")
     assert sources.loc["CRC", "tmb"] == 4.5
     assert sources.loc["CRC", "reference"] == "PMID:30151257"
@@ -221,7 +225,7 @@ def test_figure5_reconciles_sources_and_uses_comparable_cohorts():
         left, right = tmb_limits(cohort)
         assert cohort.tmb.between(left, right, inclusive="neither").all()
 
-    results = figure5_estimates(rows)
+    results = checkpoint_estimates(rows)
     md = (PREPRINT_DIR / "index.md").read_text()
     tex = (PREPRINT_DIR / "oncoref-antigen-preprint.tex").read_text()
     for key, n, rho in (
@@ -239,7 +243,7 @@ def test_figure5_reconciles_sources_and_uses_comparable_cohorts():
     assert round(results["all_pairs", "tmb", "ici_orr"].rho, 3) == 0.689
     assert round(results["all_statistics_and_pending_orr", "tmb", "ici_orr"].rho, 3) == 0.642
     assert round(results["all_pairs", "tmb", "cta_coverage_p90"].rho, 3) == 0.129
-    for name, content in figure5_tables(PREPRINT_DIR / "data").items():
+    for name, content in checkpoint_tables(PREPRINT_DIR / "data").items():
         assert (PREPRINT_DIR / "tables" / name).read_text() == content
 
 
@@ -319,7 +323,7 @@ def test_surface_table_reports_samples_observations_and_identified_patients():
     assert tumor_counts(catalog.loc["TRIM43B"]) == (30, 29, 26)
     assert tumor_counts(catalog.loc["MSGN1"]) == (24, 23, 21)
     assert tumor_counts(catalog.loc["IZUMO1R"]) == (18, 18, 0)
-    md = (PREPRINT_DIR / "index.md").read_text().split("**Table 4 |")[1].split("\n\n")[1]
+    md = (PREPRINT_DIR / "index.md").read_text().split("**Table 5 |")[1].split("\n\n")[1]
     rows = md.splitlines()[2:]
     assert len(rows) == 17
     for line in rows:
@@ -350,9 +354,9 @@ def test_preprint_distinguishes_references_and_ihc_reliability():
         assert "explained CD19 CAR-T neurotoxicity" not in text
 
 
-def test_figure5_rejects_drift_in_saved_response_and_tmb_pairs(tmp_path):
+def test_checkpoint_rejects_drift_in_saved_response_and_tmb_pairs(tmp_path):
     import pytest
-    from compose_preprint_biorxiv import figure5_inputs
+    from compose_preprint_biorxiv import checkpoint_inputs
 
     response = "preprint-fig5a-tmb-ici.csv"
     coverage = "preprint-fig5b-cta-tmb.csv"
@@ -369,4 +373,86 @@ def test_figure5_rejects_drift_in_saved_response_and_tmb_pairs(tmp_path):
         changed.loc[1, field] = value
         changed.to_csv(tmp_path / response, index=False)
         with pytest.raises(ValueError, match=message):
-            figure5_inputs(tmp_path)
+            checkpoint_inputs(tmp_path)
+
+
+def test_paired_coverage_uses_identical_samples_and_counts_overlapping_hits_once():
+    from cta_landscape.definition_coverage import paired_coverage
+
+    from oncoref import human
+
+    names = ["PRAME", "RLN1", "TGM4", "SEMG2"]
+    catalog = human.target_selection()
+    catalog = (
+        catalog.loc[catalog.protein_group_label.isin(names)]
+        .set_index("protein_group_label", drop=False)
+        .loc[names]
+    )
+    # Use known groups and constructed abundances to distinguish added from redundant hits.
+    matrix = pd.DataFrame(
+        [[100, 1, 1], [100, 30, 1], [1, 40, 1], [1, 1, float("nan")]],
+        index=[json.loads(s)[0] for s in catalog.member_gene_ids],
+        columns=["p1", "p2", "p3"],
+    )
+    cohorts = {"PRAD": ["p1", "p2", "p3"], "subset": ["p2"]}
+    cuts = pd.DataFrame({"p90": [30, 30, 30], "p95": [50, 50, 50]}, index=["p3", "p2", "p1"])
+    counts, gains = paired_coverage(catalog, matrix, cohorts, cuts)
+    pooled = counts[counts.cancer_code.eq("ALL")].set_index("cutoff")
+    assert tuple(
+        pooled.loc["p90", ["specimens", "retained", "additional", "all_ctas", "gained"]]
+    ) == (3, 1, 2, 2, 1)
+    assert pooled.loc["p95", "gained"] == 0
+    assert pooled.loc["p90", "all_ctas_measured_min"] == 3
+    assert set(gains.loc[gains.cancer_code.eq("ALL"), "protein"]) == {"RLN1", "TGM4"}
+
+
+def test_definition_comparison_and_supplement_report_reconciled_counts():
+    tables = PREPRINT_DIR / "tables"
+    coverage = pd.read_csv(tables / "definition-coverage.csv").set_index(["cancer_code", "cutoff"])
+    gains = pd.read_csv(tables / "additional-coverage.csv")
+    primary = coverage.loc[("ALL", "p90")]
+    prostate = coverage.loc[("PRAD", "p90")]
+    assert tuple(primary[["specimens", "retained", "all_ctas", "gained"]]) == (
+        10796,
+        4171,
+        4467,
+        296,
+    )
+    assert primary.all_ctas - primary.testis_supported == 424
+    assert primary.all_ctas - primary.two_patients == 5
+    assert prostate.gained == 240 and coverage.loc[("ALL", "p95"), "gained"] == 236
+    assert sum(coverage.xs("p90", level="cutoff").drop("ALL").specimens) > primary.specimens
+    chordoma = gains.loc[(gains.cancer_code == "SARC_CHOR") & (gains.cutoff == "p90")].set_index(
+        "protein"
+    )
+    assert chordoma.at["TBXT", "specimens"] == coverage.loc[("SARC_CHOR", "p90"), "gained"] == 16
+    text = (PREPRINT_DIR / "index.md").read_text()
+    main, supplement = text.split("## Supplementary analyses")
+    assert "4,171" in main and "4,467" in main
+    assert "Figure S1a" in supplement and "0.653" not in main
+    assert "Figure S2b" in supplement
+    assert "Patient-level overlap was not measured" in supplement
+
+
+def test_animal_cohort_tables_reconcile_support_and_preserve_non_detections():
+    import pytest
+    from cta_landscape.definition_coverage import check_support
+
+    from oncoref import canine, mouse
+
+    for species, module in [("mouse", mouse), ("dog", canine)]:
+        matrix = pd.read_csv(PREPRINT_DIR / "tables" / f"{species}-tumor-support.csv")
+        cohorts = module.tumor_cohorts()
+        catalog = module.target_selection()
+        check_support(matrix, catalog, cohorts)
+        labelled = matrix.set_index("protein_group_label")
+        if species == "mouse":
+            assert labelled.at["Luzp4", "B16F10"] == 3 and labelled.B16F10.sum() == 3
+            assert labelled.at["Tex13b", "MC38"] == 4 and labelled.RM1.sum() == 0
+            assert "Trap1a" not in labelled.index
+        else:
+            assert labelled.at["CAPZA3", "URO"] == 1
+            assert labelled.at["HORMAD1", "OSA_NCI"] == 49
+        matrix.loc[0, cohorts.cancer_code.iloc[0]] += 1
+        with pytest.raises(ValueError, match="support disagrees"):
+            check_support(matrix, catalog, cohorts)

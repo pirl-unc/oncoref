@@ -1,6 +1,6 @@
 # TMB, ICI and aPD1 curation audit
 
-Updated 19 December 2026 for OncoRef 1.67.31. The initial review used baseline `52f423e` on 16 September 2026.
+Updated 20 December 2026 for OncoRef 1.67.32. The initial review used baseline `52f423e` on 16 September 2026.
 
 The former `UCEC_POLE` 100% response anchor was a selected exceptional-responder
 case, not a population response rate. It has been withdrawn. The broader audit
@@ -98,7 +98,7 @@ The four outcomes in the combined SMARCA4 and rhabdoid group remain context
 for thoracic sarcoma. The study-wide AcSé response rate and median progression-free
 and overall survival are context only for chordoma ([#948](https://github.com/pirl-unc/oncoref/issues/948)).
 The [corrected chordoma median progression-free survival](https://pubmed.ncbi.nlm.nih.gov/37797643/)
-of 6.1 months remains available. The primary Figure 5 analysis already excluded
+of 6.1 months remains available. The primary checkpoint analysis (Figure S1 in the 20 December revision) already excluded
 pending responses. Historical sensitivity inputs still reconcile to the original
 endpoint records.
 

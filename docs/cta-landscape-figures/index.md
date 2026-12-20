@@ -25,18 +25,18 @@ A full run generates **153 single-panel figures** (high-resolution `.png` + vect
 
 ---
 
-## Six Figures Selected for the OncoRef Preprint
+## RNA coverage and supplementary figures in the preprint
 
-Section 2.4 of the [antigen preprint](../preprint/index.md) reports p90 RNA coverage. The Figure 5 analysis below uses a reviewed subset of the landscape data.
+Section 2.4 of the [antigen preprint](../preprint/index.md) compares candidate definitions on the same 10,796 tumor specimens. [Figure 4](../preprint/figures/fig-definition-gains.png) shows how the additional candidates change coverage. [Table S5](../preprint/tables/definition-coverage.csv) gives the paired counts for every source cohort. The checkpoint analysis uses a reviewed subset of the landscape data.
 
-1. **[Preprint Figure 4a / panel `fig13`](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p90`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**37.0%** at `≥p90`; **27.6%** at `≥p95`).
-2. **[Preprint Figure 4b / panel `fig14`](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p90`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**41.2%** at `≥p90`; **31.1%** at `≥p95`).
-3. **[Preprint Figure 4c / panel `fig15`](../preprint/figures/fig15-cta-stacked-coverage-top20.png)** (`cta_stacked_coverage/p90_top20`): Per-cancer greedy co-occurrence-aware CTA composition across the top 20 cancer types (`≥p90`).
-4. [Figure 5a](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png) compares median tumor mutational burden (TMB) with objective response to immune checkpoint inhibitors (ICIs).
-5. [Figure 5b](../preprint/figures/fig17-cta-coverage-vs-tmb.png) compares coverage at p90 with median TMB.
-6. [Figure 5c](../preprint/figures/fig18-matched-checkpoint-response.png) compares TMB and coverage on the same cancer types within each response analysis.
+1. **[Preprint Figure S3a / panel `fig13`](../preprint/figures/fig13-cta-addressable-us-mortality.png)** (`cta_addressable_us_mortality_p90`): Annual US cancer deaths addressable by individual CTAs and the whole CTA union (**37.0%** at `≥p90`; **27.6%** at `≥p95`).
+2. **[Preprint Figure S3b / panel `fig14`](../preprint/figures/fig14-cta-addressable-us-incidence.png)** (`cta_addressable_us_incidence_p90`): Annual US cancer incidence addressable by individual CTAs and the whole CTA union (**41.2%** at `≥p90`; **31.1%** at `≥p95`).
+3. **[Preprint Figure S3c / panel `fig15`](../preprint/figures/fig15-cta-stacked-coverage-top20.png)** (`cta_stacked_coverage/p90_top20`): Per-cancer greedy co-occurrence-aware CTA composition across the top 20 cancer types (`≥p90`).
+4. [Figure S1a](../preprint/figures/fig16-tmb-vs-ici-recapitulation.png) compares median tumor mutational burden (TMB) with objective response to immune checkpoint inhibitors (ICIs).
+5. [Figure S1b](../preprint/figures/fig17-cta-coverage-vs-tmb.png) compares coverage at p90 with median TMB.
+6. [Figure S1c](../preprint/figures/fig18-matched-checkpoint-response.png) compares TMB and coverage on the same cancer types within each response analysis.
 
-[Table S2](../preprint/tables/figure5-sources.csv) records sources, assays, response populations, denominators and panel membership. [Table S3](../preprint/tables/figure5-estimates.csv) reports bootstrap intervals and sensitivity analyses. The primary sets exclude TMB proxies, means and unspecified statistics. They retain differences in assay design, case mix and variant filters. A checked source can describe a disease subset. Categories such as head and neck cancer and its HPV subtypes can overlap.
+[Table S2](../preprint/tables/checkpoint-sources.csv) records sources, assays, response populations, denominators and panel membership. [Table S3](../preprint/tables/checkpoint-estimates.csv) reports bootstrap intervals and sensitivity analyses. The primary sets exclude TMB proxies, means and unspecified statistics. They retain differences in assay design, case mix and variant filters. A checked source can describe a disease subset. Categories such as head and neck cancer and its HPV subtypes can overlap.
 
 In panel a, adding the pending chordoma response gives ρ = 0.633 (42 types). Restoring proxy medians and unspecified statistics as well gives 0.642 (45 types). Removing the denominator cutoff from this mixed set gives 0.689 (61 types). Panel b uses the [reported colorectal median](https://jgo.amegroups.org/article/view/21425/html) of 4.5 mutations/Mb for 6,004 specimens. Its mixed set gives ρ = 0.129 (72 types).
 
