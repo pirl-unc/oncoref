@@ -194,10 +194,19 @@ _ICI_EVIDENCE_OVERRIDES = {
         "source_scope": "source_rejected_for_subtype_value",
         "missing_reason": "tnbc_trials_do_not_estimate_pam50_basal_response",
     },
-    # Response is histology-determined: SARC028 reports 0% in LMS and EWS against 23%
-    # in UPS (the latter from its expansion cohorts), AcSe Pembrolizumab 25% in
-    # SMARCA4-deficient sarcoma, and Alliance A091401 0% in GIST. The umbrella is a
-    # member union over those histologies and no trial enrolled it as a whole.
+    # AcSé best responses await subgroup-level source verification. Keep
+    # the underlying estimates in the audit and block ancestor substitution.
+    **{
+        code: {
+            "source_scope": "pending_endpoint_verification",
+            "missing_reason": "histology_specific_best_response_not_verified",
+        }
+        for code in ("SARC_CHOR", "SARC_DSRCT", "SARC_EPITH")
+    },
+    "SARC_SMARCA4": {
+        "source_scope": "pending_endpoint_verification",
+        "missing_reason": "combined_sarcoma_and_rhabdoid_group_does_not_isolate_thoracic_sarcoma",
+    },
     "SARC": {
         "source_scope": "subtype_sources_not_aggregated",
         "missing_reason": "response_is_histology_stratified",
@@ -335,6 +344,15 @@ def response_anchor_evidence_df(
             .agg("/".join, axis=1)
         )
         raise ValueError(f"missing primary ORR evidence rows for: {', '.join(cells)}")
+
+    # A citation check alone cannot establish a numeric endpoint. Never
+    # promote a pending candidate into either compact response table.
+    unsupported = ~is_gap & (
+        ~verified_ici_endpoints(merged) | merged["value_basis"].isin(NON_POOLABLE_VALUE_BASIS)
+    )
+    if unsupported.any():
+        codes = sorted(set(merged.loc[unsupported, "cancer_code"].astype(str)))
+        raise ValueError(f"unsupported primary ORR for: {', '.join(codes)}")
 
     mixture_codes = _mixture_cohort_code_set()
     merged["source_anchor"] = merged["source_anchor"].where(merged["source_anchor"].notna(), None)
@@ -914,8 +932,7 @@ def cancer_ici_regimen(cancer_type):
 
 
 def cancer_ici_response_estimates_df():
-    """The verified ``cancer-ici-response-estimates.csv`` long table: one row per
-    (``cancer_code``, ``regimen``, trial-source, ``metric``).
+    """Clinical response evidence, including provisional and contextual estimates.
 
     Generalizes the one-anchor-per-cell :func:`cancer_ici_response_df` to *all* extracted
     endpoints — ORR, CRR, DCR, DOR, PFS, OS and landmark PFS/OS rates — each with
@@ -928,9 +945,8 @@ def cancer_ici_response_estimates_df():
     explicit. ``role`` is ``"primary"`` (the cited representative setting) or
     ``"alternate"`` (other trials / subgroups for the same cancer + regimen).
 
-    ``source_verified`` preserves the prior evidence/citation verification decision;
-    use ``source_locator_status="verified"`` when an exact public source block is
-    required. ``value_basis`` distinguishes directly ``"reported"`` values from
+    ``source_verified`` preserves the citation check. Use :func:`verified_ici_endpoints`
+    to also require a verified endpoint locator. ``value_basis`` distinguishes directly ``"reported"`` values from
     ``"computed_from_counts"``, ``"inferred_from_outcomes"``,
     ``"derived_cross_cohort"``, ``"reported_context"``, and ``"derived_blend"``.
     Pooling excludes inferred, cross-cohort, contextual, and blended values."""
@@ -950,6 +966,28 @@ def cancer_ici_source_locator_audit_df():
 
 def _truthy(v) -> bool:
     return str(v).strip().lower() in ("true", "1", "yes")
+
+
+def verified_ici_endpoints(rows: pd.DataFrame) -> pd.Series:
+    """Identify rows with a confirmed citation and a verified endpoint locator.
+
+    Parameters
+    ----------
+    rows : pandas.DataFrame
+        Response estimates or joined anchor evidence with source verification
+        and locator fields.
+
+    Returns
+    -------
+    pandas.Series
+        Boolean mask aligned with the input. A section to review or a blank
+        locator cannot establish the specific endpoint.
+    """
+    return (
+        rows["source_verified"].map(_truthy).astype(bool)
+        & rows["source_locator_status"].eq("verified").fillna(False)
+        & rows["source_locator"].astype("string").str.strip().ne("").fillna(False)
+    )
 
 
 def _wilson_ci(k: float, n: float, z: float = 1.96):
@@ -998,7 +1036,9 @@ def pooled_ici_response(
     each source's ``setting`` in ``sources`` to judge comparability. The
     per-source breakdown and ``value_range`` are always returned so heterogeneity (and
     any overlapping subgroups) stays visible. ``verified_only`` (default) keeps only
-    audit-confirmed citations.
+    rows with both a confirmed citation and a verified endpoint locator.
+    Set it to False to inspect unresolved evidence. Such evidence cannot
+    contribute to a pooled rate.
 
     Direct evidence for the requested endpoint and optional regimen takes precedence
     over evidence-source fallback (for example, ADCC combination evidence before
@@ -1029,10 +1069,12 @@ def pooled_ici_response(
         code = cancer_evidence_source_code(requested_code)
         if code != requested_code:
             sub = candidates[candidates["cancer_code"] == code]
-    if verified_only:
-        sub = sub.loc[sub["source_verified"].map(_truthy).astype(bool)]
     if not include_alternates:
         sub = sub[sub["role"] == "primary"]
+    checked = verified_ici_endpoints(sub)
+    only_unverified = not sub.empty and not checked.any()
+    if verified_only:
+        sub = sub.loc[checked]
     # Choose a single regimen within the resolved source population. An omitted
     # regimen must never combine monotherapy with combinations or control arms.
     selected_regimen = regimen
@@ -1063,13 +1105,22 @@ def pooled_ici_response(
     sources, seen = [], set()
     for _, r in sub.iterrows():
         ref = clean_text(r.get("ref")) or None
-        dedupe = (ref, str(r.get("trial_name")), str(r.get("setting")), _num(r.get("value")))
+        dedupe = (
+            ref,
+            str(r.get("trial_name")),
+            str(r.get("setting")),
+            clean_text(r.get("timepoint")),
+            _num(r.get("value")),
+        )
         if dedupe in seen:
             continue
         seen.add(dedupe)
         sources.append(
             {
                 "estimate_id": r.get("estimate_id"),
+                "source_locator_status": r.get("source_locator_status"),
+                "source_locator": r.get("source_locator"),
+                "timepoint": clean_text(r.get("timepoint")) or None,
                 "regimen": r.get("regimen"),
                 "role": r.get("role"),
                 "drug": r.get("drug"),
@@ -1116,6 +1167,12 @@ def pooled_ici_response(
         "value_range": (min(values), max(values)) if values else None,
         "sources": sources,
     }
+
+    if only_unverified or (not verified_only and not verified_ici_endpoints(sub).all()):
+        result.update(poolable=False, pooling_block_reason="unverified_endpoint")
+        if metric in PROPORTION_METRICS:
+            result["n_pooled"] = 0
+        return result
 
     # Repeated reports/subgroups of one trial are not independent cohorts. Keep
     # their source records inspectable, but require curation before pooling them.

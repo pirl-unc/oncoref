@@ -367,6 +367,7 @@ from .ici import (
     ici_regimens,
     pooled_ici_response,
     resolve_ici_response_source,
+    verified_ici_endpoints,
 )
 from .incidence import (
     burden_categories,
@@ -1056,6 +1057,7 @@ __all__ = [
     "unresolved_tenfold_rare_cell_entity_ids",
     "unversioned",
     "validate_expression_join",
+    "verified_ici_endpoints",
     "viral_status",
     "within_sample_percentile_addressable_fraction_by_cohort",
     "within_sample_percentile_coverage_sweep",
