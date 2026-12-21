@@ -1634,7 +1634,7 @@ def _eval_gse92283_dog_embryonic_gonad(pegs: pd.DataFrame) -> list[dict]:
 
 
 def _eval_gse126031_dog_placenta(pegs: pd.DataFrame) -> list[dict]:
-    """Evaluate Tavares Pereira 2019 (GSE126031) healthy canine mid-gestation & prepartum placenta TPM."""
+    """Evaluate Nowak et al. 2019 (GSE126031) healthy canine mid-gestation & prepartum placenta TPM."""
     mat = developmental.load_source_expression(
         "gse126031_dog_placenta", map_to="entity_id", download=False
     )
@@ -1743,7 +1743,10 @@ def build_table(*, reuse_xu: bool = False) -> pd.DataFrame:
         ("gse106487_human_spermatogenesis", lambda: _eval_gse106487_human_spermatogenesis(h_pegs)),
         ("gse86146_human_fetal_pgc", lambda: _eval_gse86146_human_fetal_pgc(h_pegs)),
         ("gse142585_human_testis_scrna", lambda: _eval_gse142585_human_testis_scrna(h_pegs)),
-        ("gse107746_human_folliculogenesis", lambda: _eval_gse107746_human_folliculogenesis(h_pegs)),
+        (
+            "gse107746_human_folliculogenesis",
+            lambda: _eval_gse107746_human_folliculogenesis(h_pegs),
+        ),
         ("gse148963_human_epididymis", lambda: _eval_gse148963_human_epididymis(h_pegs)),
         (
             "gse200470_dog_oocyte",

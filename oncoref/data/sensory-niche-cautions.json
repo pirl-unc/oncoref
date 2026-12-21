@@ -12,7 +12,7 @@
       "evidence_source": "gse213796_human_inner_ear",
       "reason": "Brightly expressed in primary human adult vestibular inner-ear hair cells (GSE213796 GSM6594423_Adult: 185.1 UMI-CPM, 22.8% of hair cells, 119 cells >=2 UMI, 117.8x H0) and fetal W9.2 inner-ear hair cells (236.0 UMI-CPM, 34.3%, 266 cells >=2 UMI); systemic targeting risks irreversible sensorineural ototoxicity/vestibular toxicity missed by GTEx/HPA bulk panels.",
       "citations": [
-        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+        "van der Valk et al. 2023 Cell Rep (GSE213796; PMID:37289589)"
       ]
     },
     {
@@ -24,7 +24,7 @@
       "evidence_source": "gse213796_human_inner_ear",
       "reason": "Consistently enriched in primary human adult vestibular inner-ear hair cells (GSE213796 Adult: 42.1 UMI-CPM, 37.0% of hair cells, 33 cells >=2 UMI, 34.4x H0) as well as fetal W9.2 (59.9 UMI-CPM, 66.7%) and W7.5 (39.8 UMI-CPM, 31.2%) hair cells; targeting risks sensorineural hearing/vestibular toxicity.",
       "citations": [
-        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+        "van der Valk et al. 2023 Cell Rep (GSE213796; PMID:37289589)"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "evidence_source": "gse213796_human_inner_ear",
       "reason": "Enriched in primary human adult vestibular inner-ear hair cells (GSE213796 Adult: 29.9 UMI-CPM, 26.0% of hair cells, 33 cells >=2 UMI, 33.2x H0) and fetal W9.2 hair cells (10.7 UMI-CPM, 18.5%); targeting risks sensorineural ototoxicity.",
       "citations": [
-        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+        "van der Valk et al. 2023 Cell Rep (GSE213796; PMID:37289589)"
       ]
     },
     {
@@ -48,7 +48,7 @@
       "evidence_source": "gse213796_human_inner_ear",
       "reason": "Classical testis CTA that also shows consistent expression in primary human adult vestibular hair cells (GSE213796 Adult: 23.7 UMI-CPM, 15.4% of hair cells, 20 cells >=2 UMI, 65.8x H0) and fetal W9.2/W7.5 hair cells (107.0-130.1 UMI-CPM, 50.0%-77.8%); requires pre-clinical cochlear/vestibular protein confirmation before clinical targeting.",
       "citations": [
-        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+        "van der Valk et al. 2023 Cell Rep (GSE213796; PMID:37289589)"
       ]
     },
     {
@@ -60,7 +60,7 @@
       "evidence_source": "gse213796_human_inner_ear",
       "reason": "Ciliary microtubule inner protein detected in primary human adult vestibular inner-ear hair cells (GSE213796 Adult: 13.4 UMI-CPM, 15.4% of hair cells, 8 cells >=2 UMI, 35.3x H0); requires pre-clinical inner-ear safety verification.",
       "citations": [
-        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+        "van der Valk et al. 2023 Cell Rep (GSE213796; PMID:37289589)"
       ]
     },
     {
@@ -86,7 +86,7 @@
       "reason": "Alpha-tectorin, the major non-collagenous glycoprotein of the cochlear tectorial membrane; absent from canine bulk normal atlases (CA-only in dog) but Unsafe in human and essential for auditory mechanotransduction (loss causes deafness).",
       "citations": [
         "Legan et al. 2000 Neuron (PMID:11086985)",
-        "van der Valk et al. 2023 Nat Commun (GSE213796; PMID:37289589)"
+        "van der Valk et al. 2023 Cell Rep (GSE213796; PMID:37289589)"
       ]
     }
   ]

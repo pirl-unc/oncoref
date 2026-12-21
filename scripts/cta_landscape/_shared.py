@@ -35,14 +35,21 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "tmp" / "cta-landscape"
 DEFAULT_CACHE = DEFAULT_OUT / "_cache"
 
-# Temporary expression quarantine matching pirlygenes/_figure_data_policy.py (oncoref #604).
-EXCLUDED_EXPRESSION_COHORTS: dict[str, dict[str, str]] = {
+# Historical exclusion retained solely to reproduce the dated 10,796-specimen
+# preprint baseline, which predates the UNC_NUTM1 source-v5.22.17 rebuild (#604, #945, #950).
+HISTORICAL_PREPRINT_EXCLUDED_COHORTS: dict[str, dict[str, str]] = {
     "NUTM": {
         "source": "UNC_NUTM1",
-        "reason": "Legacy transformed expression was published as linear TPM; source repair pending.",
-        "issue": "https://github.com/pirl-unc/oncoref/issues/604",
+        "reason": "Excluded from the dated 10,796-specimen manuscript baseline prior to the source-v5.22.17 rebuild.",
+        "issue": "https://github.com/pirl-unc/oncoref/issues/950",
     },
 }
+HISTORICAL_PREPRINT_SAMPLE_QC: str = "all"
+
+# Active expression exclusions for current landscape defaults.
+# UNC_NUTM1 (NUTM) was rebuilt on linear Salmon TPM in source-v5.22.17 (#604, #945, #950).
+EXCLUDED_EXPRESSION_COHORTS: dict[str, dict[str, str]] = {}
+DEFAULT_SAMPLE_QC: str = "pass"
 
 # Literature display aliases matching pirlygenes/gene_names.py
 DISPLAY_ALIASES: dict[str, str] = {
@@ -281,28 +288,48 @@ def fold_specific_9mer_weights(weights: dict[str, float]) -> dict[str, float]:
     return folded
 
 
-def eligible_expression_codes(codes=None) -> list[str]:
+def eligible_expression_codes(codes=None, *, excluded_cohorts=None) -> list[str]:
     if codes is None:
         codes = cancer_types.cancer_type_registry()["code"].astype(str)
     elif isinstance(codes, str):
         codes = [codes]
+    excluded = EXCLUDED_EXPRESSION_COHORTS if excluded_cohorts is None else excluded_cohorts
     return [
         str(c)
         for c in codes
-        if cancer_types.resolve_cancer_type(str(c), strict=False) not in EXCLUDED_EXPRESSION_COHORTS
+        if cancer_types.resolve_cancer_type(str(c), strict=False) not in excluded
     ]
 
 
-def filter_expression_rows(frame: pd.DataFrame) -> pd.DataFrame:
-    if "cancer_code" in frame.columns:
-        return frame.loc[~frame["cancer_code"].isin(EXCLUDED_EXPRESSION_COHORTS)].copy()
+def filter_expression_rows(frame: pd.DataFrame, *, excluded_cohorts=None) -> pd.DataFrame:
+    excluded = EXCLUDED_EXPRESSION_COHORTS if excluded_cohorts is None else excluded_cohorts
+    if excluded and "cancer_code" in frame.columns:
+        return frame.loc[~frame["cancer_code"].isin(excluded)].copy()
     return frame
 
 
-def write_exclusion_policy(run_dir: Path) -> dict[str, object]:
+def write_exclusion_policy(
+    run_dir: Path,
+    *,
+    excluded_cohorts: dict[str, dict[str, str]] | None = None,
+    sample_qc: str = DEFAULT_SAMPLE_QC,
+) -> dict[str, object]:
+    active = (
+        dict(EXCLUDED_EXPRESSION_COHORTS) if excluded_cohorts is None else dict(excluded_cohorts)
+    )
+    if active:
+        note = "Explicit expression cohort exclusions applied for this run (see expression_exclusions)."
+    else:
+        note = (
+            "No expression cohorts excluded by default; UNC_NUTM1 (NUTM) was rebuilt on linear "
+            f"Salmon TPM in source-v{source_matrices.SOURCE_MATRIX_VERSION} and evaluated with "
+            f"sample_qc={sample_qc!r} (oncoref #604, #945, #950)."
+        )
     payload = {
-        "expression_exclusions": EXCLUDED_EXPRESSION_COHORTS,
-        "note": "NUTM expression excluded: source units unverified (oncoref #604).",
+        "expression_exclusions": active,
+        "sample_qc": sample_qc,
+        "source_matrix_version": source_matrices.SOURCE_MATRIX_VERSION,
+        "note": note,
         "scope": "Expression analyses only; independently curated clinical response data remain eligible.",
     }
     (run_dir / "data-exclusions.json").write_text(
@@ -663,17 +690,23 @@ def _normalize_ref_symbol_column(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def cached_reference_expression(*, cache_dir: Path | None = None, **kwargs) -> pd.DataFrame:
+def cached_reference_expression(
+    *, cache_dir: Path | None = None, excluded_cohorts=None, **kwargs
+) -> pd.DataFrame:
     root = cache_dir or DEFAULT_CACHE
     root.mkdir(parents=True, exist_ok=True)
     kwargs = dict(kwargs)
-    kwargs["cancer_types"] = eligible_expression_codes(kwargs.get("cancer_types"))
+    excluded = EXCLUDED_EXPRESSION_COHORTS if excluded_cohorts is None else excluded_cohorts
+    kwargs["cancer_types"] = eligible_expression_codes(
+        kwargs.get("cancer_types"), excluded_cohorts=excluded
+    )
     key_bits = [
         f"{k}={','.join(sorted(map(str, v))) if isinstance(v, (list, tuple, set, frozenset)) else v}"
         for k, v in sorted(kwargs.items())
     ]
     key_bits.extend(
         [
+            f"excluded={','.join(sorted(map(str, excluded)))}",
             f"oncoref={oncoref.__version__}",
             f"source={source_matrices.SOURCE_MATRIX_VERSION}",
             f"data={expression.DATA_VERSION}",
@@ -683,7 +716,9 @@ def cached_reference_expression(*, cache_dir: Path | None = None, **kwargs) -> p
     path = root / f"reference_expression_{digest}.parquet"
     if path.is_file():
         return pd.read_parquet(path)
-    df = filter_expression_rows(expression.cancer_reference_expression(**kwargs))
+    df = filter_expression_rows(
+        expression.cancer_reference_expression(**kwargs), excluded_cohorts=excluded
+    )
     df = _normalize_ref_symbol_column(df)
     df.to_parquet(path)
     return df
@@ -695,14 +730,17 @@ def cohort_gene_matrix(
     ucec_subtypes: bool = True,
     cache_dir: Path | None = None,
     refresh: bool = False,
+    excluded_cohorts=None,
 ) -> pd.DataFrame:
     """Cohort x gene log10(TPM+1) matrix (richest RNA-seq source wins, CRC pooled)."""
     root = cache_dir or DEFAULT_CACHE
     root.mkdir(parents=True, exist_ok=True)
-    elig = eligible_expression_codes(codes)
+    excluded = EXCLUDED_EXPRESSION_COHORTS if excluded_cohorts is None else excluded_cohorts
+    elig = eligible_expression_codes(codes, excluded_cohorts=excluded)
     key = "|".join(
         [
             ",".join(sorted(map(str, elig))),
+            f"excluded={','.join(sorted(map(str, excluded)))}",
             f"ucec={ucec_subtypes}",
             f"ucec_cached={ucec_subtypes and _ucec_subtypes_cached()}",
             f"oncoref={oncoref.__version__}",
@@ -728,7 +766,7 @@ def cohort_gene_matrix(
         normalize="tpm_clean",
         collapse_cdna_identical=True,
     )
-    long = filter_expression_rows(long)
+    long = filter_expression_rows(long, excluded_cohorts=excluded)
     long = _normalize_ref_symbol_column(long)
     if "processing_pipeline" in long.columns:
         long = long[

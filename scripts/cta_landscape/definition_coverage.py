@@ -357,15 +357,19 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
         tables[path.name] = frame
 
     if refresh:
+        from ._shared import HISTORICAL_PREPRINT_EXCLUDED_COHORTS, HISTORICAL_PREPRINT_SAMPLE_QC
         from .cta_patient_counts import owner_cta_expression
 
         rows = human_catalog.loc[
             human_catalog.is_cta | human_catalog.published_nomination.astype(bool)
         ]
         genes = set().union(*rows.member_gene_ids.map(json.loads))
-        # Match the 10,796 specimens in the original US weighting analysis.
+        # Preserve the historical 10,796-specimen comparison set from the dated manuscript.
         matrix, cohorts, cuts = owner_cta_expression(
-            genes, percentiles=(90, 95), excluded_codes=("NUTM",)
+            genes,
+            percentiles=(90, 95),
+            excluded_codes=tuple(HISTORICAL_PREPRINT_EXCLUDED_COHORTS),
+            sample_qc=HISTORICAL_PREPRINT_SAMPLE_QC,
         )
         coverage, gains = paired_coverage(human_catalog, matrix, cohorts, cuts)
     else:

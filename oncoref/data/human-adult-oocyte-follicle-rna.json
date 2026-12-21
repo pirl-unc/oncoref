@@ -2,7 +2,7 @@
   "schema": "oncoref.human-adult-oocyte-follicle-rna.v1",
   "panel_id": "oncoref.human-adult-oocyte-follicle-rna.2026-11-26.1",
   "study_accession": "GSE107746",
-  "citation": "Zhang et al. 2018 Mol Cell (PMID:30420494)",
+  "citation": "Zhang et al. 2018 Mol Cell (PMID:30472193)",
   "anatomical_compartment": "ovary",
   "developmental_stage": "adult (reproductive-age human ovarian follicles)",
   "unit": "TPM (normalized within-library from linear Cufflinks FPKM)",

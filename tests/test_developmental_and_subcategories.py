@@ -614,3 +614,113 @@ def test_human_exception_ctas_have_honest_decision_reason_and_supported_context(
         assert row["classification"] == "CTA"
         assert expected_src in str(row["reproductive_supported_context"])
         assert expected_src in str(row["decision_reason"])
+
+
+def test_developmental_sources_verified_pmids_dois_and_downstream_sync():
+    """All audited developmental source PMIDs/DOIs match primary literature and stay synced."""
+    import json
+
+    data_dir = Path(developmental.__file__).resolve().parent / "data"
+
+    sources_df = developmental.developmental_sources(species="all").set_index("source_id")
+    expected_bibliographic = {
+        "xu_GSE157329": ("36928764", "10.1038/s41556-023-01108-w", "Xu et al. 2023"),
+        "alghadeer_GSE184749": (
+            "37582367",
+            "10.1016/j.devcel.2023.07.013",
+            "Alghadeer et al. 2023",
+        ),
+        "gse247382_human_placenta": (
+            "38271627",
+            "10.1093/biolre/ioae007",
+            "Gonzalez et al. 2024 Biol Reprod",
+        ),
+        "gse200470_dog_oocyte": (
+            "38532500",
+            "10.1186/s13059-024-03214-w",
+            "Hou et al. 2024 Genome Biol",
+        ),
+        "gse256514_dog_oocyte": (
+            "38532500",
+            "10.1186/s13059-024-03214-w",
+            "Hou et al. 2024 Genome Biol",
+        ),
+        "gse200470_mouse_oocyte": (
+            "38532500",
+            "10.1186/s13059-024-03214-w",
+            "Hou et al. 2024 Genome Biol",
+        ),
+        "gse106487_human_spermatogenesis": (
+            "30174296",
+            "10.1016/j.stem.2018.08.007",
+            "Wang et al. 2018 Cell Stem Cell",
+        ),
+        "gse142585_human_testis_scrna": (
+            "32504559",
+            "10.1016/j.devcel.2020.05.010",
+            "Shami et al. 2020 Dev Cell",
+        ),
+        "gse126031_dog_placenta": (
+            "31145892",
+            "10.1016/j.ygcen.2019.05.019",
+            "Nowak et al. 2019 Gen Comp Endocrinol",
+        ),
+        "gse213796_human_inner_ear": (
+            "37289589",
+            "10.1016/j.celrep.2023.112623",
+            "van der Valk et al. 2023 Cell Rep",
+        ),
+        "gse142653_human_fetal_pituitary": (
+            "33077725",
+            "10.1038/s41467-020-19012-4",
+            "Zhang et al. 2020 Nat Commun",
+        ),
+        "gse107746_human_folliculogenesis": (
+            "30472193",
+            "10.1016/j.molcel.2018.10.029",
+            "Zhang et al. 2018 Mol Cell",
+        ),
+    }
+    for sid, (exp_pmid, exp_doi, exp_study_prefix) in expected_bibliographic.items():
+        row = sources_df.loc[sid]
+        assert str(row["pmid"]) == exp_pmid, f"{sid}: {row['pmid']} != {exp_pmid}"
+        assert str(row["doi"]) == exp_doi, f"{sid}: {row['doi']} != {exp_doi}"
+        assert str(row["study"]).startswith(exp_study_prefix), f"{sid}: {row['study']}"
+
+    # Every row in developmental-evidence.csv.gz must stay synchronized with developmental-sources.json
+    ev_all = developmental.developmental_evidence(species="all")
+    source_pmids = {str(sid): str(p or "").strip() for sid, p in sources_df["pmid"].items()}
+    for sid, grp in ev_all.groupby("source_id"):
+        expected_pmid = source_pmids[str(sid)]
+        observed = {str(v or "").strip() for v in grp["pmid"].fillna("")}
+        assert observed == {expected_pmid}, (
+            f"{sid} evidence PMID drift: {observed} vs {expected_pmid}"
+        )
+
+    # Downstream curated receipts and screening tables reflect the audited citations
+    oocyte_panel = json.loads(
+        (data_dir / "human-adult-oocyte-follicle-rna.json").read_text("utf-8")
+    )
+    assert "30472193" in str(oocyte_panel["citation"])
+    assert "30420494" not in str(oocyte_panel["citation"])
+
+    cautions = json.loads((data_dir / "sensory-niche-cautions.json").read_text("utf-8"))
+    for entry in cautions["entries"]:
+        if "GSE213796" in str(entry.get("source_citation", "")):
+            assert "Cell Rep" in entry["source_citation"]
+            assert "Nat Commun" not in entry["source_citation"]
+            assert "37289589" in entry["source_citation"]
+
+    dog_sources = pd.read_csv(data_dir / "species/dog/screening-sources.csv").set_index("source_id")
+    assert "Nowak et al. 2019 Gen Comp Endocrinol" in str(
+        dog_sources.loc["gse126031_dog_placenta", "strain"]
+    )
+    assert "Hou et al. 2024 Genome Biol" in str(dog_sources.loc["gse200470_dog_oocyte", "strain"])
+    assert "Hou et al. 2024 Genome Biol" in str(dog_sources.loc["gse256514_dog_oocyte", "strain"])
+
+    mouse_sources = pd.read_csv(data_dir / "species/mouse/screening-sources.csv").set_index(
+        "source_id"
+    )
+    assert "Hou et al. 2024 Genome Biol" in str(
+        mouse_sources.loc["gse200470_mouse_oocyte", "strain"]
+    )

@@ -8,7 +8,7 @@ Generates:
    ``oncoref.gtex.donor_sex()`` (recording ``20-29``..``70-79`` age brackets and
    ``is_reproductive_age`` for ages ``20-49``).
 2. ``oncoref/data/human-adult-oocyte-follicle-rna.csv.gz`` and ``.json`` from
-   ``GSE107746`` (Zhang et al. 2018 *Mol Cell*, PMID:30420494), profiling
+   ``GSE107746`` (Zhang et al. 2018 *Mol Cell*, PMID:30472193), profiling
    ``128`` QC-passing adult human reproductive-age libraries across primordial,
    primary, secondary, and antral oocytes plus primordial-to-preovulatory
    granulosa cells (`9` cell-type × stage strata):
@@ -346,7 +346,7 @@ def build_adult_oocyte_follicle_panel(
         "schema": "oncoref.human-adult-oocyte-follicle-rna.v1",
         "panel_id": PANEL_ID,
         "study_accession": "GSE107746",
-        "citation": "Zhang et al. 2018 Mol Cell (PMID:30420494)",
+        "citation": "Zhang et al. 2018 Mol Cell (PMID:30472193)",
         "anatomical_compartment": "ovary",
         "developmental_stage": "adult (reproductive-age human ovarian follicles)",
         "unit": "TPM (normalized within-library from linear Cufflinks FPKM)",

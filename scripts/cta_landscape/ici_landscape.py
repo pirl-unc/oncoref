@@ -594,9 +594,15 @@ def _run_antigen_or_suppression(
     return {"coverage_pct": round(cov, 1), "n_cohorts": len(d)}
 
 
-def run(run_dir: Path, *, cache_dir: Path = DEFAULT_CACHE) -> dict[str, object]:
+def run(
+    run_dir: Path,
+    *,
+    cache_dir: Path = DEFAULT_CACHE,
+    excluded_codes: tuple[str, ...] = (),
+) -> dict[str, object]:
     ici = apd1_map()
-    mat = cohort_gene_matrix(list(ici), cache_dir=cache_dir)
+    excluded = set(excluded_codes) if excluded_codes else None
+    mat = cohort_gene_matrix(list(ici), cache_dir=cache_dir, excluded_cohorts=excluded)
     contrib = _run_factor_contributions(
         run_dir, run_dir / "apd1_ici_contributions", mat, cache_dir=cache_dir
     )

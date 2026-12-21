@@ -32,7 +32,14 @@ from scripts.cta_landscape import (  # noqa: E402
     cta_patient_counts,
     ici_landscape,
 )
-from scripts.cta_landscape._shared import DEFAULT_CACHE, DEFAULT_OUT  # noqa: E402
+from scripts.cta_landscape._shared import (  # noqa: E402
+    DEFAULT_CACHE,
+    DEFAULT_OUT,
+    DEFAULT_SAMPLE_QC,
+    EXCLUDED_EXPRESSION_COHORTS,
+    HISTORICAL_PREPRINT_EXCLUDED_COHORTS,
+    HISTORICAL_PREPRINT_SAMPLE_QC,
+)
 
 import oncoref  # noqa: E402
 from oncoref import source_matrices, target_selection  # noqa: E402
@@ -652,22 +659,34 @@ def run(
     full_sweep: bool = False,
     compile_book: bool = True,
     book_all: bool = True,
+    excluded_codes: tuple[str, ...] = tuple(EXCLUDED_EXPRESSION_COHORTS),
+    sample_qc: str = DEFAULT_SAMPLE_QC,
 ) -> dict[str, object]:
     output_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     print(f"=== Building pirlygenes-parity CTA landscape figures -> {output_dir} ===", flush=True)
 
-    counts_meta = cta_patient_counts.run(output_dir, cache_dir=cache_dir, full_sweep=full_sweep)
+    counts_meta = cta_patient_counts.run(
+        output_dir,
+        cache_dir=cache_dir,
+        full_sweep=full_sweep,
+        excluded_codes=excluded_codes,
+        sample_qc=sample_qc,
+    )
     addr_meta = cta_addressable_burden.run(output_dir)
     apd1_meta = apd1_response_plots.run(output_dir / "apd1_response")
-    ici_meta = ici_landscape.run(output_dir, cache_dir=cache_dir)
-    hm_meta = cta_expression_heatmaps.run(output_dir, cache_dir=cache_dir)
+    ici_meta = ici_landscape.run(output_dir, cache_dir=cache_dir, excluded_codes=excluded_codes)
+    hm_meta = cta_expression_heatmaps.run(
+        output_dir, cache_dir=cache_dir, excluded_codes=excluded_codes
+    )
 
     all_pngs = sorted(p.relative_to(output_dir).as_posix() for p in output_dir.rglob("*.png"))
     manifest: dict[str, object] = {
         "oncoref_version": oncoref.__version__,
         "source_matrix_version": source_matrices.SOURCE_MATRIX_VERSION,
         "policy_id": target_selection.metadata().get("policy_id", ""),
+        "sample_qc": sample_qc,
+        "excluded_codes": list(excluded_codes),
         "n_figures": len(all_pngs),
         "counts": counts_meta,
         "addressable": addr_meta,
@@ -703,13 +722,31 @@ def main() -> int:
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--no-book", action="store_true")
     ap.add_argument("--headline-book-only", action="store_true")
+    ap.add_argument(
+        "--sample-qc",
+        choices=("pass", "pass_or_warn", "all"),
+        default=DEFAULT_SAMPLE_QC,
+    )
+    ap.add_argument(
+        "--historical-preprint",
+        action="store_true",
+        help="Reproduce the dated 10,796-specimen preprint cohort set (NUTM excluded, sample_qc='all').",
+    )
     args = ap.parse_args()
+    excluded = (
+        tuple(HISTORICAL_PREPRINT_EXCLUDED_COHORTS)
+        if args.historical_preprint
+        else tuple(EXCLUDED_EXPRESSION_COHORTS)
+    )
+    sample_qc = HISTORICAL_PREPRINT_SAMPLE_QC if args.historical_preprint else args.sample_qc
     run(
         args.output_dir,
         cache_dir=args.cache_dir,
         full_sweep=args.full,
         compile_book=not args.no_book,
         book_all=not args.headline_book_only,
+        excluded_codes=excluded,
+        sample_qc=sample_qc,
     )
     return 0
 

@@ -1658,7 +1658,7 @@ def developmental_evidence(
     _verify_receipt()
     path = files("oncoref").joinpath("data/developmental-evidence.csv.gz")
     with path.open("rb") as fh:
-        df = pd.read_csv(fh, compression="gzip", low_memory=False)
+        df = pd.read_csv(fh, compression="gzip", dtype={"pmid": str}, low_memory=False)
     for col in (
         "species",
         "anatomical_compartment",
