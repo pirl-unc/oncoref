@@ -1515,7 +1515,9 @@ def build_biorxiv_preprint_texts(
         )
         != {"AMELX", "HOXB1"}
     ):
-        raise ValueError("Human reproductive qualification routes disagree with the manuscript text")
+        raise ValueError(
+            "Human reproductive qualification routes disagree with the manuscript text"
+        )
     h_prostate_ctas = int(
         h_cta_df["reproductive_qualifying_compartments"]
         .fillna("")
@@ -1545,7 +1547,9 @@ def build_biorxiv_preprint_texts(
         )
         != {"Gsc"}
     ):
-        raise ValueError("Mouse reproductive qualification routes disagree with the manuscript text")
+        raise ValueError(
+            "Mouse reproductive qualification routes disagree with the manuscript text"
+        )
     d_direct_n = int(d_ctas_all["reproductive_qualifying_route"].eq("native_tpm_enrichment").sum())
     if d_direct_n != len(d_ctas_all):
         raise ValueError("Dog reproductive qualification routes disagree with the manuscript text")
@@ -1726,12 +1730,12 @@ def build_biorxiv_preprint_texts(
         ),
     ]
     unnominated_table2 = {
-        symbol for symbol, _, _ in evidence if not bool(h_by_label.loc[symbol, "published_nomination"])
+        symbol
+        for symbol, _, _ in evidence
+        if not bool(h_by_label.loc[symbol, "published_nomination"])
     }
     if unnominated_table2 != {"AFP", "CLDN6", "WT1", "XAGE2"}:
-        raise ValueError(
-            f"Unexpected unnominated rows in Table 2: {sorted(unnominated_table2)}"
-        )
+        raise ValueError(f"Unexpected unnominated rows in Table 2: {sorted(unnominated_table2)}")
     t_near_cta_rows = [
         [
             f"{symbol}†" if symbol in unnominated_table2 else symbol,

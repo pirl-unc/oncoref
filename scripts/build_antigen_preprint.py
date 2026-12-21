@@ -1392,7 +1392,9 @@ def render_figures(
         col, mk = cat_style.get(cat_lbl, (PALETTE["other"], "o"))
         x_v, txt, (dx, dy, ha) = plot_specs[bid]
         no_supported_orr = pd.isna(r.orr_pct) or str(getattr(r, "response_endpoint", "")) != "orr"
-        y_v = 78.0 if bid == "ny_eso_1_tbi1301" else (75.0 if no_supported_orr else float(r.orr_pct))
+        y_v = (
+            78.0 if bid == "ny_eso_1_tbi1301" else (75.0 if no_supported_orr else float(r.orr_pct))
+        )
         n_pts = getattr(r, "patients_treated", np.nan)
         sz = 42.0 + 3.2 * (float(n_pts) if pd.notna(n_pts) else 6.0)
         is_special = no_supported_orr or bid == "magea1_ima202"
@@ -1415,7 +1417,9 @@ def render_figures(
             ha=ha,
             va="center",
             fontsize=7.3,
-            fontweight="bold" if (cat_lbl == "CTA" and not no_supported_orr and y_v >= 25) else "normal",
+            fontweight="bold"
+            if (cat_lbl == "CTA" and not no_supported_orr and y_v >= 25)
+            else "normal",
             color="#0f172a",
             zorder=5,
         )
