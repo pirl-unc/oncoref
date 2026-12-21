@@ -341,10 +341,18 @@ def _render_covering_sets(df: pd.DataFrame, cta_syms: set[str], out_dir: Path) -
         plt.close(fig)
 
 
-def run(run_dir: Path, *, cache_dir: Path = DEFAULT_CACHE) -> dict[str, int]:
+def run(
+    run_dir: Path,
+    *,
+    cache_dir: Path = DEFAULT_CACHE,
+    excluded_codes: tuple[str, ...] = (),
+) -> dict[str, int]:
     hm_dir = run_dir / "cta_expression_heatmaps"
     hm_dir.mkdir(parents=True, exist_ok=True)
-    df = cached_reference_expression(cache_dir=cache_dir, collapse_cdna_identical=True)
+    excluded = set(excluded_codes) if excluded_codes else None
+    df = cached_reference_expression(
+        cache_dir=cache_dir, excluded_cohorts=excluded, collapse_cdna_identical=True
+    )
     cta_syms = _cta_symbols()
     parent_name = _parent_name_by_code()
     n_png = 0

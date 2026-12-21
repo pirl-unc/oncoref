@@ -59,7 +59,10 @@ from ._figstyle import (
 )
 from ._shared import (
     DEFAULT_CACHE,
+    DEFAULT_SAMPLE_QC,
     EXCLUDED_EXPRESSION_COHORTS,
+    HISTORICAL_PREPRINT_EXCLUDED_COHORTS,
+    HISTORICAL_PREPRINT_SAMPLE_QC,
     apd1_alpha,
     apd1_evidence_n,
     axis_population_note,
@@ -344,6 +347,7 @@ def owner_cta_expression(
     *,
     percentiles: tuple[int, ...] = tuple(PERCENTILES),
     excluded_codes: tuple[str, ...] = tuple(EXCLUDED_EXPRESSION_COHORTS),
+    sample_qc: str = DEFAULT_SAMPLE_QC,
 ) -> tuple[pd.DataFrame, dict[str, list[str]], pd.DataFrame]:
     """Load per-sample CTA matrix + within-sample percentile cutoffs from oncoref source matrices."""
     registry = source_matrices.registry().copy()
@@ -369,7 +373,7 @@ def owner_cta_expression(
         code = str(row.cancer_code)
         source_cohort = str(row.source_cohort)
         frame = expression.per_sample_expression(
-            code, normalize="tpm_clean", sample_qc="all", scope="all"
+            code, normalize="tpm_clean", sample_qc=sample_qc, scope="all"
         )
         id_cols = {"Ensembl_Gene_ID", "Symbol"}
         sample_cols = [c for c in frame.columns if c not in id_cols]
@@ -1342,18 +1346,29 @@ def run(
     scale_sweep: bool = False,
     apd1_min_n: float = 0.0,
     tables_only: bool = False,
-) -> dict[str, int]:
+    excluded_codes: tuple[str, ...] = tuple(EXCLUDED_EXPRESSION_COHORTS),
+    sample_qc: str = DEFAULT_SAMPLE_QC,
+) -> dict[str, object]:
     run_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    write_exclusion_policy(run_dir)
+    excluded_map = {
+        code: HISTORICAL_PREPRINT_EXCLUDED_COHORTS.get(
+            code, {"reason": "Excluded by caller configuration."}
+        )
+        for code in excluded_codes
+    }
+    write_exclusion_policy(run_dir, excluded_cohorts=excluded_map, sample_qc=sample_qc)
 
     ensg_to_sym = coverage.cta_gene_id_to_name()
     ctas = set(ensg_to_sym)
     print(
-        f"[cta_patient_counts] loading per-sample matrices for {len(ctas)} CTA gene loci...",
+        f"[cta_patient_counts] loading per-sample matrices for {len(ctas)} CTA gene loci "
+        f"(sample_qc={sample_qc}, excluded={list(excluded_codes)})...",
         flush=True,
     )
-    mat, cohorts, pctile_cuts = owner_cta_expression(ctas)
+    mat, cohorts, pctile_cuts = owner_cta_expression(
+        ctas, excluded_codes=excluded_codes, sample_qc=sample_qc
+    )
     burden_cohorts, burden_members = burden_sample_cohorts(cohorts)
     cohorts = _add_crc_subtype_cohorts(cohorts)
     cohorts = _add_aggregate_cohorts(cohorts)
@@ -1395,6 +1410,8 @@ def run(
             "n_features": int(mat.shape[0]),
             "n_samples": int(mat.shape[1]),
             "n_cohorts": len(cohorts),
+            "sample_qc": sample_qc,
+            "excluded_codes": list(excluded_codes),
         }
 
     runner = _Runner(
@@ -1452,6 +1469,8 @@ def run(
         "n_features": int(mat.shape[0]),
         "n_samples": int(mat.shape[1]),
         "n_cohorts": len(cohorts),
+        "sample_qc": sample_qc,
+        "excluded_codes": list(excluded_codes),
     }
 
 
@@ -1465,11 +1484,27 @@ def main() -> int:
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--scale-sweep", action="store_true")
     ap.add_argument("--apd1-min-n", type=float, default=0.0)
+    ap.add_argument(
+        "--sample-qc",
+        choices=("pass", "pass_or_warn", "all"),
+        default=DEFAULT_SAMPLE_QC,
+    )
+    ap.add_argument(
+        "--historical-preprint",
+        action="store_true",
+        help="Reproduce the dated 10,796-specimen preprint cohort set (NUTM excluded, sample_qc='all').",
+    )
     add_style_args(ap)
     add_highlight_args(ap)
     args = ap.parse_args()
     configure_from_args(args)
     configure_highlight_from_args(args)
+    excluded = (
+        tuple(HISTORICAL_PREPRINT_EXCLUDED_COHORTS)
+        if args.historical_preprint
+        else tuple(EXCLUDED_EXPRESSION_COHORTS)
+    )
+    sample_qc = HISTORICAL_PREPRINT_SAMPLE_QC if args.historical_preprint else args.sample_qc
     run(
         args.out_dir,
         cache_dir=args.cache_dir,
@@ -1479,6 +1514,8 @@ def main() -> int:
         scale_sweep=args.scale_sweep,
         apd1_min_n=args.apd1_min_n,
         tables_only=args.tables_only,
+        excluded_codes=excluded,
+        sample_qc=sample_qc,
     )
     return 0
 

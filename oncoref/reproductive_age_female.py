@@ -8,7 +8,7 @@ Resolves two systematic blind spots in bulk postmenopausal reproductive tissue a
    with follicularly depleted ovarian cortex and atrophic endometrium. Computing female
    ``HostContext`` organ exposures across reproductive-age ``XX`` donors (``20–49``)
    captures active premenopausal physiology without diluting cyclical/follicular signals.
-2. **Adult human folliculogenesis RNA-seq (GSE107746, Zhang et al. 2018, PMID:30420494):**
+2. **Adult human folliculogenesis RNA-seq (GSE107746, Zhang et al. 2018, PMID:30472193):**
    Even in premenopausal ovarian cortex, oocytes represent ``<0.1%`` of stromal tissue
    mass. Stage-replicated linear ``TPM`` across ``128`` QC-passing (``<= 2.5%`` ectopic ORs)
    adult human primordial, primary, secondary, and antral oocyte libraries plus

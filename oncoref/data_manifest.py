@@ -553,7 +553,7 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
     ),
     "human-adult-oocyte-follicle-rna": (
         "cta-evidence",
-        "stage-replicated adult human reproductive-age oocyte and granulosa linear TPMs (GSE107746, PMID:30420494)",
+        "stage-replicated adult human reproductive-age oocyte and granulosa linear TPMs (GSE107746, PMID:30472193)",
     ),
     "developmental-evidence": (
         "cta-evidence",

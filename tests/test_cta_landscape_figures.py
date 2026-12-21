@@ -96,3 +96,69 @@ def test_tmb_map_uses_colorectal_tier_medians():
     assert values["CRC"] == 4.5
     assert values["CRC_MSI"] == 46.8
     assert "COAD" not in values and "READ" not in values
+
+
+def test_cta_landscape_defaults_include_nutm_and_preserve_historical_preprint(tmp_path):
+    """Default CTA landscape restores rebuilt NUTM under sample_qc='pass' while preserving preprint opt-in."""
+    import json
+
+    from oncoref import cancer_types, expression, incidence, source_matrices
+
+    assert _shared.EXCLUDED_EXPRESSION_COHORTS == {}
+    assert _shared.DEFAULT_SAMPLE_QC == "pass"
+    assert "NUTM" in _shared.HISTORICAL_PREPRINT_EXCLUDED_COHORTS
+    assert _shared.HISTORICAL_PREPRINT_SAMPLE_QC == "all"
+
+    assert "NUTM" in _shared.eligible_expression_codes()
+    assert "NUTM" not in _shared.eligible_expression_codes(
+        excluded_cohorts=_shared.HISTORICAL_PREPRINT_EXCLUDED_COHORTS
+    )
+
+    frame = pd.DataFrame({"cancer_code": ["BRCA", "NUTM", "SARC_CHOR"], "val": [1.0, 2.0, 3.0]})
+    assert set(_shared.filter_expression_rows(frame)["cancer_code"]) == {
+        "BRCA",
+        "NUTM",
+        "SARC_CHOR",
+    }
+    assert set(
+        _shared.filter_expression_rows(
+            frame, excluded_cohorts=_shared.HISTORICAL_PREPRINT_EXCLUDED_COHORTS
+        )["cancer_code"]
+    ) == {"BRCA", "SARC_CHOR"}
+
+    default_dir = tmp_path / "default"
+    default_dir.mkdir()
+    default_policy = _shared.write_exclusion_policy(default_dir)
+    assert default_policy["expression_exclusions"] == {}
+    assert default_policy["sample_qc"] == "pass"
+    assert default_policy["source_matrix_version"] == source_matrices.SOURCE_MATRIX_VERSION
+    assert json.loads((default_dir / "data-exclusions.json").read_text("utf-8")) == default_policy
+
+    hist_dir = tmp_path / "historical"
+    hist_dir.mkdir()
+    hist_policy = _shared.write_exclusion_policy(
+        hist_dir,
+        excluded_cohorts=_shared.HISTORICAL_PREPRINT_EXCLUDED_COHORTS,
+        sample_qc=_shared.HISTORICAL_PREPRINT_SAMPLE_QC,
+    )
+    assert "NUTM" in hist_policy["expression_exclusions"]
+    assert hist_policy["sample_qc"] == "all"
+
+    # Packaged QC manifest confirms 1/3 UNC_NUTM1 specimens pass QC (UNC_NUTM_03)
+    qc = expression.source_matrix_sample_qc_manifest()
+    nutm_qc = qc[qc["cancer_code"].eq("NUTM")]
+    assert len(nutm_qc) == 3
+    passing = nutm_qc[nutm_qc["sample_qc_status"].eq("pass")]
+    assert passing["sample_id"].tolist() == ["UNC_NUTM_03"]
+    assert cancer_types.format_cancer_code_label("NUTM") == "NUTM"
+    assert incidence.burden_category("NUTM") == "head_and_neck"
+
+    # NUTM merges cleanly into head_and_neck burden weighting without Treehouse sample collisions
+    burden_cohorts, burden_members = cta_patient_counts.burden_sample_cohorts(
+        {"NUTM": ["UNC_NUTM1::UNC_NUTM_03"], "HNSC": ["TREEHOUSE_POLYA_25_01::TH_S1"]}
+    )
+    assert sorted(burden_members["head_and_neck"]) == ["HNSC", "NUTM"]
+    assert burden_cohorts["head_and_neck"] == [
+        "TREEHOUSE_POLYA_25_01::TH_S1",
+        "UNC_NUTM1::UNC_NUTM_03",
+    ]
