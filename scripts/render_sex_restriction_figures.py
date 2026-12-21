@@ -963,17 +963,26 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
     # (values <0.01x clipped to 0.01x floor; magea3_a1_titin d4-5 fulminant lysis plotted at y=74 with *)
     label_specs = [
         # (benchmark_id, color, marker, size, label, dx, dy, y_override)
-        ("magea4_afami_cel", C_CTAE, "o", 68, "MAGEA4 (afami-cel, 37%)", 7, 7, None),
+        (
+            "magea4_afami_cel",
+            C_CTAE,
+            "o",
+            68,
+            "MAGEA4 (afami-cel,\n36.5% SPEARHEAD-1)",
+            6,
+            6,
+            None,
+        ),
         ("ny_eso_1_1g4_c259", C_CTAE, "o", 72, "NY-ESO-1 (1G4/c259, 58%)", -38, 10, None),
         (
             "ny_eso_1_tbi1301",
             "#B38116",
             "o",
             66,
-            "NY-ESO-1 (TBI-1301, 33%; G3 lung)",
-            -26,
+            "NY-ESO-1 (TBI-1301,\n3/7 >30% reg.‡; G3 lung)",
             -38,
-            None,
+            -22,
+            86.0,
         ),
         ("magea10_adp_a2m10", C_CTAE, "o", 62, "MAGEA10 (ADP-A2M10, 9.1%)", -82, 9, None),
         ("prame_ima203", C_CTAE, "o", 72, "PRAME (IMA203, 52.5%)", -98, -3, None),
@@ -1030,7 +1039,12 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
     for bid, col, mk, sz, lbl, dx, dy, y_over in label_specs:
         erow = ev.loc[bid]
         xv = float(np.clip(float(erow["strongest_proxy_ratio"]), 0.01, 200000.0))
-        yv = float(y_over) if y_over is not None else float(erow["orr_pct"])
+        if y_over is not None:
+            yv = float(y_over)
+        elif pd.notna(erow["orr_pct"]):
+            yv = float(erow["orr_pct"])
+        else:
+            raise ValueError(f"Benchmark {bid!r} has no supported orr_pct and requires y_override")
         ax_a.scatter(
             [xv],
             [yv],
@@ -1278,9 +1292,9 @@ def draw_clinical_tcr_gold_standard(*, standalone=False) -> Path | tuple[Path, .
     ax_b.set_yticks(np.arange(n_rows)[::-1])
     ax_b.set_yticklabels([r[1] for r in row_order], fontsize=7.9, color=C_INK)
     ax_b.set_title(
-        "B. Which proxy catches or calibrates each clinical trial? (*a3a d4–5 lysis)",
+        "B. Which proxy catches or calibrates each clinical trial? (*a3a d4–5 lysis; ‡TBI-1301 no RECIST ORR)",
         loc="left",
-        fontsize=10.4,
+        fontsize=10.0,
         fontweight="bold",
         color=C_INK,
         pad=26,

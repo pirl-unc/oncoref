@@ -142,6 +142,20 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
         set(gs_all["benchmark_id"]) - set(gs_potent["benchmark_id"])
     )
     assert pd.isna(gs_all.set_index("benchmark_id").loc["wt1_ttcr_c4", "orr_pct"])
+    tbi = gs_all.set_index("benchmark_id").loc["ny_eso_1_tbi1301"]
+    assert pd.isna(tbi["orr_pct"])
+    assert tbi["response_endpoint"] == "tumor_regression"
+    assert int(tbi["patients_treated"]) == 9
+    assert "7 with measurable lesions" in tbi["response_summary"]
+    assert "3 with >30% tumor regression" in tbi["response_summary"]
+    assert bool(tbi["potency_proven"])
+    assert bool(tbi["clinically_active"])
+    assert not bool(tbi["clinically_effective"])
+
+    afami = gs_all.set_index("benchmark_id").loc["magea4_afami_cel"]
+    assert float(afami["orr_pct"]) == 36.5
+    assert "SPEARHEAD-1" in afami["response_summary"]
+    assert "43.2%" in afami["response_summary"]
 
     ev = tcr_trials.evaluate_against_gold_standard().set_index("benchmark_id")
     assert ev.loc["magea1_ima202", "benchmark_alignment"] == "excluded_potency_unproven"
@@ -227,6 +241,26 @@ def test_potency_proven_gold_standard_calibration_and_cli(capsys):
     bad_stratum.loc[0, "severe_specificity_toxicity"] = True
     with pytest.raises(ValueError, match="inconsistent"):
         tcr_trials.validate_gold_standard(bad_stratum)
+
+    # Non-ORR endpoints cannot supply numeric orr_pct (e.g., substituting 3/7 or 3/9 for TBI-1301)
+    bad_non_orr = gs_all.copy()
+    bad_non_orr.loc[bad_non_orr["benchmark_id"].eq("ny_eso_1_tbi1301"), "orr_pct"] = 42.9
+    with pytest.raises(ValueError, match="cannot supply orr_pct"):
+        tcr_trials.validate_gold_standard(bad_non_orr)
+
+    # ORR endpoints require numeric orr_pct
+    bad_missing_orr = gs_all.copy()
+    bad_missing_orr.loc[bad_missing_orr["benchmark_id"].eq("magea4_afami_cel"), "orr_pct"] = float(
+        "nan"
+    )
+    with pytest.raises(ValueError, match="requires numeric orr_pct"):
+        tcr_trials.validate_gold_standard(bad_missing_orr)
+
+    # Unknown response_endpoint fails loudly
+    bad_endpoint = gs_all.copy()
+    bad_endpoint.loc[0, "response_endpoint"] = "waterfall_only"
+    with pytest.raises(ValueError, match="response_endpoint"):
+        tcr_trials.validate_gold_standard(bad_endpoint)
 
     assert cli_main(["tcr-trials", "--table", "benchmark_summary"]) == 0
     cli_payload = json.loads(capsys.readouterr().out)

@@ -886,6 +886,7 @@ def _tex_esc(val: object) -> str:
         ("²", r"$^2$"),
         ("†", r"\textdagger{}"),
         ("‡", r"\textdaggerdbl{}"),
+        ("§", r"\S{}"),
         ("−", r"$-$"),
     ]
     for a, b in repl:
@@ -1025,7 +1026,7 @@ REFERENCES: list[tuple[str, str]] = [
         "Afamitresgene autoleucel for advanced synovial sarcoma and myxoid round cell liposarcoma (SPEARHEAD-1): an international, open-label, phase 2 trial. *Lancet* 403, 1460–1471 (2024).",
     ),
     (
-        "Robbins PF, Kassim SH, Tran TL, et al.",
+        "Robbins PF, Kassim SH, Tran TLN, et al.",
         "A pilot trial using lymphocytes genetically engineered with an NY-ESO-1-reactive T-cell receptor: long-term follow-up and correlates with response. *Clin. Cancer Res.* 21, 1019–1027 (2015).",
     ),
     (
@@ -1070,11 +1071,11 @@ REFERENCES: list[tuple[str, str]] = [
     ),
     (
         "Bruggeman JW, Koster J, Lodder P, Repping S, Hamer G.",
-        "Massive expression of germ cell-specific genes is a hallmark of cancer and a potential target for cancer treatment. *Oncogene* 37, 5694–5700 (2018).",
+        "Massive expression of germ cell-specific genes is a hallmark of cancer and a potential target for novel treatment development. *Oncogene* 37, 5694–5700 (2018).",
     ),
     (
         "Carter JA, Matta B, Battaglia J, et al.",
-        "Identification of pan-cancer/testis genes and validation of therapeutic targeting in triple-negative breast cancer. *Cancer Immunol. Res.* 11, 435–448 (2023).",
+        "Identification of pan-cancer/testis genes and validation of therapeutic targeting in triple-negative breast cancer: Lin28a-based and Siglece-based vaccination induces antitumor immunity and inhibits metastasis. *J. Immunother. Cancer* 11, e007935 (2023).",
     ),
     (
         "GTEx Consortium.",
@@ -1094,7 +1095,7 @@ REFERENCES: list[tuple[str, str]] = [
     ),
     (
         "Schmiedel BJ, Singh D, Madrigal A, et al.",
-        "Impact of genetic polymorphisms on human immune cell gene expression (DICE). *Cell* 175, 1701–1715 (2018).",
+        "Impact of genetic polymorphisms on human immune cell gene expression. *Cell* 175, 1701–1715 (2018).",
     ),
     (
         "Monaco G, Lee B, Xu W, et al.",
@@ -1121,8 +1122,8 @@ REFERENCES: list[tuple[str, str]] = [
         "Single-cell RNA sequencing analysis reveals sequential cell fate transition during human spermatogenesis. *Cell Stem Cell* 23, 599–614 (2018).",
     ),
     (
-        "Gong S, Gaccioli F, Dopierala J, et al.",
-        "The RNA landscape of the human placenta in health and disease. *Nat. Commun.* 12, 2639 (2021).",
+        "Gonzalez TL, Wertheimer S, Flowers AE, et al.",
+        "High-throughput mRNA-seq atlas of human placenta shows vast transcriptome remodeling from first to third trimester. *Biol. Reprod.* 110, 936–949 (2024).",
     ),
     (
         "Mackensen A, Haanen JBAG, Koenecke C, et al.",
@@ -1149,8 +1150,8 @@ REFERENCES: list[tuple[str, str]] = [
         "Tumor mutational burden and response rate to PD-1 inhibition. *N. Engl. J. Med.* 377, 2500–2501 (2017).",
     ),
     (
-        "Kim YS, Lin Q, Glazer PM, et al.",
-        "BTN1A1 is a novel immune checkpoint mutually exclusive to PD-L1 and targetable with the humanized antibody hSTC810. *J. Immunother. Cancer* 12, e008303 (2024).",
+        "Kim YS, Lee SH, Park AH, et al.",
+        "BTN1A1 is a novel immune checkpoint mutually exclusive to PD-L1. *J. Immunother. Cancer* 12, e008303 (2024).",
     ),
     (
         "Bastian FB, Roux J, Niknejad A, et al.",
@@ -1166,7 +1167,7 @@ REFERENCES: list[tuple[str, str]] = [
     ),
     (
         "Yoshida H, Lareau CA, Ramirez RN, et al.",
-        "The cis-regulatory atlas of the mouse immune system (ImmGen). *Cell* 176, 897–912 (2019).",
+        "The cis-regulatory atlas of the mouse immune system. *Cell* 176, 897–912 (2019).",
     ),
     (
         "Van den Eynde B, Lethé B, Van Pel A, De Plaen E, Boon T.",
@@ -1177,12 +1178,12 @@ REFERENCES: list[tuple[str, str]] = [
         "Cytotoxic T lymphocytes to an unmutated tumor rejection antigen P1A: normal development but restrained effector function in vivo. *J. Exp. Med.* 189, 811–820 (1999).",
     ),
     (
-        "Marchingo JM, Sinclair LV, Howden AJM, Cantrell DA.",
-        "Pim1 and Pim2 kinases regulate CD8+ T cell expansion and effector differentiation in response to IL-2 and IL-15 (GSE261667). *eLife* 14, RP103069 (2025).",
+        "Marchingo JM, Spinelli L, Pathak S, Cantrell DA.",
+        "PIM kinase control of CD8 T cell protein synthesis and cell trafficking. *eLife* 13, RP98622 (2025).",
     ),
     (
-        "Gingrich AA, Reiter TE, Judge SJ, et al.",
-        "Comparative immunogenomics of canine and human activated leukocytes and CAR-T cells (GSE226767; GSE247355). *Mol. Ther. Oncol.* 32, 200790 (2024).",
+        "Chow L, Wheat W, Ramirez D, Impastato R, Dow S.",
+        "Direct comparison of canine and human immune responses using transcriptomic and functional analyses. *Sci. Rep.* 14, 2207 (2024).",
     ),
     (
         "UniProt Consortium.",
@@ -1194,7 +1195,7 @@ REFERENCES: list[tuple[str, str]] = [
     ),
     (
         "Loriot A, Devis J, Gatto L, De Smet C.",
-        "CTexploreR: a Bioconductor package for the systematic exploration of cancer-testis genes. *PLOS Genet.* 21, e1011734 (2025).",
+        "A survey of human cancer-germline genes: Linking X chromosome localization, DNA methylation and sex-biased expression in early embryos. *PLOS Genet.* 21, e1011734 (2025).",
     ),
     (
         "Zhang G, Chitkushev L, Olsen LR, Keskin DB, Brusic V.",
@@ -1228,7 +1229,49 @@ REFERENCES: list[tuple[str, str]] = [
         "Vujovic S, Henderson S, Presneau N, et al.",
         "Brachyury, a crucial regulator of notochordal development, is a novel biomarker for chordomas. *J. Pathol.* 209, 157–165 (2006).",
     ),
+    (
+        "Cao JW, Lake J, Impastato R, et al.",
+        "Targeting osteosarcoma with canine B7-H3 CAR T cells and impact of CXCR2 co-expression on functional activity. *Cancer Immunol. Immunother.* 73, 77 (2024).",
+    ),
+    (
+        "Petropoulos S, Edsgärd D, Reinius B, et al.",
+        "Single-cell RNA-seq reveals lineage and X chromosome dynamics in human preimplantation embryos. *Cell* 165, 1012–1026 (2016).",
+    ),
+    (
+        "Tyser RCV, Mahammadov E, Nakanoh S, Vallier L, Scialdone A, Srinivas S.",
+        "Single-cell transcriptomic characterization of a gastrulating human embryo. *Nature* 600, 285–289 (2021).",
+    ),
+    (
+        "Xu Y, Zhang T, Zhou Q, et al.",
+        "A single-cell transcriptome atlas profiles early organogenesis in human embryos. *Nat. Cell Biol.* 25, 604–615 (2023).",
+    ),
+    (
+        "Alghadeer A, Hanson-Drury S, Patni AP, et al.",
+        "Single-cell census of human tooth development enables generation of human enamel. *Dev. Cell* 58, 2163–2180 (2023).",
+    ),
+    (
+        "Hermann BP, Cheng K, Singh A, et al.",
+        "The mammalian spermatogenesis single-cell transcriptome, from spermatogonial stem cells to spermatids. *Cell Rep.* 25, 1650–1667 (2018).",
+    ),
+    (
+        "Pijuan-Sala B, Griffiths JA, Guibentif C, et al.",
+        "A single-cell molecular map of mouse gastrulation and early organogenesis. *Nature* 566, 490–495 (2019).",
+    ),
+    (
+        "U.S. Food and Drug Administration.",
+        "FDA grants accelerated approval to afamitresgene autoleucel for unresectable or metastatic synovial sarcoma. 2 August 2024.",
+    ),
 ]
+
+
+def format_hla_restriction(raw: str) -> str:
+    """Render every declared HLA allele compactly without dropping secondary restrictions."""
+    alleles = [token.strip() for token in str(raw).split(";") if token.strip()]
+    if not alleles:
+        raise ValueError("Missing HLA restriction")
+    first = alleles[0]
+    rest = [allele.removeprefix("HLA-") for allele in alleles[1:]]
+    return ", ".join([first, *rest])
 
 
 def cell_line_support(ctas: pd.DataFrame) -> pd.Series:
@@ -1441,27 +1484,71 @@ def build_biorxiv_preprint_texts(
     secreted_pct = 100.0 * n_secreted / max(h_ca_total_n, 1)
     surf_pct = 100.0 * n_surf_all / max(h_ca_total_n, 1)
 
-    # Exact exception counts
+    # Exact reproductive qualification routes across all three species
     elig_expr = h_ts[
         h_ts["category"].isin(["CTA", "Cancer Antigen only", "Reproductive Antigen only"])
         | h_ts["classification"].eq("Other:Expression")
     ].copy()
     unmeas_home = elig_expr["home_tissue"].fillna("").eq("olfactory epithelium")
-    protamine_tf = (
-        elig_expr["assay_boundary_768_disposition"]
-        .fillna("")
-        .eq("germline_tf_protamine_diluted_qualified")
-    )
-    dev_umi_ra = elig_expr["reproductive_unit"].fillna("").eq("UMI-CPM") & elig_expr[
-        "is_reproductive_antigen"
-    ].fillna(False).astype(bool)
     ca_10x = (elig_expr["tumor_fold"].fillna(0) >= 10.0) & (~unmeas_home)
     ra_10x = elig_expr["reproductive_fold"].fillna(0) >= 10.0
-    cta_10x_direct = int((ca_10x & ra_10x).sum())
-    n_protamine_cta = int((elig_expr["is_cta"].astype(bool) & protamine_tf).sum())
-    n_dev_umi_cta = int((elig_expr["is_cta"].astype(bool) & dev_umi_ra).sum())
-
     h_cta_df = h_ts[h_ts["category"].eq("CTA")]
+    h_routes = h_cta_df["reproductive_qualifying_route"].value_counts()
+    cta_10x_direct = int(h_routes.get("native_tpm_enrichment", 0))
+    n_protamine_cta = int(h_routes.get("germline_tf_protamine_diluted", 0))
+    n_dev_umi_cta = int(h_routes.get("developmental_umi_cpm", 0))
+    if (
+        cta_10x_direct != int((ca_10x & ra_10x).sum())
+        or cta_10x_direct + n_protamine_cta + n_dev_umi_cta != len(h_cta_df)
+        or set(
+            h_cta_df.loc[
+                h_cta_df["reproductive_qualifying_route"].eq("germline_tf_protamine_diluted"),
+                "protein_group_label",
+            ]
+        )
+        != {"FOXR2", "PPP4R3C", "SPATA31A3"}
+        or set(
+            h_cta_df.loc[
+                h_cta_df["reproductive_qualifying_route"].eq("developmental_umi_cpm"),
+                "protein_group_label",
+            ]
+        )
+        != {"AMELX", "HOXB1"}
+    ):
+        raise ValueError("Human reproductive qualification routes disagree with the manuscript text")
+    h_prostate_ctas = int(
+        h_cta_df["reproductive_qualifying_compartments"]
+        .fillna("")
+        .str.split(" | ", regex=False)
+        .map(lambda parts: "prostate" in parts)
+        .sum()
+    )
+    m_routes = m_ctas_all["reproductive_qualifying_route"].value_counts()
+    m_direct_n = int(m_routes.get("native_tpm_enrichment", 0))
+    m_umi_df = m_ctas_all[m_ctas_all["reproductive_qualifying_route"].eq("developmental_umi_cpm")]
+    m_umi_n = len(m_umi_df)
+    m_umi_sources = m_umi_df["reproductive_qualifying_source"].value_counts()
+    m_testis_umi_n = int(m_umi_sources.get("gse109033_mouse_testis_scrna", 0))
+    m_gastr_umi_n = int(m_umi_sources.get("emtab6967_mouse_gastrulation", 0))
+    luzp4_row = m_ctas_all.set_index("protein_group_label").loc["Luzp4"]
+    luzp4_bulk_fold = float(luzp4_row["reproductive_fold"])
+    if (
+        m_direct_n + m_umi_n != len(m_ctas_all)
+        or m_testis_umi_n + m_gastr_umi_n != m_umi_n
+        or str(luzp4_row["reproductive_qualifying_route"]) != "developmental_umi_cpm"
+        or str(luzp4_row["reproductive_qualifying_source"]) != "gse109033_mouse_testis_scrna"
+        or set(
+            m_umi_df.loc[
+                m_umi_df["reproductive_qualifying_source"].eq("emtab6967_mouse_gastrulation"),
+                "protein_group_label",
+            ]
+        )
+        != {"Gsc"}
+    ):
+        raise ValueError("Mouse reproductive qualification routes disagree with the manuscript text")
+    d_direct_n = int(d_ctas_all["reproductive_qualifying_route"].eq("native_tpm_enrichment").sum())
+    if d_direct_n != len(d_ctas_all):
+        raise ValueError("Dog reproductive qualification routes disagree with the manuscript text")
     h_cta_wit2 = int(h_cta_df["patient_or_sample_witnesses_at_tenfold"].fillna(0).ge(2).sum())
     h_cta_pts2 = int(h_cta_df["independent_patients_at_tenfold"].fillna(0).ge(2).sum())
     h_m_to_f_ratio = int(hc["m"]) / max(int(hc["f"]), 1)
@@ -1519,7 +1606,7 @@ def build_biorxiv_preprint_texts(
             "IMA203 confirmed responses in 11/38 patients (28.9%) [4]",
         ),
         ("NY-ESO-1", "1G4 responses in 11/18 synovial sarcomas and 11/20 melanomas [2]"),
-        ("MAGEA4", "Afami-cel response rate of 36.5% in SPEARHEAD-1 [1]"),
+        ("MAGEA4", "Afami-cel pooled 19/52 (36.5%) ORR in SPEARHEAD-1 [1]"),
         ("CTAG2", "LAGE-1a shares the NY-ESO-1 epitope targeted by lete-cel [5]"),
         (
             "XAGE1A/B",
@@ -1538,7 +1625,7 @@ def build_biorxiv_preprint_texts(
         ("PAGE2", "High-abundance neuroblastoma, lung, and multiple myeloma antigen"),
         ("CT83", "Also known as KK-LC-1 [30]"),
         ("PLAC1", "Secreted trophoblast antigen reactivated in Wilms and epithelial tumors"),
-        ("TBXT", "Brachyury, a transcription factor in chordoma"),
+        ("TBXT", "Brachyury, a notochord transcription factor in chordoma [52]"),
         ("DUX4", "Early embryonic transcription factor in B-ALL and solid tumors"),
         ("ADAM2", "Cell-surface metalloprotease (512 aa ectodomain) in breast and lung cancer"),
         ("FMR1NB", "Cell-surface ectodomain CTA (94 aa) in myeloma, melanoma, and sarcoma"),
@@ -1638,14 +1725,26 @@ def build_biorxiv_preprint_texts(
             "Renal expression exceeds the 4 nTPM limit",
         ),
     ]
+    unnominated_table2 = {
+        symbol for symbol, _, _ in evidence if not bool(h_by_label.loc[symbol, "published_nomination"])
+    }
+    if unnominated_table2 != {"AFP", "CLDN6", "WT1", "XAGE2"}:
+        raise ValueError(
+            f"Unexpected unnominated rows in Table 2: {sorted(unnominated_table2)}"
+        )
     t_near_cta_rows = [
-        [symbol, audit.loc[symbol, "peak_breach_ratio"].replace("x", "×"), signal, note]
+        [
+            f"{symbol}†" if symbol in unnominated_table2 else symbol,
+            audit.loc[symbol, "peak_breach_ratio"].replace("x", "×"),
+            signal,
+            note,
+        ]
         for symbol, signal, note in evidence
     ]
 
-    # Table 3. Preserve the clinical endpoint for each regimen.
+    # Table 5. Preserve the clinical endpoint and full HLA restrictions for each regimen.
     calibrated_bids = {"prame_ima203", "ctag2_lete_cel_c259"}
-    t3_tcr_rows: list[list[object]] = []
+    t5_tcr_rows: list[list[object]] = []
     n_tcr_trials = len(gs_eval)
     n_tcr_excl = int(gs_eval["clinical_stratum"].eq("excluded_not_potency_proven").sum())
     n_tcr_evaluable = n_tcr_trials - n_tcr_excl
@@ -1667,16 +1766,30 @@ def build_biorxiv_preprint_texts(
             tgt = f"{tgt} → {cross_clean}"
         pts_tr = getattr(r, "patients_treated", np.nan)
         orr_v = getattr(r, "orr_pct", np.nan)
-        if bid == "wt1_ttcr_c4":
+        endpoint = str(getattr(r, "response_endpoint", ""))
+        if endpoint == "prophylactic_rfs":
             pot = f"n={int(pts_tr)}, 100% RFS‡"
-        elif pd.notna(orr_v) and float(orr_v) > 0:
-            pot = f"n={int(pts_tr)}, {float(orr_v):.1f}% ORR"
-        elif bid == "magea3_a1_titin":
+        elif endpoint == "tumor_regression":
+            pot = f"n={int(pts_tr)} (7 measurable), 3 >30% regression§"
+        elif endpoint == "orr" and pd.notna(orr_v):
+            if float(orr_v) > 0:
+                pot = f"n={int(pts_tr)}, {float(orr_v):.1f}% ORR"
+            else:
+                pot = f"n={int(pts_tr)}, 0% ORR"
+            if bid == "ny_eso_1_1g4_c259":
+                pot = f"{pot}, synovial sarcoma and melanoma"
+            elif bid == "ctag2_lete_cel_c259":
+                pot = f"{pot}, MRCLS"
+            elif bid == "magea4_afami_cel":
+                pot = f"{pot}, pooled SPEARHEAD-1"
+            elif bid == "prame_ima203":
+                pot = f"{pot} including unconfirmed, 11/38 confirmed (28.9%)"
+        elif endpoint == "lethal_in_vivo_cytolysis":
             pot = f"n={int(pts_tr)}, ORR unavailable"
-        elif pd.notna(pts_tr):
-            pot = f"n={int(pts_tr)}, 0% ORR"
-        else:
+        elif endpoint == "pending":
             pot = "Phase 1 pending"
+        else:
+            raise ValueError(f"Unhandled response_endpoint {endpoint!r} for {bid}")
         concise_tox = _CONCISE_TCR_TOXICITY.get(
             bid, str(getattr(r, "observed_clinical_toxicities", ""))
         )
@@ -1684,28 +1797,24 @@ def build_biorxiv_preprint_texts(
         prod_short = {
             "ny_eso_1_1g4_c259": "1G4-a95:LY [2]",
             "ctag2_lete_cel_c259": "lete-cel [5]",
+            "magea4_afami_cel": "afami-cel / c1032 [1]",
             "prame_ima203": "IMA203 [4]",
+            "ny_eso_1_tbi1301": "TBI-1301 [31]",
             "pmel_gp100_tcr_imm": "gp100 TCR-T [9]",
         }.get(bid, prod_raw.split(" (")[0])
-        if bid == "ny_eso_1_1g4_c259":
-            pot = f"{pot}, synovial sarcoma and melanoma"
-        elif bid == "ctag2_lete_cel_c259":
-            pot = f"{pot}, MRCLS"
-        elif bid == "prame_ima203":
-            pot = f"{pot} including unconfirmed, 11/38 confirmed (28.9%)"
-        hla_short = str(getattr(r, "hla_restriction", "")).split(";")[0]
+        hla_full = format_hla_restriction(str(getattr(r, "hla_restriction", "")))
         ratio_v = float(getattr(r, "strongest_proxy_ratio", 0.0))
-        t3_tcr_rows.append(
+        t5_tcr_rows.append(
             [
                 tgt,
-                f"{prod_short} ({hla_short})",
+                f"{prod_short} ({hla_full})",
                 pot,
                 concise_tox,
                 f"{getattr(r, 'oncoref_classification', '')} ({_fmt_ratio(ratio_v)})",
             ]
         )
 
-    # Table 5. Keep raw specimen counts separate from the replication criterion.
+    # Table 4. Keep raw specimen counts separate from the replication criterion.
     t4_surface_rows: list[list[object]] = []
     for r in surf_rep.itertuples(index=False):
         samples, observations, patients = tumor_counts(r)
@@ -1815,10 +1924,10 @@ def build_biorxiv_preprint_texts(
             "Expression during spermatogenesis",
         ],
         [
-            "CTexploreR [44]",
+            "Loriot et al. (CTexploreR) [44]",
             "Human genes",
             "GTEx, HPA, CCLE and TCGA",
-            "Exploration of testis and tumor expression in R",
+            "Cancer-germline gene survey and exploration in R",
         ],
         [
             "TANTIGEN 2.0 [45]",
@@ -1896,30 +2005,37 @@ def build_biorxiv_preprint_texts(
         raise ValueError("Preprint comparison and catalog denominators disagree")
     if not (
         attribution.loc["SARC_CHOR", "TBXT"] == chordoma.gained
+        and attribution.loc["SARC_CHOR", "BTN1A1"] == 1
+        and all90.gained_tbxt_chordoma_ectopic == all90.gained_ectopic_only - chordoma.gained + 1
+        and all95.gained_tbxt_chordoma_ectopic == 20
         and support.B16F10.gt(0).sum() == 1
         and support.at["Luzp4", "B16F10"] == mice.B16F10
     ):
         raise ValueError("Recheck the chordoma and melanoma examples against the updated cohorts")
     unlisted_p = int(h_unlisted_df["sex_restriction_code"].eq("CTA-P").sum())
     abstract_para = (
-        "We define a cancer–testis antigen (CTA) as an eligible protein group enriched both in "
-        "tumors and in reproductive or developmental tissues. Eligibility requires adequate "
-        "measurements, limited expression in other healthy tissues and acceptable sequence "
-        "specificity. We assessed enrichment against the same healthy baseline for both "
-        "comparisons, using a default tenfold threshold and each species’ own data. "
+        "We define a cancer–testis antigen (CTA) as an eligible protein group enriched in both "
+        "tumors and reproductive or developmental tissues, relative to a common healthy-tissue "
+        "baseline. Eligibility requires adequate measurements, limited expression in other "
+        "healthy tissues and acceptable sequence specificity. We apply a default tenfold "
+        "threshold within each species, with documented single-cell and protamine-dilution "
+        "qualification routes. "
         f"Of {hc['cta']} human CTAs, {modes.ectopic} showed tumor enrichment only outside "
         f"their mapped tissue lineages, {modes.lineage_retained} only within them and "
         f"{modes.ectopic_and_lineage_retained} in both settings. "
         f"Of {h_pub_n:,} protein groups nominated by {len(sources)} sources, {h_pub_cta} qualified. "
         f"Among {all90.specimens:,} tumor specimens, {all90.nominated_ctas:,} expressed at least one "
-        "of these CTAs in the top tenth of their RNA expression distribution. "
-        f"Including the {h_unlisted_cta} CTAs absent from the nomination set raised this count to {all90.all_ctas:,}. "
-        f"Of the {all90.gained} additional specimens, {all90.gained_ectopic_only} expressed a "
-        f"candidate outside its mapped lineage. The other {all90.gained_lineage_only} showed "
-        f"only lineage-matched expression, including {prostate.gained} prostate tumors. "
+        "nominated CTA in the top tenth of their RNA expression distribution. "
+        f"Adding the {h_unlisted_cta} CTAs outside the nomination set raised this count to {all90.all_ctas:,}. "
+        f"Of the {all90.gained} additional specimens, {all90.gained_lineage_only} showed only "
+        f"mapped lineage matches (including {prostate.gained} prostate tumors) and "
+        f"{all90.gained_ectopic_only} expressed a candidate outside its mapped lineage. "
+        f"Treating *TBXT* as a chordoma lineage marker, consistent with its notochordal biology, "
+        f"reduced those outside-lineage gains from {all90.gained_ectopic_only} to "
+        f"{all90.gained_tbxt_chordoma_ectopic} without changing membership. "
         "We applied the same definition to mouse tumor models and spontaneous cancers in dogs. "
-        "Separating CTA membership from tissue lineage reveals how often tumors retain "
-        "expression characteristic of their tissue of origin."
+        "Separating CTA membership from tissue lineage distinguishes mapped lineage matches "
+        "from ectopic expression without equating a tissue-map match with demonstrated cellular origin."
     )
 
     # Emit both formats from one sequence of sections, captions and data rows.
@@ -2000,7 +2116,7 @@ def build_biorxiv_preprint_texts(
     ]
 
     def section(number: str, heading: str) -> None:
-        if number in {"2.3", "2.4", "2.5", "2.6", "3"}:
+        if number in {"2.3", "2.4", "2.5", "2.6", "2.7", "3"}:
             tex_lines.append(r"\FloatBarrier")
         sub = "." in number
         md_lines.extend([f"### {number} {heading}" if sub else f"## {number}. {heading}", ""])
@@ -2100,18 +2216,22 @@ def build_biorxiv_preprint_texts(
     section("2", "Results")
     section("2.1", "A quantitative definition of cancer–testis antigens")
     paragraph(
-        "**A CTA is an eligible protein group enriched both in tumors and in reproductive or "
-        "developmental tissues.** We group genes encoding identical canonical proteins and "
-        "sum their RNA measurements within each specimen. Eligibility requires adequate data, "
-        "expression below the applicable limits in other healthy tissues and enough sequence "
-        "distinct from excluded proteins (Methods)."
+        "**A CTA is an eligible protein group enriched in both tumors and reproductive or "
+        "developmental tissues, relative to a common healthy-tissue baseline.** We group genes "
+        "encoding identical canonical proteins and sum their RNA measurements within each specimen. "
+        "Eligibility requires adequate data, expression below the applicable limits in other "
+        "healthy tissues and enough sequence distinct from excluded proteins (Methods)."
     )
     paragraph(
         "Among eligible groups, tumor enrichment defines a cancer antigen (CA). Reproductive "
         "or developmental enrichment defines a reproductive antigen (RA). **CTA = CA ∩ RA.** "
         "Both comparisons use the same healthy baseline (H₀) for that group in that species. "
         "The default threshold is ten times H₀. One qualifying tumor suffices, whereas "
-        "a cultured cell line alone cannot establish tumor enrichment."
+        "a cultured cell line alone cannot establish tumor enrichment. "
+        "Healthy prostate is classified as a male accessory reproductive gland alongside seminal "
+        f"vesicle and epididymis, so {h_prostate_ctas} human CTAs include prostate among their "
+        "qualifying compartments; eligible proteins reaching 10 × H₀ in healthy prostate "
+        "(for example, *TGM4*, *SEMG2* and *PATE1*) qualify as RAs without testis or embryonic expression."
     )
     paragraph(
         f"In humans, {h_ts['member_gene_ids'].map(json.loads).map(len).sum():,} protein-coding loci "
@@ -2143,11 +2263,15 @@ def build_biorxiv_preprint_texts(
         panel="b",
     )
     paragraph(
-        f"Of {hc['cta']} human CTAs, {cta_10x_direct} met both tenfold thresholds directly. "
-        f"The other {n_protamine_cta + n_dev_umi_cta} met alternate reproductive evidence criteria. "
-        "The germ-cell rule accounts for dilution by abundant protamine transcripts in bulk "
-        "testis (*FOXR2*, *PPP4R3C*, *SPATA31A3*). Repeated single-cell measurements in fetal "
-        "tissues supplied developmental evidence for *AMELX* and *HOXB1* (Table S4)."
+        f"Of {hc['cta']} human CTAs, {cta_10x_direct} met both tenfold thresholds directly in "
+        f"bulk or full-length TPM data. The remaining {n_protamine_cta + n_dev_umi_cta} qualified "
+        f"through two documented reproductive routes (Methods, Table S4, Table S12). First, "
+        f"{n_protamine_cta} germ-cell candidates (*FOXR2*, *PPP4R3C* and *SPATA31A3*) met the "
+        "protamine-dilution rule in bulk testis (5–10 × H₀ with near-zero somatic baseline, "
+        "replicated testis donors and germ-cell single-cell RNA support). Second, "
+        f"{n_dev_umi_cta} met developmental UMI single-cell pseudobulk criteria: *AMELX* in fetal "
+        "tooth ameloblasts across two developmental age groups [57] and *HOXB1* in an "
+        "early-organogenesis embryo [56]."
     )
     paragraph(
         "**Where does a CTA appear?** We use **lineage retention** when the cancer arises "
@@ -2219,7 +2343,6 @@ def build_biorxiv_preprint_texts(
         f"Another {hc['p']} belonged to the pregnancy or lactation class (CTA-P), and {hc['mf']} "
         "showed reproductive expression in both sexes (CTA-MF)."
     )
-    tex_lines.append(r"\FloatBarrier")
     paragraph(
         "The organs present in a given patient determine which normal tissues require review. "
         f"In the model for nonpregnant, nonlactating female adults, {h_cta_female_organ_sum} candidates "
@@ -2232,8 +2355,10 @@ def build_biorxiv_preprint_texts(
         "fig7-sex-restriction-asymmetry",
         "literature",
         "Reproductive expression classes",
-        "Bars show how many candidates meet the organ-specific expression margin under "
-        "each anatomical assumption.",
+        f"Stacked bars show the counts of human CTAs ({hc['cta']}) and RA-only groups "
+        f"({hc['ra_only']}) in each reproductive expression class. The inset summarizes how "
+        "many CTAs meet the tenfold margin over protected organs present under each "
+        "anatomical assumption.",
         panel="b",
     )
     tex_lines.append(r"\clearpage")
@@ -2249,20 +2374,24 @@ def build_biorxiv_preprint_texts(
         "L{1.6cm} L{1.25cm} r L{2.35cm} L{2.25cm} Y",
     )
     paragraph(
-        "The reasons for exclusion differed by tissue and assay (Table 2). For example, pancreatic "
-        "duct cells expressed CLDN6 at up to 64.8 nTPM, above the 8 nTPM limit. CLDN6 has also been "
-        "studied as a CAR T-cell target [27]. Surface accessibility matters for a CAR, whereas a TCR "
-        "can recognize a processed peptide even if the intact protein is inaccessible."
+        "The reasons for exclusion differed by tissue and assay (Table 2, showing eight excluded "
+        "proteins from the 11-source CTA nomination set and four widely studied tumor antigens "
+        "outside it). For example, pancreatic duct cells expressed CLDN6 at up to 64.8 nTPM, "
+        "above the 8 nTPM limit. CLDN6 has also been studied as a CAR T-cell target [27]. "
+        "Surface accessibility matters for a CAR, whereas a TCR can recognize a processed peptide "
+        "even if the intact protein is inaccessible."
     )
     table(
         2,
         "nearcta",
-        "Twelve nominated candidates that exceeded healthy-tissue limits",
-        "The ratio is the highest measured signal divided by the corresponding assay limit. "
-        "A ratio above one exceeds that limit. Each row lists selected observations.",
+        "Twelve widely studied candidates that exceeded healthy-tissue limits",
+        "Eight proteins appear in the 11-source CTA nomination set (Table S11); † marks four "
+        "widely studied tumor antigens outside that set (CLDN6, WT1, XAGE2 and AFP). The ratio "
+        "is the highest measured signal divided by the corresponding assay limit; a ratio above "
+        "one exceeds that limit. Each row lists selected observations.",
         ["Protein", "Ratio", "Healthy tissue evidence", "Interpretation"],
         t_near_cta_rows,
-        "L{1.8cm} r L{6.1cm} Y",
+        "L{1.85cm} r L{6.05cm} Y",
     )
     paragraph(
         "Bulk mass spectrometry and single-cell RNA measurements address different questions. "
@@ -2271,93 +2400,7 @@ def build_biorxiv_preprint_texts(
         "all eight. Rare cell populations may contribute too little material for detection in whole organs."
     )
 
-    section("2.3", "Clinical outcomes and evidence from malignant cell lines")
-    paragraph(
-        f"We compared the classification retrospectively with {n_tcr_trials} clinical examples "
-        f"(Figure 3, Table 3). The toxicity analysis included {n_tcr_evaluable} regimens. "
-        "We excluded IMA202 because it produced no objective responses and the CT83 trial "
-        "because the benchmark had no clinical readout [30]."
-    )
-    paragraph(
-        f"OncoRef retained {n_retained} of {n_tcr_safe_cta} active CTA examples with tolerable toxicity. "
-        f"Of these, {n_tcr_safe_cal} informed the criteria. The other {n_tcr_uncalibrated} "
-        "targeted NY-ESO-1, MAGEA4 or MAGEA10. This retrospective comparison cannot establish "
-        "clinical safety."
-    )
-    figure(
-        3,
-        "fig9-clinical-tcr-proxy-ratios",
-        "tcr",
-        "Healthy-tissue expression by regimen",
-        "Each bar shows the highest signal relative to its tissue limit for the target or a "
-        "potential cross-reactive protein. The vertical line marks the limit.",
-        panel="a",
-    )
-    figure(
-        3,
-        "fig10-clinical-tcr-concordance",
-        "tcr",
-        "Clinical activity and reported toxicity",
-        "The objective response rate (ORR) for IMA203 includes unconfirmed responses. "
-        "Entries without an ORR appear above the scale. The right panel groups regimens "
-        "by the classification of their targets.",
-        panel="b",
-    )
-    table(
-        3,
-        "tcr",
-        "Clinical benchmarks by regimen",
-        "Arrows indicate known or proposed cross-reactivity. † PRAME and CTAG2 informed calibration. "
-        "* We examined titin (TTN) after the cardiac events. MAGEA3 alone exceeded its limit by a factor "
-        "of 13.3. ‡ Relapse-free survival (RFS) after transplant. CRS denotes cytokine release syndrome.",
-        ["Target", "Regimen (HLA)", "Activity", "Reported toxicity", "Class (ratio)"],
-        t3_tcr_rows,
-        "L{2.3cm} L{3.05cm} L{2.65cm} Y L{1.85cm}",
-    )
-    paragraph(
-        "In the PRAME trial, IMA203 produced "
-        "21/40 responses including unconfirmed responses (52.5%) and 11/38 confirmed responses "
-        "(28.9%) [4]. Lete-cel targets a peptide shared by NY-ESO-1 and the LAGE-1a isoform of CTAG2. "
-        "Two cohorts with myxoid/round cell liposarcoma (MRCLS) had 2/10 and 4/10 responses [5]. "
-        "The combined 6/20 (30.0%) cannot be attributed to CTAG2 alone."
-    )
-    paragraph(
-        "In the NY-ESO-1 trial of 1G4, responses occurred in 11/18 patients with synovial sarcoma "
-        "and 11/20 with melanoma (22/38 combined, 57.9%) [2]. A separate c259 study reported 6/12 "
-        "confirmed responses in synovial sarcoma [3]."
-    )
-    paragraph(
-        "The criteria flagged CEACAM5, MLANA, PMEL and TYR and both fatal MAGEA3-directed trials. "
-        "One patient receiving TBI-1301 developed a lung infiltrate [31]. If the event was target-related, "
-        "the criteria flagged six of seven regimens associated with tissue injury. If it resulted from "
-        "capillary leak, the criteria flagged all six."
-    )
-    paragraph(
-        "Three other regimens flagged by the criteria caused no reported severe organ failure in "
-        "the settings studied. These were prophylactic WT1 therapy after transplantation [28], "
-        "low-avidity AFP therapy and a class II-restricted MAGEA3 receptor [29]. For WT1 the study "
-        "measured relapse-free survival, so its outcome cannot be compared directly with ORR."
-    )
-    paragraph(
-        f"We used {h_n_lines:,} malignant cell lines [22] to check whether tumor cells could express "
-        "the candidates in culture. At least one line reached 10 × H₀ for "
-        f"{h_cta_rep_in_cl_n}/{h_cta_rep_n} Tier 1 CTAs ({h_cta_rep_in_cl_pct:.1f}%) and "
-        f"{h_cta_single_in_cl_n}/{h_cta_single_n} Tier 2 CTAs ({h_cta_single_in_cl_pct:.1f}%). "
-        f"The proportion was {h_cl_purity_ratio:.1f} times as high in Tier 1 (Figure 3c)."
-    )
-
-    figure(
-        3,
-        "fig19-malignant-cell-line-purity",
-        "tcr",
-        "Expression in malignant cell lines",
-        f"The left panel shows the fraction of CTAs that reached 10 × H₀ in at least one "
-        f"of {h_n_lines:,} lines. The right panel identifies the highest-expressing line for each "
-        "selected antigen.",
-        panel="c",
-    )
-
-    section("2.4", "How much tumor expression reflects tissue lineage?")
+    section("2.3", "How much tumor expression reflects tissue lineage?")
     paragraph(
         f"We compared protein sets in the same {all90.specimens:,} tumor specimens. We counted "
         "each specimen once if at least one member of a set reached the 90th percentile (p90) "
@@ -2365,7 +2408,7 @@ def build_biorxiv_preprint_texts(
         "tissue. The percentile measures abundance relative to other transcripts in a tumor."
     )
     paragraph(
-        f"Every specimen expressed at least one of the {h_pub_n:,} nominated groups at p90 (Table 4). "
+        f"Every specimen expressed at least one of the {h_pub_n:,} nominated groups at p90 (Table 3). "
         f"Excluding groups classified as Unsafe left {panel_sizes.published_after_exclusions} groups "
         f"and {all90.published_after_exclusions:,} specimens. The {h_pub_cta} nominated groups that "
         f"qualified as CTAs reached p90 in {all90.nominated_ctas:,} specimens. The full catalog "
@@ -2396,17 +2439,23 @@ def build_biorxiv_preprint_texts(
             hc["cta"],
             [r.ectopic_only + r.both for r in (all90, all95)],
         ),
+        (
+            "Full catalog, ectopic (TBXT lineage in chordoma)",
+            hc["cta"],
+            [r.tbxt_chordoma_ectopic for r in (all90, all95)],
+        ),
     ]:
         coverage_rows.append(
             [label, n_groups] + [f"{n:,} ({100 * n / all90.specimens:.1f}%)" for n in counts]
         )
     table(
-        4,
+        3,
         "coverage",
         "RNA coverage under alternative definitions",
         f"All rows use the same {all90.specimens:,} specimens. The first three rows apply "
-        "successive restrictions to the nominated groups. The final two rows count specimens "
-        "with at least one CTA expressed outside its mapped lineage. Group membership stays fixed.",
+        "successive restrictions to the nominated groups. The final three rows count specimens "
+        "with at least one CTA expressed outside its mapped lineage, including a sensitivity "
+        "row treating TBXT in chordoma as a lineage match. Group membership stays fixed.",
         ["Protein set", "Groups", "At p90", "At p95"],
         coverage_rows,
         "Y r r r",
@@ -2414,7 +2463,7 @@ def build_biorxiv_preprint_texts(
     paragraph(
         f"Among the {all90.all_ctas:,} specimens, {all90.ectopic_only:,} expressed only ectopic "
         f"CTAs at p90, {all90.lineage_only} only lineage-matched CTAs and {all90.both} both types "
-        f"(Figure 4). Counting only expression outside the mapped lineage reduced the fraction "
+        f"(Figure 3). Counting only expression outside the mapped lineage reduced the fraction "
         f"from {100 * all90.all_ctas / all90.specimens:.1f}% to "
         f"{100 * (all90.ectopic_only + all90.both) / all90.specimens:.1f}%."
     )
@@ -2426,7 +2475,7 @@ def build_biorxiv_preprint_texts(
         f"the corresponding counts were {all95.gained_lineage_only} and {all95.gained_ectopic_only}."
     )
     figure(
-        4,
+        3,
         "fig-definition-gains",
         "gains",
         "Expression inside and outside the mapped tissue lineage",
@@ -2458,11 +2507,27 @@ def build_biorxiv_preprint_texts(
         "such specimens. These can include lineage matches in other organs."
     )
     paragraph(
-        f"In chordoma, the count rose from {chordoma.nominated_ctas} to {chordoma.all_ctas} of "
-        f"{chordoma.specimens} tumors. All {chordoma.gained} additional tumors expressed *TBXT* "
-        "at p90. The map treats this pairing as ectopic because it links embryonic expression "
-        "to germ cell tumors. Yet *TBXT* encodes brachyury, a regulator of notochord development "
-        "and a known marker of chordoma [52]. This pairing may reflect the tumor’s developmental origin."
+        f"Chordoma accounted for another {chordoma.gained} of the {all90.gained} additional "
+        f"specimens, raising coverage from {chordoma.nominated_ctas} to {chordoma.all_ctas} of "
+        f"{chordoma.specimens} tumors. All {chordoma.gained} additional chordomas expressed *TBXT* "
+        "at p90. The default map labels this pairing ectopic because embryonic expression maps "
+        "only to germ cell tumors. Yet *TBXT* encodes brachyury, a regulator of notochord "
+        "development and a diagnostic lineage marker of chordoma [52]. In a sensitivity analysis "
+        "treating *TBXT* in chordoma as a lineage match, CTA membership "
+        f"({hc['cta']}) and total specimen gains ({all90.gained} at p90, {all95.gained} at p95) "
+        "did not change, while additional specimens with outside-lineage expression fell from "
+        f"{all90.gained_ectopic_only} to {all90.gained_tbxt_chordoma_ectopic} at p90 "
+        f"(one of the {chordoma.gained} gained chordomas also expressed *BTN1A1*) and from "
+        f"{all95.gained_ectopic_only} to {all95.gained_tbxt_chordoma_ectopic} at p95. "
+        "Across all specimens, outside-lineage coverage shifted from "
+        f"{all90.ectopic_only + all90.both:,} "
+        f"({100 * (all90.ectopic_only + all90.both) / all90.specimens:.1f}%) to "
+        f"{all90.tbxt_chordoma_ectopic:,} "
+        f"({100 * all90.tbxt_chordoma_ectopic / all90.specimens:.1f}%) at p90 and from "
+        f"{all95.ectopic_only + all95.both:,} "
+        f"({100 * (all95.ectopic_only + all95.both) / all95.specimens:.1f}%) to "
+        f"{all95.tbxt_chordoma_ectopic:,} "
+        f"({100 * all95.tbxt_chordoma_ectopic / all95.specimens:.1f}%) at p95 (Table 3, Table S5)."
     )
     paragraph(
         f"Requiring testis evidence retained {n_testis} of {hc['cta']} groups and removed "
@@ -2492,24 +2557,24 @@ def build_biorxiv_preprint_texts(
         "patients might benefit from either treatment."
     )
 
-    section("2.5", "Protein location and peptide similarity narrow the candidate list")
+    section("2.4", "Protein location and peptide similarity narrow the candidate list")
     paragraph(
         f"Of {h_ca_total_n} human cancer antigens, {n_intracell} ({intracell_pct:.1f}%) were "
         f"intracellular or on internal membranes. Another {n_secreted} ({secreted_pct:.1f}%) "
         f"were secreted or associated with the extracellular matrix. Only {n_surf_all} "
-        f"({surf_pct:.1f}%) exposed a domain on the cell surface (Figure 5a). All 24 reference "
+        f"({surf_pct:.1f}%) exposed a domain on the cell surface (Figure 4a). All 24 reference "
         "targets for antibodies, CAR T cells or radioligands exceeded at least one healthy-tissue "
         "limit under the TCR criteria."
     )
     paragraph(
         f"Among the {n_surf_all} surface candidates, {len(surf_50)} had a continuous extracellular "
         f"domain of at least 50 amino acids and {len(surf_short)} had shorter segments of 15–49 "
-        f"amino acids (Figure 5b). Table 5 lists the {len(surf_rep)} with repeated tumor "
+        f"amino acids (Figure 4b). Table 4 lists the {len(surf_rep)} with repeated tumor "
         "observations, including the lactation-associated protein BTN1A1 [33]. "
         "Supplementary Table S1 gives coordinates for all surface candidates."
     )
     figure(
-        5,
+        4,
         "fig11-cancer-antigen-localization",
         "surface",
         "Predicted protein location",
@@ -2518,7 +2583,7 @@ def build_biorxiv_preprint_texts(
         panel="a",
     )
     figure(
-        5,
+        4,
         "fig12-surface-ectodomain-map",
         "surface",
         "Surface candidates",
@@ -2527,7 +2592,7 @@ def build_biorxiv_preprint_texts(
         panel="b",
     )
     table(
-        5,
+        4,
         "surface",
         "Surface candidates with at least two tumor observations",
         "ECD gives the longest continuous extracellular domain in amino acids, followed by "
@@ -2554,7 +2619,7 @@ def build_biorxiv_preprint_texts(
         f"Of {hc['cta']} human CTAs, {h_cta_ov_any} shared at least one 9-mer with a protein "
         f"classified as Unsafe. For {h_cta_ov_20}, the overlap exceeded 20%. Removing sequences "
         "that matched a reference peptide with at most two substitutions left a median of "
-        f"{h_cta_med_safe2} peptides per CTA (Figure 5c)."
+        f"{h_cta_med_safe2} peptides per CTA (Figure 4c)."
     )
     paragraph(
         f"Adding noncanonical translation products from nuORFdb [47] reduced the counts for "
@@ -2568,9 +2633,8 @@ def build_biorxiv_preprint_texts(
         f"rank cutoff of 2% gave {hla_any_pres2} CTAs, including {hla_rep_pres2} in Tier 1 "
         f"(median {hla_med_pres2} peptides per CTA). These predictions require experimental confirmation."
     )
-
     figure(
-        5,
+        4,
         "fig20-peptide-subtraction-landscape",
         "surface",
         "Peptides remaining after sequence filtering",
@@ -2580,15 +2644,115 @@ def build_biorxiv_preprint_texts(
         panel="c",
     )
 
+    section("2.5", "Clinical outcomes and evidence from malignant cell lines")
+    paragraph(
+        f"We compared the classification retrospectively with {n_tcr_trials} clinical examples "
+        f"(Figure 5, Table 5). The toxicity analysis included {n_tcr_evaluable} regimens. "
+        "We excluded IMA202 because it produced no objective responses and the CT83 trial "
+        "because the benchmark had no clinical readout [30]."
+    )
+    paragraph(
+        f"OncoRef retained {n_retained} of {n_tcr_safe_cta} active CTA examples with tolerable toxicity. "
+        f"Of these, {n_tcr_safe_cal} informed the criteria. The other {n_tcr_uncalibrated} "
+        "targeted NY-ESO-1, MAGEA4 or MAGEA10. This retrospective comparison cannot establish "
+        "clinical safety."
+    )
+    figure(
+        5,
+        "fig9-clinical-tcr-proxy-ratios",
+        "tcr",
+        "Healthy-tissue expression by regimen",
+        "Each bar shows the highest signal relative to its tissue limit for the target or a "
+        "potential cross-reactive protein. The vertical line marks the limit.",
+        panel="a",
+    )
+    figure(
+        5,
+        "fig10-clinical-tcr-concordance",
+        "tcr",
+        "Clinical activity and reported toxicity",
+        "The objective response rate (ORR) for IMA203 includes unconfirmed responses, and "
+        "afami-cel plots pooled SPEARHEAD-1 Cohort 1 (19/52, 36.5% [1]) rather than the "
+        "FDA synovial sarcoma analysis (43.2%, n = 44 [60]). Regimens without a supported "
+        "RECIST ORR, including TBI-1301 [31], appear above the scale. The right panel groups "
+        "regimens by the classification of their targets.",
+        panel="b",
+    )
+    table(
+        5,
+        "tcr",
+        "Clinical benchmarks by regimen",
+        "Arrows indicate known or proposed cross-reactivity. † PRAME and CTAG2 informed calibration. "
+        "* We examined titin (TTN) after the cardiac events; MAGEA3 alone exceeded its limit by a factor "
+        "of 13.3. ‡ Relapse-free survival (RFS) after transplant. § Ishihara et al. [31] reported >30% "
+        "tumor regression in 3 of 7 patients with measurable lesions among 9 treated, without "
+        "establishing a RECIST ORR. The afami-cel row reports pooled SPEARHEAD-1 Cohort 1 "
+        "(19/52, 36.5% [1]); the FDA accelerated approval evaluated 44 synovial sarcoma patients "
+        "separately (43.2% ORR [60]). CRS denotes cytokine release syndrome.",
+        ["Target", "Regimen (HLA)", "Activity", "Reported toxicity", "Class (ratio)"],
+        t5_tcr_rows,
+        "L{2.2cm} L{3.3cm} L{2.75cm} Y L{1.85cm}",
+    )
+    paragraph(
+        "In the MAGEA4 SPEARHEAD-1 trial, afami-cel produced 19/52 objective responses (36.5%) "
+        "in pooled Cohort 1 across synovial sarcoma (17/44) and myxoid/round cell liposarcoma "
+        "(MRCLS, 2/8) [1]; the subsequent FDA accelerated approval evaluated 44 synovial sarcoma "
+        "patients separately and reported a 43.2% ORR [60]. In the PRAME trial, IMA203 produced "
+        "21/40 responses including unconfirmed responses (52.5%) and 11/38 confirmed responses "
+        "(28.9%) [4]. Lete-cel targets a peptide shared by NY-ESO-1 and the LAGE-1a isoform of CTAG2. "
+        "Two cohorts with MRCLS had 2/10 and 4/10 responses [5]. "
+        "The combined 6/20 (30.0%) cannot be attributed to CTAG2 alone."
+    )
+    paragraph(
+        "In the NY-ESO-1 trial of 1G4, responses occurred in 11/18 patients with synovial sarcoma "
+        "and 11/20 with melanoma (22/38 combined, 57.9%) [2]. A separate c259 study reported 6/12 "
+        "confirmed responses in synovial sarcoma [3]. In the TBI-1301 trial, Ishihara et al. "
+        "treated 9 patients, 7 with measurable lesions, and observed >30% tumor regression in 3 "
+        "without establishing a RECIST ORR [31]; TBI-1301 is therefore plotted outside the ORR "
+        "axis in Figure 5b and omitted from ORR-derived response strata."
+    )
+    paragraph(
+        "The criteria flagged CEACAM5, MLANA, PMEL and TYR and both fatal MAGEA3-directed trials. "
+        "One patient receiving TBI-1301 developed a steroid-responsive grade 3 lung infiltrate [31]. "
+        "If the event was target-related, the criteria flagged six of seven regimens associated with "
+        "tissue injury. If it resulted from capillary leak, the criteria flagged all six."
+    )
+    paragraph(
+        "Three other regimens flagged by the criteria caused no reported severe organ failure in "
+        "the settings studied. These were prophylactic WT1 therapy after transplantation [28], "
+        "low-avidity AFP therapy and a class II-restricted MAGEA3 receptor [29]. For WT1 the study "
+        "measured relapse-free survival, so its outcome cannot be compared directly with ORR."
+    )
+    paragraph(
+        f"We used {h_n_lines:,} malignant cell lines [22] to check whether tumor cells could express "
+        "the candidates in culture. At least one line reached 10 × H₀ for "
+        f"{h_cta_rep_in_cl_n}/{h_cta_rep_n} Tier 1 CTAs ({h_cta_rep_in_cl_pct:.1f}%) and "
+        f"{h_cta_single_in_cl_n}/{h_cta_single_n} Tier 2 CTAs ({h_cta_single_in_cl_pct:.1f}%). "
+        f"The proportion was {h_cl_purity_ratio:.1f} times as high in Tier 1 (Figure 5c)."
+    )
+    figure(
+        5,
+        "fig19-malignant-cell-line-purity",
+        "tcr",
+        "Expression in malignant cell lines",
+        f"The left panel shows the fraction of CTAs that reached 10 × H₀ in at least one "
+        f"of {h_n_lines:,} lines. The right panel identifies the highest-expressing line for each "
+        "selected antigen.",
+        panel="c",
+    )
+
     section("2.6", "Which mouse models express a candidate antigen?")
     paragraph(
-        "We used mouse reference tissues, including testis and preimplantation embryos, "
-        "to classify mouse proteins before examining their human orthologs. "
+        "We used mouse reference tissues, including testis, accessory reproductive tracts and "
+        "preimplantation and gastrulating embryos, to classify mouse proteins before examining "
+        f"their human orthologs. Of {mc['cta']} mouse CTAs, {m_direct_n} met both tenfold "
+        f"thresholds directly in TPM data and {m_umi_n} qualified through single-cell UMI-CPM "
+        f"evidence ({m_testis_umi_n} in adult mouse testis scRNA-seq [58] and {m_gastr_umi_n}, "
+        "*Gsc*, in mouse gastrulation scRNA-seq [59]; Methods, Table S7, Table S12). "
         f"Of {hc['cta']} human CTAs, {comp_h_with_m} had annotated mouse orthologs and "
         f"{comp_h_cta_m_cta} had one that also met the mouse criteria (Figure S2). "
-        f"We tabulated expression in "
-        f"{m_samples} tumors from {m_n_cohorts} cohorts. Of {mc['cta']} mouse CTAs, "
-        f"{mc['rep']} had repeated tumor observations."
+        f"We tabulated expression in {m_samples} tumors from {m_n_cohorts} cohorts; "
+        f"{mc['rep']} mouse CTAs had repeated tumor observations."
     )
     paragraph(
         f"Among {mice.MC38} MC38 colon tumors, {support.MC38.gt(0).sum()} CTAs reached "
@@ -2596,8 +2760,10 @@ def build_biorxiv_preprint_texts(
         f"{support.at['Tex13b', 'MC38']}/{mice.MC38}. In CT26 colon tumors, "
         f"{support.CT26.gt(0).sum()} CTAs met the threshold. In B16-F10 melanoma, "
         f"only *Luzp4* qualified, in {support.at['Luzp4', 'B16F10']}/{mice.B16F10} specimens "
-        "(Figure 6). These small series describe the sampled tumors. They do not establish "
-        "stable expression across passages or laboratories."
+        f"(Figure 6). Its bulk testis enrichment fell just below the tenfold cutoff "
+        f"({luzp4_bulk_fold:.2f}× H₀), and it met the reproductive criterion through mouse "
+        "testis single-cell evidence (GSE109033 [58]). These small series describe the "
+        "sampled tumors. They do not establish stable expression across passages or laboratories."
     )
     figure(
         6,
@@ -2628,11 +2794,12 @@ def build_biorxiv_preprint_texts(
 
     section("2.7", "Spontaneous cancers in companion dogs")
     paragraph(
-        "We used canine tissue atlases, oocytes, placenta and normal mammary tissue to "
-        "evaluate spontaneous cancers in dogs. "
+        "We used canine tissue atlases, oocytes, placenta, embryonic gonad, prenatal brain and "
+        "normal mammary tissue to evaluate spontaneous cancers in dogs. "
         f"Applying the definition to canine tissues and {d_samples} tumor specimens from "
-        f"{d_n_cohorts} cohorts identified {dc['cta']} CTAs. Of these, {dc['rep']} had repeated "
-        "tumor observations. We evaluated cultured lines separately."
+        f"{d_n_cohorts} cohorts identified {dc['cta']} CTAs, all {d_direct_n} meeting both "
+        f"tenfold thresholds directly in TPM data (Table S8, Table S12). Of these, {dc['rep']} "
+        "had repeated tumor observations. We evaluated cultured lines separately."
     )
     paragraph(
         f"In the largest osteosarcoma cohort, *IGF2BP1* reached the canine threshold in "
@@ -2727,7 +2894,8 @@ def build_biorxiv_preprint_texts(
         "**Healthy tissues.** We assessed bulk RNA from GTEx, the Human Protein Atlas (HPA), "
         "Bgee and BarkBase [15, 16, 34, 35]. Immune panels included DICE, Monaco and HPA blood "
         "for humans [19, 20], ImmGen and stimulated CD8+ cells for mice [37, 40], and resting "
-        "and stimulated blood cells for dogs [41]. We assessed each assay in its original units."
+        "and stimulated blood cells and activated T cells for dogs [41, 53]. We assessed each "
+        "assay in its original units."
     )
     paragraph(
         "**Tissue limits.** For humans, baseline RNA limits were 4 TPM for Vital tissues "
@@ -2762,10 +2930,26 @@ def build_biorxiv_preprint_texts(
         "For CA status we required at least one qualifying tumor at or above 10 × H₀ "
         f"({h_n_cohorts} human, {d_n_cohorts} canine and {m_n_cohorts} murine cohorts). "
         f"We evaluated {h_n_lines:,} human [22], {d_n_lines} canine and {m_n_lines} murine cell lines "
-        "separately. For RA status we applied the same fold threshold to germ cell, placental and "
-        "early developmental data [23–26], with the exceptions described in Section 2.1. "
-        "The anatomy filter then required a tenfold tumor margin over protected organs present "
-        "in the modeled patient."
+        "separately. For RA status, the primary route required ≥10 × H₀ in native TPM across "
+        "reproductive organs (including testis, ovary, placenta, lactating mammary tissue and male "
+        "accessory glands such as prostate, seminal vesicle and epididymis) or full-length Smart-seq2 "
+        "germ-cell and embryonic datasets [23–26, 54, 55] (for Petropoulos E-MTAB-3929 [54] and "
+        "Tyser E-MTAB-9388 [55], requiring ≥20 cells with ≥5 positive and ≥10% positive in one "
+        "embryo, or ≥5 cells with ≥50% positive across ≥2 embryos; in mouse preimplantation "
+        "GSE66582, ≥2 of 7 developmental stages). Two documented exceptions handle assay dilution "
+        "and droplet UMI atlases (Table S12). First, the human protamine-dilution route qualifies "
+        "testis candidates with nondisposable somatic baseline N ≤ 0.10 TPM, bulk testis ≥5.0 TPM "
+        "and ≥50 × N across ≥2 GTEx donors at ≥3.0 TPM, and HPA reproductive scRNA ≥1.0 nTPM with "
+        "0.0 somatic scRNA nTPM (assigned to the testis compartment; 3 human CTAs). Second, the "
+        "single-cell UMI-CPM route qualifies clusters with pseudobulk ≥10 × H₀ UMI-CPM and ≥10% "
+        "positive cells: in humans, ≥20 cells with ≥1 embryo or developmental age group of ≥10 cells "
+        "meeting both cutoffs in GSE157329 [56] or GSE184749 [57] (embryo compartment; 2 CTAs); "
+        "in mice, ≥20 cells across ≥2 of 3 replicates (≥10 cells each) in germ or Sertoli/Leydig "
+        "stages of adult testis GSE109033 [58] (testis compartment; 12 CTAs, including *Luzp4*), "
+        "or ≥2 embryo samples in non-hematopoietic, non-endothelial lineages of gastrulation "
+        "E-MTAB-6967 [59] (embryo compartment; 1 CTA, *Gsc*). All 102 canine CTAs qualified by "
+        "direct TPM enrichment. The anatomy filter then required a tenfold tumor margin over "
+        "protected organs present in the modeled patient."
     )
     paragraph(
         "**Nominations.** We used sources with a recorded antigen nomination for at least one "
@@ -2776,9 +2960,12 @@ def build_biorxiv_preprint_texts(
     paragraph(
         "**Lineage assignment.** We matched cancer types to each group’s qualifying reproductive "
         "compartments and annotated tissues of origin. Subtypes inherit the parent cancer mapping. "
-        "For example, prostate maps to prostate adenocarcinoma. Testis, placenta and embryo map to "
-        "testicular germ cell tumors. We call a match lineage retention and any other pairing "
-        "ectopic. These are operational labels. The map cannot resolve every developmental origin."
+        "For example, prostate (classified as a male accessory reproductive gland) maps to prostate "
+        "adenocarcinoma, and testis, placenta and embryo map to testicular germ cell tumors. We "
+        "call a match lineage retention and any other pairing ectopic. These are operational "
+        "labels: a tissue-map match does not establish cellular origin, and the default map cannot "
+        "resolve every developmental origin. We therefore ran a sensitivity analysis marking only "
+        "*TBXT* in chordoma as a lineage match [52] without altering CTA membership."
     )
     paragraph(
         "For catalog summaries we classified each group across qualifying tumors. For RNA "
@@ -2788,9 +2975,15 @@ def build_biorxiv_preprint_texts(
     )
     paragraph(
         "**Clinical comparisons.** For each target and recorded cross-reactive protein, we "
-        "compared the largest healthy-tissue ratio with reported clinical outcomes [1–9, 28–31]. "
-        "We distinguished the two calibration examples and the retrospective titin comparison. "
-        "We evaluated the uncertain TBI-1301 lung event under both possible attributions."
+        "compared the largest healthy-tissue ratio with reported clinical outcomes [1–9, 28–31, 60]. "
+        "Each benchmark preserves its source endpoint (objective response rate, tumor regression "
+        "without RECIST ORR, prophylactic relapse-free survival, lethal in vivo cytolysis or "
+        "pending readout); regimens without a "
+        "supported RECIST ORR (including TBI-1301 [31]) are omitted from the ORR axis and "
+        "ORR-derived response strata. For afami-cel, we plot pooled SPEARHEAD-1 Cohort 1 "
+        "(19/52, 36.5% [1]) and report the FDA synovial sarcoma review (43.2%, n = 44 [60]) "
+        "separately. We distinguished the two calibration examples and the retrospective titin "
+        "comparison, and evaluated the uncertain TBI-1301 lung event under both possible attributions."
     )
     paragraph(
         "**Paired coverage.** We held the tumor matrices and sample-specific cutoffs fixed. "
@@ -3001,7 +3194,7 @@ def build_biorxiv_preprint_texts(
     )
 
     paragraph(
-        "In dogs, stimulated blood cells and activated T cells expressed PDCD1, IFNG and CD70 [41]. "
+        "In dogs, stimulated blood cells and activated T cells expressed PDCD1, IFNG and CD70 [41, 53]. "
         "In mice, stimulated CD8+ T cells expressed several granzymes [40]. Single-cell data from "
         "26 mouse organs identified *Sycp1* in cerebellar Purkinje cells."
     )

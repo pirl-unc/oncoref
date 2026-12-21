@@ -1332,13 +1332,13 @@ def render_figures(
     ax_sc.axvspan(
         -0.50, 0.58, ymin=29.0 / 91.0, ymax=74.0 / 91.0, color="#ecfdf5", alpha=0.85, zorder=0
     )
-    ax_sc.axhspan(65.0, 82.0, color="#f8fafc", alpha=0.95, zorder=0)
+    ax_sc.axhspan(65.0, 85.0, color="#f8fafc", alpha=0.95, zorder=0)
     ax_sc.axhline(65.0, color="#64748b", linestyle="-", linewidth=0.9, alpha=0.8, zorder=1)
     ax_sc.axhline(20.0, color="#0f766e", linestyle="--", linewidth=0.9, alpha=0.65, zorder=1)
     ax_sc.axvline(1.5, color="#dc2626", linestyle=":", linewidth=1.0, alpha=0.65, zorder=1)
     ax_sc.text(
         3.32,
-        81.2,
+        84.0,
         "ORR unavailable or inapplicable",
         fontsize=7.3,
         fontstyle="italic",
@@ -1369,21 +1369,21 @@ def render_figures(
     plot_specs: dict[str, tuple[float, str, tuple[float, float, str]]] = {
         "ny_eso_1_1g4_c259": (-0.02, "1G4 (sarcoma + melanoma)", (8, 0, "left")),
         "prame_ima203": (0.04, "IMA203† (incl. unconfirmed)", (8, -2, "left")),
-        "magea4_afami_cel": (-0.04, "MAGEA4 (afami-cel, FDA)", (9, 2, "left")),
+        "magea4_afami_cel": (-0.04, "MAGEA4 (afami-cel,\nSPEARHEAD-1)", (9, 2, "left")),
         "ctag2_lete_cel_c259": (0.02, "lete-cel† (MRCLS)", (8, 0, "left")),
         "magea3_dp4_6f9": (0.14, "MAGEA3 CD4+ (DP4)", (8, -2, "left")),
         "afp_adp_a2afp": (0.16, "AFP (low-avidity)", (8, 0, "left")),
         "magea10_adp_a2m10": (-0.12, "MAGEA10", (0, 9, "center")),
-        "wt1_ttcr_c4": (0.08, "WT1 (100% RFS)", (9, 0, "left")),
+        "wt1_ttcr_c4": (0.04, "WT1 (100% RFS)", (8, 0, "left")),
         "magea1_ima202": (-0.14, "MAGEA1 (0% ORR)", (0, -14, "center")),
-        "ct83_kklc1_phase1": (1.5, "CT83 pending", (8, 0, "left")),
+        "ct83_kklc1_phase1": (1.30, "CT83 pending", (0, -12, "center")),
         "tyr_til1383i_tcr": (1.00, "TYR (vitiligo)", (0, -15, "center")),
         "ceacam5_nci_tcr": (1.92, "CEACAM5 (colitis)", (-8, 6, "right")),
-        "ny_eso_1_tbi1301": (2.12, "NY-ESO-1 TBI-1301\n(1 Gr3 lung)", (8, -3, "left")),
+        "ny_eso_1_tbi1301": (2.06, "TBI-1301\n(3/7 >30% shrinkage)", (0, -15, "center")),
         "mlana_dmf5_tcr": (1.98, "MLANA (ear/eye)", (-9, -6, "right")),
         "pmel_gp100_tcr_imm": (2.02, "PMEL (ear/eye)", (-9, -4, "right")),
         "magea3_a2_neuro": (3.00, "MAGEA3\n(2/9 fatal CNS)", (-9, -3, "right")),
-        "magea3_a1_titin": (3.00, "TTN* (fatal)", (-9, 0, "right")),
+        "magea3_a1_titin": (3.00, "TTN* (fatal)", (-8, 0, "right")),
     }
 
     for r in gs_eval.itertuples(index=False):
@@ -1391,14 +1391,11 @@ def render_figures(
         cat_lbl = str(getattr(r, "oncoref_category", "Other"))
         col, mk = cat_style.get(cat_lbl, (PALETTE["other"], "o"))
         x_v, txt, (dx, dy, ha) = plot_specs[bid]
-        y_v = (
-            72.5
-            if bid in {"wt1_ttcr_c4", "magea3_a1_titin", "ct83_kklc1_phase1"}
-            else float(r.orr_pct)
-        )
+        no_supported_orr = pd.isna(r.orr_pct) or str(getattr(r, "response_endpoint", "")) != "orr"
+        y_v = 78.0 if bid == "ny_eso_1_tbi1301" else (75.0 if no_supported_orr else float(r.orr_pct))
         n_pts = getattr(r, "patients_treated", np.nan)
         sz = 42.0 + 3.2 * (float(n_pts) if pd.notna(n_pts) else 6.0)
-        is_special = bid in {"wt1_ttcr_c4", "magea3_a1_titin", "ct83_kklc1_phase1", "magea1_ima202"}
+        is_special = no_supported_orr or bid == "magea1_ima202"
         ax_sc.scatter(
             x_v,
             y_v,
@@ -1418,7 +1415,7 @@ def render_figures(
             ha=ha,
             va="center",
             fontsize=7.3,
-            fontweight="bold" if cat_lbl == "CTA" and y_v >= 25 else "normal",
+            fontweight="bold" if (cat_lbl == "CTA" and not no_supported_orr and y_v >= 25) else "normal",
             color="#0f172a",
             zorder=5,
         )
@@ -1434,7 +1431,7 @@ def render_figures(
         fontsize=8.2,
     )
     ax_sc.set_xlim(-0.50, 3.38)
-    ax_sc.set_ylim(-9, 82)
+    ax_sc.set_ylim(-9, 85)
     ax_sc.set_yticks([0, 10, 20, 30, 40, 50, 60])
     ax_sc.set_ylabel("Clinical Objective Response Rate (ORR, %)", fontsize=8.8)
     ax_sc.set_xlabel("Reported toxicity category", fontsize=8.8)

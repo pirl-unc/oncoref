@@ -131,7 +131,7 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     assert expected_cta_f_md in md_text
 
     # BioRxiv style & hygiene checks (clean prose, zero backtick soup, IMRaD structure)
-    assert len(md_text.split()) < 10_000
+    assert len(md_text.split()) < 11_500
     assert len(re.findall(r"`[^`]+`", md_text)) <= 20
     assert "## Appendix A." not in md_text
     assert "Most Important Released CTAs" not in md_text
@@ -165,8 +165,28 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     # Flagship CTA spotlight table & 12-gene near-CTA safety audit table
     for sym in ("PRAME", "NY-ESO-1", "MAGEA4", "CTAG2", "XAGE1A/B", "TBXT", "DUX4", "BTN1A1"):
         assert f"| {sym} |" in md_text
-    for near in ("IGF2BP1", "CLDN6", "ROPN1", "DDX43", "XAGE2", "LY6K", "HORMAD1", "WT1"):
-        assert f"| {near} |" in md_text
+    for near_nom in ("IGF2BP1", "ROPN1", "PRSS21", "DDX43", "MAGEA3", "LY6K", "HORMAD1", "BIRC5"):
+        assert f"| {near_nom} |" in md_text
+    for near_unnom in ("CLDN6", "WT1", "XAGE2", "AFP"):
+        assert f"| {near_unnom}† |" in md_text
+    assert "Twelve widely studied candidates that exceeded healthy-tissue limits" in md_text
+    assert "Twelve nominated candidates" not in md_text
+    assert "Stacked bars show the counts of human CTAs (335) and RA-only groups (174)" in md_text
+
+    # Restructured Results order: coverage/lineage (2.3) precedes clinical benchmarking (2.5)
+    pos_22 = md_text.index("### 2.2 Which nominated proteins meet the definition?")
+    pos_23 = md_text.index("### 2.3 How much tumor expression reflects tissue lineage?")
+    pos_24 = md_text.index(
+        "### 2.4 Protein location and peptide similarity narrow the candidate list"
+    )
+    pos_25 = md_text.index("### 2.5 Clinical outcomes and evidence from malignant cell lines")
+    pos_26 = md_text.index("### 2.6 Which mouse models express a candidate antigen?")
+    assert pos_22 < pos_23 < pos_24 < pos_25 < pos_26
+
+    # Verified bibliographic entries (Refs 14, 44, and added primary route/FDA sources)
+    assert "e007935 (2023)" in md_text and "Cancer Immunol. Res.* 11, 1484" not in md_text
+    assert "PLOS Genet.* 21, e1011734 (2025)" in md_text
+    assert "U.S. Food and Drug Administration." in md_text
 
     # Main and supplementary figures must be available in both formats.
     assert r"\label{tab:spotlight}" in tex_text
@@ -328,7 +348,7 @@ def test_surface_table_reports_samples_observations_and_identified_patients():
     assert tumor_counts(catalog.loc["TRIM43B"]) == (30, 29, 26)
     assert tumor_counts(catalog.loc["MSGN1"]) == (24, 23, 21)
     assert tumor_counts(catalog.loc["IZUMO1R"]) == (18, 18, 0)
-    md = (PREPRINT_DIR / "index.md").read_text().split("**Table 5 |")[1].split("\n\n")[1]
+    md = (PREPRINT_DIR / "index.md").read_text().split("**Table 4 |")[1].split("\n\n")[1]
     rows = md.splitlines()[2:]
     assert len(rows) == 17
     for line in rows:
@@ -387,7 +407,7 @@ def test_paired_coverage_uses_identical_samples_and_counts_overlapping_hits_once
 
     from oncoref import human
 
-    names = ["PRAME", "RLN1", "TGM4", "SEMG2"]
+    names = ["PRAME", "RLN1", "TGM4", "SEMG2", "TBXT"]
     catalog = human.target_selection()
     catalog = (
         catalog.loc[catalog.protein_group_label.isin(names)]
@@ -396,29 +416,47 @@ def test_paired_coverage_uses_identical_samples_and_counts_overlapping_hits_once
     )
     # Use known groups and constructed abundances to distinguish added from redundant hits.
     matrix = pd.DataFrame(
-        [[100, 1, 1], [100, 30, 1], [1, 40, 1], [1, 1, float("nan")]],
+        [
+            [100, 1, 1, 1],
+            [100, 30, 1, 1],
+            [1, 40, 1, 1],
+            [1, 1, float("nan"), 1],
+            [1, 1, 1, 45],
+        ],
         index=[json.loads(s)[0] for s in catalog.member_gene_ids],
-        columns=["p1", "p2", "p3"],
+        columns=["p1", "p2", "p3", "p4"],
     )
-    cohorts = {"PRAD": ["p1", "p2"], "BRCA": ["p3"], "BRCA_LumA": ["p3"]}
-    cuts = pd.DataFrame({"p90": [30, 30, 30], "p95": [50, 50, 50]}, index=["p3", "p2", "p1"])
+    cohorts = {
+        "PRAD": ["p1", "p2"],
+        "BRCA": ["p3"],
+        "BRCA_LumA": ["p3"],
+        "SARC_CHOR": ["p4"],
+    }
+    cuts = pd.DataFrame(
+        {"p90": [30, 30, 30, 30], "p95": [50, 50, 50, 50]},
+        index=["p4", "p3", "p2", "p1"],
+    )
     counts, gains = paired_coverage(catalog, matrix, cohorts, cuts)
     pooled = counts[counts.cancer_code.eq("ALL")].set_index("cutoff")
     assert tuple(
         pooled.loc["p90", ["specimens", "nominated_ctas", "additional", "all_ctas", "gained"]]
-    ) == (3, 1, 2, 2, 1)
+    ) == (4, 1, 3, 3, 2)
     assert pooled.loc["p95", "gained"] == 0
-    assert pooled.loc["p90", "all_ctas_measured_min"] == 3
+    assert pooled.loc["p90", "all_ctas_measured_min"] == 4
     added = gains.loc[gains.cancer_code.eq("ALL") & gains.gained_specimens.gt(0)]
-    assert set(added.protein) == {"RLN1", "TGM4"}
+    assert set(added.protein) == {"RLN1", "TGM4", "TBXT"}
     assert pooled.loc["p90", "gained_lineage_only"] == 1
-    assert pooled.loc["p90", "gained_without_prostate_groups"] == 0
+    assert pooled.loc["p90", "gained_ectopic_only"] == 1
+    assert pooled.loc["p90", "gained_tbxt_chordoma_ectopic"] == 0
+    assert pooled.loc["p90", "tbxt_chordoma_ectopic"] == 1
+    assert pooled.loc["p90", "gained_without_prostate_groups"] == 1
     # In breast cancer the same TGM4 observation lies outside the prostate lineage.
     matrix.iloc[2, 2] = 40
     counts, gains = paired_coverage(catalog, matrix, cohorts, cuts)
     row = counts.loc[(counts.cancer_code == "ALL") & (counts.cutoff == "p90")].iloc[0]
-    assert (row.gained_lineage_only, row.gained_ectopic_only, row.gained) == (1, 1, 2)
-    assert row.gained_without_prostate_groups == 0
+    assert (row.gained_lineage_only, row.gained_ectopic_only, row.gained) == (1, 2, 3)
+    assert row.gained_tbxt_chordoma_ectopic == 1
+    assert row.gained_without_prostate_groups == 1
     assert row.both == 1
     with pytest.raises(ValueError, match="Inconsistent lineage"):
         paired_coverage(catalog, matrix, {**cohorts, "BRCA": ["p1", "p3"]}, cuts)
@@ -438,6 +476,12 @@ def test_definition_comparison_and_supplement_report_reconciled_counts():
     )
     assert (primary.lineage_only, primary.ectopic_only, primary.both) == (390, 4016, 61)
     assert primary.gained_lineage_only == 245 and primary.gained_ectopic_only == 51
+    assert primary.gained_tbxt_chordoma_ectopic == 36
+    assert primary.tbxt_chordoma_ectopic == 4062
+    assert coverage.loc[("ALL", "p95"), "gained_tbxt_chordoma_ectopic"] == 20
+    assert coverage.loc[("ALL", "p95"), "tbxt_chordoma_ectopic"] == 2961
+    assert coverage.loc[("SARC_CHOR", "p90"), "gained_tbxt_chordoma_ectopic"] == 1
+    assert coverage.loc[("SARC_CHOR", "p95"), "gained_tbxt_chordoma_ectopic"] == 0
     assert primary.gained_without_prostate_groups == 49
     assert prostate.gained_lineage_only == 240 and prostate.gained_ectopic_only == 0
     assert primary.all_ctas - primary.testis_supported == 424
@@ -452,9 +496,11 @@ def test_definition_comparison_and_supplement_report_reconciled_counts():
         == coverage.loc[("SARC_CHOR", "p90"), "gained"]
         == 16
     )
+    assert chordoma.at["BTN1A1", "gained_specimens"] == 1
     text = (PREPRINT_DIR / "index.md").read_text()
     main, supplement = text.split("## Supplementary analyses")
     assert "4,171" in main and "4,467" in main
+    assert "from 51 to 36" in main and "from 37 to 20" in main
     assert "Figure S1a" in supplement and "0.653" not in main
     assert "Figure S2b" in supplement
     assert "Patient-level overlap was not measured" in supplement
@@ -539,6 +585,38 @@ def test_shared_membership_and_species_specific_evidence_in_supplements():
     ]:
         assert reference in inputs.at[(key, "healthy_baseline_rna"), "source_id"]
         assert inputs.at[(key, "tumor_rna"), "enrichment_fold"] == 10
+    for key, table in [
+        ("human", "human-candidates"),
+        ("mouse", "mouse-tumor-support"),
+        ("dog", "dog-tumor-support"),
+    ]:
+        data = pd.read_csv(PREPRINT_DIR / f"tables/{table}.csv")
+        row = inputs.loc[(key, "reproductive_and_developmental_rna")]
+        repro_text = " ".join(str(v) for v in row.tolist())
+        for source in sorted(data["reproductive_qualifying_source"].dropna().unique()):
+            assert source in repro_text, f"{key} source {source} missing from Table S12"
+        for route in sorted(data["reproductive_qualifying_route"].dropna().unique()):
+            assert route in repro_text, f"{key} route {route} missing from Table S12"
     text = (PREPRINT_DIR / "index.md").read_text()
     assert "CTA = CA ∩ RA" in text
     assert "149 studies" not in text
+    assert "330 met both tenfold thresholds" in text
+    assert "181 met both tenfold thresholds" in text
+    assert "13 qualified through single-cell UMI-CPM" in text
+    assert "all 102 meeting both tenfold thresholds" in text
+
+
+def test_clinical_benchmark_table_preserves_endpoints_and_full_hla_alleles():
+    md = (PREPRINT_DIR / "index.md").read_text()
+    tex = (PREPRINT_DIR / "oncoref-antigen-preprint.tex").read_text()
+    tcr_section = md.split("**Table 5 |")[1].split("\n\n")[1]
+    assert "HLA-A\\*02:01, A\\*02:02, A\\*02:03, A\\*02:06" in tcr_section
+    assert "HLA-A\\*02:01, A\\*02:05, A\\*02:06" in tcr_section
+    assert "HLA-A\\*02:01, A\\*02:06" in tcr_section
+    assert "n=9 (7 measurable), 3 >30% regression§" in tcr_section
+    assert "n=52, 36.5% ORR, pooled SPEARHEAD-1" in tcr_section
+    for raw_text in (md, tex):
+        text = raw_text.replace(r"\%", "%")
+        assert "TBI-1301, 33%" not in text
+        assert "43.2% ORR" in text
+        assert "44 synovial sarcoma patients" in text
