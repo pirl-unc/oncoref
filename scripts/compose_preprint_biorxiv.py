@@ -1261,6 +1261,22 @@ REFERENCES: list[tuple[str, str]] = [
         "U.S. Food and Drug Administration.",
         "FDA grants accelerated approval to afamitresgene autoleucel for unresectable or metastatic synovial sarcoma. 2 August 2024.",
     ),
+    (
+        "Blumenschein GR, Devarakonda S, Johnson M, et al.",
+        "Phase I clinical trial evaluating the safety and efficacy of ADP-A2M10 SPEAR T cells in patients with MAGE-A10+ advanced non-small cell lung cancer. *J. Immunother. Cancer* 10, e003581 (2022).",
+    ),
+    (
+        "Moore T, Wagner CR, Scurti GM, et al.",
+        "Clinical and immunologic evaluation of three metastatic melanoma patients treated with autologous melanoma-reactive TCR-transduced T cells. *Cancer Immunol. Immunother.* 67, 311–325 (2018).",
+    ),
+    (
+        "Meyer T, Finn RS, Borad M, et al.",
+        "Phase I trial of ADP-A2AFP TCR T-cell therapy in patients with advanced hepatocellular or gastric hepatoid carcinoma. *J. Hepatol.* 84, 113–121 (2026).",
+    ),
+    (
+        "Wermke M, Holderried TAW, Luke JJ, et al.",
+        "First-in-human dose escalation trial to evaluate the clinical safety and efficacy of an anti-MAGEA1 autologous TCR-transgenic T cell therapy in relapsed and refractory solid tumors. *J. Immunother. Cancer* 12, e008668 (2024).",
+    ),
 ]
 
 
@@ -1803,8 +1819,19 @@ def build_biorxiv_preprint_texts(
             "ctag2_lete_cel_c259": "lete-cel [5]",
             "magea4_afami_cel": "afami-cel / c1032 [1]",
             "prame_ima203": "IMA203 [4]",
+            "magea10_adp_a2m10": "ADP-A2M10 / c796 SPEAR T-cells [61]",
             "ny_eso_1_tbi1301": "TBI-1301 [31]",
+            "ceacam5_nci_tcr": "NCI murine anti-CEA(691-699) TCR-T [8]",
+            "mlana_dmf5_tcr": "NCI DMF5 anti-MART-1 TCR-T [9]",
             "pmel_gp100_tcr_imm": "gp100 TCR-T [9]",
+            "tyr_til1383i_tcr": "TIL1383I CD8-independent anti-tyrosinase TCR-T [62]",
+            "magea3_a2_neuro": "NCI murine anti-MAGE-A3(112-120) TCR-T [6, 50]",
+            "magea3_a1_titin": "Affinity-enhanced anti-MAGE-A3 a3a TCR-T [7]",
+            "magea3_dp4_6f9": "NCI 6F9 patient-Treg-derived CD4+ TCR-T [29]",
+            "afp_adp_a2afp": "ADP-A2AFP SPEAR TCR-T [63]",
+            "wt1_ttcr_c4": "TTCR-C4 EBV-specific CD8+ TCR-T [28]",
+            "magea1_ima202": "IMA202 [64]",
+            "ct83_kklc1_phase1": "NCI / Rutgers anti-KK-LC-1 TCR-T [30]",
         }.get(bid, prod_raw.split(" (")[0])
         hla_full = format_hla_restriction(str(getattr(r, "hla_restriction", "")))
         ratio_v = float(getattr(r, "strongest_proxy_ratio", 0.0))
@@ -2210,7 +2237,7 @@ def build_biorxiv_preprint_texts(
     )
     paragraph(
         "We separated the rule for membership from the interpretation of expression in each "
-        "cancer. We compared the resulting catalog with curated nominations [11–14, 43, 44] "
+        "cancer. We compared the resulting catalog with curated nominations [12–14, 30, 43, 44] "
         "and measured the contribution of lineage retention in the same tumors. We then used "
         "species-specific data to identify mouse models expressing each candidate and to "
         "describe spontaneous cancers in dogs [34–41]."
@@ -2370,7 +2397,9 @@ def build_biorxiv_preprint_texts(
         1,
         "spotlight",
         "Twenty human CTAs",
-        "Patients are distinct individuals with a tumor at or above 10 × H₀. Peak values show "
+        "Patients are distinct identified individuals with a tumor at or above 10 × H₀ "
+        "(cohorts without resolved patient identifiers, such as the 20 chordoma specimens "
+        "for TBXT, are excluded from this count; Table S4). Peak values show "
         "the highest tumor expression in TPM and the highest cell-line expression in normalized "
         "TPM (nTPM), even when the cell line falls below threshold.",
         ["CTA", "Class", "Patients", "Peak tumor (TPM)", "Top line (nTPM)", "Notes"],
@@ -2603,7 +2632,9 @@ def build_biorxiv_preprint_texts(
         "the total exposed length. Peak is tumor TPM. Samples count all qualifying specimens. "
         "Observations count each identified patient once plus each anonymous sample. "
         "The patient count excludes anonymous samples. The final column counts nine-residue "
-        "peptides remaining after the catalog sequence filter.",
+        "peptides remaining after the catalog sequence filter (CRIPTO3 clears the <95% exact "
+        "overlap limit at 71.1% with TDGF1, leaving 52 exact unique 9-mers, but 0 survive "
+        "the ≤2-mismatch filter).",
         [
             "Protein",
             "Class",
@@ -2652,7 +2683,7 @@ def build_biorxiv_preprint_texts(
     paragraph(
         f"We compared the classification retrospectively with {n_tcr_trials} clinical examples "
         f"(Figure 5, Table 5). The toxicity analysis included {n_tcr_evaluable} regimens. "
-        "We excluded IMA202 because it produced no objective responses and the CT83 trial "
+        "We excluded IMA202 [64] because it produced no objective responses and the CT83 trial "
         "because the benchmark had no clinical readout [30]."
     )
     paragraph(
@@ -2678,8 +2709,8 @@ def build_biorxiv_preprint_texts(
         "The objective response rate (ORR) for IMA203 includes unconfirmed responses, and "
         "afami-cel plots pooled SPEARHEAD-1 Cohort 1 (19/52, 36.5% [1]) rather than the "
         "FDA synovial sarcoma analysis (43.2%, n = 44 [60]). Regimens without a supported "
-        "RECIST ORR, including TBI-1301 [31], appear above the scale. The right panel groups "
-        "regimens by the classification of their targets.",
+        "RECIST ORR, including TBI-1301 [31] and the pending CT83 trial [30], appear above "
+        "the scale. The right panel groups regimens by the classification of their targets.",
         panel="b",
     )
     table(
@@ -2724,8 +2755,8 @@ def build_biorxiv_preprint_texts(
     paragraph(
         "Three other regimens flagged by the criteria caused no reported severe organ failure in "
         "the settings studied. These were prophylactic WT1 therapy after transplantation [28], "
-        "low-avidity AFP therapy and a class II-restricted MAGEA3 receptor [29]. For WT1 the study "
-        "measured relapse-free survival, so its outcome cannot be compared directly with ORR."
+        "low-avidity AFP therapy [63] and a class II-restricted MAGEA3 receptor [29]. For WT1 "
+        "the study measured relapse-free survival, so its outcome cannot be compared directly with ORR."
     )
     paragraph(
         f"We used {h_n_lines:,} malignant cell lines [22] to check whether tumor cells could express "
@@ -2754,14 +2785,16 @@ def build_biorxiv_preprint_texts(
         f"evidence ({m_testis_umi_n} in adult mouse testis scRNA-seq [58] and {m_gastr_umi_n}, "
         "*Gsc*, in mouse gastrulation scRNA-seq [59]; Methods, Table S7, Table S12). "
         f"Of {hc['cta']} human CTAs, {comp_h_with_m} had annotated mouse orthologs and "
-        f"{comp_h_cta_m_cta} had one that also met the mouse criteria (Figure S2). "
+        f"{comp_h_cta_m_cta} had one that also met the mouse criteria, mapping onto "
+        f"{comp_m_cta_uniq} mouse CTAs across paralogous families (Figure S2). "
         f"We tabulated expression in {m_samples} tumors from {m_n_cohorts} cohorts; "
         f"{mc['rep']} mouse CTAs had repeated tumor observations."
     )
+    mc38_all4 = int(support.MC38.eq(mice.MC38).sum())
     paragraph(
         f"Among {mice.MC38} MC38 colon tumors, {support.MC38.gt(0).sum()} CTAs reached "
-        f"the tenfold threshold in at least one specimen. *Tex13b* reached it in "
-        f"{support.at['Tex13b', 'MC38']}/{mice.MC38}. In CT26 colon tumors, "
+        f"the tenfold threshold in at least one specimen, and {mc38_all4} (including *Tex13b* "
+        f"and *Luzp4*) reached it in all {mice.MC38}/{mice.MC38}. In CT26 colon tumors, "
         f"{support.CT26.gt(0).sum()} CTAs met the threshold. In B16-F10 melanoma, "
         f"only *Luzp4* qualified, in {support.at['Luzp4', 'B16F10']}/{mice.B16F10} specimens "
         f"(Figure 6). Its bulk testis enrichment fell just below the tenfold cutoff "
@@ -2861,10 +2894,12 @@ def build_biorxiv_preprint_texts(
         "cross-reactivity with a more distant sequence, as the cardiac titin case illustrates [7]."
     )
     paragraph(
-        "Healthy tissue atlases still sample sensory tissues unevenly. The catalog flags "
-        f"{h_ped_n} developmental concern (AMELX in developing teeth) and {h_niche_n} inner-ear "
-        "findings (ADAD1 and CIMIP4). The organs sampled also differ across species. A missing "
-        "ortholog or a negative tumor cohort can reflect gaps in annotation or sampling."
+        "Healthy tissue atlases still sample sensory tissues unevenly. Among human CTAs, "
+        f"the catalog flags {h_ped_n} developmental concern (AMELX in developing teeth) and "
+        f"{h_niche_n} inner-ear findings (ADAD1 and CIMIP4); additional developmental and "
+        "sensory cautions on non-CTA candidates are recorded in the technical report. The organs "
+        "sampled also differ across species. A missing ortholog or a negative tumor cohort can "
+        "reflect gaps in annotation or sampling."
     )
     paragraph(
         "The same definition has different uses across species. For an experiment, "
@@ -2873,7 +2908,6 @@ def build_biorxiv_preprint_texts(
         "Neither application substitutes for direct evidence in the species being studied."
     )
 
-    tex_lines.append(r"\clearpage")
     tex_lines.append(r"\setlength{\parskip}{3pt}")
     section("4", "Methods")
     paragraph(
@@ -2891,8 +2925,8 @@ def build_biorxiv_preprint_texts(
         "**Quality control.** We required replication across healthy donors to limit the influence "
         "of isolated sequencing artifacts. We compared bulk RNA, nuclear RNA and protein data to "
         "identify transcriptional readthrough, including at PLAC1 and ZAN. We excluded tumor "
-        "libraries in which olfactory receptor reads exceeded 2.5% of the total, a marker of "
-        "possible genomic DNA contamination."
+        "libraries in which more than 2.5% of measured olfactory receptor genes were expressed "
+        "at 5 TPM or more, a marker of possible genomic DNA contamination."
     )
     paragraph(
         "**Healthy tissues.** We assessed bulk RNA from GTEx, the Human Protein Atlas (HPA), "
@@ -2935,9 +2969,9 @@ def build_biorxiv_preprint_texts(
         f"({h_n_cohorts} human, {d_n_cohorts} canine and {m_n_cohorts} murine cohorts). "
         f"We evaluated {h_n_lines:,} human [22], {d_n_lines} canine and {m_n_lines} murine cell lines "
         "separately. For RA status, the primary route required ≥10 × H₀ in native TPM across "
-        "reproductive organs (including testis, ovary, placenta, lactating mammary tissue and male "
+        "reproductive organs (including testis, ovary, placenta [26], lactating mammary tissue and male "
         "accessory glands such as prostate, seminal vesicle and epididymis) or full-length Smart-seq2 "
-        "germ-cell and embryonic datasets [23–26, 54, 55] (for Petropoulos E-MTAB-3929 [54] and "
+        "germ-cell and embryonic datasets [23–25, 54, 55] (for Petropoulos E-MTAB-3929 [54] and "
         "Tyser E-MTAB-9388 [55], requiring ≥20 cells with ≥5 positive and ≥10% positive in one "
         "embryo, or ≥5 cells with ≥50% positive across ≥2 embryos; in mouse preimplantation "
         "GSE66582, ≥2 of 7 developmental stages). Two documented exceptions handle assay dilution "
@@ -2979,7 +3013,7 @@ def build_biorxiv_preprint_texts(
     )
     paragraph(
         "**Clinical comparisons.** For each target and recorded cross-reactive protein, we "
-        "compared the largest healthy-tissue ratio with reported clinical outcomes [1–9, 28–31, 60]. "
+        "compared the largest healthy-tissue ratio with reported clinical outcomes [1–9, 28–31, 60–64]. "
         "Each benchmark preserves its source endpoint (objective response rate, tumor regression "
         "without RECIST ORR, prophylactic relapse-free survival, lethal in vivo cytolysis or "
         "pending readout); regimens without a "
@@ -3048,7 +3082,8 @@ def build_biorxiv_preprint_texts(
         "lists the Figure S1 inputs and "
         f"[Table S3](https://github.com/pirl-unc/oncoref/blob/v{pkg_ver}/docs/preprint/tables/checkpoint-estimates.csv) "
         "reports the correlations. Tables S4–S9 give the human candidates, paired coverage, "
-        "candidate contributions, mouse and dog tumor counts and cohort metadata. "
+        "candidate contributions, mouse and dog tumor counts and cohort metadata "
+        "(Table S10 appears in Supplementary Analysis 2). "
         f"[Table S11](https://github.com/pirl-unc/oncoref/blob/v{pkg_ver}/docs/preprint/tables/nomination-sources.csv) "
         "lists the nomination sources. "
         f"[Table S12](https://github.com/pirl-unc/oncoref/blob/v{pkg_ver}/docs/preprint/tables/species-inputs.csv) "
@@ -3085,7 +3120,8 @@ def build_biorxiv_preprint_texts(
             r"\section*{References}",
             r"\footnotesize",
             r"\begin{enumerate}",
-            r"\setlength{\itemsep}{1.5pt}",
+            r"\setlength{\itemsep}{0.4pt}",
+            r"\setlength{\parsep}{0pt}",
         ]
     )
     for number, (authors, citation) in enumerate(REFERENCES, 1):

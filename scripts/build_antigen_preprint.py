@@ -739,7 +739,7 @@ def render_figures(
     ax1.set_ylabel("Candidate protein groups")
     ymax_sp = max(cta_counts + ca_only_counts + ra_only_counts)
     ax1.set_ylim(0, ymax_sp * 1.18)
-    ax1.set_title("Candidate Antigens Across Human, Dog, and Mouse", loc="left", pad=8)
+    ax1.set_title("Candidate protein groups across human, dog and mouse", loc="left", pad=8)
     ax1.legend(frameon=False, fontsize=9.0, loc="upper left", ncol=3)
     for bars in (b1, b2, b3):
         for bar in bars:
@@ -892,7 +892,7 @@ def render_figures(
     if compara_csv.is_file():
         plt.close(fig)
         fig, (ax3, ax4) = plt.subplots(
-            1, 2, figsize=(11.2, 4.3), gridspec_kw={"width_ratios": [1.05, 1.0]}
+            1, 2, figsize=(11.4, 4.7), gridspec_kw={"width_ratios": [1.05, 1.0]}
         )
         yo = np.arange(len(orth_cats))[::-1]
         ax3.barh(
@@ -904,13 +904,13 @@ def render_figures(
             linewidth=0.55,
         )
         ax3.set_yticks(yo)
-        ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=8.4)
-        ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.32)
-        ax3.set_xlabel(f"Symbol-matched mammalian CTA groups (n = {len(orth)})", fontsize=8.8)
+        ax3.set_yticklabels([x[0] for x in orth_cats], fontsize=9.2)
+        ax3.set_xlim(0, max(x[1] for x in orth_cats) * 1.36)
+        ax3.set_xlabel(f"Symbol-matched mammalian CTA groups (n = {len(orth)})", fontsize=9.4)
         ax3.set_title(
-            f"Tri-Species Symbol-Matched Groups (n = {len(orth):,})",
+            f"Symbol-matched groups across species (n = {len(orth):,})",
             loc="left",
-            fontsize=9.6,
+            fontsize=10.4,
             pad=8,
         )
         for yp, (_, cnt, _) in zip(yo, orth_cats):
@@ -919,7 +919,7 @@ def render_figures(
                 yp,
                 f"{cnt} ({100.0 * cnt / len(orth):.1f}%)",
                 va="center",
-                fontsize=8.4,
+                fontsize=9.2,
                 fontweight="bold",
             )
         cdf = pd.read_csv(compara_csv)
@@ -950,13 +950,13 @@ def render_figures(
             linewidth=0.55,
         )
         ax4.set_yticks(yc)
-        ax4.set_yticklabels([x[0] for x in comp_cats], fontsize=8.4)
-        ax4.set_xlim(0, max(x[1] for x in comp_cats) * 1.36)
-        ax4.set_xlabel(f"Human CTAs (n = {len(h_cta_ids)})", fontsize=8.8)
+        ax4.set_yticklabels([x[0] for x in comp_cats], fontsize=9.2)
+        ax4.set_xlim(0, max(x[1] for x in comp_cats) * 1.40)
+        ax4.set_xlabel(f"Human CTAs (n = {len(h_cta_ids)})", fontsize=9.4)
         ax4.set_title(
-            "Ensembl Compara 115 Fate of 335 Human CTAs in Mouse",
+            "Mouse orthologs of 335 human CTAs (Ensembl Compara 115)",
             loc="left",
-            fontsize=9.6,
+            fontsize=10.4,
             pad=8,
         )
         for yp, (_, cnt, _) in zip(yc, comp_cats):
@@ -1196,15 +1196,15 @@ def render_figures(
     _save_fig(fig, fig_dir, "fig8-ca-only-functional-review")
 
     # --- Figure 9: Healthy-tissue ratios in the clinical benchmark ---
-    fig, ax1 = plt.subplots(figsize=(9.0, 5.6))
+    fig, ax1 = plt.subplots(figsize=(9.4, 5.7))
     gs_sorted = gs_eval.sort_values(
         ["strongest_proxy_ratio", "target_symbol"], ascending=[True, True]
     ).reset_index(drop=True)
     stratum_colors = {
         "safe_cta_potency_proven": PALETTE["cta"],
-        "toxic_on_target": "#BE901E",
-        "toxic_cross_reactivity": "#991b1b",
-        "conservative_gene_level_unsafe": "#d97706",
+        "toxic_on_target": "#d97706",
+        "toxic_cross_reactivity": "#dc2626",
+        "conservative_gene_level_unsafe": "#2563eb",
         "excluded_not_potency_proven": "#94a3b8",
     }
     stratum_names = {
@@ -1215,7 +1215,7 @@ def render_figures(
         "excluded_not_potency_proven": "Excluded: 0% ORR or readout pending (2)",
     }
     yg = np.arange(len(gs_sorted))
-    ratios = gs_sorted["strongest_proxy_ratio"].clip(lower=0.008).to_numpy()
+    ratios = gs_sorted["strongest_proxy_ratio"].clip(lower=0.0016).to_numpy()
     bar_cols = [stratum_colors[s] for s in gs_sorted["clinical_stratum"]]
     ax1.barh(yg, ratios, color=bar_cols, height=0.66, edgecolor="#1e293b", linewidth=0.55)
     ax1.axvline(1.0, color="#0f172a", ls="--", lw=1.4)
@@ -1230,7 +1230,7 @@ def render_figures(
         va="center",
     )
     ax1.set_xscale("log")
-    ax1.set_xlim(0.006, 260000)
+    ax1.set_xlim(0.001, 260000)
 
     def _fmt_ratio(v: float) -> str:
         if v <= 0:
@@ -1272,18 +1272,18 @@ def render_figures(
         pad=8,
     )
     for yp, r in zip(yg, gs_sorted.itertuples(index=False)):
-        rv = max(float(r.strongest_proxy_ratio), 0.008)
+        rv = max(float(r.strongest_proxy_ratio), 0.0016)
         label_txt = f"{_fmt_ratio(float(r.strongest_proxy_ratio))} [{r.oncoref_classification}]"
-        if 0.20 <= rv < 1.0:
+        if 0.05 <= rv < 1.0:
             # Place right-aligned inside the wide log-scale bar so text never crosses the 1.0x dashed line.
             in_col = "#0f172a" if r.clinical_stratum == "excluded_not_potency_proven" else "white"
             ax1.text(
-                rv * 0.85,
+                rv * 0.82,
                 yp,
                 label_txt,
                 va="center",
                 ha="right",
-                fontsize=7.8,
+                fontsize=7.6,
                 fontweight="bold",
                 color=in_col,
                 zorder=6,
@@ -1325,20 +1325,21 @@ def render_figures(
 
     # --- Figure 10: Curated Clinical Trial ORR vs. Specificity SAE Severity Stratified by OncoRef Label ---
     fig, (ax_sc, ax_bar) = plt.subplots(
-        1, 2, figsize=(11.2, 4.7), gridspec_kw={"width_ratios": [1.55, 1.0]}
+        1, 2, figsize=(11.6, 4.8), gridspec_kw={"width_ratios": [1.68, 1.0]}
     )
 
-    # Keep non-response endpoints out of the numerical ORR scale.
+    # Keep non-response endpoints out of the numerical ORR scale and isolate pending readouts.
     ax_sc.axvspan(
-        -0.50, 0.58, ymin=29.0 / 91.0, ymax=74.0 / 91.0, color="#ecfdf5", alpha=0.85, zorder=0
+        -0.50, 0.58, ymin=14.0 / 97.0, ymax=74.0 / 97.0, color="#ecfdf5", alpha=0.85, zorder=0
     )
-    ax_sc.axhspan(65.0, 85.0, color="#f8fafc", alpha=0.95, zorder=0)
+    ax_sc.axhspan(65.0, 88.0, color="#f8fafc", alpha=0.95, zorder=0)
     ax_sc.axhline(65.0, color="#64748b", linestyle="-", linewidth=0.9, alpha=0.8, zorder=1)
-    ax_sc.axhline(20.0, color="#0f766e", linestyle="--", linewidth=0.9, alpha=0.65, zorder=1)
+    ax_sc.axhline(5.0, color="#0f766e", linestyle="--", linewidth=0.85, alpha=0.55, zorder=1)
     ax_sc.axvline(1.5, color="#dc2626", linestyle=":", linewidth=1.0, alpha=0.65, zorder=1)
+    ax_sc.axvline(3.5, color="#94a3b8", linestyle="--", linewidth=0.9, alpha=0.75, zorder=1)
     ax_sc.text(
-        3.32,
-        84.0,
+        3.40,
+        86.8,
         "ORR unavailable or inapplicable",
         fontsize=7.3,
         fontstyle="italic",
@@ -1349,8 +1350,8 @@ def render_figures(
     ax_sc.text(
         -0.45,
         63.4,
-        "ORR ≥ 20% & no Gr3–5 organ SAE",
-        fontsize=7.4,
+        "Active (ORR > 0%) & no Gr3–5 organ SAE",
+        fontsize=7.2,
         fontweight="bold",
         color="#065f46",
         va="top",
@@ -1365,7 +1366,8 @@ def render_figures(
     }
 
     # Deterministic small x-offsets and annotation offsets (dx, dy, ha) so zero trial labels overlap
-    # X bins: 0 = No specificity SAE, 1 = Skin only (vitiligo), 2 = Gr3 organ SAE, 3 = Gr5 fatal SAE
+    # X bins: 0 = No specificity SAE, 1 = Skin only (vitiligo), 2 = Gr3 organ SAE,
+    # 3 = Gr5 fatal SAE, 4 = Readout pending
     plot_specs: dict[str, tuple[float, str, tuple[float, float, str]]] = {
         "ny_eso_1_1g4_c259": (-0.02, "1G4 (sarcoma + melanoma)", (8, 0, "left")),
         "prame_ima203": (0.04, "IMA203† (incl. unconfirmed)", (8, -2, "left")),
@@ -1373,17 +1375,17 @@ def render_figures(
         "ctag2_lete_cel_c259": (0.02, "lete-cel† (MRCLS)", (8, 0, "left")),
         "magea3_dp4_6f9": (0.14, "MAGEA3 CD4+ (DP4)", (8, -2, "left")),
         "afp_adp_a2afp": (0.16, "AFP (low-avidity)", (8, 0, "left")),
-        "magea10_adp_a2m10": (-0.12, "MAGEA10", (0, 9, "center")),
+        "magea10_adp_a2m10": (-0.14, "MAGEA10", (0, 9, "center")),
         "wt1_ttcr_c4": (0.04, "WT1 (100% RFS)", (8, 0, "left")),
         "magea1_ima202": (-0.14, "MAGEA1 (0% ORR)", (0, -14, "center")),
-        "ct83_kklc1_phase1": (1.30, "CT83 pending", (0, -12, "center")),
-        "tyr_til1383i_tcr": (1.00, "TYR (vitiligo)", (0, -15, "center")),
-        "ceacam5_nci_tcr": (1.92, "CEACAM5 (colitis)", (-8, 6, "right")),
-        "ny_eso_1_tbi1301": (2.06, "TBI-1301\n(3/7 >30% shrinkage)", (0, -15, "center")),
-        "mlana_dmf5_tcr": (1.98, "MLANA (ear/eye)", (-9, -6, "right")),
-        "pmel_gp100_tcr_imm": (2.02, "PMEL (ear/eye)", (-9, -4, "right")),
+        "ct83_kklc1_phase1": (4.00, "CT83\npending", (0, -15, "center")),
+        "tyr_til1383i_tcr": (1.00, "TYR\n(vitiligo)", (8, 0, "left")),
+        "ceacam5_nci_tcr": (1.92, "CEACAM5 (colitis)", (9, 5, "left")),
+        "ny_eso_1_tbi1301": (2.00, "TBI-1301\n(3/7 >30% shrinkage)", (0, -15, "center")),
+        "mlana_dmf5_tcr": (1.98, "MLANA (ear/eye)", (9, -3, "left")),
+        "pmel_gp100_tcr_imm": (2.02, "PMEL (ear/eye)", (9, -2, "left")),
         "magea3_a2_neuro": (3.00, "MAGEA3\n(2/9 fatal CNS)", (-9, -3, "right")),
-        "magea3_a1_titin": (3.00, "TTN* (fatal)", (-8, 0, "right")),
+        "magea3_a1_titin": (3.00, "TTN* (fatal)", (0, -13, "center")),
     }
 
     for r in gs_eval.itertuples(index=False):
@@ -1424,18 +1426,19 @@ def render_figures(
             zorder=5,
         )
 
-    ax_sc.set_xticks([0, 1, 2, 3])
+    ax_sc.set_xticks([0, 1, 2, 3, 4])
     ax_sc.set_xticklabels(
         [
             "None /\nManageable CRS",
             "Skin Only\n(Vitiligo)",
             "Grade 3\nOrgan SAE",
             "Grade 5\nFatal SAE",
+            "Readout\nPending",
         ],
-        fontsize=8.2,
+        fontsize=8.0,
     )
-    ax_sc.set_xlim(-0.50, 3.38)
-    ax_sc.set_ylim(-9, 85)
+    ax_sc.set_xlim(-0.50, 4.50)
+    ax_sc.set_ylim(-9, 88)
     ax_sc.set_yticks([0, 10, 20, 30, 40, 50, 60])
     ax_sc.set_ylabel("Clinical Objective Response Rate (ORR, %)", fontsize=8.8)
     ax_sc.set_xlabel("Reported toxicity category", fontsize=8.8)

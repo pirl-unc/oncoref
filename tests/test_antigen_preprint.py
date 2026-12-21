@@ -183,10 +183,23 @@ def test_preprint_narrative_numbers_match_catalog_and_tcr_gold_standard():
     pos_26 = md_text.index("### 2.6 Which mouse models express a candidate antigen?")
     assert pos_22 < pos_23 < pos_24 < pos_25 < pos_26
 
-    # Verified bibliographic entries (Refs 14, 44, and added primary route/FDA sources)
+    # Verified bibliographic entries (Refs 14, 44, and added primary route/FDA/clinical sources)
     assert "e007935 (2023)" in md_text and "Cancer Immunol. Res.* 11, 1484" not in md_text
     assert "PLOS Genet.* 21, e1011734 (2025)" in md_text
     assert "U.S. Food and Drug Administration." in md_text
+    for token in ("e003581 (2022)", "311–325 (2018)", "113–121 (2026)", "e008668 (2024)"):
+        assert token in md_text
+
+    # Regression checks for preprint accuracy and figure/table provenance
+    assert "more than 2.5% of measured olfactory receptor genes were expressed at 5 TPM" in md_text
+    assert "olfactory receptor reads exceeded 2.5% of the total" not in md_text
+    assert "curated nominations [12–14, 30, 43, 44]" in md_text
+    assert "placenta [26]" in md_text and "embryonic datasets [23–25, 54, 55]" in md_text
+    assert "Among human CTAs, the catalog flags 1 developmental concern" in md_text
+    assert "mapping onto 33 mouse CTAs across paralogous families" in md_text
+    assert "10 (including *Tex13b* and *Luzp4*) reached it in all 4/4" in md_text
+    assert "CRIPTO3 clears the <95% exact overlap limit at 71.1% with TDGF1" in md_text
+    assert "(Table S10 appears in Supplementary Analysis 2)" in md_text
 
     # Main and supplementary figures must be available in both formats.
     assert r"\label{tab:spotlight}" in tex_text
