@@ -2272,18 +2272,23 @@ def build():
                         f"([{r.citation.split(';')[0]}]({r.source_url}))",
                         (
                             f"n={int(r.patients_treated)}, **100%** RFS (44 mo)"
-                            if r.benchmark_id == "wt1_ttcr_c4"
+                            if r.response_endpoint == "prophylactic_rfs"
                             else (
-                                f"n={int(r.patients_treated)}, **{r.orr_pct:g}%** ORR"
-                                if pd.notna(r.patients_treated)
-                                and pd.notna(r.orr_pct)
-                                and r.orr_pct > 0
+                                f"n={int(r.patients_treated)} (7 measurable), **3** >30% regression (RECIST ORR not established)"
+                                if r.response_endpoint == "tumor_regression"
                                 else (
-                                    f"n={int(r.patients_treated)}, lethal d4–5 lysis"
-                                    if r.benchmark_id == "magea3_a1_titin"
+                                    f"n={int(r.patients_treated)}, **{r.orr_pct:g}%** ORR"
+                                    + (
+                                        " (pooled SPEARHEAD-1)"
+                                        if r.benchmark_id == "magea4_afami_cel"
+                                        else ""
+                                    )
+                                    if r.response_endpoint == "orr"
+                                    and pd.notna(r.patients_treated)
+                                    and pd.notna(r.orr_pct)
                                     else (
-                                        f"n={int(r.patients_treated)}, **0%** ORR"
-                                        if pd.notna(r.patients_treated)
+                                        f"n={int(r.patients_treated)}, lethal d4–5 lysis"
+                                        if r.response_endpoint == "lethal_in_vivo_cytolysis"
                                         else "Phase 1 pending"
                                     )
                                 )

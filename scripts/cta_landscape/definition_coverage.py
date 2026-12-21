@@ -114,6 +114,10 @@ def paired_coverage(catalog, matrix, cohorts, cutoffs):
         {"home_tissue": "", "reproductive_qualifying_compartments": ""}
     )
     matches = lineage_matches(ctas, cohorts, samples)
+    matches_tbxt = matches.copy()
+    tbxt_ids = ctas.index[ctas.protein_group_label.eq("TBXT")]
+    if len(tbxt_ids) and "SARC_CHOR" in cohorts:
+        matches_tbxt.loc[tbxt_ids, cohorts["SARC_CHOR"]] = True
     prostate = ctas.reproductive_qualifying_compartments.str.split(" | ", regex=False).map(
         lambda x: "prostate" in x
     )
@@ -129,6 +133,7 @@ def paired_coverage(catalog, matrix, cohorts, cutoffs):
         ectopic = cta_hits & ~matches
         local = (cta_hits & matches).any()
         outside = ectopic.any()
+        outside_tbxt = (cta_hits & ~matches_tbxt).any()
         covered["lineage_only"] = local & ~outside
         covered["ectopic_only"] = outside & ~local
         covered["both"] = local & outside
@@ -139,6 +144,10 @@ def paired_coverage(catalog, matrix, cohorts, cutoffs):
         covered["gained_without_prostate_groups"] = (
             cta_hits.loc[unlisted.difference(prostate.index[prostate])].any()
             & ~covered.nominated_ctas
+        )
+        covered["tbxt_chordoma_ectopic"] = outside_tbxt
+        covered["gained_tbxt_chordoma_ectopic"] = (
+            outside_tbxt & covered.all_ctas & ~covered.nominated_ctas
         )
         available = pd.DataFrame(
             {key: summed.loc[panels[key]].notna().sum() for key in ("published", "all_ctas")}
@@ -375,6 +384,11 @@ def cohort_tables(directory, human_catalog, dog_catalog, mouse_catalog, *, refre
         .eq(indexed.gained)
         .all()
         or (indexed.gained_without_prostate_groups > indexed.gained).any()
+        or (indexed.tbxt_chordoma_ectopic > (indexed.ectopic_only + indexed.both)).any()
+        or (
+            indexed.gained_tbxt_chordoma_ectopic
+            > (indexed.gained_ectopic_only + indexed.gained_both)
+        ).any()
         or (indexed.nominated_ectopic > indexed.nominated_ctas).any()
         or not indexed.all_ctas.sub(indexed.testis_supported).eq(indexed.beyond_testis).all()
         or not indexed.loc["ALL"].specimens.eq(10796).all()

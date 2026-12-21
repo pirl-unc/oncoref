@@ -41,6 +41,13 @@ TOXICITY_MECHANISMS = {
     "unresolved_specificity",
     "unproven_potency",
 }
+RESPONSE_ENDPOINTS = {
+    "orr",
+    "tumor_regression",
+    "prophylactic_rfs",
+    "lethal_in_vivo_cytolysis",
+    "pending",
+}
 
 
 def validate(record: dict) -> None:
@@ -312,6 +319,7 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
         "peptide",
         "patients_treated",
         "orr_pct",
+        "response_endpoint",
         "potency_proven",
         "clinical_stratum",
         "toxicity_mechanism",
@@ -332,6 +340,10 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
         raise ValueError("Unknown clinical_stratum in clinical gold standard")
     if not set(df["toxicity_mechanism"]) <= TOXICITY_MECHANISMS:
         raise ValueError("Unknown toxicity_mechanism in clinical gold standard")
+    if df["response_endpoint"].isna().any() or not (
+        set(df["response_endpoint"].astype(str)) <= RESPONSE_ENDPOINTS
+    ):
+        raise ValueError("Unknown or missing response_endpoint in clinical gold standard")
     for bcol in ("potency_proven", "severe_specificity_toxicity"):
         for val in df[bcol].tolist():
             if not (isinstance(val, bool) or type(val).__name__ == "bool_"):
@@ -354,6 +366,20 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
                 f"Row {r.benchmark_id!r} has inconsistent clinical_stratum={r.clinical_stratum!r} "
                 f"and severe_specificity_toxicity={r.severe_specificity_toxicity!r}"
             )
+        endpoint = str(r.response_endpoint)
+        has_orr_value = pd.notna(r.orr_pct)
+        if endpoint == "orr":
+            if not has_orr_value:
+                raise ValueError(
+                    f"Row {r.benchmark_id!r} with response_endpoint='orr' requires numeric orr_pct"
+                )
+            orr_num = float(str(r.orr_pct))
+            if not (0.0 <= orr_num <= 100.0):
+                raise ValueError(f"Row {r.benchmark_id!r} has out-of-range orr_pct={r.orr_pct!r}")
+        elif has_orr_value:
+            raise ValueError(
+                f"Row {r.benchmark_id!r} with response_endpoint={endpoint!r} cannot supply orr_pct={r.orr_pct!r}"
+            )
         if bool(r.potency_proven):
             if r.clinical_stratum == "excluded_not_potency_proven":
                 raise ValueError(f"Potency-proven row {r.benchmark_id!r} cannot be excluded")
@@ -369,19 +395,28 @@ def validate_gold_standard(df: pd.DataFrame) -> None:
                 raise ValueError(
                     f"Potency-proven row {r.benchmark_id!r} needs patients_treated > 0"
                 )
-            # Potency requires either objective clinical tumor responses (ORR > 0),
-            # documented prophylactic relapse-free survival / anti-leukemic clearance (e.g. post-HCT WT1),
-            # or rapid lethal in vivo cytolysis that precluded radiologic staging (magea3_a3a).
-            has_orr = pd.notna(r.orr_pct) and float(str(r.orr_pct)) > 0.0
-            has_rfs = "relapse-free survival" in str(getattr(r, "response_summary", "")).lower()
-            if not has_orr and not has_rfs and not bool(r.severe_specificity_toxicity):
+            # Potency requires an explicitly supported RECIST ORR > 0, documented
+            # tumor regression (e.g. >30% lesion shrinkage without an established RECIST ORR),
+            # prophylactic relapse-free survival, or rapid lethal in vivo cytolysis (a3a).
+            has_orr = endpoint == "orr" and has_orr_value and float(str(r.orr_pct)) > 0.0
+            has_regression = endpoint == "tumor_regression"
+            has_rfs = endpoint == "prophylactic_rfs"
+            has_lethal_lysis = endpoint == "lethal_in_vivo_cytolysis" and bool(
+                r.severe_specificity_toxicity
+            )
+            if not (has_orr or has_regression or has_rfs or has_lethal_lysis):
                 raise ValueError(
-                    f"Row {r.benchmark_id!r} marked potency_proven without ORR > 0, prophylactic RFS, or lethal in vivo lysis"
+                    f"Row {r.benchmark_id!r} marked potency_proven without supported ORR > 0, "
+                    "tumor regression, prophylactic RFS, or lethal in vivo lysis"
                 )
         else:
             if r.clinical_stratum != "excluded_not_potency_proven":
                 raise ValueError(
                     f"Non-potency-proven row {r.benchmark_id!r} must use excluded_not_potency_proven"
+                )
+            if endpoint == "orr" and has_orr_value and float(str(r.orr_pct)) > 0.0:
+                raise ValueError(
+                    f"Non-potency-proven row {r.benchmark_id!r} cannot have positive orr_pct={r.orr_pct!r}"
                 )
 
 
@@ -414,20 +449,30 @@ def _cached_gold_standard_frame() -> pd.DataFrame:
     for r in df.itertuples(index=False):
         orr_raw = getattr(r, "orr_pct", float("nan"))
         orr_val = float(orr_raw) if pd.notna(orr_raw) else float("nan")
+        endpoint = str(getattr(r, "response_endpoint", ""))
         resp_raw = getattr(r, "response_summary", "")
         resp_s = "" if pd.isna(resp_raw) else str(resp_raw)
         prod_raw = getattr(r, "product_name", "")
         prod_s = "" if pd.isna(prod_raw) else str(prod_raw)
-        has_rfs = "relapse-free survival" in resp_s.lower()
+        has_supported_orr = endpoint == "orr" and pd.notna(orr_val)
+        has_rfs = endpoint == "prophylactic_rfs"
+        has_regression = endpoint == "tumor_regression"
         has_cr = bool(re.search(r"\b\d+\s+CR\b", resp_s))
         is_fda = "fda-approved" in prod_s.lower() or "fda-approved" in resp_s.lower()
         sev = bool(getattr(r, "severe_specificity_toxicity", False))
         pot = bool(getattr(r, "potency_proven", False))
         band = str(getattr(r, "specificity_grade_band", ""))
-        # Confirmed in vivo cytolytic activity includes ORR > 0%, prophylactic RFS,
-        # or rapid lethal in vivo cytolysis that precluded radiologic staging (e.g. a3a titin).
-        active = (pd.notna(orr_val) and orr_val > 0.0) or has_rfs or (pot and sev)
-        effective = (pd.notna(orr_val) and orr_val >= 20.0) or has_cr or is_fda or has_rfs
+        # Confirmed in vivo cytolytic activity includes supported ORR > 0%, documented
+        # tumor regression, prophylactic RFS, or rapid lethal in vivo cytolysis (a3a titin).
+        active = (
+            (has_supported_orr and orr_val > 0.0)
+            or has_regression
+            or has_rfs
+            or (pot and sev and endpoint == "lethal_in_vivo_cytolysis")
+        )
+        # Derived efficacy strata require a separately supported ORR >= 20%, CR,
+        # FDA approval, or prophylactic RFS; non-ORR tumor shrinkage does not qualify.
+        effective = (has_supported_orr and orr_val >= 20.0) or has_cr or is_fda or has_rfs
         clin_active.append(active)
         clin_effective.append(effective)
         # Unreviewed/ungraded trials are never marked negative for Grade 4-5 toxicity.
@@ -455,9 +500,12 @@ def gold_standard(
     In addition to the legacy ``potency_proven`` and ``severe_specificity_toxicity`` fields,
     each row exposes literature-grounded clinical outcome booleans:
 
-    - ``clinically_active``: ``ORR > 0%`` or demonstrated prophylactic RFS benefit.
-    - ``clinically_effective``: ``ORR >= 20%``, confirmed complete response (CR), FDA approval,
-      or prophylactic RFS benefit (standard Phase 1/2 solid-tumor clinical-efficacy benchmark).
+    - ``clinically_active``: supported ``ORR > 0%``, documented tumor regression,
+      prophylactic RFS benefit, or rapid lethal *in vivo* cytolysis.
+    - ``clinically_effective``: separately supported ``ORR >= 20%``, confirmed complete
+      response (CR), FDA approval, or prophylactic RFS benefit. Regimens without a
+      separately supported RECIST ORR (such as ``response_endpoint="tumor_regression"``)
+      omit ``orr_pct`` and do not enter ORR-derived efficacy strata.
     - ``no_grade4_5_specificity_toxicity``: zero CTCAE Grade 4–5 life-threatening or fatal
       on-target/off-target specificity injury.
     - ``clinically_safe``: clinically evaluated trial with zero CTCAE Grade 3–5 severe or fatal
