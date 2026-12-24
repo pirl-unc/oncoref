@@ -25,7 +25,8 @@ FEATURE = "A0A5F4CET6"
 @pytest.fixture
 def evidence(tmp_path, monkeypatch):
     pytest.importorskip("orfdata")
-    from orfdata import DatasetRegistry, QuantitativeDataset
+    from orfdata.dataset import QuantitativeDataset
+    from orfdata.datasets import DatasetRegistry
 
     receipt = json.loads((DIRECTORY / "receipt.json").read_text())
     compressed = (DIRECTORY / "dataset.sqlite.gz").read_bytes()

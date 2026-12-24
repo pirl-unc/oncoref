@@ -46,7 +46,8 @@ def test_optional_dataset_discovery_and_cli_failure_without_dependency(monkeypat
 @pytest.fixture
 def release(tmp_path, monkeypatch):
     pytest.importorskip("orfdata")
-    from orfdata import DatasetRegistry, QuantitativeDataset
+    from orfdata.dataset import QuantitativeDataset
+    from orfdata.datasets import DatasetRegistry
     from orfdata.measurements import Assay, DatasetManifest, Measurement, Sample, TargetMapping
     from orfdata.reference import ScopedTarget
 

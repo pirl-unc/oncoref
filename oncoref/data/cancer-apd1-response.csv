@@ -22,8 +22,8 @@ PRAD,5,pembrolizumab,KEYNOTE-199,MK-3475-199,NCT02787005,PD-L1-positive RECIST-m
 PAAD,0.0,pembrolizumab,KEYNOTE-028,MK-3475-028,NCT02054806,PD-L1-positive advanced pancreatic cancer,PMID:30557521,low,KEYNOTE-028 pancreatic cohort ORR 0% (0/24; 95% CI 0.0-14.2); MSI-H/dMMR pancreatic subset tracked separately in estimates,PD-1
 GBM,7.8,nivolumab,CheckMate 143,CA209-143,NCT02017717,recurrent glioblastoma after radiotherapy + temozolomide; all-comers,PMID:32437507,high,Selected source endpoint 7.8% replaces legacy anchor 8.0%; population/selection as specified in setting. See endpoint ledger for denominator and CI.,PD-1
 CRC_MSI,43.8,pembrolizumab,KEYNOTE-177,MK-3475-177,NCT02563002,first-line MSI-H/dMMR mCRC,PMID:33264544,high,MSI-H/dMMR metastatic colorectal; source-level KEYNOTE-177 estimate for COAD_MSI/READ_MSI lookups,PD-1
-COAD_MSS,0.0,pembrolizumab,KEYNOTE-016,,NCT01876511,MSS,PMID:26028255,high,Microsatellite-stable colon; immune-cold; ~0% response,PD-1
-READ_MSS,0.0,pembrolizumab,KEYNOTE-016,NCT01876511,NCT01876511,MSS,PMID:26028255,high,Microsatellite-stable rectal; immune-cold,PD-1
+COAD_MSS,,,,,,,PMID:26028255,none,KEYNOTE-016 cohort B reports 0/18 immune-related responses across colorectal sites. No separate estimate for the colon.,
+READ_MSS,,,,,,,PMID:26028255,none,KEYNOTE-016 cohort B reports 0/18 immune-related responses across colorectal sites. No separate estimate for the rectum.,
 UCEC_MSI,50,pembrolizumab,KEYNOTE-158,MK-3475-158,NCT02628067,dMMR/MSI-H advanced EC,PMID:39847999,high,"ORR 50% (47/94; 95% CI 40-61); MSI-H/dMMR cohort n=94 (KEYNOTE-158 long-term FU, PMID:39847999)",PD-1
 UCEC_POLE,,,,,,,PMID:27159395,none,No defensible representative subtype ORR: selected responder reports and small molecular subgroups cannot establish a population rate or comparative rank; see curation audit #523.,
 UCEC_CNL,,,,,,,PMID:39847999,none,The cited KEYNOTE-158 pMMR/MSS cohort does not isolate copy-number-low or NSMP disease; subtype ORR remains unestablished.,

@@ -165,6 +165,15 @@ _ICI_EVIDENCE_OVERRIDES = {
         }
         for code in ("UCEC_CNH", "UCEC_CNL", "LUAD_STK11")
     },
+    # Le et al. (PMID 26028255), Table 1 and Figure 2, describe a single
+    # mismatch-repair-proficient CRC cohort without site-specific results.
+    **{
+        code: {
+            "source_scope": "source_rejected_for_subtype_value",
+            "missing_reason": "colorectal_cohort_does_not_isolate_requested_site",
+        }
+        for code in ("COAD_MSS", "READ_MSS")
+    },
     # Checkpoint response in colorectal cancer is determined by mismatch-repair
     # status, not by the anatomical aggregate: MSI-H/dMMR disease responds and MSS
     # disease essentially does not. A pooled CRC ORR would average two populations
@@ -1022,7 +1031,7 @@ def pooled_ici_response(
     ``responders_total`` the summed responders. ``n_studies`` is the number of trial-sources
     found for the cell (the full evidence count); ``n_pooled`` is how many of them actually
     entered the responder-weighted pool (``None`` for non-proportion endpoints). ``refs``
-    lists the citations behind the reported estimate.
+    lists the contributing citations when a pool is produced and all source citations otherwise.
 
     For **time-to-event endpoints** (median PFS/OS/DOR in months) and **landmark rates**,
     medians/rates cannot be validly pooled without patient-level data — ``poolable`` is
@@ -1102,19 +1111,12 @@ def pooled_ici_response(
             return None
         return f if math.isfinite(f) else None
 
-    sources, seen = [], set()
+    # Keep one entry per extraction. Different cohorts can share the same
+    # rounded value and trial label (KEYNOTE-164, PMID 31725351). The trial
+    # guard below checks overlap before any counts are combined.
+    sources: list[dict] = []
     for _, r in sub.iterrows():
         ref = clean_text(r.get("ref")) or None
-        dedupe = (
-            ref,
-            str(r.get("trial_name")),
-            str(r.get("setting")),
-            clean_text(r.get("timepoint")),
-            _num(r.get("value")),
-        )
-        if dedupe in seen:
-            continue
-        seen.add(dedupe)
         sources.append(
             {
                 "estimate_id": r.get("estimate_id"),
@@ -1146,9 +1148,6 @@ def pooled_ici_response(
         if metric in PROPORTION_METRICS
         else []
     )
-    # `refs` = the citations behind the *reported* estimate: the pooled sources when a
-    # pool is produced, else every source feeding the value_range.
-    ref_sources = contrib if contrib else sources
     result = {
         "cancer_code": code,
         "requested_cancer_code": requested_code,
@@ -1163,7 +1162,7 @@ def pooled_ici_response(
         "n_total": None,
         "n_studies": len(sources),  # trial-sources found for this cell + metric
         "n_pooled": len(contrib) if metric in PROPORTION_METRICS else None,  # entered the pool
-        "refs": sorted({s["ref"] for s in ref_sources if s["ref"]}),
+        "refs": sorted({s["ref"] for s in sources if s["ref"]}),
         "value_range": (min(values), max(values)) if values else None,
         "sources": sources,
     }
@@ -1221,6 +1220,7 @@ def pooled_ici_response(
             lo, hi = _wilson_ci(k, n)
             result.update(
                 pooled_pct=round(100 * k / n, 1),
+                refs=sorted({s["ref"] for s in contrib if s["ref"]}),
                 ci_low=lo,
                 ci_high=hi,
                 responders_total=int(k),

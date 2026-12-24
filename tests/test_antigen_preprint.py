@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from io import StringIO
 from pathlib import Path
 
 import pandas as pd
@@ -278,8 +279,34 @@ def test_checkpoint_reconciles_sources_and_uses_comparable_cohorts():
     assert round(results["all_pairs", "tmb", "ici_orr"].rho, 3) == 0.689
     assert round(results["all_statistics_and_pending_orr", "tmb", "ici_orr"].rho, 3) == 0.642
     assert round(results["all_pairs", "tmb", "cta_coverage_p90"].rho, 3) == 0.129
-    for name, content in checkpoint_tables(PREPRINT_DIR / "data").items():
-        assert (PREPRINT_DIR / "tables" / name).read_text() == content
+    tables = checkpoint_tables(PREPRINT_DIR / "data")
+    archive = ROOT / "preprints/2026-12-20-antigen-definition/tables"
+    for name in tables:
+        assert (PREPRINT_DIR / "tables" / name).read_bytes() == (archive / name).read_bytes()
+    assert tables["checkpoint-estimates.csv"] == (archive / "checkpoint-estimates.csv").read_text()
+
+    # Reconcile the live ledger with the frozen submission. Only the eight
+    # metadata cells reviewed in #961 and #964 changed after 20 December.
+    expected = pd.read_csv(
+        archive / "checkpoint-sources.csv", dtype=str, keep_default_na=False
+    ).set_index("cancer_code")
+    expected.loc["NET_PANCREAS", "n_samples"] = "20.0"
+    expected.loc["NET_PANCREAS", "source_locator"] = (
+        "Figures 1b and 2, Results by primary localization and site counts preceding Figure 4"
+    )
+    for code, histology in (
+        ("SARC_CHON", "chondrosarcoma"),
+        ("SARC_EWS", "Ewing sarcoma"),
+        ("SARC_OS", "osteosarcoma"),
+    ):
+        expected.loc[code, "response_locator"] = f"Table 3, Bone Sarcomas, {histology}"
+        expected.loc[code, "response_population"] = (
+            f"advanced {histology}, SARC028 evaluable bone sarcoma subgroup"
+        )
+    current = pd.read_csv(
+        StringIO(tables["checkpoint-sources.csv"]), dtype=str, keep_default_na=False
+    ).set_index("cancer_code")
+    pd.testing.assert_frame_equal(current, expected)
 
 
 def test_preprint_consistent_species_counts_and_clinical_endpoints():

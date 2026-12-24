@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -157,12 +156,8 @@ def _specification(filename, species, keys):
 
 
 def _registry(cache_root):
-    if sys.version_info < (3, 11):
-        raise ImportError(
-            "Managed quantitative data requires Python 3.11+ and oncoref[quantitative]"
-        )
     try:
-        from orfdata import DatasetRegistry
+        from orfdata.datasets import DatasetRegistry
     except ImportError as error:
         raise ImportError(
             "Install oncoref[quantitative] to read managed quantitative data"
@@ -196,7 +191,7 @@ def open_managed(
     overrides = _overrides(local_overrides)
     key = f"{taxon_id}:{name}"
     if key in overrides:
-        from orfdata import QuantitativeDataset
+        from orfdata.dataset import QuantitativeDataset
 
         path = Path(overrides[key]).expanduser()
         pin = spec["download"]["assets"]["dataset.sqlite"]

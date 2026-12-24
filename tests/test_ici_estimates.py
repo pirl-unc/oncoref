@@ -239,8 +239,9 @@ def test_msi_subtype_value_corrected_and_rolls_up():
     assert "READ_MSI" not in set(anchor["cancer_code"])
     assert ici.cancer_ici_response("COAD_MSI") == orr("CRC_MSI")
     assert ici.cancer_ici_response("READ_MSI") == orr("CRC_MSI")
-    # MSS components remain; modeled all-comer values are not clinical anchors.
-    assert orr("COAD_MSS") == 0.0
+    # KEYNOTE-016 does not isolate either anatomical site.
+    for code in ("COAD_MSS", "READ_MSS"):
+        assert ici.cancer_ici_response(code) is None
     for code in ("COAD", "READ", "UCEC", "UCEC_POLE", "UCEC_CNL", "UCEC_CNH"):
         assert ici.cancer_ici_response(code) is None
     assert abs(orr("UCEC_MSI") - 50.0) < 0.01
@@ -1076,3 +1077,117 @@ def test_endpoint_verification_is_specific_to_outcome_and_requires_locator_text(
     assert "ORR" in set(npc.loc[ici.verified_ici_endpoints(npc), "metric"])
     npc["source_locator"] = " "
     assert not ici.verified_ici_endpoints(npc).any()
+
+
+def test_keynote016_response_and_survival_use_different_populations():
+    from oncoref import apd1
+
+    estimates = ici.cancer_ici_response_estimates_df()
+    study = estimates.loc[estimates.ref == "PMID:26028255"]
+    for code, baseline, response, landmark in (
+        ("CRC_MSI", 11, 10, 9),
+        ("COAD_MSS", 21, 18, 18),
+        ("READ_MSS", 21, 18, 18),
+    ):
+        arm = study.loc[study.cancer_code == code].set_index("metric")
+        assert set(arm.source_n) == {baseline}
+        assert arm.metric_n.to_dict() == {
+            "ORR": response,
+            "PFS_RATE": landmark,
+            "PFS": baseline,
+            "OS": baseline,
+        }
+        if code == "CRC_MSI":
+            continue
+        assert set(arm.value_basis) == {"reported_context"}
+        assert arm.loc["ORR", "responders"] == 0
+        assert arm.loc["ORR", "ci_high"] == 20
+        assert arm.loc["PFS_RATE", "responders"] == 2
+        assert arm.loc["PFS", "ci_low"] == 1.4
+        assert arm.loc["OS", "ci_high_status"] == "NE"
+        assert ici.cancer_ici_response(code) is None
+        assert apd1.cancer_apd1_response(code) is None
+        for record in (
+            ici.cancer_ici_response_record(code),
+            apd1.cancer_apd1_response_record(code),
+        ):
+            assert record["missing_reason"] == "colorectal_cohort_does_not_isolate_requested_site"
+        for metric in arm.index:
+            pool = ici.pooled_ici_response(
+                code, metric=metric, include_alternates=True, verified_only=False
+            )
+            assert pool["sources"] == []
+
+
+def test_sarc028_other_histologies_cannot_block_matched_bone_response():
+    for code, n, responses in (("SARC_EWS", 13, 0), ("SARC_OS", 22, 1), ("SARC_CHON", 5, 1)):
+        result = ici.pooled_ici_response(code, include_alternates=True)
+        assert result["n_pooled"] == result["n_studies"] == 1
+        assert (result["responders_total"], result["n_total"]) == (responses, n)
+        assert result["sources"][0]["trial_nct"] == "NCT02301039"
+
+
+def test_keynote024_mixed_nsclc_is_context_across_all_endpoints():
+    estimates = ici.cancer_ici_response_estimates_df()
+    mixed = estimates.loc[estimates.ref == "PMID:27718847"]
+    assert len(mixed) == 6
+    assert set(mixed.value_basis) == {"reported_context"}
+    assert set(mixed.loc[mixed.metric == "ORR", "responders"]) == {69}
+    assert set(mixed.loc[mixed.metric == "PFS", "ci_low"]) == {6.7}
+    assert mixed.loc[mixed.metric == "OS_RATE", "ci_high"].item() == 85.7
+    for row in mixed.itertuples():
+        result = ici.pooled_ici_response(
+            row.cancer_code,
+            regimen=row.regimen,
+            metric=row.metric,
+            include_alternates=True,
+            verified_only=False,
+        )
+        assert row.estimate_id not in {source["estimate_id"] for source in result["sources"]}
+
+
+def test_checkmate032_repeat_extractions_do_not_block_monotherapy_or_inflate_arm_counts():
+    mono = ici.pooled_ici_response("SCLC", regimen="PD-1", include_alternates=True)
+    assert (mono["responders_total"], mono["n_total"]) == (10, 98)
+    combined = ici.pooled_ici_response("SCLC", regimen="PD-1+CTLA-4", include_alternates=True)
+    assert sorted((s["responders"], s["n"]) for s in combined["sources"]) == [(10, 54), (14, 61)]
+    assert combined["pooled_pct"] is None
+
+
+def test_equal_rounded_response_rates_retain_both_keynote164_cohorts(monkeypatch):
+    # Simulate the original shared setting text. Even identical labels and
+    # percentages cannot establish that two extractions refer to the same arm.
+    rows = ici.cancer_ici_response_estimates_df().copy()
+    mask = (rows.ref == "PMID:31725351") & (rows.metric == "ORR")
+    cohorts = rows.loc[mask].set_index("metric_n")
+    assert "cohort A" in cohorts.loc[61, "setting"]
+    assert "cohort B" in cohorts.loc[63, "setting"]
+    rows.loc[mask, "setting"] = "pretreated MSI-H/dMMR mCRC"
+    monkeypatch.setattr(ici, "cancer_ici_response_estimates_df", lambda: rows)
+    for checked in (True, False):
+        result = ici.pooled_ici_response(
+            "CRC_MSI", regimen="PD-1", include_alternates=True, verified_only=checked
+        )
+        sources = [s for s in result["sources"] if s["trial_nct"] == "NCT02460198"]
+        assert sorted((s["n"], s["value"], s["ci_low"]) for s in sources) == [
+            (61, 33, 21),
+            (63, 33, 22),
+        ]
+        assert result["n_pooled"] == 0
+        assert result["pooled_pct"] is None
+        assert set(result["refs"]) == {s["ref"] for s in result["sources"]}
+
+
+def test_javelin_merkel_200_interim_and_refractory_arms_stay_separate():
+    result = ici.pooled_ici_response("NEC_MERKEL", regimen="PD-L1", include_alternates=True)
+    assert {s["trial_nct"] for s in result["sources"]} == {"NCT02155647"}
+    assert sorted((s["responders"], s["n"]) for s in result["sources"]) == [(18, 29), (28, 88)]
+    assert result["pooling_block_reason"] == "potentially_overlapping_cohorts"
+    assert result["pooled_pct"] is None and result["n_pooled"] == 0
+    rows = ici.cancer_ici_response_estimates_df()
+    first_line = rows.loc[rows.ref == "PMID:29566106"].set_index("metric")
+    assert set(first_line.source_n) == {39}
+    assert first_line.metric_n.to_dict() == {"ORR": 29, "DOR_RATE": 18}
+    virus = rows.loc[(rows.ref == "PMID:30726175") & (rows.metric == "ORR")].set_index("metric_n")
+    assert "MCPyV-positive" in virus.loc[32, "source_population_label"]
+    assert "MCPyV-negative" in virus.loc[17, "source_population_label"]
