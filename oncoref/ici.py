@@ -165,6 +165,15 @@ _ICI_EVIDENCE_OVERRIDES = {
         }
         for code in ("UCEC_CNH", "UCEC_CNL", "LUAD_STK11")
     },
+    # Le et al. (PMID 26028255), Table 1 and Figure 2, describe a single
+    # mismatch-repair-proficient CRC cohort without site-specific results.
+    **{
+        code: {
+            "source_scope": "source_rejected_for_subtype_value",
+            "missing_reason": "colorectal_cohort_does_not_isolate_requested_site",
+        }
+        for code in ("COAD_MSS", "READ_MSS")
+    },
     # Checkpoint response in colorectal cancer is determined by mismatch-repair
     # status, not by the anatomical aggregate: MSI-H/dMMR disease responds and MSS
     # disease essentially does not. A pooled CRC ORR would average two populations

@@ -33,6 +33,13 @@ FIELDS = (
     "source_review_status",
     "source_locator",
     "findings",
+    "value_status",
+    "unit",
+    "source_n",
+    "metric_n",
+    "responders",
+    "value_basis",
+    "underlying_estimate_id",
 )
 CONTEXT_BASES = {
     "reported_context",
@@ -82,14 +89,43 @@ def regimen_findings(row):
     return findings
 
 
+def repeated_endpoint_ids(estimates):
+    """Flag possible repeat extractions for review, even under different site codes.
+
+    A matching outcome can occur by chance. Do not infer overlap or remove rows
+    without consulting the cited arm and population.
+    """
+    groups = {}
+    for row in estimates:
+        if row["value_basis"] in CONTEXT_BASES or not row["ref"]:
+            continue
+        n, value = number(row["metric_n"]), number(row["value"])
+        if n is None or value is None:
+            continue
+        key = (
+            row["ref"],
+            row["regimen"],
+            row["metric"],
+            row["timepoint"],
+            n,
+            number(row["responders"]),
+            value,
+        )
+        groups.setdefault(key, []).append(row["estimate_id"])
+    return {key for group in groups.values() if len(group) > 1 for key in group}
+
+
 def audit(data_dir=ROOT / "oncoref" / "data"):
     tables = {name: read_table(data_dir, name) for name in TABLES}
     estimates = tables["cancer-ici-response-estimates"]
+    repeats = repeated_endpoint_ids(estimates)
     primary = {
         (r["cancer_code"], r["regimen"]): r
         for r in estimates
         if r["role"] == "primary" and r["metric"] == "ORR"
     }
+    if len(primary) != sum(r["role"] == "primary" and r["metric"] == "ORR" for r in estimates):
+        raise ValueError("Duplicate primary ORR for a cancer code and regimen")
     tmb_audit_path = Path(data_dir) / "cancer-tmb-source-audit.csv"
     tmb_reviews = (
         {r["cancer_code"]: r for r in read_table(data_dir, "cancer-tmb-source-audit")}
@@ -121,7 +157,11 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
             if value is not None:
                 if value < 0 and metric != "TUMOR_SHRINKAGE":
                     findings.append("negative_value")
-                if metric in {"ORR", "CRR", "PR", "PRR", "DCR", "CBR"} and value > 100:
+                if (
+                    dataset != "cancer-tmb"
+                    and row.get("unit", "percent") in {"percent", "rate_percent"}
+                    and value > 100
+                ):
                     findings.append("percentage_out_of_bounds")
                 if not ref:
                     findings.append("no_direct_reference")
@@ -130,6 +170,10 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
                 if not source:
                     findings.append("missing_primary_endpoint")
                 else:
+                    if row["trial_nct"] != source["trial_nct"]:
+                        findings.append("anchor_trial_mismatch")
+                    if number(source["value"]) is None:
+                        findings.append("missing_primary_value")
                     if ref != source["ref"]:
                         findings.append("anchor_reference_mismatch")
                     if (
@@ -152,6 +196,8 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
                     "needs_source_review" if value is not None else "audited_gap",
                 )
                 locator = review.get("source_locator", "")
+                if review and review["reference"] != ref:
+                    findings.append("tmb_reference_mismatch")
                 if value is not None:
                     if status not in {
                         "source_checked",
@@ -185,21 +231,46 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
                     if not review.get("tmb_assay"):
                         findings.append("assay_not_structured")
             else:
-                # A median reported as not reached still needs a source check.
+                # Clinical availability and the state of source review are independent.
                 pending = source.get("source_locator_status") == "source_section"
                 status = (
                     "prior_locator_" + source.get("source_locator_status", "missing")
-                    if value is not None or pending
+                    if source.get("estimate_id") or value is not None
                     else "audited_gap"
                 )
                 if pending:
                     findings.append("endpoint_locator_pending")
                 locator = source.get("source_locator", "")
                 findings += regimen_findings(row)
+                if key in repeats:
+                    findings.append("possible_repeat_endpoint")
+                if source.get("estimate_id"):
+                    if (source["value_status"] == "numeric") != (
+                        number(source["value"]) is not None
+                    ):
+                        findings.append("value_status_mismatch")
+                    if source["source_locator_status"] == "verified" and (
+                        not locator.strip()
+                        or not source["ref"]
+                        or source["source_verified"] != "True"
+                    ):
+                        findings.append("unsupported_verified_locator")
+                    unit = source["unit"]
+                    if (
+                        (metric in {"ORR", "CRR", "PR", "PRR", "DCR", "CBR"} and unit != "percent")
+                        or (
+                            metric in {"PFS_RATE", "OS_RATE", "DOR_RATE"} and unit != "rate_percent"
+                        )
+                        or (metric in {"OS", "PFS", "DOR"} and unit not in {"weeks", "months"})
+                    ):
+                        findings.append("metric_unit_mismatch")
                 if value is not None and source.get("source_locator_status") != "verified":
                     findings.append("numeric_source_location_not_verified")
                 n, k = number(source.get("metric_n")), number(source.get("responders"))
                 lo, hi = number(source.get("ci_low")), number(source.get("ci_high"))
+                source_n = number(source.get("source_n"))
+                if n is not None and source_n is not None and n > source_n:
+                    findings.append("denominator_exceeds_cohort")
                 if n is not None and (n <= 0 or n != int(n)):
                     findings.append("invalid_denominator")
                 if n is not None and 0 < n < 10:
@@ -215,18 +286,17 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
                 ):
                     findings.append("value_outside_ci")
                 if (
-                    source.get("unit") == "percent"
+                    source.get("unit") in {"percent", "rate_percent"}
                     and n
                     and k is not None
                     and source_value is not None
                     and abs(source_value - 100 * k / n) > 0.6
                 ):
                     findings.append("count_rate_mismatch")
-                if metric in {"ORR", "CRR", "PR", "PRR", "DCR"} and value is not None:
-                    if n is None:
-                        findings.append("response_denominator_missing")
-                    if source.get("value_basis") in CONTEXT_BASES:
-                        findings.append("excluded_from_pooling")
+                if metric in {"ORR", "CRR", "PR", "PRR", "DCR"} and value is not None and n is None:
+                    findings.append("response_denominator_missing")
+                if source.get("value_basis") in CONTEXT_BASES:
+                    findings.append("excluded_from_pooling")
             records.append(
                 dict(
                     zip(
@@ -242,7 +312,19 @@ def audit(data_dir=ROOT / "oncoref" / "data"):
                             status,
                             locator,
                             ";".join(sorted(set(findings))),
+                            source.get(
+                                "value_status", "numeric" if value is not None else "missing"
+                            ),
+                            source.get(
+                                "unit", "mutations_per_megabase" if dataset == "cancer-tmb" else ""
+                            ),
+                            source.get("source_n", source.get("n_samples", "")),
+                            source.get("metric_n", ""),
+                            source.get("responders", ""),
+                            source.get("value_basis", ""),
+                            source.get("estimate_id", ""),
                         ],
+                        strict=True,
                     )
                 )
             )

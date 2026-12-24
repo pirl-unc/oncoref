@@ -314,6 +314,15 @@ def test_full_inventory_has_no_unresolved_arithmetic_or_anchor_mismatch():
         "anchor_reference_mismatch",
         "anchor_value_differs_from_endpoint",
         "missing_primary_endpoint",
+        "missing_primary_value",
+        "anchor_trial_mismatch",
+        "tmb_reference_mismatch",
+        "sample_size_not_curated",
+        "assay_not_structured",
+        "value_status_mismatch",
+        "unsupported_verified_locator",
+        "metric_unit_mismatch",
+        "denominator_exceeds_cohort",
         "drug_regimen_mismatch",
         "nonreported_population_anchor",
     }
@@ -411,12 +420,55 @@ def test_inventory_catches_wrong_denominator_and_drug_identity(tmp_path):
         if name == "cancer-ici-response-estimates":
             target = next(r for r in rows if r["estimate_id"] == "ICI-e045c0d841-01")
             target.update(metric_n="22", drug="nivolumab+ipilimumab", regimen="PD-1")
+            rows.append(
+                dict(
+                    target,
+                    estimate_id="repeat",
+                    role="alternate",
+                    cancer_code="OTHER",
+                    unit="months",
+                )
+            )
         with (tmp_path / f"{name}.csv").open("w", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
-    result = next(r for r in audit.audit(tmp_path) if r["row_key"] == "ICI-e045c0d841-01")
-    assert {"drug_regimen_mismatch", "count_rate_mismatch"} <= set(result["findings"].split(";"))
+    findings = {r["row_key"]: set(r["findings"].split(";")) for r in audit.audit(tmp_path)}
+    assert {
+        "drug_regimen_mismatch",
+        "count_rate_mismatch",
+        "denominator_exceeds_cohort",
+        "possible_repeat_endpoint",
+    } <= findings["ICI-e045c0d841-01"]
+    assert {"metric_unit_mismatch", "possible_repeat_endpoint"} <= findings["repeat"]
+
+
+def test_review_status_is_independent_of_endpoint_availability():
+    records = {(r["dataset"], r["row_key"]): r for r in audit.audit()}
+    survival = records["cancer-ici-response-estimates", "ICI-387932c49f-01"]
+    assert survival["value"] == ""
+    assert survival["value_status"] == "not_reached"
+    assert survival["source_review_status"] == "prior_locator_verified"
+    assert survival["value_basis"] == "reported_context"
+    assert survival["metric_n"] == "154"
+    assert "excluded_from_pooling" in survival["findings"]
+    for dataset in ("cancer-ici-response", "cancer-apd1-response"):
+        gap = records[dataset, "COAD_MSS"]
+        assert gap["value_status"] == "missing"
+        assert gap["source_review_status"] == "audited_gap"
+        assert not gap["underlying_estimate_id"]
+    anchor = records["cancer-ici-response", "CRC_MSI/PD-1"]
+    endpoint = records["cancer-ici-response-estimates", anchor["underlying_estimate_id"]]
+    assert anchor["responders"] == endpoint["responders"] == "67"
+    assert anchor["metric_n"] == endpoint["metric_n"] == "153"
+
+
+def test_advanced_net_tmb_uses_site_denominators():
+    for code, n, site_median in (("NET_PANCREAS", 20, 1.35), ("NET_MIDGUT", 39, 1.05)):
+        row = tmb.cancer_tmb_record(code)
+        assert row["n_samples"] == n
+        assert row["tmb_mut_mb"] == site_median
+        assert row["pmid_doi"] == "PMID:34326338"
 
 
 def test_checked_in_inventory_is_reproducible():

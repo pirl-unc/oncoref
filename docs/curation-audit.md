@@ -1,6 +1,6 @@
 # TMB, ICI and aPD1 curation audit
 
-Updated 20 December 2026 for OncoRef 1.67.32. The initial review used baseline `52f423e` on 16 September 2026.
+Updated 23 December 2026 for OncoRef 1.67.37. The initial review used baseline `52f423e` on 16 September 2026.
 
 The former `UCEC_POLE` 100% response anchor was a selected exceptional-responder
 case, not a population response rate. It has been withdrawn. The broader audit
@@ -44,6 +44,57 @@ and current references. PMID/DOI metadata identifies the actual article behind a
 citation; resolving an identifier is **not** numerical source validation. The
 [TMB review table](https://github.com/pirl-unc/oncoref/blob/main/oncoref/data/cancer-tmb-source-audit.csv) records a disposition
 for all 131 rows, including rejected legacy values, assay, locator, and review notes.
+
+### Round 14. Which patients contributed to each result?
+
+The review covered 32 endpoint records from four trials, two site-specific
+tumor mutation burden (TMB) cohorts and the two colorectal model notes.
+All 787 endpoint identifiers remain available. The 20 unresolved endpoints
+listed below still need the original tables at the specified cutoffs.
+
+* [SARC028, Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC7939029/)
+  separates Ewing sarcoma (0/13), osteosarcoma (1/22) and chondrosarcoma
+  (1/5). Each subtype's pool now uses its own arm. The four comparisons
+  under different histologies remain available as context.
+  [KEYNOTE-024, Table 2 and Figures 1–2](https://www.nejm.org/doi/full/10.1056/NEJMoa1606774)
+  includes multiple non-small-cell lung cancer histologies. All six
+  projections under LUAD and LUSC now retain that scope and stay out of
+  subtype pools ([#961](https://github.com/pirl-unc/oncoref/issues/961)).
+* [KEYNOTE-016, Table 1 and Figure 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC4481136/)
+  reports one mismatch-repair-proficient colorectal cohort. Its 0/18 immune
+  responses (95% CI 0–20%) remain visible under both site codes as context.
+  Both ICI and anti-PD-1 lookups return a documented gap for `COAD_MSS`
+  and `READ_MSS`. The [survival curves](https://cinj.org/sites/cinj/files/documents/PD-1%20Blockade%20in%20Tumors%20with%20Mismatch-Repair%20Deficiency.pdf#page=7)
+  start with 21 proficient and 11 deficient cases. The immune response
+  denominators are 18 and 10, and the 20-week progression-free survival
+  denominators are 18 and 9 ([#962](https://github.com/pirl-unc/oncoref/issues/962)).
+* [CheckMate 032, Findings](https://doi.org/10.1016/S1470-2045(16)30098-5)
+  describes three responding dose groups at the 6 November 2015 cutoff.
+  Seven records repeat three objective response results (10/98, 14/61 and
+  10/54). One extraction per arm remains eligible. The combination doses
+  stay separate ([#963](https://github.com/pirl-unc/oncoref/issues/963)).
+* [Van Riet et al., Figures 1b and 2 and results preceding Figure 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC8322054/)
+  identify 20 pancreatic and 39 midgut cases among 69 advanced neuroendocrine
+  tumors. The genome-wide medians remain 1.35 and 1.05 mutations per megabase,
+  respectively. All 116 numeric TMB rows now carry sample sizes
+  ([#964](https://github.com/pirl-unc/oncoref/issues/964)).
+
+The [ledger](audits/tmb-ici-apd1.csv) now records the underlying endpoint ID,
+unit, cohort size, endpoint denominator, responder count and value basis.
+For 41 nonnumeric endpoints with verified locators, `value_status` preserves
+the clinical outcome independently of source review. One more nonnumeric
+endpoint awaits verification. The audit flags possible repeat extractions
+for review when the citation, regimen, metric, timepoint, counts and value
+agree across eligible records. Only a source check can establish overlap
+([#965](https://github.com/pirl-unc/oncoref/issues/965)).
+
+Three historical models remain excluded. The assumed colon weight of 13%
+gives 5.694% from 43.8% and 0%, so the stored 5% cannot be reproduced by
+rounding to the nearest percent. The rectal weight of 4.5% gives 1.971%.
+Both models use the same colorectal 0/18. The uterine model combines 48%
+and 7% with a 20% weight on the first component, giving 15.2%. All three
+weights remain unsourced. These calculations describe the legacy models
+and do not establish response rates in those populations.
 
 ### Round 13. Which results can support a clinical lookup?
 
