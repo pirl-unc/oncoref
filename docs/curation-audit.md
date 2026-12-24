@@ -47,7 +47,7 @@ for all 131 rows, including rejected legacy values, assay, locator, and review n
 
 ### Round 14. Which patients contributed to each result?
 
-The review covered 32 endpoint records from four trials, two site-specific
+The review updated 43 endpoint records from seven trials, two site-specific
 tumor mutation burden (TMB) cohorts and the two colorectal model notes.
 All 787 endpoint identifiers remain available. The 20 unresolved endpoints
 listed below still need the original tables at the specified cutoffs.
@@ -73,6 +73,20 @@ listed below still need the original tables at the specified cutoffs.
   Seven records repeat three objective response results (10/98, 14/61 and
   10/54). One extraction per arm remains eligible. The combination doses
   stay separate ([#963](https://github.com/pirl-unc/oncoref/issues/963)).
+* [KEYNOTE-164](https://pmc.ncbi.nlm.nih.gov/articles/PMC7031958/)
+  reports 33% response in both cohorts, with 61 and 63 participants.
+  Both IDs remain in the source list even when the rounded percentages and
+  labels match. When a pool is blocked, the reference list includes every
+  retained source ([#968](https://github.com/pirl-unc/oncoref/issues/968)).
+* [JAVELIN Merkel 200](https://clinicaltrials.gov/study/NCT02155647)
+  spans a [previously treated cohort](https://pubmed.ncbi.nlm.nih.gov/27592805/)
+  and a [first-line cohort](https://pubmed.ncbi.nlm.nih.gov/29566106/).
+  Both now use the same trial ID so the 28/88 and 18/29 results stay separate.
+  The first-line interim analysis included 39 enrollees, 29 assessed for
+  response and 18 responders assessed for duration.
+  [KEYNOTE-017](https://pmc.ncbi.nlm.nih.gov/articles/PMC6424137/) separates
+  the virus-positive and virus-negative subgroups from the overall population
+  ([#969](https://github.com/pirl-unc/oncoref/issues/969)).
 * [Van Riet et al., Figures 1b and 2 and results preceding Figure 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC8322054/)
   identify 20 pancreatic and 39 midgut cases among 69 advanced neuroendocrine
   tumors. The genome-wide medians remain 1.35 and 1.05 mutations per megabase,

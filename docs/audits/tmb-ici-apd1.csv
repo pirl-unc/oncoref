@@ -469,12 +469,12 @@ cancer-ici-response-estimates,ICI-2fc5165568-01,CRC_MSI,PD-1,ORR,40,PMID:2602825
 cancer-ici-response-estimates,ICI-4ab1cc05e0-01,CRC_MSI,PD-1,PFS_RATE,78,PMID:26028255,prior_locator_verified,"Table 1 and Results, Primary End Point, cohort A",small_denominator,numeric,rate_percent,11,9,7,reported,ICI-4ab1cc05e0-01
 cancer-ici-response-estimates,ICI-cae877771b-01,CRC_MSI,PD-1,PFS,,PMID:26028255,prior_locator_verified,"Figure 2A, baseline risk set and survival results, cohort A",,not_reached,months,11,11,,reported,ICI-cae877771b-01
 cancer-ici-response-estimates,ICI-b6d5eed7d9-01,CRC_MSI,PD-1,OS,,PMID:26028255,prior_locator_verified,"Figure 2B, baseline risk set and survival results, cohort A",,not_reached,months,11,11,,reported,ICI-b6d5eed7d9-01
-cancer-ici-response-estimates,ICI-c0e3d71f07-01,CRC_MSI,PD-1,ORR,33,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,numeric,percent,124,61,,reported,ICI-c0e3d71f07-01
-cancer-ici-response-estimates,ICI-83fc7a73eb-01,CRC_MSI,PD-1,ORR,33,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,numeric,percent,124,63,,reported,ICI-83fc7a73eb-01
-cancer-ici-response-estimates,ICI-64ef2b753a-01,CRC_MSI,PD-1,PFS,2.3,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,numeric,months,124,61,,reported,ICI-64ef2b753a-01
-cancer-ici-response-estimates,ICI-2f6ad095ba-01,CRC_MSI,PD-1,PFS,4.1,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,numeric,months,124,63,,reported,ICI-2f6ad095ba-01
-cancer-ici-response-estimates,ICI-95c9d7f68b-01,CRC_MSI,PD-1,OS,31.4,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,numeric,months,124,61,,reported,ICI-95c9d7f68b-01
-cancer-ici-response-estimates,ICI-e038d0a7a4-01,CRC_MSI,PD-1,OS,,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,not_reached,months,124,63,,reported,ICI-e038d0a7a4-01
+cancer-ici-response-estimates,ICI-c0e3d71f07-01,CRC_MSI,PD-1,ORR,33,PMID:31725351,prior_locator_verified,"Abstract, Methods and Results, cohort A",,numeric,percent,124,61,,reported,ICI-c0e3d71f07-01
+cancer-ici-response-estimates,ICI-83fc7a73eb-01,CRC_MSI,PD-1,ORR,33,PMID:31725351,prior_locator_verified,"Abstract, Methods and Results, cohort B",,numeric,percent,124,63,,reported,ICI-83fc7a73eb-01
+cancer-ici-response-estimates,ICI-64ef2b753a-01,CRC_MSI,PD-1,PFS,2.3,PMID:31725351,prior_locator_verified,"Abstract, Methods and Results, cohort A",,numeric,months,124,61,,reported,ICI-64ef2b753a-01
+cancer-ici-response-estimates,ICI-2f6ad095ba-01,CRC_MSI,PD-1,PFS,4.1,PMID:31725351,prior_locator_verified,"Abstract, Methods and Results, cohort B",,numeric,months,124,63,,reported,ICI-2f6ad095ba-01
+cancer-ici-response-estimates,ICI-95c9d7f68b-01,CRC_MSI,PD-1,OS,31.4,PMID:31725351,prior_locator_verified,"Abstract, Methods and Results, cohort A",,numeric,months,124,61,,reported,ICI-95c9d7f68b-01
+cancer-ici-response-estimates,ICI-e038d0a7a4-01,CRC_MSI,PD-1,OS,,PMID:31725351,prior_locator_verified,"Abstract, Methods and Results, cohort B",,not_reached,months,124,63,,reported,ICI-e038d0a7a4-01
 cancer-ici-response-estimates,ICI-06e5425c5f-01,CRC_MSI,PD-1,DOR,,PMID:31725351,prior_locator_verified,"Abstract, RESULTS",,not_reached,months,124,,,reported,ICI-06e5425c5f-01
 cancer-ici-response-estimates,ICI-e97c6a0bbe-01,CRC_MSI,PD-1+CTLA-4,ORR,55,PMID:29355075,prior_locator_verified,Abstract,,numeric,percent,119,119,,reported,ICI-e97c6a0bbe-01
 cancer-ici-response-estimates,ICI-6666b2cffd-01,CRC_MSI,PD-1+CTLA-4,DCR,80,PMID:29355075,prior_locator_verified,Abstract,,numeric,percent,119,119,,reported,ICI-6666b2cffd-01
@@ -792,13 +792,13 @@ cancer-ici-response-estimates,ICI-a768796126-01,NEC_MERKEL,PD-1,PFS,16.8,PMID:30
 cancer-ici-response-estimates,ICI-a527ac98b1-01,NEC_MERKEL,PD-1,OS,,PMID:30726175,prior_locator_verified,"Abstract, RESULTS",,not_reached,months,50,50,,reported,ICI-a527ac98b1-01
 cancer-ici-response-estimates,ICI-87addd4403-01,NEC_MERKEL,PD-1,PFS_RATE,48.3,PMID:30726175,prior_locator_verified,"Abstract, RESULTS",,numeric,rate_percent,50,50,,reported,ICI-87addd4403-01
 cancer-ici-response-estimates,ICI-a36ef6e5bd-01,NEC_MERKEL,PD-1,OS_RATE,68.7,PMID:30726175,prior_locator_verified,"Abstract, RESULTS",,numeric,rate_percent,50,50,,reported,ICI-a36ef6e5bd-01
-cancer-ici-response-estimates,ICI-1d5ca61403-01,NEC_MERKEL,PD-1,ORR,59,PMID:30726175,prior_locator_verified,"Abstract, RESULTS",,numeric,percent,50,32,19,reported,ICI-1d5ca61403-01
-cancer-ici-response-estimates,ICI-7cff0da616-01,NEC_MERKEL,PD-1,ORR,53,PMID:30726175,prior_locator_verified,"Abstract, RESULTS",,numeric,percent,50,17,9,reported,ICI-7cff0da616-01
+cancer-ici-response-estimates,ICI-1d5ca61403-01,NEC_MERKEL,PD-1,ORR,59,PMID:30726175,prior_locator_verified,"Results, tumor response by viral status",,numeric,percent,50,32,19,reported,ICI-1d5ca61403-01
+cancer-ici-response-estimates,ICI-7cff0da616-01,NEC_MERKEL,PD-1,ORR,53,PMID:30726175,prior_locator_verified,"Results, tumor response by viral status",,numeric,percent,50,17,9,reported,ICI-7cff0da616-01
 cancer-ici-response-estimates,ICI-ccdfa8d759-01,NEC_MERKEL,PD-L1,ORR,31.8,PMID:27592805,prior_locator_verified,"Abstract, Findings",,numeric,percent,88,88,28,reported,ICI-ccdfa8d759-01
 cancer-ici-response-estimates,ICI-99299f59bb-01,NEC_MERKEL,PD-L1,CRR,9.1,PMID:27592805,prior_locator_verified,"Abstract, Findings",,numeric,percent,88,88,8,reported,ICI-99299f59bb-01
 cancer-ici-response-estimates,ICI-773d20dd9d-01,NEC_MERKEL,PD-L1,DOR_RATE,92,PMID:27592805,prior_locator_verified,Results,,numeric,rate_percent,88,28,,reported,ICI-773d20dd9d-01
-cancer-ici-response-estimates,ICI-6e7e54bf2e-01,NEC_MERKEL,PD-L1,ORR,62.1,PMID:29566106,prior_locator_verified,"Abstract, Findings",,numeric,percent,29,29,18,reported,ICI-6e7e54bf2e-01
-cancer-ici-response-estimates,ICI-dde3cbb439-01,NEC_MERKEL,PD-L1,DOR_RATE,83,PMID:29566106,prior_locator_verified,"Abstract, Results",,numeric,rate_percent,29,18,,reported,ICI-dde3cbb439-01
+cancer-ici-response-estimates,ICI-6e7e54bf2e-01,NEC_MERKEL,PD-L1,ORR,62.1,PMID:29566106,prior_locator_verified,"Abstract, Results, 24 March 2017 interim analysis",,numeric,percent,39,29,18,reported,ICI-6e7e54bf2e-01
+cancer-ici-response-estimates,ICI-dde3cbb439-01,NEC_MERKEL,PD-L1,DOR_RATE,83,PMID:29566106,prior_locator_verified,"Abstract, Results, 24 March 2017 interim analysis",,numeric,rate_percent,39,18,,reported,ICI-dde3cbb439-01
 cancer-ici-response-estimates,ICI-0a630591c2-01,NET_NONPANCREATIC,PD-1+CTLA-4,ORR,0,PMID:31969335,prior_locator_verified,"Abstract, Results:",,numeric,percent,14,14,0,reported,ICI-0a630591c2-01
 cancer-ici-response-estimates,ICI-8b52db339e-01,NET_NONPANCREATIC,PD-1+CTLA-4,PFS_RATE,14,PMID:31969335,prior_locator_verified,RESULTS > Outcomes,,numeric,rate_percent,14,14,,reported,ICI-8b52db339e-01
 cancer-ici-response-estimates,ICI-6a3f52e698-01,NET_NONPANCREATIC,PD-1+CTLA-4,ORR,25,PMID:31969335,prior_locator_verified,Table 3,excluded_from_pooling,numeric,percent,32,32,8,reported_context,ICI-6a3f52e698-01
