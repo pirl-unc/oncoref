@@ -214,6 +214,37 @@ def versions(name: str) -> tuple[str, ...]:
     return (default, *(version for version in reversed(spec["urls"]) if version != default))
 
 
+def pinned_sha256_for_filename(filename: str) -> str | None:
+    """Return the default-version pinned SHA-256 for a registered asset filename.
+
+    Read-only and offline: inspects packaged reference manifests without touching
+    the local cache or network. Returns ``None`` if no registered reference source
+    maps uniquely to ``filename`` or its default version lacks a SHA-256 pin.
+
+    Parameters
+    ----------
+    filename : str
+        Basename of a managed reference asset (for example
+        ``"translation-qualification.csv.gz"``).
+
+    Returns
+    -------
+    str or None
+        Lowercase hex SHA-256 digest of the default pinned version, or ``None``.
+    """
+    matches: set[str] = set()
+    for source_name, spec in REFERENCE_SOURCES.items():
+        if spec.get("filename") != filename:
+            continue
+        version = resolve_version(source_name)
+        sha = (spec.get("pins") or {}).get(version, {}).get("sha256")
+        if sha:
+            matches.add(str(sha))
+    if len(matches) == 1:
+        return next(iter(matches))
+    return None
+
+
 def local_path(name: str, version: str | None = None) -> Path:
     """Expected cache path for *name*/*version* (may not exist yet)."""
     version = resolve_version(name, version)

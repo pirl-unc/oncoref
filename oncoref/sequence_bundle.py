@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 
-from . import data_file_renames
+from . import data_file_renames, reference_data
 
 SCHEMA = "oncoref.sequence-bundle"
 ROLE_POLICY_ID = "oncoref.target-selection-sequence-roles.2026-11-21.1"
@@ -396,12 +396,27 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
             if Path(name).name != name:
                 raise ValueError("Invalid package dependency name")
             live = files("oncoref").joinpath(f"data/{name}")
-            if live.is_file() and digest(live.read_bytes()) == expected:
-                continue
+            if live.is_file():
+                if digest(live.read_bytes()) == expected:
+                    continue
+                if baseline_deps.get(name) == expected:
+                    continue
+                if (
+                    name in data_file_renames.renames()
+                    and digest(data_file_renames.as_released(name)) == expected
+                ):
+                    continue
+                raise ValueError(f"Mixed package/bundle policy: {name}")
             if baseline_deps.get(name) == expected:
                 continue
-            if digest(data_file_renames.as_released(name)) != expected:
-                raise ValueError(f"Mixed package/bundle policy: {name}")
+            if reference_data.pinned_sha256_for_filename(name) == expected:
+                continue
+            if (
+                name in data_file_renames.renames()
+                and digest(data_file_renames.as_released(name)) == expected
+            ):
+                continue
+            raise ValueError(f"Mixed package/bundle policy: {name}")
     payloads = {}
     for name, entry in manifest["payloads"].items():
         payload = (folder / name).read_bytes()
