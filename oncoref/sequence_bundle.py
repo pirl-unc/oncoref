@@ -115,6 +115,38 @@ def descriptor() -> dict:
     return json.loads(files("oncoref").joinpath("data/sequence-bundle.json").read_text())
 
 
+def pinned_reference_sha256(filename: str) -> str | None:
+    """Return the default-version pinned SHA-256 for an externalized reference filename.
+
+    Read-only and offline: inspects ``reference_data.REFERENCE_SOURCES`` (loaded
+    from packaged manifests such as ``reference-releases.json``) without touching
+    the local cache or network. Returns ``None`` when no registered reference
+    source maps uniquely to ``filename`` or its default version lacks a SHA-256 pin.
+
+    Parameters
+    ----------
+    filename : str
+        Basename of a managed reference asset (for example
+        ``"translation-qualification.csv.gz"``).
+
+    Returns
+    -------
+    str or None
+        Lowercase hex SHA-256 digest of the default pinned version, or ``None``.
+    """
+    matches: set[str] = set()
+    for source_name, spec in reference_data.REFERENCE_SOURCES.items():
+        if spec.get("filename") != filename:
+            continue
+        version = reference_data.resolve_version(source_name)
+        sha = (spec.get("pins") or {}).get(version, {}).get("sha256")
+        if sha:
+            matches.add(str(sha))
+    if len(matches) == 1:
+        return next(iter(matches))
+    return None
+
+
 def _decode_records(payload):
     with gzip.GzipFile(fileobj=io.BytesIO(payload)) as handle:
         for line in handle:
@@ -409,7 +441,7 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
                 raise ValueError(f"Mixed package/bundle policy: {name}")
             if baseline_deps.get(name) == expected:
                 continue
-            if reference_data.pinned_sha256_for_filename(name) == expected:
+            if pinned_reference_sha256(name) == expected:
                 continue
             if (
                 name in data_file_renames.renames()

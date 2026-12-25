@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from oncoref import data_file_renames, reference_data, target_selection
+from oncoref import data_file_renames, target_selection
 from oncoref import sequence_bundle as bundle
 from tests import released_inputs
 
@@ -323,8 +323,8 @@ def test_load_accepts_externalized_reference_dependencies_in_wheel_layout(tmp_pa
     )
     tq_name = "translation-qualification.csv.gz"
     tq_sha = real_manifest["package_dependencies"][tq_name]
-    assert reference_data.pinned_sha256_for_filename(tq_name) == tq_sha
-    assert reference_data.pinned_sha256_for_filename("does-not-exist.csv.gz") is None
+    assert bundle.pinned_reference_sha256(tq_name) == tq_sha
+    assert bundle.pinned_reference_sha256("does-not-exist.csv.gz") is None
 
     # Create a wheel-like data root that links all packaged dependencies except
     # externalized translation-qualification.csv.gz (excluded by pyproject.toml).
