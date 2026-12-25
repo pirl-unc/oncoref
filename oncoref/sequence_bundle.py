@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 
-from . import data_file_renames
+from . import data_file_renames, reference_data
 
 SCHEMA = "oncoref.sequence-bundle"
 ROLE_POLICY_ID = "oncoref.target-selection-sequence-roles.2026-11-21.1"
@@ -113,6 +113,38 @@ def content_id(manifest: dict) -> str:
 def descriptor() -> dict:
     """Packaged current asset pin; reading it performs no download or cache write."""
     return json.loads(files("oncoref").joinpath("data/sequence-bundle.json").read_text())
+
+
+def pinned_reference_sha256(filename: str) -> str | None:
+    """Return the default-version pinned SHA-256 for an externalized reference filename.
+
+    Read-only and offline: inspects ``reference_data.REFERENCE_SOURCES`` (loaded
+    from packaged manifests such as ``reference-releases.json``) without touching
+    the local cache or network. Returns ``None`` when no registered reference
+    source maps uniquely to ``filename`` or its default version lacks a SHA-256 pin.
+
+    Parameters
+    ----------
+    filename : str
+        Basename of a managed reference asset (for example
+        ``"translation-qualification.csv.gz"``).
+
+    Returns
+    -------
+    str or None
+        Lowercase hex SHA-256 digest of the default pinned version, or ``None``.
+    """
+    matches: set[str] = set()
+    for source_name, spec in reference_data.REFERENCE_SOURCES.items():
+        if spec.get("filename") != filename:
+            continue
+        version = reference_data.resolve_version(source_name)
+        sha = (spec.get("pins") or {}).get(version, {}).get("sha256")
+        if sha:
+            matches.add(str(sha))
+    if len(matches) == 1:
+        return next(iter(matches))
+    return None
 
 
 def _decode_records(payload):
@@ -396,12 +428,27 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
             if Path(name).name != name:
                 raise ValueError("Invalid package dependency name")
             live = files("oncoref").joinpath(f"data/{name}")
-            if live.is_file() and digest(live.read_bytes()) == expected:
-                continue
+            if live.is_file():
+                if digest(live.read_bytes()) == expected:
+                    continue
+                if baseline_deps.get(name) == expected:
+                    continue
+                if (
+                    name in data_file_renames.renames()
+                    and digest(data_file_renames.as_released(name)) == expected
+                ):
+                    continue
+                raise ValueError(f"Mixed package/bundle policy: {name}")
             if baseline_deps.get(name) == expected:
                 continue
-            if digest(data_file_renames.as_released(name)) != expected:
-                raise ValueError(f"Mixed package/bundle policy: {name}")
+            if pinned_reference_sha256(name) == expected:
+                continue
+            if (
+                name in data_file_renames.renames()
+                and digest(data_file_renames.as_released(name)) == expected
+            ):
+                continue
+            raise ValueError(f"Mixed package/bundle policy: {name}")
     payloads = {}
     for name, entry in manifest["payloads"].items():
         payload = (folder / name).read_bytes()

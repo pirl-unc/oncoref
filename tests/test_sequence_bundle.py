@@ -312,3 +312,69 @@ def test_opt_in_bounded_acquisition_and_corrupt_cache_recovery(tmp_path, monkeyp
     pin["archive_bytes"] -= 1
     with pytest.raises(ValueError, match="bound"):
         bundle.ensure(cache_dir=tmp_path / "small", download=True)
+
+
+def test_load_accepts_externalized_reference_dependencies_in_wheel_layout(tmp_path, monkeypatch):
+    """Regression test for #972: built wheels omit externalized reference assets."""
+    root = Path(__file__).resolve().parents[1]
+    real_data_dir = root / "oncoref" / "data"
+    real_manifest = json.loads(
+        (root / "docs/audits/sequence-bundle-20261213/manifest.json").read_text()
+    )
+    tq_name = "translation-qualification.csv.gz"
+    tq_sha = real_manifest["package_dependencies"][tq_name]
+    assert bundle.pinned_reference_sha256(tq_name) == tq_sha
+    assert bundle.pinned_reference_sha256("does-not-exist.csv.gz") is None
+
+    # Create a wheel-like data root that links all packaged dependencies except
+    # externalized translation-qualification.csv.gz (excluded by pyproject.toml).
+    wheel_root = tmp_path / "wheel_pkg"
+    wheel_data = wheel_root / "data"
+    wheel_data.mkdir(parents=True)
+    for dep_name in real_manifest["package_dependencies"]:
+        if dep_name == tq_name:
+            continue
+        (wheel_data / dep_name).symlink_to(real_data_dir / dep_name)
+    for extra in ("sequence-bundle.json", "baseline-2026-11-20-deltas.json.gz"):
+        src = real_data_dir / extra
+        if src.is_file():
+            (wheel_data / extra).symlink_to(src)
+
+    def _make_with_deps(folder: Path, deps: dict[str, str]) -> dict:
+        manifest = make_bundle(folder)
+        manifest["selection_policy_id"] = real_manifest["selection_policy_id"]
+        manifest["package_dependencies"] = dict(deps)
+        manifest["bundle_id"] = bundle.content_id(manifest)
+        (folder / "manifest.json").write_text(json.dumps(manifest))
+        return manifest
+
+    monkeypatch.setattr(bundle, "files", lambda pkg: wheel_root)
+
+    ok_dir = tmp_path / "bundle_ok"
+    ok_manifest = _make_with_deps(ok_dir, real_manifest["package_dependencies"])
+    monkeypatch.setattr(bundle, "descriptor", lambda: {"bundle_id": ok_manifest["bundle_id"]})
+    assert bundle.load(ok_dir).identity == ok_manifest["bundle_id"]
+
+    # Mismatched externalized SHA-256 must fail closed.
+    bad_deps = dict(real_manifest["package_dependencies"])
+    bad_deps[tq_name] = "0" * 64
+    bad_dir = tmp_path / "bundle_bad_sha"
+    bad_manifest = _make_with_deps(bad_dir, bad_deps)
+    monkeypatch.setattr(bundle, "descriptor", lambda: {"bundle_id": bad_manifest["bundle_id"]})
+    with pytest.raises(ValueError, match="Mixed package/bundle policy"):
+        bundle.load(bad_dir)
+
+    # Unknown missing dependency must raise ValueError, not FileNotFoundError.
+    missing_deps = dict(real_manifest["package_dependencies"])
+    missing_deps["nonexistent-dependency.json"] = "0" * 64
+    missing_dir = tmp_path / "bundle_missing"
+    missing_manifest = _make_with_deps(missing_dir, missing_deps)
+    monkeypatch.setattr(bundle, "descriptor", lambda: {"bundle_id": missing_manifest["bundle_id"]})
+    with pytest.raises(ValueError, match="Mixed package/bundle policy"):
+        bundle.load(missing_dir)
+
+    # If a local file IS present in oncoref/data/ with tampered bytes, do not fall back to the pin.
+    (wheel_data / tq_name).write_bytes(b"tampered")
+    monkeypatch.setattr(bundle, "descriptor", lambda: {"bundle_id": ok_manifest["bundle_id"]})
+    with pytest.raises(ValueError, match="Mixed package/bundle policy"):
+        bundle.load(ok_dir)
