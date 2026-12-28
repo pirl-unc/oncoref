@@ -2,7 +2,7 @@
 
 Comprehensive multi-assay definitions, adult normal-tissue safety screening, multi-species parameterization (human, dog, mouse), and forensic appendices
 
-**28 December 2026** · **OncoRef v1.68.0** · [Technical Report PDF (v1.67.36)](antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Readable Preprint & PDF](preprint/index.md) · [Interactive Explorer](antigen-explorer.html)
+**December 2026** · **OncoRef v1.68.0** · [Download Technical Report PDF](antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Readable Preprint & PDF](preprint/index.md) · [Interactive Explorer](antigen-explorer.html)
 
 ## Abstract
 
@@ -80,13 +80,13 @@ The five released categories are **Unsafe, Other, CA only, RA only and CTA**. Th
 
 For each protein, OncoRef compares tumor and reproductive RNA against the same healthy adult reference. It takes the larger of the normal and disposable tissue measurements, with a floor of 1 TPM.
 
-The [cohort RNA export](api.md#cohort-rna-when-patient-rna-is-unavailable) labels reference percentiles in transcripts per million (TPM) as `oncoref_p50` through `oncoref_p90`, among other breakpoints. The optional synthesis estimate uses the selected percentile and a per-mRNA translation rate. A relative translation weight yields a separate ranking estimate. Neither estimate enters this RNA screen or substitutes for steady-state protein abundance measured by mass spectrometry.
-
 > **Healthy reference = max(normal RNA, disposable-tissue RNA, 1 TPM)**
 >
 > **Qualifying RNA abundance ≥ 10 × healthy reference**
 
 The normal RNA term is the highest supported donor 95th percentile across vital, protected and manageable organs and sorted immune subsets. The disposable tissue term covers selected tissues such as tonsil and gallbladder. Thymus and reproductive tissues are excluded from the reference.
+
+The [cohort RNA export](api.md#cohort-rna-when-patient-rna-is-unavailable) labels reference percentiles in transcripts per million (TPM) as `oncoref_p50` through `oncoref_p90`, among other breakpoints. The optional synthesis estimate uses the selected percentile and a per-mRNA translation rate. A relative translation weight yields a separate ranking estimate. Neither estimate enters this RNA screen or substitutes for steady-state protein abundance measured by mass spectrometry.
 
 ![Antigen classification overview](audits/target-selection-20261110/rebuild/summary/classification-overview.png)
 

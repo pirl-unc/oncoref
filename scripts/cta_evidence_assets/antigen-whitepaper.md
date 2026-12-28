@@ -86,6 +86,8 @@ For each protein, OncoRef compares tumor and reproductive RNA against the same h
 
 The normal RNA term is the highest supported donor 95th percentile across vital, protected and manageable organs and sorted immune subsets. The disposable tissue term covers selected tissues such as tonsil and gallbladder. Thymus and reproductive tissues are excluded from the reference.
 
+The [cohort RNA export](api.md#cohort-rna-when-patient-rna-is-unavailable) labels reference percentiles in transcripts per million (TPM) as `oncoref_p50` through `oncoref_p90`, among other breakpoints. The optional synthesis estimate uses the selected percentile and a per-mRNA translation rate. A relative translation weight yields a separate ranking estimate. Neither estimate enters this RNA screen or substitutes for steady-state protein abundance measured by mass spectrometry.
+
 ![Antigen classification overview](audits/target-selection-20261110/rebuild/summary/classification-overview.png)
 
 *Figure 3.* The overlap of CA and RA contains **$cta** CTAs. Across both sets there are **$union** distinct candidate groups.
