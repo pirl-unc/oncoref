@@ -3740,7 +3740,7 @@ def cohort_expression_proxy(
     if f"p{percentile}" not in columns:
         raise ValueError(f"{cancer_type} has no p{percentile} breakpoint")
     validate_nonnegative_expression(frame[list(columns)], context=cancer_type)
-    out = frame.rename(columns=columns)
+    out = frame.rename(columns={**columns, "Ensembl_Gene_ID": "gene_id", "Symbol": "gene_symbol"})
     out["source_cohort"] = meta["source_cohort"]
     out["source_scale_class"] = meta["source_scale_class"]
     out["oncoref_percentile"] = percentile
@@ -3757,7 +3757,7 @@ def proxy_synthesis_rates(rna: pd.DataFrame, translation: pd.DataFrame) -> pd.Da
     Parameters
     ----------
     rna : pandas.DataFrame
-        Unique ``Ensembl_Gene_ID`` and linear ``oncoref_tpm`` per gene.
+        Unique Ensembl ``gene_id`` and linear ``oncoref_tpm`` per gene.
     translation : pandas.DataFrame
         One rate, relative weight or natural-log residual per ``gene_id``.
         An orfdata table must first be restricted to one transcript per gene.
@@ -3769,8 +3769,8 @@ def proxy_synthesis_rates(rna: pd.DataFrame, translation: pd.DataFrame) -> pd.Da
         ``oncoref_proxy_protein_synthesis_rate``. Relative inputs yield
         ``oncoref_proxy_relative_protein_synthesis_rate``.
     """
-    if not {"Ensembl_Gene_ID", "oncoref_tpm"}.issubset(rna):
-        raise ValueError("Reference RNA requires Ensembl_Gene_ID and oncoref_tpm")
+    if not {"gene_id", "oncoref_tpm"}.issubset(rna):
+        raise ValueError("Reference RNA requires gene_id and oncoref_tpm")
     validate_nonnegative_expression(rna[["oncoref_tpm"]], context="oncoref_tpm")
     scales = {
         "translation_rate": "linear_translation_rate",
@@ -3783,21 +3783,25 @@ def proxy_synthesis_rates(rna: pd.DataFrame, translation: pd.DataFrame) -> pd.Da
         raise ValueError(f"Supply exactly one translation column from {list(scales)}")
     if "gene_id" not in translation or not translation.columns.is_unique:
         raise ValueError("Translation data require gene_id and unique column names")
-    for ids in (rna["Ensembl_Gene_ID"], translation["gene_id"]):
+    for ids in (rna["gene_id"], translation["gene_id"]):
         if ids.duplicated().any() or not all(
             is_ensembl_gene_id(g) and unversioned(g) == g for g in ids
         ):
             raise ValueError("Select one row per unversioned Ensembl gene_id")
-    if len(translation) and not rna["Ensembl_Gene_ID"].isin(translation["gene_id"]).any():
+    if len(translation) and not rna["gene_id"].isin(translation["gene_id"]).any():
         raise ValueError("No matching Ensembl gene IDs between cohort and translation table")
     score = scores[0]
-    if "units" in translation and not translation["units"].eq(scales[score]).fillna(False).all():
+    if (
+        "units" in translation and not translation["units"].eq(scales[score]).fillna(False).all()
+    ) or ("units" in translation.attrs and translation.attrs["units"] != scales[score]):
         raise ValueError(f"{score} requires units={scales[score]}")
     provenance = (
         "transcript_id",
         "transcript_version",
         "model",
         "model_version",
+        "training_revision",
+        "panel",
         "ensembl_release",
         "assembly",
         "species",
@@ -3807,7 +3811,17 @@ def proxy_synthesis_rates(rna: pd.DataFrame, translation: pd.DataFrame) -> pd.Da
         "modality",
     )
     selected = translation[["gene_id", score, *(c for c in provenance if c in translation)]]
-    out = rna.join(selected.set_index("gene_id"), on="Ensembl_Gene_ID", validate="one_to_one")
+    if not rna.columns.is_unique or any(
+        c in rna
+        for c in (
+            *scales,
+            "translation_units",
+            "oncoref_proxy_protein_synthesis_rate",
+            "oncoref_proxy_relative_protein_synthesis_rate",
+        )
+    ):
+        raise ValueError("Supply RNA with unique columns and no previous translation estimates")
+    out = rna.join(selected.set_index("gene_id"), on="gene_id", validate="one_to_one")
     out["translation_units"] = scales[score]
     out[score] = pd.to_numeric(out[score], errors="raise").astype(float)
     if "missing_5utr" in selected:

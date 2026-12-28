@@ -1874,7 +1874,7 @@ assignment contract release-visible.
 ### Cohort RNA when patient RNA is unavailable
 
 `oncoref.cohort_expression_proxy("PRAD", percentile=80)` returns one row per
-gene. Each `oncoref_p50`, `oncoref_p60`, `oncoref_p80` or `oncoref_p90` value
+gene with `gene_id` and `gene_symbol`. Each `oncoref_p50`, `oncoref_p60`, `oncoref_p80` or `oncoref_p90` value
 is a cohort percentile in linear, cleaned transcripts per million (TPM).
 `oncoref_tpm` selects one breakpoint (default p50). The export records
 `oncoref_percentile`, the source cohort, QC policy and data versions.
@@ -1909,7 +1909,7 @@ The residual column can be `ln_translation_efficiency_residual` or
 TPM. Both estimates exclude protein turnover. Reserve `protein_abundance`
 for steady-state proteomics. A missing transcript prediction, including a
 missing 5′ leader, leaves synthesis missing even when TPM is zero.
-For an existing gene-level RNA frame with `Ensembl_Gene_ID` and
+For an existing gene-level RNA frame with `gene_id` and
 `oncoref_tpm`, use `oncoref.proxy_synthesis_rates(rna, translation)`.
 
 ### Derived artifact fields
