@@ -4776,3 +4776,102 @@ def test_cohort_mean_expression_reduces_proteoform_frame(monkeypatch):
     by_key = dict(zip(out["proteoform_key"], out["expression"]))
     assert by_key["A1/2"] == pytest.approx(5.0)  # (8 + 2) / 2
     assert by_key["ENSG_B"] == pytest.approx(5.0)  # (1 + 9) / 2, singleton keyed by ENSG
+
+
+def test_cohort_proxy_cli_selects_linear_tpm_and_preserves_missing_rates(percentile_cache, capsys):
+    from io import StringIO
+
+    from oncoref import cli
+
+    path = percentile_cache / "rates.parquet"
+    pd.DataFrame(
+        {
+            "gene_id": ["ENSG00000000005"],
+            "translation_rate": [0.5],
+            "units": ["linear_translation_rate"],
+        }
+    ).to_parquet(path)
+    assert (
+        cli.main(["expression-proxy", "prostate", "--percentile", "90", "--translation", str(path)])
+        == 0
+    )
+    data = pd.read_csv(StringIO(capsys.readouterr().out), sep="\t").set_index("gene_symbol")
+    assert data.loc["TNMD", "oncoref_tpm"] == pytest.approx(180, rel=0.01)
+    assert data.loc["TNMD", "oncoref_proxy_protein_synthesis_rate"] == pytest.approx(90, rel=0.01)
+    assert pd.isna(data.loc["TSPAN6", "oncoref_proxy_protein_synthesis_rate"])
+    assert (data.oncoref_tpm == data.oncoref_p90).all()
+    assert data.loc["TNMD", "oncoref_p50"] == pytest.approx(100, rel=0.01)
+    assert data.oncoref_percentile.eq(90).all() and data.cancer_code.eq("PRAD").all()
+    assert "protein_abundance" not in data
+
+
+def test_cohort_proxy_retains_qualifications_and_refuses_non_tpm_sources(percentile_cache):
+    out = expression.cohort_expression_proxy("PRAD")
+    assert out.oncoref_tpm.equals(out.oncoref_p50)
+    assert out.source_cohort.notna().all() and out.sample_qc.eq("pass").all()
+    with pytest.raises(ValueError, match="linear TPM"):
+        expression.cohort_expression_proxy("MTC")
+    with pytest.raises(ValueError, match="percentile"):
+        expression.cohort_expression_proxy("PRAD", percentile=53)
+
+
+def test_relative_synthesis_uses_signed_orfdata_residuals_and_exact_gene_ids():
+    # PRAD p80, data-v5.23.33 and Ensembl 115 RiboNN human summary rows.
+    rna = pd.DataFrame(
+        {
+            "gene_id": ["ENSG00000159128", "ENSG00000197561", "ENSG00000185686"],
+            "oncoref_tpm": [129.974152, 0.571302, 0.870071],
+        }
+    )
+    translation = pd.DataFrame(
+        {
+            "gene_id": ["ENSG00000197561", "ENSG00000159128"],
+            "transcript_id": ["ENST00000263621", "ENST00000290219"],
+            "mean_ln_translation_efficiency_residual": [0.6981446743, -0.085998632],
+            "units": "ln_compositional_regression_residual",
+        }
+    )
+    out = expression.proxy_synthesis_rates(rna, translation)
+    assert out.transcript_id[0] == "ENST00000290219"
+    assert out.relative_translation_weight[0] == pytest.approx(np.exp(-0.085998632))
+    assert out.oncoref_proxy_relative_protein_synthesis_rate[1] == pytest.approx(
+        0.571302 * np.exp(0.6981446743)
+    )
+    assert np.isnan(out.oncoref_proxy_relative_protein_synthesis_rate[2])
+    assert "oncoref_proxy_protein_synthesis_rate" not in out
+
+
+def test_proxy_synthesis_preserves_unavailable_canine_leaders_and_observed_zero():
+    genes = ["ENSCAFG00845000002", "ENSCAFG00845000407"]
+    rna = pd.DataFrame({"gene_id": genes, "oncoref_tpm": [0.0, 9.0]})
+    rates = pd.DataFrame(
+        {"gene_id": genes, "translation_rate": [np.nan, 0.0], "missing_5utr": [True, False]}
+    )
+    out = expression.proxy_synthesis_rates(rna, rates)
+    assert np.isnan(out.oncoref_proxy_protein_synthesis_rate[0])
+    assert out.oncoref_proxy_protein_synthesis_rate[1] == 0.0
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"translation_rate": [-1.0]},
+        {"relative_translation_weight": [np.inf]},
+        {"translation_rate": [1.0], "units": ["linear_mean_ribosome_load"]},
+        {"translation_rate": [1.0], "relative_translation_weight": [0.2]},
+        {"protein_abundance": [1.0]},
+        {"translation_rate": [0.1, 0.5]},
+    ],
+)
+def test_cohort_proxy_rejects_misaligned_or_mislabeled_inputs(percentile_cache, fields):
+    translation = pd.DataFrame({"gene_id": "ENSG00000000003", **fields})
+    with pytest.raises(ValueError):
+        expression.cohort_expression_proxy("PRAD", translation=translation)
+
+
+def test_proxy_synthesis_rejects_incompatible_units_in_frame_metadata():
+    rna = pd.DataFrame({"gene_id": ["ENSG00000197561"], "oncoref_tpm": [0.5]})
+    translation = pd.DataFrame({"gene_id": rna.gene_id, "translation_rate": [2.0]})
+    translation.attrs["units"] = "linear_mean_ribosome_load"
+    with pytest.raises(ValueError, match="linear_translation_rate"):
+        expression.proxy_synthesis_rates(rna, translation)

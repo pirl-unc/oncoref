@@ -1871,6 +1871,47 @@ and reports `partition_status="insufficient_independent_groups"` instead of
 claiming validation coverage. `partition_policy_version` makes the exact
 assignment contract release-visible.
 
+### Cohort RNA when patient RNA is unavailable
+
+`oncoref.cohort_expression_proxy("PRAD", percentile=80)` returns one row per
+gene with `gene_id` and `gene_symbol`. Each `oncoref_p50`, `oncoref_p60`, `oncoref_p80` or `oncoref_p90` value
+is a cohort percentile in linear, cleaned transcripts per million (TPM).
+`oncoref_tpm` selects one breakpoint (default p50). The export records
+`oncoref_percentile`, the source cohort, QC policy and data versions.
+For log-scale or rank-only comparisons use `cohort_gene_percentiles` directly.
+
+To use [orfdata](https://openvax.github.io/orfdata/technical-report/) 0.86
+predictions, choose one transcript per gene explicitly. This example uses
+the Ensembl canonical transcript as a proxy for a gene's translation.
+
+```python
+import oncoref
+import orfdata
+
+table = orfdata.load_translation_table(
+    species="human", assembly="GRCh38", ensembl_release=115, download=True
+)
+selected = table.frame.loc[table.frame.is_canonical]
+proxy = oncoref.cohort_expression_proxy("PRAD", percentile=80, translation=selected)
+```
+
+For a local table with one selected row per `gene_id`, run
+`oncoref expression-proxy PRAD --percentile 80 --translation selected.parquet`.
+The TSV goes to standard output. Omit `--translation` for RNA alone.
+
+| Input | Output |
+| --- | --- |
+| Calibrated linear `translation_rate` | `oncoref_proxy_protein_synthesis_rate = oncoref_tpm * translation_rate` |
+| `relative_translation_weight` or the exponential of an orfdata natural-log residual | `oncoref_proxy_relative_protein_synthesis_rate = oncoref_tpm * relative_translation_weight` |
+
+The residual column can be `ln_translation_efficiency_residual` or
+`mean_ln_translation_efficiency_residual`. The relative estimate is weighted
+TPM. Both estimates exclude protein turnover. Reserve `protein_abundance`
+for steady-state proteomics. A missing transcript prediction, including a
+missing 5′ leader, leaves synthesis missing even when TPM is zero.
+For an existing gene-level RNA frame with `gene_id` and
+`oncoref_tpm`, use `oncoref.proxy_synthesis_rates(rna, translation)`.
+
 ### Derived artifact fields
 
 Representative and percentile artifact readers have explicit downstream-facing

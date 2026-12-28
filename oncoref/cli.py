@@ -1003,6 +1003,20 @@ def _cmd_plot(args: argparse.Namespace) -> int:
     return 0
 
 
+def export_cohort_expression_proxy(args: argparse.Namespace) -> int:
+    """Write cohort RNA and optional synthesis estimates as TSV."""
+    import pandas as pd
+
+    from .expression import cohort_expression_proxy
+
+    translation = pd.read_parquet(args.translation) if args.translation else None
+    result = cohort_expression_proxy(
+        args.code, percentile=args.percentile, translation=translation, auto_fetch=args.download
+    )
+    result.to_csv(sys.stdout, sep="\t", index=False, na_rep="NaN")
+    return 0
+
+
 def _cmd_expression_sources(args: argparse.Namespace) -> int:
     from .species import resolve_species
 
@@ -1447,6 +1461,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_species = sub.add_parser("species", help="List species or inspect a species' data groups")
     p_species.add_argument("name", nargs="?", default=None)
     p_species.set_defaults(func=_cmd_species)
+
+    proxy = sub.add_parser(
+        "expression-proxy", help="Export cohort RNA percentiles and optional synthesis rates as TSV"
+    )
+    proxy.add_argument("code", help="Cancer code or alias")
+    proxy.add_argument(
+        "--percentile", type=int, default=50, help="Breakpoint for oncoref_tpm (default 50)"
+    )
+    proxy.add_argument(
+        "--translation", help="Parquet with one translation rate, weight or residual per gene_id"
+    )
+    proxy.add_argument("--download", action="store_true", help="Fetch missing cohort data")
+    proxy.set_defaults(func=export_cohort_expression_proxy)
 
     p_exprsrc = sub.add_parser(
         "expression-sources",

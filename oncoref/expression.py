@@ -3700,6 +3700,149 @@ def cohort_gene_percentiles(
     return df
 
 
+def cohort_expression_proxy(
+    cancer_type: str,
+    *,
+    percentile: int = 50,
+    translation: pd.DataFrame | None = None,
+    auto_fetch: bool = False,
+) -> pd.DataFrame:
+    """Export reference RNA and optional synthesis estimates for a cohort.
+
+    Parameters
+    ----------
+    cancer_type : str
+        One cancer code or alias with linear RNA-seq TPM.
+    percentile : int
+        Published breakpoint to use for ``oncoref_tpm`` (default 50).
+    translation : pandas.DataFrame, optional
+        One selected row per Ensembl ``gene_id``. Supply a linear
+        ``translation_rate``, a ``relative_translation_weight``, or a natural-log
+        residual from orfdata. Select transcripts explicitly before joining.
+    auto_fetch : bool
+        Allow the underlying percentile reader to fetch missing data.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per reference gene with clean TPM percentiles, provenance and
+        optional turnover-free synthesis proxies. Missing inputs stay missing.
+    """
+    if type(percentile) is not int or percentile not in _PERCENTILE_BREAKPOINTS:
+        raise ValueError(f"Choose a percentile from {_PERCENTILE_BREAKPOINTS}")
+    meta = cancer_reference_expression_source_metadata(cancer_type)
+    if not meta["linear_tpm_comparable"]:
+        raise ValueError(f"{cancer_type} lacks a comparable linear TPM source")
+    frame = cohort_gene_percentiles(
+        cancer_type, as_tpm=True, include_provenance=True, auto_fetch=auto_fetch
+    )
+    columns = {col: f"oncoref_{col}" for col in _percentile_cols() if col in frame}
+    if f"p{percentile}" not in columns:
+        raise ValueError(f"{cancer_type} has no p{percentile} breakpoint")
+    validate_nonnegative_expression(frame[list(columns)], context=cancer_type)
+    out = frame.rename(columns={**columns, "Ensembl_Gene_ID": "gene_id", "Symbol": "gene_symbol"})
+    out["source_cohort"] = meta["source_cohort"]
+    out["source_scale_class"] = meta["source_scale_class"]
+    out["oncoref_percentile"] = percentile
+    out["oncoref_tpm"] = out[f"oncoref_p{percentile}"]
+    if translation is None:
+        return out
+
+    return proxy_synthesis_rates(out, translation)
+
+
+def proxy_synthesis_rates(rna: pd.DataFrame, translation: pd.DataFrame) -> pd.DataFrame:
+    """Join gene-level cohort TPM to explicitly selected translation estimates.
+
+    Parameters
+    ----------
+    rna : pandas.DataFrame
+        Unique Ensembl ``gene_id`` and linear ``oncoref_tpm`` per gene.
+    translation : pandas.DataFrame
+        One rate, relative weight or natural-log residual per ``gene_id``.
+        An orfdata table must first be restricted to one transcript per gene.
+
+    Returns
+    -------
+    pandas.DataFrame
+        All reference genes in input order. Only calibrated inputs yield
+        ``oncoref_proxy_protein_synthesis_rate``. Relative inputs yield
+        ``oncoref_proxy_relative_protein_synthesis_rate``.
+    """
+    if not {"gene_id", "oncoref_tpm"}.issubset(rna):
+        raise ValueError("Reference RNA requires gene_id and oncoref_tpm")
+    validate_nonnegative_expression(rna[["oncoref_tpm"]], context="oncoref_tpm")
+    scales = {
+        "translation_rate": "linear_translation_rate",
+        "relative_translation_weight": "relative_translation_weight",
+        "ln_translation_efficiency_residual": "ln_compositional_regression_residual",
+        "mean_ln_translation_efficiency_residual": "ln_compositional_regression_residual",
+    }
+    scores = [col for col in scales if col in translation]
+    if len(scores) != 1:
+        raise ValueError(f"Supply exactly one translation column from {list(scales)}")
+    if "gene_id" not in translation or not translation.columns.is_unique:
+        raise ValueError("Translation data require gene_id and unique column names")
+    for ids in (rna["gene_id"], translation["gene_id"]):
+        if ids.duplicated().any() or not all(
+            is_ensembl_gene_id(g) and unversioned(g) == g for g in ids
+        ):
+            raise ValueError("Select one row per unversioned Ensembl gene_id")
+    if len(translation) and not rna["gene_id"].isin(translation["gene_id"]).any():
+        raise ValueError("No matching Ensembl gene IDs between cohort and translation table")
+    score = scores[0]
+    if (
+        "units" in translation and not translation["units"].eq(scales[score]).fillna(False).all()
+    ) or ("units" in translation.attrs and translation.attrs["units"] != scales[score]):
+        raise ValueError(f"{score} requires units={scales[score]}")
+    provenance = (
+        "transcript_id",
+        "transcript_version",
+        "model",
+        "model_version",
+        "training_revision",
+        "panel",
+        "ensembl_release",
+        "assembly",
+        "species",
+        "transfer",
+        "missing_5utr",
+        "unavailable_reason",
+        "modality",
+    )
+    selected = translation[["gene_id", score, *(c for c in provenance if c in translation)]]
+    if not rna.columns.is_unique or any(
+        c in rna
+        for c in (
+            *scales,
+            "translation_units",
+            "oncoref_proxy_protein_synthesis_rate",
+            "oncoref_proxy_relative_protein_synthesis_rate",
+        )
+    ):
+        raise ValueError("Supply RNA with unique columns and no previous translation estimates")
+    out = rna.join(selected.set_index("gene_id"), on="gene_id", validate="one_to_one")
+    out["translation_units"] = scales[score]
+    out[score] = pd.to_numeric(out[score], errors="raise").astype(float)
+    if "missing_5utr" in selected:
+        if not pd.api.types.is_bool_dtype(selected["missing_5utr"]):
+            raise ValueError("missing_5utr must be a boolean flag")
+        out.loc[out["missing_5utr"].astype("boolean").fillna(True), score] = np.nan
+    if "unavailable_reason" in selected:
+        out.loc[out["unavailable_reason"].notna(), score] = np.nan
+    if scales[score] == "ln_compositional_regression_residual":
+        if np.isinf(out[score]).any():
+            raise ValueError("Infinite translation efficiency residual")
+        out["relative_translation_weight"] = np.exp(out[score])
+    relative = score != "translation_rate"
+    factor = "relative_translation_weight" if relative else "translation_rate"
+    flux = "relative_protein_synthesis_rate" if relative else "protein_synthesis_rate"
+    product = f"oncoref_proxy_{flux}"
+    out[product] = out["oncoref_tpm"].astype(float) * out[factor]
+    validate_nonnegative_expression(out[[factor, product]], context=factor)
+    return out
+
+
 # ---------- within-sample percentile prevalence (signal a) ----------
 
 #: within-sample percentile-rank threshold -> output column: ``_WITHIN_SAMPLE_THRESHOLD_COLS``
