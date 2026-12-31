@@ -10,6 +10,7 @@ recursive-include tests/fixtures *.json *.csv *.gz *.yaml
 recursive-include tests/fixtures/release-1.37-inputs *
 recursive-include tests/fixtures/release-1.49-inputs *
 recursive-include tests/fixtures/human-cta-reference *.gz
+recursive-include tests/data/normal-expression *.tsv
 recursive-include tests/data/pfizer-assignments *.json *.gz *.tsv *.md
 recursive-exclude oncoref/data/cancer-reference-expression *
 recursive-exclude oncoref/data/cancer-reference-expression-percentiles *

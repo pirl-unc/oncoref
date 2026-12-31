@@ -50,6 +50,18 @@
       "source_version": "Ensembl-115",
       "description": "Ensembl 115 mouse GRCm39: ncrna; full annotation",
       "license": "Ensembl data-use policy: unrestricted project data; original third-party terms retained. https://www.ensembl.org/info/about/legal/disclaimer.html"
+    },
+    {
+      "id": "bgee-gse41637-matrix",
+      "taxon_id": 10090,
+      "group": "expression",
+      "filename": "Mus_musculus_RNA-Seq_read_counts_TPM_GSE41637.tsv.gz",
+      "url": "https://www.bgee.org/ftp/bgee_v15_2/download/processed_expr_values/rna_seq/Mus_musculus/Mus_musculus_RNA-Seq_read_counts_TPM_GSE41637.tsv.gz",
+      "sha256": "015ebd125f193c500ab9a454870baa080602802ce9b94aae4d359b875804bd82",
+      "size_bytes": 21090187,
+      "source_version": "Bgee 15.2",
+      "description": "GSE41637 mouse tissue RNA, native Bgee gene TPM",
+      "license": "Bgee public data; verify full redistribution terms"
     }
   ],
   "references": [

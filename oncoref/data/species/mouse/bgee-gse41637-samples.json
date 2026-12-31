@@ -1,0 +1,450 @@
+{
+  "schema": "oncoref.expression-samples",
+  "schema_version": 1,
+  "taxon_id": 10090,
+  "source_id": "bgee-gse41637",
+  "samples": [
+    {
+      "sample_id": "SRX196264",
+      "library_id": "SRX196264",
+      "run_ids": [
+        "SRR594393"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "brain",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196265",
+      "library_id": "SRX196265",
+      "run_ids": [
+        "SRR594394"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "colon",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196266",
+      "library_id": "SRX196266",
+      "run_ids": [
+        "SRR594395"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "heart",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196267",
+      "library_id": "SRX196267",
+      "run_ids": [
+        "SRR594396"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "adult mammalian kidney",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196268",
+      "library_id": "SRX196268",
+      "run_ids": [
+        "SRR594397"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "liver",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196269",
+      "library_id": "SRX196269",
+      "run_ids": [
+        "SRR594398"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "lung",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196270",
+      "library_id": "SRX196270",
+      "run_ids": [
+        "SRR594399"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "skeletal muscle tissue",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196271",
+      "library_id": "SRX196271",
+      "run_ids": [
+        "SRR594400"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "spleen",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196272",
+      "library_id": "SRX196272",
+      "run_ids": [
+        "SRR594401"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "testis",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": "male",
+      "strain": "DBA/2J"
+    },
+    {
+      "sample_id": "SRX196273",
+      "library_id": "SRX196273",
+      "run_ids": [
+        "SRR594402"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "brain",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196274",
+      "library_id": "SRX196274",
+      "run_ids": [
+        "SRR594403"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "colon",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196275",
+      "library_id": "SRX196275",
+      "run_ids": [
+        "SRR594404"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "adult mammalian kidney",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196276",
+      "library_id": "SRX196276",
+      "run_ids": [
+        "SRR594405"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "liver",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196277",
+      "library_id": "SRX196277",
+      "run_ids": [
+        "SRR594406"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "lung",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196278",
+      "library_id": "SRX196278",
+      "run_ids": [
+        "SRR594407"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "skeletal muscle tissue",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196279",
+      "library_id": "SRX196279",
+      "run_ids": [
+        "SRR594408"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "spleen",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196280",
+      "library_id": "SRX196280",
+      "run_ids": [
+        "SRR594409"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "testis",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": "male",
+      "strain": "C57BL/6J"
+    },
+    {
+      "sample_id": "SRX196281",
+      "library_id": "SRX196281",
+      "run_ids": [
+        "SRR594410"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "brain",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196282",
+      "library_id": "SRX196282",
+      "run_ids": [
+        "SRR594411"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "colon",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196283",
+      "library_id": "SRX196283",
+      "run_ids": [
+        "SRR594412"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "heart",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196284",
+      "library_id": "SRX196284",
+      "run_ids": [
+        "SRR594413"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "adult mammalian kidney",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196285",
+      "library_id": "SRX196285",
+      "run_ids": [
+        "SRR594414"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "liver",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196286",
+      "library_id": "SRX196286",
+      "run_ids": [
+        "SRR594415"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "lung",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196287",
+      "library_id": "SRX196287",
+      "run_ids": [
+        "SRR594416"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "skeletal muscle tissue",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196288",
+      "library_id": "SRX196288",
+      "run_ids": [
+        "SRR594417"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "spleen",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": NaN,
+      "strain": "CD-1"
+    },
+    {
+      "sample_id": "SRX196289",
+      "library_id": "SRX196289",
+      "run_ids": [
+        "SRR594418"
+      ],
+      "donor_id": null,
+      "donor_scope": "GSE41637",
+      "pooling": "unknown",
+      "taxon_id": 10090,
+      "tissue": "testis",
+      "stage": "adult",
+      "original_stage": "post-juvenile",
+      "author_stage": "breeding age",
+      "sex": "male",
+      "strain": "CD-1"
+    }
+  ]
+}

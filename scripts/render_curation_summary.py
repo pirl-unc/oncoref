@@ -964,7 +964,7 @@ def _save_both(fig, stem_path: Path, dpi: int = 170):
     plt.close(fig)
 
 
-def source_to_tiers_architecture(data, everything, stem_path):
+def classification_figure(data):
     """Arithmetically exact flow diagram with uniform category semantics."""
     n_total = len(data)
     unsafe = data.category.eq("Unsafe")
@@ -1112,7 +1112,7 @@ def source_to_tiers_architecture(data, everything, stem_path):
         "#785416",
     )
 
-    # Downward flow from Gate 1 -> Gate 2 (exact count on arrow: 842 pass)
+    # Downward flow from Gate 1 -> Gate 2
     arrow(cx, 4.34, cx, 3.54)
     ax.text(
         cx + 0.14,
@@ -1125,7 +1125,7 @@ def source_to_tiers_architecture(data, everything, stem_path):
         color="#243b53",
     )
 
-    # Gate 2: Symmetric 10x enrichment (receives 842)
+    # Gate 2: Symmetric 10x enrichment
     gate_box(
         2.05,
         2.86,
@@ -1134,7 +1134,7 @@ def source_to_tiers_architecture(data, everything, stem_path):
         "2. Enrichment ≥ 10× healthy baseline  [H₀ = max(Normal N, Disposable D, 1 TPM)]",
     )
 
-    # 4 mutually exclusive leaves summing to 842
+    # 4 mutually exclusive leaves
     leaves = [
         (
             "Cancer Antigen only",
@@ -1183,14 +1183,14 @@ def source_to_tiers_architecture(data, everything, stem_path):
         arrow(bcx, bus_y, bcx, leaf_y + leaf_h + 0.04, color=lec)
         category_box(bx, leaf_y, w_leaf, leaf_h, lt, lc, lr, lfc, lec, ltc)
 
-    # Bracket / arrow from the 3 candidate leaves (70 + 327 + 128 = 525) down to optional patient filter
+    # Bracket / arrow from the 3 candidate leaves down to optional patient filter
     cand_left = start_x + 0.15
     cand_right = start_x + 3 * w_leaf + 2 * gap - 0.15
     cand_mid = (cand_left + cand_right) / 2
     ax.plot([cand_left, cand_right], [1.06, 1.06], color="#627d98", lw=1.3)
     arrow(cand_mid, 1.06, cand_mid, 0.76, color="#627d98")
 
-    # Bottom bar: Optional patient-specific filtering over the 525 candidates
+    # Bottom bar: Optional patient-specific filtering over the candidates
     ax.add_patch(
         FancyBboxPatch(
             (0.45, 0.10),
@@ -1251,6 +1251,11 @@ def source_to_tiers_architecture(data, everything, stem_path):
     )
 
     fig.tight_layout()
+    return fig, {"cta": n_cta, "union": n_union}
+
+
+def source_to_tiers_architecture(data, everything, stem_path):
+    fig, _ = classification_figure(data)
     _save_both(fig, stem_path, dpi=165)
 
 

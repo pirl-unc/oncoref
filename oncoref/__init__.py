@@ -401,6 +401,7 @@ from .normal_adjudications import (
     rare_cell_candidate_adjudications,
     unresolved_tenfold_rare_cell_entity_ids,
 )
+from .normal_expression import highly_expressed_genes, normal_expression_tissues
 from .normalization import (
     BIOLOGICAL_FRACTION,
     HOUSEKEEPING_NORMALIZATION_METHOD,
@@ -878,6 +879,7 @@ __all__ = [
     "gtex_deconvolution",
     "harmonize_reference_expression",
     "has_selenocysteine",
+    "highly_expressed_genes",
     "host_context",
     "housekeeping_cancer_expression_coverage",
     "housekeeping_cancer_expression_coverage_from_matrix",
@@ -939,6 +941,7 @@ __all__ = [
     "normal_adjudications",
     "normal_cell_data",
     "normal_expression_categories",
+    "normal_expression_tissues",
     "normal_library_peak_adjudications",
     "normal_library_qc",
     "normal_tissues",

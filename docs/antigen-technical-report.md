@@ -2,7 +2,7 @@
 
 Comprehensive multi-assay definitions, adult normal-tissue safety screening, multi-species parameterization (human, dog, mouse), and forensic appendices
 
-**December 2026** · **OncoRef v1.68.0** · [Download Technical Report PDF](antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Readable Preprint & PDF](preprint/index.md) · [Interactive Explorer](antigen-explorer.html)
+**December 31, 2026** · **OncoRef v1.69.0** · [Download Technical Report PDF](antigen-whitepaper/oncoref-antigen-technical-report.pdf) · [Readable Preprint & PDF](preprint/index.md) · [Interactive Explorer](antigen-explorer.html)
 
 ## Abstract
 
@@ -88,7 +88,9 @@ The normal RNA term is the highest supported donor 95th percentile across vital,
 
 The [cohort RNA export](api.md#cohort-rna-when-patient-rna-is-unavailable) labels reference percentiles in transcripts per million (TPM) as `oncoref_p50` through `oncoref_p90`, among other breakpoints. The optional synthesis estimate uses the selected percentile and a per-mRNA translation rate. A relative translation weight yields a separate ranking estimate. Neither estimate enters this RNA screen or substitutes for steady-state protein abundance measured by mass spectrometry.
 
-![Antigen classification overview](audits/target-selection-20261110/rebuild/summary/classification-overview.png)
+The separate [normal RNA query](api.md#high-expression-in-normal-tissues) identifies genes with high bulk expression in selected tissues. At ≥50 nTPM, HPA v25.1 gives 7,073 genes across the 22 vital tissues in the v23 panel. HPA v23 gives 7,229 on that panel. Adding blood vessel, newly measured in v25.1, gives 7,174. This descriptive gene set has no CTA exemptions and does not change the protein classifications below.
+
+![Antigen classification overview](antigen-whitepaper/classification-overview.png)
 
 *Figure 3.* The overlap of CA and RA contains **335** CTAs. Across both sets there are **549** distinct candidate groups.
 

@@ -2,3 +2,5 @@
 *.pdf binary
 # Matplotlib SVG path attributes contain valid trailing coordinate separators.
 docs/audits/**/*.svg whitespace=-blank-at-eol
+# Historical reference CSVs must retain their recorded CRLF bytes.
+tests/fixtures/release-1.68-inputs/oncoref/data/normal-tissue-mappings.csv -text whitespace=cr-at-eol

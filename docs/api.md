@@ -1313,6 +1313,57 @@ read-time choices do not get mixed with source-ingestion details.
 Expression values use transcripts per million (TPM) unless a section states a
 different unit.
 
+### High expression in normal tissues
+
+`highly_expressed_genes()` selects genes that reach the threshold in at least
+one selected tissue. The default of 50 normalized transcripts per million
+(nTPM) reproduces [vaxrank's human query](https://github.com/openvax/vaxrank/issues/1412).
+It describes bulk RNA abundance. It does not measure antigen presentation or
+establish clinical safety. Cancer–testis antigen (CTA) labels have no effect.
+
+```python
+from oncoref import highly_expressed_genes, normal_expression_tissues
+
+panel = normal_expression_tissues()  # source tissue to assessment ID, no download
+genes = highly_expressed_genes()
+gene_ids = frozenset(genes.gene_id)
+genes.set_index("gene_name").loc["NAXD", "tissue_expression"]
+# (('liver', 87.7), ('adrenal gland', 61.2))
+
+vascular = highly_expressed_genes(additional_tissues=["blood vessel"])
+heart = highly_expressed_genes(tissue_groups=["heart"], threshold=100)
+mouse = highly_expressed_genes("mouse", threshold=50)
+```
+
+| Source | Default vital panel | Statistic | Genes at ≥50 in the source unit |
+|---|---|---|---:|
+| Human [HPA v25.1](https://www.proteinatlas.org/about/download) | 22 tissues | Consensus nTPM | 7,073 |
+| Human [HPA v23](https://v23.proteinatlas.org/about/download) | Same 22 tissues | Consensus nTPM | 7,229 |
+| Mouse [Bgee 15.2 GSE41637](https://www.bgee.org/experiment/GSE41637) | 6 tissues | Mean measured library TPM | 5,940 |
+| Dog [Bgee 15.2 SRP181218](https://www.bgee.org/experiment/SRP181218) | 7 tissues | Mean measured library TPM | 5,609 |
+
+The Human Protein Atlas (HPA) panel uses the reviewed v23 labels with current
+bulk injury tiers. RNA values default to v25.1. Use `source_version="v23"`
+to read the earlier measurements. Adding blood vessel to the v25.1 panel
+includes 101 more genes (7,174 total). Animal panels use native Ensembl IDs
+and the species' anatomical screening tiers. Specify a TPM threshold for each
+animal query. The table uses 50 TPM as an example, without assuming equivalent
+scales or clinical consequences across species. Unmeasured values stay missing.
+Symbols are blank for unresolved animal identifiers.
+
+`tiers` accepts one or more tier names. Human `tissue_groups` replace the
+tiers with the measured regions of brain (10 of 14), heart, liver, lung or
+pancreas. To select individual labels, pass `tiers=()` and
+`additional_tissues`. Apply `excluded_tissues` last. Each row retains qualifying
+tissue values, the highest result, units, release, source SHA-256 and tier
+registry ID. Ties sort by tissue name. The DataFrame attributes preserve the
+panel and provenance even for an empty result.
+
+```bash
+oncoref highly-expressed-genes --tissue-group heart --threshold 100 --json
+oncoref highly-expressed-genes --species dog --threshold 50 > dog.tsv
+```
+
 ### Acquisition sources and selected matrices
 
 The expression-source registry describes datasets that can be acquired or built.
