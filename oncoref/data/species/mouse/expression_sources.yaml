@@ -1,0 +1,40 @@
+sources:
+- id: bgee-gse41637
+  taxon_id: 10090
+  category: expression
+  context: normal
+  cancer_codes: []
+  source_type: bgee
+  accession: GSE41637
+  source_version: Bgee 15.2
+  unit: TPM
+  source_scale_class: linear
+  tpm_proxy: false
+  linear_tpm_comparable: true
+  contract:
+    schema: oncoref.expression-contract
+    schema_version: 1
+    taxon_id: 10090
+    source_id: bgee-gse41637
+    source_version: Bgee 15.2
+    context: normal
+    reference: null
+    reference_status: unresolved
+    feature_namespace: Ensembl gene
+    measurement:
+      feature_level: gene
+      unit: TPM
+      scale: linear
+      is_proxy: false
+      transformations: []
+    content_provenance:
+      libraries: c8bbc10b5855c3aacf82003b9b5125ec6358ad7f38a050ed7332b34d28a9c752
+      matrix: 015ebd125f193c500ab9a454870baa080602802ce9b94aae4d359b875804bd82
+      samples: 7965d8c8ba23c5d68ced239edf15fffa896c3ed9b864e708a2c7846faabcdcf0
+    provenance_notes: Bgee 15.2 mouse RNA-Seq library metadata and native TPM. Adult
+      stage follows the authors' breeding-age annotation. Donor identity, pooling
+      and exact quantification reference remain unresolved.
+    contract_id: openvax:expression-contract:v1:sha256:a61556006e30c7e8d98aeb79ec243a4ee074bd2beda3b1204023d25635b83ec3
+  matrix_asset: bgee-gse41637-matrix
+  sample_metadata: bgee-gse41637-samples.json
+  adapter: bgee

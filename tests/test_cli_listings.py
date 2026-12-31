@@ -92,25 +92,27 @@ def test_source_json_preserves_complete_codes_and_contracts(capsys):
 @pytest.mark.parametrize(
     "command", [["data", "list", "--group", "expression"], ["expression-sources"]]
 )
-def test_empty_species_and_invalid_species_have_distinct_results(command, capsys):
+def test_mouse_expression_and_invalid_species_have_distinct_results(command, capsys):
     assert cli.main([*command, "--species", "mouse"]) == 0
     output = capsys.readouterr()
     assert not output.err
-    assert "Mouse" in output.out and "No " in output.out
+    assert "Mouse" in output.out and "bgee-gse41637" in output.out
     assert cli.main([*command, "--species", "mouse", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out) == []
+    rows = json.loads(capsys.readouterr().out)
+    assert len(rows) == 1 and rows[0]["taxon_id"] == 10090
     assert cli.main([*command, "--species", "wolf"]) == 1
     error = capsys.readouterr()
     assert not error.out
     assert "Unknown species" in error.err and "Traceback" not in error.err
 
 
-def test_mouse_lists_packaged_evidence_without_claiming_expression_matrices(capsys):
+def test_mouse_lists_packaged_evidence_and_downloadable_expression(capsys):
     assert cli.main(["data", "list", "--species", "mouse", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
-    assert {r["group"] for r in rows} == {"antigens", "references"}
+    assert {r["group"] for r in rows} == {"antigens", "references", "expression"}
     assert {r["name"] for r in rows} == {
         "cta-evidence",
+        "bgee-gse41637-matrix",
         "ensembl115-gtf",
         "ensembl115-protein",
         "ensembl115-rna",

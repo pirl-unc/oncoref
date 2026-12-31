@@ -24,6 +24,7 @@ import argparse
 import html
 import re
 import sys
+from functools import partial
 from pathlib import Path
 
 from PIL import Image as PILImage
@@ -579,7 +580,7 @@ def draw_first_page(canvas, doc) -> None:
     canvas.restoreState()
 
 
-def draw_later_pages(canvas, doc) -> None:
+def draw_later_pages(canvas, doc, *, report_date: str) -> None:
     fonts = register_fonts()
     margin = 0.85 * inch
     canvas.saveState()
@@ -588,7 +589,9 @@ def draw_later_pages(canvas, doc) -> None:
     canvas.setFillColor(MUTED)
     canvas.drawString(margin, y_hdr, "OncoRef: Cancer-selective and cancer–testis antigens")
     canvas.setFont(fonts["sans"], 7.5)
-    canvas.drawRightString(letter[0] - margin, y_hdr, f"Preprint  ·  v{VERSION}  ·  December 2026")
+    canvas.drawRightString(
+        letter[0] - margin, y_hdr, f"Technical Report  ·  v{VERSION}  ·  {report_date}"
+    )
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.4)
     canvas.line(margin, y_hdr - 4.5, letter[0] - margin, y_hdr - 4.5)
@@ -663,6 +666,8 @@ def build_pdf(md_path: Path = WP_MD, out_pdf: Path = OUT_PDF) -> Path:
     page_w = letter[0] - 2 * margin
 
     raw_lines = md_path.read_text(encoding="utf-8").splitlines()
+    stamp = next(line for line in raw_lines if "· **OncoRef v" in line)
+    report_date = stamp.split("**")[1]
     refs = parse_ref_links(raw_lines)
     # Strip reference link definition lines so they don't appear as body text
     lines = [ln for ln in raw_lines if not re.match(r"^\[([^\]]+)\]:\s*\S+\s*$", ln.strip())]
@@ -686,23 +691,23 @@ def build_pdf(md_path: Path = WP_MD, out_pdf: Path = OUT_PDF) -> Path:
             i += 1
             continue
 
-        # Preprint cover title block
+        # Technical report cover
         if line.startswith("# "):
             story.append(
-                Paragraph("PREPRINT  ·  ANTIGEN DEFINITION &amp; VALIDATION", styles["eyebrow"])
+                Paragraph(
+                    "TECHNICAL REPORT  ·  ANTIGEN DEFINITION &amp; VALIDATION", styles["eyebrow"]
+                )
             )
             story.append(Paragraph(escape_xml(line[2:].strip()), styles["title"]))
             i += 1
             while i < len(lines) and not lines[i].strip():
                 i += 1
-            if i < len(lines) and not lines[i].strip().startswith(
-                ("#", "**December", "**November")
-            ):
+            if i < len(lines) and not lines[i].strip().startswith(("#", stamp)):
                 story.append(Paragraph(escape_xml(lines[i].strip()), styles["subtitle"]))
                 i += 1
             story.append(
                 Paragraph(
-                    f"OncoRef v{escape_xml(VERSION)}  ·  December 2026  ·  Interactive explorer &amp; online edition: "
+                    f"OncoRef v{escape_xml(VERSION)}  ·  {escape_xml(report_date)}  ·  Online edition at "
                     f'<a href="{SITE_URL}antigen-technical-report/" color="#1B4F72">pirl-unc.github.io/oncoref</a>',
                     styles["meta"],
                 )
@@ -715,10 +720,7 @@ def build_pdf(md_path: Path = WP_MD, out_pdf: Path = OUT_PDF) -> Path:
             while i < len(lines) and not lines[i].strip():
                 i += 1
             # Skip web-only download link bar line
-            if i < len(lines) and (
-                lines[i].strip().startswith("**December 2026**")
-                or lines[i].strip().startswith("**November 2026**")
-            ):
+            if i < len(lines) and lines[i] == stamp:
                 i += 1
             continue
 
@@ -1014,7 +1016,11 @@ def build_pdf(md_path: Path = WP_MD, out_pdf: Path = OUT_PDF) -> Path:
         author="OncoRef",
         subject="Quantitative multi-assay definition, adult normal-tissue safety screening, and cross-species classification across human, dog, and mouse",
     )
-    doc.build(story, onFirstPage=draw_first_page, onLaterPages=draw_later_pages)
+    doc.build(
+        story,
+        onFirstPage=draw_first_page,
+        onLaterPages=partial(draw_later_pages, report_date=report_date),
+    )
     return out_pdf
 
 

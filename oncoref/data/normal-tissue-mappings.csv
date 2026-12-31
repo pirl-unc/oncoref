@@ -1197,3 +1197,12 @@ taxon_id,source_id,source_version,source_tissue,source_cell_type,concept_id,mapp
 9606,cornea_collin_adult_counts,GSE155683-20200804,cornea/conjunctiva,blood vessels,blood_vessel,organ_context,https://pmc.ncbi.nlm.nih.gov/articles/PMC8343164/,,Vascular compartment in adult ocular surface; source cell label retained.
 9606,cornea_collin_adult_counts,GSE155683-20200804,cornea/conjunctiva,corneal endothelium,cornea,organ_context,https://pmc.ncbi.nlm.nih.gov/articles/PMC8343164/,,"Adult ocular surface; published cell label distinguishes cornea, limbus and conjunctiva."
 9606,cornea_collin_adult_counts,GSE155683-20200804,cornea/conjunctiva,melanocytes,cornea,organ_context,https://pmc.ncbi.nlm.nih.gov/articles/PMC8343164/,,"Adult ocular surface; published cell label distinguishes cornea, limbus and conjunctiva."
+10090,bgee-gse41637,Bgee 15.2,adult mammalian kidney,,kidney,reviewed_equivalent,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,brain,,brain,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,colon,,colon,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,heart,,heart,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,liver,,liver,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,lung,,lung,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,skeletal muscle tissue,,skeletal_muscle,reviewed_equivalent,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,spleen,,spleen,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.
+10090,bgee-gse41637,Bgee 15.2,testis,,testis,exact,https://www.bgee.org/experiment/GSE41637,,Mouse bulk RNA from breeding-age animals.

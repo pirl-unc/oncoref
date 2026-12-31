@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import sys
+from io import BytesIO
 from pathlib import Path
 from string import Template
 
@@ -1648,6 +1649,25 @@ def build_sex_restriction_interrogation(
     return extra_vars, audit_df
 
 
+def classification_png(data):
+    """Render the live catalog and retain the displayed counts in the PNG."""
+    from scripts.render_curation_summary import classification_figure, plt
+
+    figure, counts = classification_figure(data)
+    try:
+        output = BytesIO()
+        figure.savefig(
+            output,
+            format="png",
+            dpi=165,
+            bbox_inches="tight",
+            metadata={"Description": json.dumps(counts)},
+        )
+        return output.getvalue()
+    finally:
+        plt.close(figure)
+
+
 def build():
     data = target_selection.results()
     meta = target_selection.metadata()["summary"]
@@ -1821,6 +1841,7 @@ def build():
     ]
     outputs = {
         "tissue-hierarchy.md": tissue_hierarchy(),
+        f"{ASSETS}/classification-overview.png": classification_png(data),
         f"{ASSETS}/sources.csv": inventory.to_csv(index=False, lineterminator="\n"),
         f"{ASSETS}/sex-restricted-antigens.csv": human.sex_restricted_antigens().to_csv(
             index=False, lineterminator="\n"
@@ -2493,12 +2514,13 @@ def main():
     args = parser.parse_args()
     for name, content in build().items():
         path = DOCS / name
+        payload = content if isinstance(content, bytes) else content.encode("utf-8")
         if args.check:
-            if not path.exists() or path.read_bytes() != content.encode("utf-8"):
+            if not path.exists() or path.read_bytes() != payload:
                 parser.exit(1, f"Stale whitepaper artifact: {name}\n")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(content.encode("utf-8"))
+            path.write_bytes(payload)
 
 
 if __name__ == "__main__":

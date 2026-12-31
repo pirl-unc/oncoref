@@ -1101,12 +1101,70 @@ def _cmd_burden(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_highly_expressed_genes(args: argparse.Namespace) -> int:
+    from .normal_expression import highly_expressed_genes
+
+    result = highly_expressed_genes(
+        args.species,
+        threshold=args.threshold,
+        tiers=args.tier or ("vital",),
+        tissue_groups=args.tissue_group,
+        additional_tissues=args.add_tissue,
+        excluded_tissues=args.exclude_tissue,
+        source_version=args.source_version,
+    )
+    if args.json:
+        print(
+            json.dumps({"query": result.attrs, "genes": result.to_dict("records")}, allow_nan=False)
+        )
+    else:
+        for column in ("tissue_expression", "tissue_groups"):
+            result[column] = result[column].map(json.dumps)
+        result.to_csv(sys.stdout, sep="\t", index=False)
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oncoref",
         description="Curated cancer reference data: ontology, TMB, incidence/mortality, expression.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    high = sub.add_parser(
+        "highly-expressed-genes",
+        help="List genes at or above a normal tissue RNA threshold (default tier: vital)",
+        description="Report gene maxima, qualifying tissues and provenance as TSV.",
+    )
+    high.add_argument("--species", default="human", help="human (default), mouse or dog")
+    high.add_argument(
+        "--threshold",
+        type=float,
+        help="Minimum human nTPM (default 50) or required animal mean TPM",
+    )
+    high.add_argument(
+        "--source-version", help="HPA v25.1 (default) or v23 for humans, Bgee 15.2 for animals"
+    )
+    high.add_argument(
+        "--tier",
+        action="append",
+        help="Repeat for vital (default), protected, manageable or disposable",
+    )
+    high.add_argument(
+        "--tissue-group",
+        action="append",
+        help="Override tiers with HPA brain, heart, liver, lung or pancreas (repeatable)",
+    )
+    high.add_argument(
+        "--add-tissue", action="append", default=[], help="Include a source tissue (repeatable)"
+    )
+    high.add_argument(
+        "--exclude-tissue", action="append", default=[], help="Exclude a source tissue (repeatable)"
+    )
+    high.add_argument(
+        "--json", action="store_true", help="Write query metadata and gene records as JSON"
+    )
+    high.set_defaults(func=_cmd_highly_expressed_genes)
 
     sub.add_parser("version", help="Print the installed oncoref version").set_defaults(
         func=_cmd_version

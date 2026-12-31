@@ -62,7 +62,6 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
     assert "| *MAGEA3* | 8 | Unsafe | NR | NR | NR |" in paper
     assert "human antigen" not in paper.lower()
     for figure in [
-        "summary/classification-overview.png",
         "summary/decision-tree.png",
         "summary/normal-evidence-layers.png",
         "summary/funnel-all.png",
@@ -78,6 +77,7 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
         path = f"audits/target-selection-20261110/rebuild/{figure}"
         assert f"]({path})" in paper and (DOCS / path).is_file()
     for wp_asset in [
+        "antigen-whitepaper/classification-overview.png",
         "antigen-whitepaper/antigen-screening-steps.png",
         "antigen-whitepaper/species-screening-outcomes.png",
         "antigen-whitepaper/literature-cta-overlap.png",
@@ -127,6 +127,22 @@ def test_whitepaper_separates_measured_peaks_by_category_and_explains_skipped_co
     ]
     assert len(excluded_rows) == 9
     assert all(not row.endswith("| — |") for row in excluded_rows)
+
+
+def test_figure_three_and_caption_count_the_current_catalog():
+    import json
+
+    from PIL import Image
+
+    catalog = target_selection.results()
+    cta = int(catalog.is_cta.sum())
+    union = int(catalog.is_target_candidate.sum())
+    with Image.open(ASSETS / "classification-overview.png") as figure:
+        assert json.loads(figure.info["Description"]) == {"cta": cta, "union": union}
+    paper = (DOCS / "antigen-technical-report.md").read_text()
+    caption = paper.split("*Figure 3.*", 1)[1].splitlines()[0]
+    assert f"**{cta:,}** CTAs" in caption
+    assert f"**{union:,}** distinct candidate groups" in caption
 
 
 def test_graphical_abstract_and_ctag2_appendix_reconcile_with_release():

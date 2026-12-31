@@ -255,7 +255,12 @@ def test_five_categories_and_native_mapping_inventory_remain_distinct_from_cover
         assert row["expression_coverage"] == "not_assessed"
         assert row["source_version"] and row["source_reference"]
     if species == "mouse":
-        assert mappings == ()
+        native = {
+            row["source_tissue"]: row for row in mappings if row["source_id"] == "bgee-gse41637"
+        }
+        assert native["adult mammalian kidney"]["tissue_category"] == "vital"
+        assert native["skeletal muscle tissue"]["concept_id"] == "skeletal_muscle"
+        assert native["testis"]["tissue_category"] == "reproductive"
     assert (
         normal_tissue_category(resolve_normal_tissue("liver", species=species, stage="fetal"))
         == "reproductive"
