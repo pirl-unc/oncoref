@@ -198,8 +198,9 @@ def test_offline_mouse_host_proteome_construction_from_registered_assets(tmp_pat
     )
     registration["identity"] = fixture_ref.as_dict()
     overrides = {}
-    for asset in manifest["assets"]:
-        role = next(r for r, aid in registration["assets"].items() if aid == asset["id"])
+    assets = {asset["id"]: asset for asset in manifest["assets"]}
+    for role, asset_id in registration["assets"].items():
+        asset = assets[asset_id]
         asset["sha256"] = provenance[role]
         asset["size_bytes"] = paths[role].stat().st_size
         overrides["10090:" + asset["id"]] = str(paths[role])
