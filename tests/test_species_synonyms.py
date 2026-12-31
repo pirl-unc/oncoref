@@ -149,3 +149,71 @@ def test_all_isoform_and_selenoprotein_aa21_sequence_lookup():
 
     # Repeated trailing stops (**) are rejected cleanly
     assert m_idx.synonyms_for_sequence("MACDEF**") == ()
+
+
+def test_canine_alb_afp_multi_locus_conflict_is_quarantined_without_conflating_identifiers():
+    # CanFam3.1 Ensembl 98 ENSCAFG00000003020 is a chimeric multi-locus gene model
+    # spanning ALB/AFP/AFM with GTF gene_name AFP while NCBI Gene 403550 (ALB, current VGNC)
+    # links to ENSCAFG00000003020 and NCBI Gene 403551 (AFP) links to ENSCAFG00000053620 (#980).
+    d_idx = load_species_synonyms("dog")
+
+    # Historic Ensembl 98 reference identity remains directly resolvable by canonical gene ID
+    gid, eid, tier = d_idx.resolve_one("ENSCAFG00000003020")
+    assert gid == "ENSCAFG00000003020"
+    assert eid == "PEG:e0fe9c618bb211c0ff11"
+    assert tier == "canonical_gene_id"
+
+    rec = d_idx.synonyms_for("ENSCAFG00000003020")
+    assert rec is not None
+    assert rec["identity_conflict"] is True
+    assert rec["canonical_symbols"] == ("AFP",)
+    assert rec["entrez_gene_ids"] == ()
+    assert rec["registry_official_symbols"] == ()
+    assert rec["registry_withdrawn_symbols"] == ()
+    assert rec["registry_synonyms"] == ()
+    assert rec["exact_sequence_gene_ids"] == ()
+
+    # AFP, ALB, CSA, Entrez 403550/403551, and ROS_Cfam_1.0 AFP (ENSCAFG00845005947)
+    # must never be treated as interchangeable aliases for ENSCAFG00000003020.
+    for sym in ("AFP", "ALB"):
+        assert d_idx.resolve_one(sym) == (None, None, "ambiguous_quarantined")
+    for ident in ("CSA", "403550", "403551", "ENSCAFG00845005947"):
+        assert d_idx.resolve_one(ident) == (None, None, "unmapped")
+
+    # Exact protein-sequence isoform lookup still finds the encoding PEG directly
+    seq_hits = d_idx.synonyms_for_sequence("b926053a1731c818d908")
+    assert any(h["entity_id"] == "PEG:e0fe9c618bb211c0ff11" for h in seq_hits)
+
+    # ProteinGroup resolver keeps exact Ensembl 98 ID lookup while refusing conflicted aliases
+    assert oncoref.antigens.resolve("ENSCAFG00000003020", species="dog")[0].id == eid
+    for blocked in ("AFP", "ALB", "CSA", "403550", "403551"):
+        assert oncoref.antigens.resolve(blocked, species="dog") == []
+
+    # Other chimeric multi-locus CanFam3.1 models (e.g. NT5C1B/RDH14, PNLIP/PNLIPRP1) are
+    # also quarantined rather than merging distinct NCBI/VGNC genes onto one record.
+    for chimeric_gid, conflicted_syms in (
+        ("ENSCAFG00000003760", ("NT5C1B", "RDH14")),
+        ("ENSCAFG00000011815", ("PNLIP", "PNLIPRP1")),
+    ):
+        c_rec = d_idx.synonyms_for(chimeric_gid)
+        assert c_rec is not None and c_rec["identity_conflict"] is True
+        assert c_rec["entrez_gene_ids"] == ()
+        for sym in conflicted_syms:
+            assert d_idx.resolve_one(sym) == (None, None, "ambiguous_quarantined")
+            assert oncoref.antigens.resolve(sym, species="dog") == []
+
+    # Current VGNC/NCBI official symbols on clean 1:1 genes use registry_official_symbol
+    # (never misclassified as registry_withdrawn_symbol)
+    assert d_idx.summary["registry_withdrawn_symbol_aliases"] == 0
+    assert d_idx.summary["registry_official_symbol_aliases"] >= 500
+    g_gid, g_eid, g_tier = d_idx.resolve_one("GARIN1A")
+    assert g_gid == "ENSCAFG00000001645"
+    assert g_eid is not None
+    assert g_tier == "registry_official_symbol"
+
+    # No single canonical gene in dog or mouse carries >1 Entrez ID
+    for sp in ("dog", "mouse"):
+        idx = load_species_synonyms(sp)
+        for record in idx.entity_records.values():
+            if len(record["member_gene_ids"]) == 1:
+                assert len(record["entrez_gene_ids"]) <= 1, (sp, record["entity_id"])
