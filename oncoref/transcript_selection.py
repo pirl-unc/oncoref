@@ -8,6 +8,8 @@ from importlib.resources import files
 
 import pandas as pd
 
+from . import reference_data, sequence_bundle
+
 POLICY_ID = "oncoref.transcript-selection.2026-11-08.1"
 PRIMARY_CONTIGS = frozenset([*(str(n) for n in range(1, 23)), "X", "Y", "MT"])
 DISPOSITIONS = frozenset({"support", "hold", "resolved", "prefer"})
@@ -215,9 +217,15 @@ def records() -> pd.DataFrame:
     if meta["policy_id"] != POLICY_ID:
         raise ValueError("Transcript selection policy mismatch")
     for name, expected in meta["dependencies"].items():
-        if hashlib.sha256(data.joinpath(name).read_bytes()).hexdigest() != expected:
+        dep = data.joinpath(name)
+        actual = (
+            hashlib.sha256(dep.read_bytes()).hexdigest()
+            if dep.is_file()
+            else sequence_bundle.pinned_reference_sha256(name)
+        )
+        if actual != expected:
             raise ValueError(f"Stale transcript selection dependency: {name}")
-    path = data.joinpath("transcript-selection.csv.gz")
+    path = reference_data.bundled_or_managed_path("transcript-selection")
     if hashlib.sha256(path.read_bytes()).hexdigest() != meta["records_sha256"]:
         raise ValueError("Transcript selection checksum mismatch")
     with path.open("rb") as handle:

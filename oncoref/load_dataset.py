@@ -327,7 +327,9 @@ def get_data(name, _dataframes_dict=None, *, copy=True):
     if (
         resolved is None
         and dataset_name in data_manifest.EXTERNALIZED_ORIGINATED
-        and dataset_name != "cta-selection-audit-human"
+        and not reference_data.REFERENCE_SOURCES[dataset_name]["filename"].endswith(
+            (".json", ".json.gz")
+        )
     ):
         resolved = reference_data.bundled_or_managed_path(
             dataset_name,

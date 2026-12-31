@@ -120,3 +120,88 @@ def test_wheel_install_fallback_resolves_from_reference_cache_and_rejects_tamper
     assert not cta_rare_cell.screen_table().empty
     assert cta_selection_audit.audit(species="human").species == "human"
     assert not translation_qualification.records().empty
+
+
+def test_nested_and_newly_externalized_assets_resolve_from_reference_cache(monkeypatch, tmp_path):
+    from oncoref import (
+        cta_literature,
+        human_cta_reference,
+        reproductive_age_female,
+        species_synonyms,
+        target_selection,
+        transcript_selection,
+    )
+
+    cache_root = tmp_path / "cache"
+    empty_bundled = tmp_path / "empty_wheel_data"
+    empty_bundled.mkdir()
+    monkeypatch.delenv("CANCERDATA_DATA_DIR", raising=False)
+    monkeypatch.setenv("ONCOREF_CACHE_DIR", str(cache_root))
+
+    names = (
+        "target-selection",
+        "human-cta-reference-mappings",
+        "transcript-selection",
+        "mouse-sequence-synonyms",
+        "dog-sequence-synonyms",
+        "cta-literature",
+        "human-adult-oocyte-follicle-rna",
+        "baseline-2026-11-20-deltas",
+        "host-exposure",
+        "ncbi-entrez-gene-mappings",
+    )
+    for name in names:
+        spec = reference_data.REFERENCE_SOURCES[name]
+        ver = reference_data.resolve_version(name)
+        dest = reference_data.local_path(name, ver)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(_DATA_DIR / spec["filename"], dest)
+        resolved = reference_data.bundled_or_managed_path(name, bundled_dir=empty_bundled)
+        assert resolved == dest
+
+    # Nested-filename downloads stage via basename without failing on subdirectories
+    def _mock_fetch(url, dest_path, **kwargs):
+        shutil.copyfile(_DATA_DIR / "species/dog/sequence-synonyms.json.gz", dest_path)
+
+    monkeypatch.setattr(reference_data._downloads, "fetch_file", _mock_fetch)
+    downloaded = reference_data.download("dog-sequence-synonyms", force=True, verbose=False)
+    assert downloaded == reference_data.local_path("dog-sequence-synonyms")
+    assert downloaded.is_file()
+
+    # Readers function cleanly through the externalized path resolver
+    orig_resolve = reference_data.bundled_or_managed_path
+    monkeypatch.setattr(
+        reference_data,
+        "bundled_or_managed_path",
+        lambda name, version=None, **kw: orig_resolve(
+            name, version, bundled_dir=empty_bundled, allow_download=False
+        ),
+    )
+    monkeypatch.setattr(load_dataset, "_BUNDLED_DATA_DIR", empty_bundled)
+    load_dataset._clear_cache()
+    target_selection._cached_results_bundle.cache_clear()
+    target_selection._load_baseline_2026_11_20_deltas.cache_clear()
+    cta_literature._cached_registry.cache_clear()
+    species_synonyms.load_species_synonyms.cache_clear()
+    reproductive_age_female._verified_follicle_payload.cache_clear()
+    try:
+        assert len(target_selection.results(category="CTA")) == 335
+        assert not transcript_selection.records().empty
+        ref, mappings = human_cta_reference.human_cta_reference()
+        assert ref.taxon_id == 9606 and mappings
+        assert not cta_literature.sources().empty
+        assert not reproductive_age_female.adult_oocyte_follicle_rna().empty
+        assert target_selection._load_baseline_2026_11_20_deltas() is not None
+        dog_syn = species_synonyms.load_species_synonyms("dog")
+        assert dog_syn.resolve_one("ENSCAFG00000003020")[0] == "ENSCAFG00000003020"
+        assert dog_syn.resolve_one("ALB")[0] is None
+        mouse_syn = species_synonyms.load_species_synonyms("mouse")
+        assert mouse_syn.resolve_one("Trp53")[0] is not None
+    finally:
+        monkeypatch.setattr(load_dataset, "_BUNDLED_DATA_DIR", _DATA_DIR)
+        load_dataset._clear_cache()
+        target_selection._cached_results_bundle.cache_clear()
+        target_selection._load_baseline_2026_11_20_deltas.cache_clear()
+        cta_literature._cached_registry.cache_clear()
+        species_synonyms.load_species_synonyms.cache_clear()
+        reproductive_age_female._verified_follicle_payload.cache_clear()

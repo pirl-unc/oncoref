@@ -2776,6 +2776,244 @@
           "publication_url": "https://doi.org/10.25452/figshare.plus.27993248.v1"
         }
       }
+    },
+    "target-selection": {
+      "description": "Cancer and Reproductive Antigen catalog for every human protein record, with set memberships, evidence receipts and paper links",
+      "filename": "target-selection.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/target-selection.csv.gz",
+          "sha256": "2fdce194f7cb5e27559b2f311d6be7d3ab1638cfdd082fa39afb864ced9eacbc",
+          "archive_sha256": "2fdce194f7cb5e27559b2f311d6be7d3ab1638cfdd082fa39afb864ced9eacbc",
+          "bytes": 3959721,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "human-cta-reference-mappings": {
+      "description": "Sequence-backed Ensembl 115 human CTA reference mappings",
+      "filename": "species/human/cta-reference-mappings.json.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta-evidence",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/human-cta-reference-mappings.json.gz",
+          "sha256": "f670ef37bc3dbf5742d71ddbd66202d506854830fd1877dfb15c04aa2fd860f1",
+          "archive_sha256": "f670ef37bc3dbf5742d71ddbd66202d506854830fd1877dfb15c04aa2fd860f1",
+          "bytes": 2167711,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "transcript-selection": {
+      "description": "Pinned MANE/canonical representative decisions, exact versions, evidence holds and support flags",
+      "filename": "transcript-selection.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "protein",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/transcript-selection.csv.gz",
+          "sha256": "bf6833fbc4c55d5811777bc05d8f39372aed6c521887f15b020c4da60f573d64",
+          "archive_sha256": "bf6833fbc4c55d5811777bc05d8f39372aed6c521887f15b020c4da60f573d64",
+          "bytes": 1660211,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "mouse-sequence-synonyms": {
+      "description": "Ensembl 115 GRCm39 murine protein-sequence and MGI/NCBI registry synonym index",
+      "filename": "species/mouse/sequence-synonyms.json.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "gene-id",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/mouse-sequence-synonyms.json.gz",
+          "sha256": "1adc4498b63299b4c78842deca300001e0f072e827750d9ce26434e914634309",
+          "archive_sha256": "1adc4498b63299b4c78842deca300001e0f072e827750d9ce26434e914634309",
+          "bytes": 1427536,
+          "taxon_id": 10090
+        }
+      }
+    },
+    "cta-selection-human": {
+      "description": "current research selection across the full human protein-group reference, with decisions, member identities and retained flags",
+      "filename": "cta-selection-human.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/cta-selection-human.csv.gz",
+          "sha256": "7e111862ec3367c056b10c0abd118097edc63ea4a0bb7a3590a8e9a0e1b54615",
+          "archive_sha256": "7e111862ec3367c056b10c0abd118097edc63ea4a0bb7a3590a8e9a0e1b54615",
+          "bytes": 1145919,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "dog-sequence-synonyms": {
+      "description": "Ensembl 98 CanFam3.1 canine protein-sequence and VGNC/NCBI registry synonym index",
+      "filename": "species/dog/sequence-synonyms.json.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "gene-id",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/dog-sequence-synonyms.json.gz",
+          "sha256": "9147b48e66c149b03a2b28f0def852b84883c06be0e91da27aeec60585b71988",
+          "archive_sha256": "9147b48e66c149b03a2b28f0def852b84883c06be0e91da27aeec60585b71988",
+          "bytes": 1025059,
+          "taxon_id": 9615
+        }
+      }
+    },
+    "ncbi-entrez-gene-mappings": {
+      "description": "filtered NCBI Entrez/GeneID -> canonical Ensembl gene mappings",
+      "filename": "ncbi-entrez-gene-mappings.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "gene-id",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/ncbi-entrez-gene-mappings.csv.gz",
+          "sha256": "c3dcf1be128042ed758ec48736aef4df3e9423a335c3cd30eb126423c6deb514",
+          "archive_sha256": "c3dcf1be128042ed758ec48736aef4df3e9423a335c3cd30eb126423c6deb514",
+          "bytes": 929996,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "human-adult-oocyte-follicle-rna": {
+      "description": "stage-replicated adult human reproductive-age oocyte and granulosa linear TPMs (GSE107746, PMID:30472193)",
+      "filename": "human-adult-oocyte-follicle-rna.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta-evidence",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/human-adult-oocyte-follicle-rna.csv.gz",
+          "sha256": "fd36573941992d62cbd5f5e8c3e2585ba2b3a03da7dbb1ffb20de804f9cce777",
+          "archive_sha256": "fd36573941992d62cbd5f5e8c3e2585ba2b3a03da7dbb1ffb20de804f9cce777",
+          "bytes": 800618,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "rna-protein-hpa-priors": {
+      "description": "gene-specific HPA v23 normal-tissue RNA/IHC weak priors",
+      "filename": "rna-protein-hpa-priors.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "protein-calibration",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/rna-protein-hpa-priors.csv.gz",
+          "sha256": "2c4cb2e8c2072f78849d4629fab50a7f279fd8ff43be64f8cac996c7ef7adaac",
+          "archive_sha256": "2c4cb2e8c2072f78849d4629fab50a7f279fd8ff43be64f8cac996c7ef7adaac",
+          "bytes": 747574,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "cta-literature": {
+      "description": "Cited CTA literature review registry, source roles, and protein-paper attestations",
+      "filename": "cta-literature.json.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta-evidence",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/cta-literature.json.gz",
+          "sha256": "110c01134ddbef070d1f286fc907e18b24f774df8edd90a0661e0b2cc3eed5f9",
+          "archive_sha256": "110c01134ddbef070d1f286fc907e18b24f774df8edd90a0661e0b2cc3eed5f9",
+          "bytes": 510252,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "baseline-2026-11-20-deltas": {
+      "description": "compact row-level delta reconstructing the 2026-11-20.2 human baseline catalog from the promoted catalog (#775)",
+      "filename": "baseline-2026-11-20-deltas.json.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta-evidence",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/baseline-2026-11-20-deltas.json.gz",
+          "sha256": "ac10101b9917d3c08ac1e05d940136675dd307669ec47299dbd57fafb8fa2d58",
+          "archive_sha256": "ac10101b9917d3c08ac1e05d940136675dd307669ec47299dbd57fafb8fa2d58",
+          "bytes": 486166,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "cta-research-gene-sets": {
+      "description": "historical 215-gene expression/clinical research shortlist; see cta-membership-gene-sets for biological membership",
+      "filename": "cta-research-gene-sets.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/cta-research-gene-sets.csv.gz",
+          "sha256": "9de6efe834b66bfd4abcd40ea64376b5aeeeab5f1b378883d18fc2a0b9958782",
+          "archive_sha256": "9de6efe834b66bfd4abcd40ea64376b5aeeeab5f1b378883d18fc2a0b9958782",
+          "bytes": 351498,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "host-exposure": {
+      "description": "per-compartment host RNA/protein observations and coverage, independent of antigen membership and explicit tissue-loss choices",
+      "filename": "host-exposure.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "cta-evidence",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/host-exposure.csv.gz",
+          "sha256": "c796c0fd1750353e45a9c0d74cfb6aff6b6d374cca299b07cffe979a21715f05",
+          "archive_sha256": "c796c0fd1750353e45a9c0d74cfb6aff6b6d374cca299b07cffe979a21715f05",
+          "bytes": 284923,
+          "taxon_id": 9606
+        }
+      }
+    },
+    "external-ihc-evidence": {
+      "description": "categorical external staining observations, source evidence, reagent identity and explicit validation gaps",
+      "filename": "external-ihc-evidence.csv.gz",
+      "archive_format": "file",
+      "kind": "reference",
+      "category": "protein",
+      "default_version": "2026-12-31",
+      "versions": {
+        "2026-12-31": {
+          "url": "https://github.com/pirl-unc/oncoref/releases/download/reference-assets-20261231/external-ihc-evidence.csv.gz",
+          "sha256": "63f285f5a8ec7966becac8133e3967e4304f410712be8c68199047a484b11dcb",
+          "archive_sha256": "63f285f5a8ec7966becac8133e3967e4304f410712be8c68199047a484b11dcb",
+          "bytes": 278288,
+          "taxon_id": 9606
+        }
+      }
     }
   }
 }

@@ -424,6 +424,11 @@ def load(path=None, *, expected_id=None, require_current=True) -> SequenceBundle
             delta_doc = json.loads(delta_res.read_text(encoding="utf-8"))
             if manifest.get("selection_policy_id") == delta_doc.get("baseline_policy_id"):
                 baseline_deps = dict(delta_doc.get("baseline_package_dependencies_sha256", {}))
+        elif manifest.get("selection_policy_id") == "oncoref.target-selection.2026-11-20.2":
+            managed_delta = reference_data.bundled_or_managed_path("baseline-2026-11-20-deltas")
+            delta_doc = json.loads(gzip.decompress(managed_delta.read_bytes()).decode("utf-8"))
+            if manifest.get("selection_policy_id") == delta_doc.get("baseline_policy_id"):
+                baseline_deps = dict(delta_doc.get("baseline_package_dependencies_sha256", {}))
         for name, expected in manifest["package_dependencies"].items():
             if Path(name).name != name:
                 raise ValueError("Invalid package dependency name")

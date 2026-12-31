@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from . import reference_data
 from .species import resolve_species
 
 _DATA_ROOT = Path(__file__).parent / "data" / "species"
@@ -387,13 +388,22 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
 def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
     """Load the unified sequence/registry synonym index for ``human``, ``dog``, or ``mouse``."""
     selected = resolve_species(species)
-    path = _DATA_ROOT / selected.name / "sequence-synonyms.json.gz"
-    if not path.is_file():
-        if selected.taxon_id == 9606:
+    if selected.taxon_id == 9606:
+        path = _DATA_ROOT / selected.name / "sequence-synonyms.json.gz"
+        if not path.is_file():
             return _build_human_synonym_index()
-        raise FileNotFoundError(
-            f"No shipped sequence-synonyms index for species {selected.name!r} at {path}"
-        )
+    else:
+        source_name = f"{selected.name}-sequence-synonyms"
+        if source_name in reference_data.REFERENCE_SOURCES:
+            path = reference_data.bundled_or_managed_path(
+                source_name, bundled_dir=_DATA_ROOT.parent
+            )
+        else:
+            path = _DATA_ROOT / selected.name / "sequence-synonyms.json.gz"
+            if not path.is_file():
+                raise FileNotFoundError(
+                    f"No shipped sequence-synonyms index for species {selected.name!r} at {path}"
+                )
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         payload = json.load(fh)
     if payload.get("schema") != SCHEMA or payload.get("taxon_id") != selected.taxon_id:

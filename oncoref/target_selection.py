@@ -20,6 +20,7 @@ from typing import overload
 import numpy as np
 import pandas as pd
 
+from . import reference_data
 from .load_dataset import _register_derived_cache
 from .scalars import finite_number, whole_number
 
@@ -426,7 +427,7 @@ def metadata() -> dict:
 
 @lru_cache(maxsize=1)
 def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
-    with files("oncoref").joinpath("data/target-selection.csv.gz").open("rb") as handle:
+    with reference_data.bundled_or_managed_path("target-selection").open("rb") as handle:
         base = pd.read_csv(handle, compression="gzip", low_memory=False)
     for _str_col in (
         "reproductive_qualifying_compartments",
@@ -503,18 +504,16 @@ def _cached_results_bundle() -> tuple[pd.DataFrame, dict[str, list[int]]]:
 
 @lru_cache(maxsize=1)
 def _load_baseline_2026_11_20_deltas() -> dict | None:
-    delta_gz = files("oncoref").joinpath("data/baseline-2026-11-20-deltas.json.gz")
-    if delta_gz.is_file():
-        return json.loads(gzip.decompress(delta_gz.read_bytes()).decode("utf-8"))
     delta_res = files("oncoref").joinpath("data/baseline-2026-11-20-deltas.json")
     if delta_res.is_file():
         return json.loads(delta_res.read_text(encoding="utf-8"))
-    return None
+    delta_gz = reference_data.bundled_or_managed_path("baseline-2026-11-20-deltas")
+    return json.loads(gzip.decompress(delta_gz.read_bytes()).decode("utf-8"))
 
 
 @lru_cache(maxsize=1)
 def _baseline_2026_11_20_frame_cached() -> pd.DataFrame:
-    with files("oncoref").joinpath("data/target-selection.csv.gz").open("rb") as handle:
+    with reference_data.bundled_or_managed_path("target-selection").open("rb") as handle:
         df = pd.read_csv(handle, compression="gzip", low_memory=False)
     doc = _load_baseline_2026_11_20_deltas()
     if doc is None:

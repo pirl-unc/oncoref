@@ -111,7 +111,12 @@ def test_package_data_size_audit_accounts_for_every_shipped_file():
 
     by_path = audit.set_index("relative_path")
     assert by_path.loc["target-selection.csv.gz", "retention_tier"] == "core_runtime"
-    assert bool(by_path.loc["target-selection.csv.gz", "shipped_in_wheel"]) is True
+    assert bool(by_path.loc["target-selection.csv.gz", "shipped_in_wheel"]) is False
+    assert (
+        by_path.loc["species/dog/sequence-synonyms.json.gz", "recommended_packaging"]
+        == "externalized_reference_release"
+    )
+    assert bool(by_path.loc["species/dog/sequence-synonyms.json.gz", "shipped_in_wheel"]) is False
     assert (
         by_path.loc["translation-qualification.csv.gz", "retention_tier"]
         == "active_calibration_or_audit"
@@ -124,11 +129,11 @@ def test_package_data_size_audit_accounts_for_every_shipped_file():
     assert bool(by_path.loc["cta-selection-audit-human.json.gz", "shipped_in_wheel"]) is False
 
     wheel_only_bytes = int(audit.loc[audit["shipped_in_wheel"], "size_bytes"].sum())
-    assert wheel_only_bytes < 37_500_000
+    assert wheel_only_bytes < 23_000_000
 
     summary = oncoref.package_data_size_summary()
     assert int(summary["n_files"].sum()) == len(disk_files)
     assert int(summary["total_bytes"].sum()) == expected_bytes
     # Core runtime stays comfortably under 25 MB once archival & calibration tiers are separated.
-    core_mb = float(summary.loc[summary["retention_tier"].eq("core_runtime"), "total_mb"].iloc[0])
+    core_mb = float(summary.loc[summary["retention_tier"].eq("core_runtime"), "total_mb"].sum())
     assert core_mb < 25.0

@@ -199,8 +199,10 @@ def classify(facts: pd.DataFrame, findings: pd.DataFrame, clinical: pd.DataFrame
 
 def results() -> pd.DataFrame:
     """All canonical decisions for the research selection, including caveats."""
+    from .. import reference_data
+
     return pd.read_csv(
-        Path(__file__).resolve().parents[1] / "data/cta-research-gene-sets.csv.gz",
+        reference_data.bundled_or_managed_path("cta-research-gene-sets"),
         keep_default_na=False,
         na_values={"Gene": [""], "Reproductive RNA (nTPM)": [""]},
     )

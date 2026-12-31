@@ -125,10 +125,10 @@ def test_species_versions_select_exact_asset_and_content_path(monkeypatch, tmp_p
 
 
 def test_packaged_tables_expose_version_and_content_identity():
-    record = catalog.provenance("cta-selection-human")
+    record = catalog.provenance("cancer-tmb")
     assert record["version"].startswith("oncoref-")
     assert len(record["sha256"]) == 64 and record["verification_state"] == "content_recorded"
-    assert catalog.path("cta-selection-human", version="oncoref-0.0.1") is None
+    assert catalog.path("cancer-tmb", version="oncoref-0.0.1") is None
 
 
 def test_cli_versions_and_provenance(capsys, monkeypatch, tmp_path):
@@ -142,7 +142,7 @@ def test_cli_versions_and_provenance(capsys, monkeypatch, tmp_path):
 @pytest.mark.parametrize(
     "name,species,relative,content",
     [
-        ("cta-selection-human", "human", "cta-selection-human.csv.gz", b"historical table"),
+        ("cancer-tmb", "human", "cancer-tmb.csv", b"historical table"),
         (
             "cta-evidence",
             "dog",

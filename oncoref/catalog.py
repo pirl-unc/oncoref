@@ -495,6 +495,10 @@ def ensure(
         )
     d = dataset(name)
     if d.kind in (_HPA, _REFERENCE):
+        if name in data_manifest.EXTERNALIZED_ORIGINATED and reference_data.resolve_version(
+            name, version
+        ) == reference_data.resolve_version(name):
+            return reference_data.bundled_or_managed_path(name, version)
         return reference_data.ensure(name, version)
     if d.kind == "wheel":
         concrete = resolve_version(name, version)
