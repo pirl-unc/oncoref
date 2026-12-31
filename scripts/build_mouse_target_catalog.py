@@ -234,6 +234,99 @@ BGEE_ANATOMY_MAP: dict[str, tuple[str, str]] = {
     "intestine": ("developmental", "embryo"),
 }
 
+_BGEE_ANATOMY_MAP_CI: dict[str, tuple[str, str]] = {
+    k.casefold(): v for k, v in BGEE_ANATOMY_MAP.items()
+}
+
+# Verified Bgee 15.2 mouse SRP181218 anatomy mislabeling (#979): six 8-week C57/BL6J
+# Heart libraries (Mouse_7..12_Heart; ENA SAMN10789940/9782/9841/9831/9822/9877;
+# cardiac markers Myh6 1,127-2,579 TPM, Tnnt2 4,718-7,375 TPM, Myl2 9,079-11,923 TPM,
+# colonic Muc2 <= 0.5 TPM) carry author annotation "Heart" but Bgee UBERON:0001155
+# ("colon"), mirroring the same upstream Bgee 15.2 SRP181218 error in dog.
+BGEE_SRP181218_HEART_MISLABELED_COLON_IDS: frozenset[str] = frozenset(
+    {
+        "SRX5279912",  # SAMN10789940 / GSM3575298 / L16_1279_Mouse_7_Heart
+        "SRX5279922",  # SAMN10789782 / GSM3575308 / L16_1272_Mouse_8_Heart
+        "SRX5279929",  # SAMN10789841 / GSM3575315 / L16_1600_Mouse_9_Heart
+        "SRX5279939",  # SAMN10789831 / GSM3575325 / L16_1428_Mouse_10_Heart
+        "SRX5279948",  # SAMN10789822 / GSM3575334 / L16_1230_Mouse_11_Heart
+        "SRX5279958",  # SAMN10789877 / GSM3575344 / L16_1379_Mouse_12_Heart
+    }
+)
+
+
+def resolve_bgee_library_anatomy(
+    experiment_id: str,
+    library_id: str,
+    anatomical_entity_name: str,
+    author_annotation: str = "",
+) -> str:
+    """Resolve Bgee 15.2 library anatomy with verified corrections and conflict checks (#979).
+
+    Parameters
+    ----------
+    experiment_id : str
+        Bgee / SRA study identifier (e.g. ``"SRP181218"``).
+    library_id : str
+        SRA experiment accession (e.g. ``"SRX5279912"``).
+    anatomical_entity_name : str
+        Bgee ``Anatomical entity name`` field.
+    author_annotation : str, optional
+        Bgee ``Anatomical entity author annotation`` field from the primary submission.
+
+    Returns
+    -------
+    str
+        Reconciled anatomical entity name for routing via :data:`BGEE_ANATOMY_MAP`.
+    """
+    exp = str(experiment_id).strip().strip('"')
+    lid = str(library_id).strip().strip('"')
+    anat = str(anatomical_entity_name).strip().strip('"')
+    author = str(author_annotation or "").strip().strip('"')
+    author_cf = author.casefold()
+
+    if (
+        exp == "SRP181218"
+        and lid in BGEE_SRP181218_HEART_MISLABELED_COLON_IDS
+        and anat == "colon"
+        and author_cf == "heart"
+    ):
+        return "heart"
+
+    mapped_anat = BGEE_ANATOMY_MAP.get(anat)
+    mapped_author = _BGEE_ANATOMY_MAP_CI.get(author_cf)
+    if mapped_anat is not None and mapped_author is not None and mapped_anat != mapped_author:
+        raise ValueError(
+            f"Unreconciled Bgee anatomy conflict in {exp}/{lid}: "
+            f"Bgee anatomical entity {anat!r} (-> {mapped_anat}) contradicts "
+            f"author annotation {author!r} (-> {mapped_author})"
+        )
+    return anat
+
+
+def select_bgee_experiment_libraries(
+    exp_meta: pd.DataFrame,
+    experiment_id: str,
+) -> dict[str, tuple[str, str, str]]:
+    """Select eligible adult/developmental Bgee libraries with reconciled organ routing."""
+    keep_libs: dict[str, tuple[str, str, str]] = {}
+    has_author = "Anatomical entity author annotation" in exp_meta.columns
+    for _, mrow in exp_meta.iterrows():
+        lid = str(mrow["Library ID"]).strip().strip('"')
+        anat = str(mrow["Anatomical entity name"]).strip().strip('"')
+        author = str(mrow["Anatomical entity author annotation"]) if has_author else ""
+        st = str(mrow["Stage name"]).strip().strip('"')
+        reconciled_anat = resolve_bgee_library_anatomy(experiment_id, lid, anat, author)
+        mapped = BGEE_ANATOMY_MAP.get(reconciled_anat)
+        if mapped is None:
+            continue
+        scope, target_ctx = mapped
+        if not _is_adult_healthy_bgee_stage(st, scope):
+            continue
+        keep_libs[lid] = (scope, target_ctx, st)
+    return keep_libs
+
+
 GSE219045_COL_MAP: dict[str, tuple[str, str]] = {
     "Adipose_Brown": ("normal", "adipose tissue"),
     "Adipose_Visceral": ("normal", "adipose tissue"),
@@ -876,12 +969,13 @@ def load_bgee_and_normal_panels(
         "Library ID",
         "Experiment ID",
         "Anatomical entity name",
+        "Anatomical entity author annotation",
         "Stage name",
         "Sex",
         "Strain",
     ):
         if _col in libs_meta.columns:
-            libs_meta[_col] = libs_meta[_col].astype(str).str.strip('"')
+            libs_meta[_col] = libs_meta[_col].fillna("").astype(str).str.strip('"')
     lib_info = libs_meta.set_index("Library ID")[
         ["Experiment ID", "Anatomical entity name", "Stage name", "Sex", "Strain"]
     ].to_dict("index")
@@ -923,18 +1017,7 @@ def load_bgee_and_normal_panels(
             }
         )
         exp_meta = libs_meta[libs_meta["Experiment ID"] == exp]
-        keep_libs: dict[str, tuple[str, str, str]] = {}
-        for _, mrow in exp_meta.iterrows():
-            lid = mrow["Library ID"]
-            anat = mrow["Anatomical entity name"]
-            st = mrow["Stage name"]
-            mapped = BGEE_ANATOMY_MAP.get(anat)
-            if mapped is None:
-                continue
-            scope, target_ctx = mapped
-            if not _is_adult_healthy_bgee_stage(st, scope):
-                continue
-            keep_libs[lid] = (scope, target_ctx, st)
+        keep_libs = select_bgee_experiment_libraries(exp_meta, exp)
         if not keep_libs:
             continue
 
