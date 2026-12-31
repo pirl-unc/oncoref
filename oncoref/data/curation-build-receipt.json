@@ -70,7 +70,7 @@
     "oncoref/library_qc.py": "065713ba2e87869a5979cdcbf89f1834c160bc840f57fde2535fb6006964b1eb",
     "oncoref/normal_library_qc.py": "1347d8f06a3c63c1f0ac97f5e1abf7ef05c20c0cbb530a5ab7bb6274e684f9d6",
     "oncoref/normal_tissues.py": "dacdfab6ff830134a6ac8ad22d07fa2f812f87a8af86ab3925539da79a1d539f",
-    "oncoref/protein_groups.py": "4b408a9415042283c6a05b2852794d9d6d713a1ddc843e75baf5a28083b69d09",
+    "oncoref/protein_groups.py": "fe829c9ef1267ded5dc26ad6f986e37eb4d1e0a00f87c91d5ab638e3b9adaf3b",
     "oncoref/reference_data.py": "2864123ab44838a096321f2186cd3ff3594e7c93766622e587faf16c73764495",
     "oncoref/repeat_family_equivalence.py": "47c895a38b0575f189028d79d8a73428bf518dcaa99f11761030018373626065",
     "oncoref/reproductive_age_female.py": "071e7af5a4089927d2da34ef6e460efd71a465541b131baaeee541f50043b821",

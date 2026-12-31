@@ -531,7 +531,13 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
         for cand_id, cand_label, cand_gids in species_antigens.nomination_aliases(resolved):
             cand_idxs: list[int] = []
             for gid in cand_gids:
-                for ridx in by_gene_id.get(gene_ids.unversioned(gid).upper(), ()):
+                hits = (
+                    by_gene_id.get(gene_ids.unversioned(gid).upper())
+                    or by_entrez.get(gid)
+                    or by_member_symbol_exact.get(gid)
+                    or ()
+                )
+                for ridx in hits:
                     if ridx not in cand_idxs:
                         cand_idxs.append(ridx)
             if not cand_idxs:

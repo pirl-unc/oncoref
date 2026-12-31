@@ -189,8 +189,8 @@ def test_canine_alb_afp_multi_locus_conflict_is_quarantined_without_conflating_i
     for blocked in ("AFP", "ALB", "CSA", "403550", "403551"):
         assert oncoref.antigens.resolve(blocked, species="dog") == []
 
-    # Other chimeric multi-locus CanFam3.1 models (e.g. NT5C1B/RDH14, PNLIP/PNLIPRP1) are
-    # also quarantined rather than merging distinct NCBI/VGNC genes onto one record.
+    # Other chimeric multi-locus CanFam3.1 models (e.g. PNLIP/PNLIPRP1, NT5C1B/RDH14) are
+    # also quarantined in the synonym index rather than merging distinct NCBI/VGNC genes.
     for chimeric_gid, conflicted_syms in (
         ("ENSCAFG00000003760", ("NT5C1B", "RDH14")),
         ("ENSCAFG00000011815", ("PNLIP", "PNLIPRP1")),
@@ -200,7 +200,13 @@ def test_canine_alb_afp_multi_locus_conflict_is_quarantined_without_conflating_i
         assert c_rec["entrez_gene_ids"] == ()
         for sym in conflicted_syms:
             assert d_idx.resolve_one(sym) == (None, None, "ambiguous_quarantined")
-            assert oncoref.antigens.resolve(sym, species="dog") == []
+    for blocked in ("RDH14", "PNLIP", "PNLIPRP1"):
+        assert oncoref.antigens.resolve(blocked, species="dog") == []
+    # Published canine CTA nomination NT5C1B still resolves strictly via its audited
+    # nomination crosswalk to the readthrough_locus=True Unsafe record ENSCAFG00000003760.
+    nt5_res = oncoref.protein_groups.resolve_with_provenance("NT5C1B", species="dog")
+    assert nt5_res.matched_via == "curated_alias"
+    assert [g.member_gene_ids for g in nt5_res.matches] == [("ENSCAFG00000003760",)]
 
     # Current VGNC/NCBI official symbols on clean 1:1 genes use registry_official_symbol
     # (never misclassified as registry_withdrawn_symbol)

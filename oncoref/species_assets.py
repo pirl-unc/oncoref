@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -58,7 +59,7 @@ class SpeciesAsset:
         return {key: getattr(self, key) for key in self.__dataclass_fields__}
 
 
-_MANIFEST_CACHE: dict[tuple[str, int, int], dict] = {}
+_MANIFEST_CACHE: dict[tuple[str, bytes], dict] = {}
 
 
 def _manifest(species):
@@ -66,12 +67,12 @@ def _manifest(species):
     path = _MANIFEST_ROOT / selected.name / "assets.json"
     if not path.exists():
         return {"assets": [], "references": []}
-    stat = path.stat()
-    cache_key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    raw = path.read_bytes()
+    cache_key = (str(path.resolve()), hashlib.sha256(raw).digest())
     cached = _MANIFEST_CACHE.get(cache_key)
     if cached is not None:
         return cached
-    record = json.loads(path.read_text())
+    record = json.loads(raw)
     if set(record) != {"schema", "schema_version", "taxon_id", "assets", "references"} or (
         record["schema"] != "oncoref.species-assets"
         or type(record["schema_version"]) is not int
