@@ -267,6 +267,43 @@ def test_reference_replay_rejects_missing_roles_and_changed_hashes(asset, tmp_pa
         sa.registered_references("dog")
 
 
+def test_manifest_cache_detects_same_size_same_mtime_overwrite(asset, tmp_path, monkeypatch):
+    import os
+
+    root = tmp_path / "manifests" / "dog"
+    root.mkdir(parents=True)
+    identity = ReferenceIdentity(
+        9615, "fixture.1", "fixture", "1", "v1", {"gene": "fixture"}, {"gtf": asset.sha256}
+    )
+    manifest = {
+        "schema": "oncoref.species-assets",
+        "schema_version": 1,
+        "taxon_id": 9615,
+        "assets": [asset.as_dict()],
+        "references": [
+            {
+                "id": "fixture",
+                "identity": identity.as_dict(),
+                "assets": {"gtf": asset.id},
+                "notes": "Synthetic",
+            }
+        ],
+    }
+    file = root / "assets.json"
+    file.write_text(json.dumps(manifest))
+    orig_stat = file.stat()
+    monkeypatch.setattr(sa, "_MANIFEST_ROOT", root.parent)
+    assert len(sa.registered_references("dog")) == 1
+
+    # Simulate Windows NTFS coarse mtime tick with an identical-length sha256 edit
+    manifest["assets"][0]["sha256"] = "b" * 64
+    file.write_text(json.dumps(manifest))
+    os.utime(file, ns=(orig_stat.st_atime_ns, orig_stat.st_mtime_ns))
+    assert file.stat().st_size == orig_stat.st_size
+    with pytest.raises(ValueError, match="digest disagree"):
+        sa.registered_references("dog")
+
+
 @pytest.mark.parametrize(
     "changes",
     [

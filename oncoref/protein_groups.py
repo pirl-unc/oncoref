@@ -414,13 +414,19 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
         for gid in members:
             _append_unique(by_gene_id, gene_ids.unversioned(gid).upper(), row_idx)
 
-        _append_unique(by_group_name_exact, lbl, row_idx)
-        _append_unique(by_group_name_ci, lbl.upper(), row_idx)
-        if pgid and pgid != lbl:
+        is_identity_conflict = bool(rec is not None and rec.get("identity_conflict"))
+        quarantined_syms = syn_idx.ambiguous_symbols_ci if syn_idx is not None else frozenset()
+
+        if not (is_identity_conflict and lbl.upper() in quarantined_syms):
+            _append_unique(by_group_name_exact, lbl, row_idx)
+            _append_unique(by_group_name_ci, lbl.upper(), row_idx)
+        if pgid and pgid != lbl and not (is_identity_conflict and pgid.upper() in quarantined_syms):
             _append_unique(by_group_name_exact, pgid, row_idx)
             _append_unique(by_group_name_ci, pgid.upper(), row_idx)
 
         for sym in member_syms_t:
+            if is_identity_conflict and sym.upper() in quarantined_syms:
+                continue
             _append_unique(by_member_symbol_exact, sym, row_idx)
             _append_unique(by_member_symbol_ci, sym.upper(), row_idx)
         # Also allow slash-delimited full symbol components (e.g. "Rhox2a/Rhox2e" -> "Rhox2a", "Rhox2e")
@@ -432,6 +438,7 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
                 len(p) >= 3
                 and not p.startswith("-")
                 and (not member_syms_upper or p.upper() in member_syms_upper or "-" not in p)
+                and not (is_identity_conflict and p.upper() in quarantined_syms)
             ):
                 _append_unique(by_member_symbol_exact, p, row_idx)
                 _append_unique(by_member_symbol_ci, p.upper(), row_idx)
@@ -439,9 +446,21 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
     # Fold in packaged species symbol_index (e.g. dog symbol-index.csv.gz)
     if sym_ds := meta.get("symbol_index"):
         raw_sym_idx = species_target_selection._symbol_index_for_species(resolved.name, sym_ds)
+        quarantined_syms = syn_idx.ambiguous_symbols_ci if syn_idx is not None else frozenset()
         for sym, gids in raw_sym_idx.items():
             for gid in gids:
                 for row_idx in by_gene_id.get(gene_ids.unversioned(gid).upper(), ()):
+                    rec_r = (
+                        entity_records.get(groups_list[row_idx].id)
+                        if entity_records is not None
+                        else None
+                    )
+                    if (
+                        rec_r is not None
+                        and rec_r.get("identity_conflict")
+                        and sym.upper() in quarantined_syms
+                    ):
+                        continue
                     _append_unique(by_member_symbol_exact, sym, row_idx)
                     _append_unique(by_member_symbol_ci, sym.upper(), row_idx)
 
@@ -512,7 +531,13 @@ def load_protein_group_index(species_name: str) -> ProteinGroupIndex:
         for cand_id, cand_label, cand_gids in species_antigens.nomination_aliases(resolved):
             cand_idxs: list[int] = []
             for gid in cand_gids:
-                for ridx in by_gene_id.get(gene_ids.unversioned(gid).upper(), ()):
+                hits = (
+                    by_gene_id.get(gene_ids.unversioned(gid).upper())
+                    or by_entrez.get(gid)
+                    or by_member_symbol_exact.get(gid)
+                    or ()
+                )
+                for ridx in hits:
                     if ridx not in cand_idxs:
                         cand_idxs.append(ridx)
             if not cand_idxs:

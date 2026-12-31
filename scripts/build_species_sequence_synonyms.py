@@ -10,16 +10,22 @@ For each species canonical Protein Equivalence Group (PEG), records:
      RefSeq 106 UU_Cfam_GSD_1.0 -> CanFam3.1 Ensembl 98). Symbols matching multiple genes
      inside the SAME PEG are preserved explicitly at PEG level (`exact_protein_sequence_peg_paralog`)
      rather than collapsed to one paralog or discarded as cross-PEG collisions.
-  2. Tier 2a (`registry_withdrawn_symbol`): strictly unambiguous 1:1 withdrawn official symbols
-     from MGI (`MRK_List1.rpt` Status == "W").
-  3. Tier 2b (`registry_synonym`): curated, unambiguous 1:1 registry synonyms (excluding
+  2. Tier 2a (`registry_official_symbol`): strictly unambiguous 1:1 current official registry
+     symbols from MGI (`Status == "O"`) or NCBI/VGNC that differ from the Ensembl GTF symbol.
+  3. Tier 2b (`registry_withdrawn_symbol`): strictly unambiguous 1:1 withdrawn official symbols
+     from MGI (`MRK_List1.rpt` `Status == "W"`).
+  4. Tier 2c (`registry_synonym`): curated, unambiguous 1:1 registry synonyms (excluding
      pure-digit tokens, <=2-character abbreviations, and EST/clone/Celera IDs).
 
 Hard safety invariants:
   - Any symbol that is an official symbol of ANY other locus in the full canonical Ensembl GTF
     (including lncRNAs like H19, snRNAs like Rnu1a1, pseudogenes, TR_C/IG_C genes like Trac,
-    or unplaced coding genes) or another official MGI Gene/Pseudogene is strictly blocked from
-    being hijacked by any Tier 1 or Tier 2 alias.
+    or unplaced coding genes) or another official MGI/NCBI Gene/Pseudogene is strictly blocked
+    from being hijacked by any Tier 1 or Tier 2 alias.
+  - Multi-locus chimeric Ensembl models and cross-release named-gene identity conflicts (e.g.
+    CanFam3.1 Ensembl 98 `ENSCAFG00000003020` labeled `AFP` vs NCBI `403550` `ALB` / `403551`
+    `AFP`) are flagged (`identity_conflict`) and their conflicting symbols/Entrez IDs are
+    quarantined rather than treated as interchangeable.
   - Cross-PEG colliding symbols are explicitly quarantined and never auto-mapped.
 """
 
@@ -40,18 +46,29 @@ DEFAULT_CACHE = Path.home() / ".cache" / "oncoref" / "species-crosswalk-inputs"
 TARGET_SELECTION_ROOT = Path.home() / ".cache" / "oncoref" / "sources"
 
 SCHEMA = "oncoref.species-sequence-synonyms"
-SCHEMA_VERSION = 3
-CROSSWALK_VERSION = "2026-12-03.3"
+SCHEMA_VERSION = 4
+CROSSWALK_VERSION = "2026-12-31.1"
 
 _AA21 = frozenset("ACDEFGHIKLMNPQRSTVWYU")
 _RE_GENE = re.compile(r"\bgene:([^\s]+)")
 _RE_SYM = re.compile(r"\bgene_symbol:([^\s]+)")
 _RE_GTF_GID = re.compile(r'gene_id "([^"]+)"')
 _RE_GTF_NAME = re.compile(r'gene_name "([^"]+)"')
+_RE_LOC_SYMBOL = re.compile(r"^LOC\d+$", re.IGNORECASE)
 _RE_CLONE_JUNK = re.compile(
     r"^(GA_X|AI\d{5}|AW\d{5}|AV\d{5}|AA\d{5}|BC\d{5}|MGC\d+|RP\d+-|IMAGE:|EST|C7\d{4}|D\d+ERTD)",
     re.IGNORECASE,
 )
+
+
+def is_named_official_symbol(sym: str) -> bool:
+    """Return True for a curated non-placeholder official gene symbol (excluding LOC* and Ensembl IDs)."""
+    s = str(sym or "").strip()
+    if not s or s == "-":
+        return False
+    if _RE_LOC_SYMBOL.match(s):
+        return False
+    return not s.startswith(("ENSMUSG", "ENSCAFG"))
 
 
 def _sha256_file(path: Path) -> str:
@@ -81,9 +98,7 @@ def _is_valid_tier2_synonym(sym: str, *, is_withdrawn_official: bool) -> bool:
         return False
     if _RE_CLONE_JUNK.match(s):
         return False
-    if not is_withdrawn_official and len(s) <= 2:
-        return False
-    return True
+    return is_withdrawn_official or len(s) > 2
 
 
 def _iter_fasta(path: Path):
@@ -316,9 +331,7 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
     # so no Tier-1/Tier-2 alias can EVER hijack an official symbol belonging to another gene!
     def _collides_with_other_official_locus(sym_up: str, target_gids: set[str]) -> bool:
         gtf_owners = gtf_all_official.get(sym_up)
-        if gtf_owners and bool(gtf_owners - target_gids):
-            return True
-        return False
+        return bool(gtf_owners and (gtf_owners - target_gids))
 
     # Tier 0: Canonical symbols (per gene)
     canonical_sym_by_gene: dict[str, set[str]] = defaultdict(set)
@@ -403,13 +416,18 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
                     seq_alias_sym_cands[up].update(target_gids)
                     seq_alias_sym_orig[up].add(sym)
 
-    # Tier 2a (official withdrawn symbols) & Tier 2b (curated unambiguous registry synonyms)
+    # Tier 2a (current official registry symbols), Tier 2b (withdrawn official symbols),
+    # and Tier 2c (curated unambiguous registry synonyms).
     reg_entrez_cands: dict[str, set[str]] = defaultdict(set)
+    official_sym_cands: dict[str, set[str]] = defaultdict(set)
+    official_sym_orig: dict[str, set[str]] = defaultdict(set)
     withdrawn_sym_cands: dict[str, set[str]] = defaultdict(set)
     withdrawn_sym_orig: dict[str, set[str]] = defaultdict(set)
     reg_sym_cands: dict[str, set[str]] = defaultdict(set)
     reg_sym_orig: dict[str, set[str]] = defaultdict(set)
     other_registry_official_syms: dict[str, set[str]] = defaultdict(set)  # upper -> owner locus IDs
+    conflicted_genes: set[str] = set()
+    conflict_quarantined_syms: set[str] = set()
 
     if species == "mouse":
         p_mrk_ens = _rec_source("mgi-mrk-ensembl", sp_cache / "MRK_ENSEMBL.rpt", "mgi_report")
@@ -444,8 +462,8 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
                 if entrez.isdigit():
                     reg_entrez_cands[entrez].add(ens_gid)
                 if status == "O" and _is_valid_tier2_synonym(sym, is_withdrawn_official=True):
-                    withdrawn_sym_cands[sym.upper()].add(ens_gid)
-                    withdrawn_sym_orig[sym.upper()].add(sym)
+                    official_sym_cands[sym.upper()].add(ens_gid)
+                    official_sym_orig[sym.upper()].add(sym)
 
         with p_mrk_list1.open(encoding="utf-8", errors="replace") as fh:
             _hdr = fh.readline()
@@ -468,8 +486,8 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
                     if not ens_gid:
                         continue
                     if _is_valid_tier2_synonym(sym, is_withdrawn_official=True):
-                        withdrawn_sym_cands[sym.upper()].add(ens_gid)
-                        withdrawn_sym_orig[sym.upper()].add(sym)
+                        official_sym_cands[sym.upper()].add(ens_gid)
+                        official_sym_orig[sym.upper()].add(sym)
                     syns_raw = parts[11].strip()
                     if syns_raw:
                         for s in syns_raw.split("|"):
@@ -493,6 +511,8 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
         canon_sym_unique = {
             k: next(iter(v)) for k, v in canon_sym_to_genes_ci.items() if len(v) == 1
         }
+        ncbi_rows: list[dict] = []
+        ncbi_coding_by_sym_ci: dict[str, list[dict]] = defaultdict(list)
         with gzip.open(p_ncbi, "rt", encoding="utf-8", errors="replace") as fh:
             hdr = fh.readline().lstrip("#").rstrip("\r\n").split("\t")
             idx = {n: i for i, n in enumerate(hdr)}
@@ -500,67 +520,193 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
             i_sym = idx["Symbol"]
             i_syn = idx["Synonyms"]
             i_dbx = idx["dbXrefs"]
+            i_type = idx["type_of_gene"]
             for line in fh:
                 parts = line.rstrip("\r\n").split("\t")
-                if len(parts) <= max(i_gid, i_sym, i_syn, i_dbx):
+                if len(parts) <= max(i_gid, i_sym, i_syn, i_dbx, i_type):
                     continue
                 entrez = parts[i_gid].strip()
                 sym = parts[i_sym].strip()
                 syns_raw = parts[i_syn].strip()
                 dbx = parts[i_dbx].strip()
-
-                ens_gid = seq_entrez_unique.get(entrez)
-                if not ens_gid and dbx != "-":
-                    ens_hits = [
+                gtype = parts[i_type].strip()
+                ens_all = (
+                    [
                         _unversion(tok.split("Ensembl:", 1)[1])
                         for tok in dbx.split("|")
                         if tok.startswith("Ensembl:")
                     ]
-                    ens_hits = [g for g in ens_hits if g in canonical_genes]
-                    if len(set(ens_hits)) == 1:
-                        ens_gid = ens_hits[0]
-                if not ens_gid and sym and sym != "-":
-                    ens_gid = canon_sym_unique.get(sym.upper())
+                    if dbx != "-"
+                    else []
+                )
+                ens_canon = sorted({g for g in ens_all if g in canonical_genes})
+                row = {
+                    "ez": entrez,
+                    "sym": sym,
+                    "syns": [
+                        s.strip() for s in syns_raw.split("|") if s.strip() and s.strip() != "-"
+                    ]
+                    if syns_raw and syns_raw != "-"
+                    else [],
+                    "ens_all": ens_all,
+                    "ens_canon": ens_canon,
+                    "type": gtype,
+                }
+                ncbi_rows.append(row)
+                if sym and sym != "-" and gtype == "protein-coding":
+                    ncbi_coding_by_sym_ci[sym.upper()].append(row)
 
-                if sym and sym != "-":
-                    other_registry_official_syms[sym.upper()].add(ens_gid or f"GeneID:{entrez}")
+        # Pass 1 (anchored): exact RefSeq protein sequence or direct canonical Ensembl dbXref.
+        # Disagreements between exact_seq and dbXref are never resolved by guessing.
+        anchored_ez_to_ens: dict[str, str] = {}
+        anchored_ens_to_rows: dict[str, list[dict]] = defaultdict(list)
+        for row in ncbi_rows:
+            ez = row["ez"]
+            s_ens = seq_entrez_unique.get(ez)
+            d_ens = (
+                row["ens_canon"][0]
+                if len(row["ens_canon"]) == 1 and row["type"] == "protein-coding"
+                else None
+            )
+            if s_ens and d_ens and s_ens != d_ens:
+                # Conflicting protein-sequence vs Ensembl dbXref anchor (#980)
+                continue
+            chosen = s_ens or d_ens
+            if chosen:
+                anchored_ez_to_ens[ez] = chosen
+                anchored_ens_to_rows[chosen].append(row)
 
-                if not ens_gid:
-                    continue
-                if entrez.isdigit():
-                    reg_entrez_cands[entrez].add(ens_gid)
-                if _is_valid_tier2_synonym(sym, is_withdrawn_official=True):
-                    withdrawn_sym_cands[sym.upper()].add(ens_gid)
-                    withdrawn_sym_orig[sym.upper()].add(sym)
-                if syns_raw and syns_raw != "-":
-                    for s in syns_raw.split("|"):
-                        s = s.strip()
-                        if _is_valid_tier2_synonym(s, is_withdrawn_official=False):
-                            reg_sym_cands[s.upper()].add(ens_gid)
-                            reg_sym_orig[s.upper()].add(s)
+        # Pass 2 (guarded symbol-to-Entrez fallback, #980):
+        # Only fall back by canonical symbol when the NCBI protein-coding gene has NO
+        # Ensembl dbXref pointing to a different gene ID, owns the symbol uniquely, and
+        # the target canonical Ensembl gene is not already anchored to another named gene.
+        mapped_ez_to_ens: dict[str, str] = dict(anchored_ez_to_ens)
+        ens_to_ncbi_rows: dict[str, list[dict]] = defaultdict(list)
+        for g, rows_g in anchored_ens_to_rows.items():
+            ens_to_ncbi_rows[g].extend(rows_g)
+
+        for row in ncbi_rows:
+            ez = row["ez"]
+            if ez in mapped_ez_to_ens:
+                continue
+            if row["type"] != "protein-coding":
+                continue
+            if row["ens_all"]:
+                # Explicit Ensembl dbXref outside canonical_genes (e.g. split post-CanFam3.1 locus
+                # like AFP 403551 -> ENSCAFG00000053620): never bridge onto another gene by symbol.
+                continue
+            sym = row["sym"]
+            if not is_named_official_symbol(sym):
+                continue
+            up = sym.upper()
+            if len(ncbi_coding_by_sym_ci.get(up, ())) != 1:
+                continue
+            cand = canon_sym_unique.get(up)
+            if not cand:
+                continue
+            existing_named = [
+                r for r in anchored_ens_to_rows.get(cand, ()) if is_named_official_symbol(r["sym"])
+            ]
+            if existing_named:
+                continue
+            mapped_ez_to_ens[ez] = cand
+            ens_to_ncbi_rows[cand].append(row)
+
+        # Identify multi-locus / cross-release named-gene identity conflicts (#980):
+        #   1) >1 distinct named (non-LOC) protein-coding NCBI genes map to the same canonical gene
+        #      (e.g. chimeric Ensembl 98 models merging PNLIP+PNLIPRP1, ABCA5+ABCA8+ABCA9, etc.).
+        #   2) A canonical gene's Ensembl 98 GTF symbol is the official current symbol of a DIFFERENT
+        #      protein-coding NCBI gene while the canonical gene maps to another named NCBI gene
+        #      (e.g. ENSCAFG00000003020: Ensembl 98 GTF AFP [403551] vs NCBI dbXref ALB [403550]).
+        selected_row_by_ens: dict[str, dict] = {}
+        for g in sorted(canonical_genes):
+            rows_g = ens_to_ncbi_rows.get(g, [])
+            named_rows = [r for r in rows_g if is_named_official_symbol(r["sym"])]
+            mapped_ezs = {r["ez"] for r in rows_g}
+            csyms_named = [
+                s for s in canonical_sym_by_gene.get(g, ()) if is_named_official_symbol(s)
+            ]
+
+            has_multi_named = len(named_rows) > 1
+            has_cross_release_conflict = False
+            conflicting_syms: set[str] = set()
+            if named_rows:
+                for cs in csyms_named:
+                    other_owners = [
+                        o
+                        for o in ncbi_coding_by_sym_ci.get(cs.upper(), ())
+                        if o["ez"] not in mapped_ezs
+                    ]
+                    if other_owners:
+                        has_cross_release_conflict = True
+                        conflicting_syms.add(cs.upper())
+                        for nr in named_rows:
+                            conflicting_syms.add(nr["sym"].upper())
+            if has_multi_named:
+                for cs in csyms_named:
+                    conflicting_syms.add(cs.upper())
+                for nr in named_rows:
+                    conflicting_syms.add(nr["sym"].upper())
+
+            if has_multi_named or has_cross_release_conflict:
+                conflicted_genes.add(g)
+                conflict_quarantined_syms.update(conflicting_syms)
+                continue
+
+            # Clean non-conflicted locus: keep at most one unambiguous Entrez record
+            # (preferring the single named gene over identical-protein LOC* paralogs).
+            if len(named_rows) == 1:
+                selected_row_by_ens[g] = named_rows[0]
+            elif len(rows_g) == 1:
+                selected_row_by_ens[g] = rows_g[0]
+
+        # Record official NCBI symbols for hijack prevention across ALL loci
+        selected_ez_to_ens = {r["ez"]: g for g, r in selected_row_by_ens.items()}
+        for row in ncbi_rows:
+            sym = row["sym"]
+            if sym and sym != "-":
+                owner = selected_ez_to_ens.get(row["ez"]) or f"GeneID:{row['ez']}"
+                other_registry_official_syms[sym.upper()].add(owner)
+
+        # Populate Tier 2a (current official NCBI/VGNC symbol), Tier 2c (synonyms), and Entrez
+        # strictly for clean 1:1 non-conflicted genes (never classifying current symbols as withdrawn).
+        for g, row in selected_row_by_ens.items():
+            entrez = row["ez"]
+            sym = row["sym"]
+            if entrez.isdigit():
+                reg_entrez_cands[entrez].add(g)
+            if _is_valid_tier2_synonym(sym, is_withdrawn_official=True):
+                official_sym_cands[sym.upper()].add(g)
+                official_sym_orig[sym.upper()].add(sym)
+            for s in row["syns"]:
+                if _is_valid_tier2_synonym(s, is_withdrawn_official=False):
+                    reg_sym_cands[s.upper()].add(g)
+                    reg_sym_orig[s.upper()].add(s)
 
     def _is_hijacked_official_symbol(sym_up: str, target_gids: set[str]) -> bool:
         if _collides_with_other_official_locus(sym_up, target_gids):
             return True
         owners = other_registry_official_syms.get(sym_up)
-        if owners and bool(owners - target_gids):
-            return True
-        return False
+        return bool(owners and (owners - target_gids))
 
     # Assemble strictly unambiguous per-gene & per-PEG records
     gene_seq_gids: dict[str, set[str]] = defaultdict(set)
     gene_seq_syms: dict[str, set[str]] = defaultdict(set)
+    gene_official_syms: dict[str, set[str]] = defaultdict(set)
     gene_withdrawn_syms: dict[str, set[str]] = defaultdict(set)
     gene_reg_syms: dict[str, set[str]] = defaultdict(set)
     gene_entrez: dict[str, set[str]] = defaultdict(set)
     peg_paralog_seq_syms: dict[str, set[str]] = defaultdict(set)
     peg_paralog_seq_gids: dict[str, set[str]] = defaultdict(set)
 
-    ambiguous_symbols: set[str] = set()
+    ambiguous_symbols: set[str] = set(conflict_quarantined_syms)
     hijacks_blocked = 0
     ambiguous_gids = 0
 
     for ag, targets in seq_alias_gid_cands.items():
+        if targets & conflicted_genes:
+            ambiguous_gids += 1
+            continue
         if len(targets) == 1:
             gene_seq_gids[next(iter(targets))].add(ag)
         else:
@@ -570,11 +716,19 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
             else:
                 ambiguous_gids += 1
 
-    all_entrez_keys = set(seq_entrez_cands) | set(reg_entrez_cands)
-    for eid in all_entrez_keys:
-        t = seq_entrez_cands[eid] if eid in seq_entrez_cands else reg_entrez_cands[eid]
-        if len(t) == 1:
-            gene_entrez[next(iter(t))].add(eid)
+    if species == "dog":
+        # Dog Entrez IDs already passed strict 1:1 non-conflicted selection above (#980)
+        for eid, targets in reg_entrez_cands.items():
+            if len(targets) == 1:
+                g = next(iter(targets))
+                if g not in conflicted_genes:
+                    gene_entrez[g].add(eid)
+    else:
+        all_entrez_keys = set(seq_entrez_cands) | set(reg_entrez_cands)
+        for eid in all_entrez_keys:
+            t = seq_entrez_cands[eid] if eid in seq_entrez_cands else reg_entrez_cands[eid]
+            if len(t) == 1:
+                gene_entrez[next(iter(t))].add(eid)
 
     # Tier 0: canonical symbols
     for up, gids in canon_sym_to_genes_ci.items():
@@ -596,6 +750,9 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
     for up, gids in seq_alias_sym_cands.items():
         if up in claimed_ci or up in ambiguous_symbols:
             continue
+        if gids & conflicted_genes:
+            ambiguous_symbols.add(up)
+            continue
         if _is_hijacked_official_symbol(up, gids):
             hijacks_blocked += 1
             ambiguous_symbols.add(up)
@@ -615,9 +772,31 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
             else:
                 ambiguous_symbols.add(up)
 
-    # Tier 2a: official withdrawn / registry official symbols (high precision)
+    # Tier 2a: current official registry symbols (NCBI/VGNC or MGI Status == "O")
+    for up, gids in official_sym_cands.items():
+        if up in claimed_ci or up in ambiguous_symbols:
+            continue
+        if gids & conflicted_genes:
+            ambiguous_symbols.add(up)
+            continue
+        if _is_hijacked_official_symbol(up, gids):
+            hijacks_blocked += 1
+            ambiguous_symbols.add(up)
+            continue
+        if len(gids) == 1:
+            g = next(iter(gids))
+            for s in sorted(official_sym_orig[up]):
+                gene_official_syms[g].add(s)
+            claimed_ci.add(up)
+        else:
+            ambiguous_symbols.add(up)
+
+    # Tier 2b: genuinely withdrawn official symbols (MGI Status == "W")
     for up, gids in withdrawn_sym_cands.items():
         if up in claimed_ci or up in ambiguous_symbols:
+            continue
+        if gids & conflicted_genes:
+            ambiguous_symbols.add(up)
             continue
         if _is_hijacked_official_symbol(up, gids):
             hijacks_blocked += 1
@@ -631,9 +810,12 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
         else:
             ambiguous_symbols.add(up)
 
-    # Tier 2b: curated unambiguous registry synonyms
+    # Tier 2c: curated unambiguous registry synonyms
     for up, gids in reg_sym_cands.items():
         if up in claimed_ci or up in ambiguous_symbols:
+            continue
+        if gids & conflicted_genes:
+            ambiguous_symbols.add(up)
             continue
         if _is_hijacked_official_symbol(up, gids):
             hijacks_blocked += 1
@@ -670,11 +852,12 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
         for g in members:
             csyms = sorted(canonical_sym_by_gene.get(g, set()))
             ssyms = sorted(gene_seq_syms.get(g, set()))
+            osyms = sorted(gene_official_syms.get(g, set()))
             wsyms = sorted(gene_withdrawn_syms.get(g, set()))
             rsyms = sorted(gene_reg_syms.get(g, set()))
             sgids = sorted(gene_seq_gids.get(g, set()))
             eids = sorted(gene_entrez.get(g, set()))
-            all_g_syms = csyms + ssyms + wsyms + rsyms
+            all_g_syms = csyms + ssyms + osyms + wsyms + rsyms
             if any(_is_or_symbol(species, s) for s in all_g_syms):
                 or_gene_ids.add(g)
                 or_symbols.update(all_g_syms)
@@ -685,6 +868,8 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
                 rec["cs"] = csyms
             if ssyms:
                 rec["ss"] = ssyms
+            if osyms:
+                rec["os"] = osyms
             if wsyms:
                 rec["ws"] = wsyms
             if rsyms:
@@ -693,6 +878,8 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
                 rec["sg"] = sgids
             if eids:
                 rec["ez"] = eids
+            if g in conflicted_genes:
+                rec["ic"] = True
             gene_records.append(rec)
 
         ps = sorted(peg_paralog_seq_syms.get(r.entity_id, set()))
@@ -738,12 +925,18 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
             "canonical_symbols": sum(len(v) for v in canonical_sym_by_gene.values()),
             "alternate_isoform_aa21_hashes": total_alt_isoform_hashes,
             "exact_sequence_symbol_aliases": sum(len(v) for v in gene_seq_syms.values()),
-            "exact_sequence_peg_paralog_symbols": sum(len(v) for v in peg_paralog_seq_syms.values()),
+            "exact_sequence_peg_paralog_symbols": sum(
+                len(v) for v in peg_paralog_seq_syms.values()
+            ),
             "exact_sequence_gene_id_aliases": sum(len(v) for v in gene_seq_gids.values()),
-            "exact_sequence_peg_paralog_gene_ids": sum(len(v) for v in peg_paralog_seq_gids.values()),
+            "exact_sequence_peg_paralog_gene_ids": sum(
+                len(v) for v in peg_paralog_seq_gids.values()
+            ),
+            "registry_official_symbol_aliases": sum(len(v) for v in gene_official_syms.values()),
             "registry_withdrawn_symbol_aliases": sum(len(v) for v in gene_withdrawn_syms.values()),
             "registry_synonym_aliases": sum(len(v) for v in gene_reg_syms.values()),
             "unambiguous_entrez_ids": sum(len(v) for v in gene_entrez.values()),
+            "multi_locus_identity_conflicts": len(conflicted_genes),
             "non_target_official_symbol_hijacks_blocked": hijacks_blocked,
             "ambiguous_symbols_quarantined": len(ambiguous_symbols),
             "ambiguous_sequence_gene_ids_quarantined": ambiguous_gids,
@@ -757,9 +950,10 @@ def _build_species(species: str, cache_dir: Path, out_path: Path) -> dict:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     raw_bytes = json.dumps(payload, separators=(",", ":"), sort_keys=False).encode("utf-8")
-    with out_path.open("wb") as raw_fh, gzip.GzipFile(
-        filename="", mode="wb", fileobj=raw_fh, compresslevel=9, mtime=0
-    ) as gz_fh:
+    with (
+        out_path.open("wb") as raw_fh,
+        gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, compresslevel=9, mtime=0) as gz_fh,
+    ):
         gz_fh.write(raw_bytes)
 
     print(

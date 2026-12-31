@@ -144,6 +144,8 @@ def _normal_rna(species: Species, version: str):
                 row["member_gene_ids"][0]: row["canonical_symbols"][0]
                 for row in synonyms.entity_records.values()
                 if len(row["member_gene_ids"]) == len(row["canonical_symbols"]) == 1
+                and not row.get("identity_conflict")
+                and row["canonical_symbols"][0].upper() not in synonyms.ambiguous_symbols_ci
                 and len(row["entrez_gene_ids"]) <= 1
             }
         )

@@ -9,14 +9,18 @@ sequence-synonyms.json.gz`` records:
     whose full-length amino-acid translation is 100% identical to a canonical protein,
     including PEG-level paralog aliases (`exact_protein_sequence_peg_paralog`) when
     identical-sequence paralogs live inside the same PEG;
-  - Tier 2a (``registry_withdrawn_symbol``): unambiguous 1:1 official withdrawn symbols
-    from MGI / NCBI;
-  - Tier 2b (``registry_synonym``): curated, unambiguous 1:1 registry synonyms (with
+  - Tier 2a (``registry_official_symbol``): unambiguous 1:1 current official registry
+    symbols from MGI or NCBI/VGNC that differ from the canonical Ensembl GTF symbol;
+  - Tier 2b (``registry_withdrawn_symbol``): unambiguous 1:1 official withdrawn symbols
+    from MGI (``Status == "W"``);
+  - Tier 2c (``registry_synonym``): curated, unambiguous 1:1 registry synonyms (with
     non-coding/other-locus official symbols, pure digits, <=2-char nicknames, and
     EST/clone IDs blocked).
 
-Ambiguous cross-locus symbols and non-target official symbols (e.g. lncRNAs like H19
-or TR_C genes like Trac) are quarantined and never auto-mapped to another gene.
+Ambiguous cross-locus symbols, multi-locus/cross-release identity conflicts (e.g.
+canine CanFam3.1 chimeric ``ENSCAFG00000003020`` spanning ALB/AFP/AFM), and
+non-target official symbols (e.g. lncRNAs like H19 or TR_C genes like Trac) are
+quarantined and never auto-mapped across distinct loci.
 """
 
 from __future__ import annotations
@@ -279,11 +283,13 @@ def _build_human_synonym_index() -> SpeciesSynonymIndex:
             "canonical_symbols": tuple(sorted(set(canon_syms))),
             "exact_sequence_symbols": (),
             "exact_sequence_peg_paralog_symbols": (),
+            "registry_official_symbols": (),
             "registry_withdrawn_symbols": (),
             "registry_synonyms": (),
             "exact_sequence_gene_ids": (),
             "exact_sequence_peg_paralog_gene_ids": (),
             "entrez_gene_ids": (),
+            "identity_conflict": False,
         }
 
     # Ambiguous canonical symbols across >1 distinct human PEG
@@ -412,8 +418,9 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
     tier_rank = {
         "canonical_symbol": 0,
         "exact_protein_sequence_symbol": 1,
-        "registry_withdrawn_symbol": 2,
-        "registry_synonym": 3,
+        "registry_official_symbol": 2,
+        "registry_withdrawn_symbol": 3,
+        "registry_synonym": 4,
     }
 
     def _register_sym(sym: str, gid: str, tier: str) -> None:
@@ -437,11 +444,13 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
             rep_shas = ()
         all_canon_syms: list[str] = []
         all_seq_syms: list[str] = []
+        all_official_syms: list[str] = []
         all_withdrawn_syms: list[str] = []
         all_reg_syms: list[str] = []
         all_seq_gids: list[str] = []
         all_entrez: list[str] = []
         members: list[str] = []
+        has_identity_conflict = False
 
         for m in ent["m"]:
             gid = m["g"]
@@ -449,6 +458,8 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
             canonical_genes.add(gid)
             gene_to_entity[gid] = eid
             gene_id_map[gid] = (gid, "canonical_gene_id")
+            if m.get("ic"):
+                has_identity_conflict = True
 
             for sg in m.get("sg", ()):
                 gene_id_map.setdefault(sg, (gid, "exact_protein_sequence_gene_id"))
@@ -462,6 +473,9 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
             for s in m.get("ss", ()):
                 _register_sym(s, gid, "exact_protein_sequence_symbol")
                 all_seq_syms.append(s)
+            for s in m.get("os", ()):
+                _register_sym(s, gid, "registry_official_symbol")
+                all_official_syms.append(s)
             for s in m.get("ws", ()):
                 _register_sym(s, gid, "registry_withdrawn_symbol")
                 all_withdrawn_syms.append(s)
@@ -496,11 +510,13 @@ def load_species_synonyms(species: str) -> SpeciesSynonymIndex:
             "canonical_symbols": tuple(sorted(set(all_canon_syms))),
             "exact_sequence_symbols": tuple(sorted(set(all_seq_syms))),
             "exact_sequence_peg_paralog_symbols": paralog_syms,
+            "registry_official_symbols": tuple(sorted(set(all_official_syms))),
             "registry_withdrawn_symbols": tuple(sorted(set(all_withdrawn_syms))),
             "registry_synonyms": tuple(sorted(set(all_reg_syms))),
             "exact_sequence_gene_ids": tuple(sorted(set(all_seq_gids))),
             "exact_sequence_peg_paralog_gene_ids": paralog_gids,
             "entrez_gene_ids": tuple(sorted(set(all_entrez))),
+            "identity_conflict": has_identity_conflict,
         }
 
     return SpeciesSynonymIndex(
