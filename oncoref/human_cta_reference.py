@@ -3,15 +3,15 @@
 
 import gzip
 import json
-from importlib.resources import files
 
+from . import reference_data
 from .reference_identity import ReferenceIdentity, _identity
 from .species_assets import registered_references
 
 
 def human_cta_reference():
     """Read the verified sequence-backed mapping without downloads or indexes."""
-    path = files("oncoref").joinpath("data/species/human/cta-reference-mappings.json.gz")
+    path = reference_data.bundled_or_managed_path("human-cta-reference-mappings")
     record = json.loads(gzip.decompress(path.read_bytes()))
     if set(record) != {
         "schema",

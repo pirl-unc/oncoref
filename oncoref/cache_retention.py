@@ -345,7 +345,7 @@ def _collect_reference_entries(*, keep_current: bool, keep_set: set[str]) -> lis
                 continue
             ver = vdir.name
             lock_candidates = [
-                *vdir.glob(".*.lock"),
+                *vdir.rglob(".*.lock"),
                 source_dir / f".{ver}.lock",
                 vdir / ".oncoref.lock",
             ]

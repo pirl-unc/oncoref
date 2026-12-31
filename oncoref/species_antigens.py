@@ -607,9 +607,10 @@ def nomination_aliases(species) -> tuple[tuple[str, str, tuple[str, ...]], ...]:
     """
     selected = resolve_species(species)
     if selected.taxon_id == 9606:
+        from . import reference_data
         from ._legacy.cta_sources import _cta_frame
 
-        ref_path = files("oncoref").joinpath("data/species/human/cta-reference-mappings.json.gz")
+        ref_path = reference_data.bundled_or_managed_path("human-cta-reference-mappings")
         mappings = json.loads(gzip.decompress(ref_path.read_bytes()))["mappings"]
         cta_df = _cta_frame()
         if not {"Ensembl_Gene_ID", "Symbol"} <= set(cta_df.columns):

@@ -1,11 +1,14 @@
 """Run identity compatibility tests against an extracted source distribution."""
 
 import os
+import re
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+_HISTORICAL_REPLAY_RE = re.compile(r"^tests/fixtures/(?:cta|release)-[^/]+-inputs/")
 
 archive_path = Path(sys.argv[1]).resolve()
 with TemporaryDirectory(prefix="oncoref-609-sdist-") as directory:
@@ -19,7 +22,10 @@ with TemporaryDirectory(prefix="oncoref-609-sdist-") as directory:
         .split("\0")
     )
     for name in filter(None, tracked):
-        assert (root / name).read_bytes() == (checkout / name).read_bytes(), name
+        if _HISTORICAL_REPLAY_RE.match(name):
+            assert not (root / name).exists(), f"Historical replay fixture leaked into sdist: {name}"
+        else:
+            assert (root / name).read_bytes() == (checkout / name).read_bytes(), name
     env = dict(os.environ)
     env.pop("PYTHONPATH", None)
     env["PYENSEMBL_CACHE_DIR"] = str(Path(directory) / "cache")

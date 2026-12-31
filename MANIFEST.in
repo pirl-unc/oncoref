@@ -5,13 +5,20 @@
 recursive-include scripts *.py
 recursive-include tests *.py
 recursive-include tests/js *.cjs
-recursive-include tests/fixtures *.json *.csv *.gz *.yaml
-# Released bytes of receipt-bound files, kept whole: they are compared by hash.
-recursive-include tests/fixtures/release-1.37-inputs *
-recursive-include tests/fixtures/release-1.49-inputs *
+recursive-include tests/fixtures/gene-identity *.json
 recursive-include tests/fixtures/human-cta-reference *.gz
+include tests/fixtures/reference-identity-v1.json
+include tests/fixtures/cta-default-1.8.205.csv
 recursive-include tests/data/normal-expression *.tsv
 recursive-include tests/data/pfizer-assignments *.json *.gz *.tsv *.md
+# Historical release-replay snapshots stay in Git rather than PyPI sdists (#977).
+prune tests/fixtures/cta-1.21-inputs
+prune tests/fixtures/cta-1.31-inputs
+prune tests/fixtures/release-1.37-inputs
+prune tests/fixtures/release-1.38-inputs
+prune tests/fixtures/release-1.39-inputs
+prune tests/fixtures/release-1.48-inputs
+prune tests/fixtures/release-1.49-inputs
 recursive-exclude oncoref/data/cancer-reference-expression *
 recursive-exclude oncoref/data/cancer-reference-expression-percentiles *
 recursive-exclude oncoref/data/cancer-reference-expression-representatives *

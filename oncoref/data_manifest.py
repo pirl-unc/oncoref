@@ -252,10 +252,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
         "expression",
         "Tumor-localized CT83 expression by histology and assay, Figure 4",
     ),
-    "transcript-selection": (
-        "protein",
-        "Pinned MANE/canonical representative decisions, exact versions, evidence holds and support flags",
-    ),
     "gene-knowledge": (
         "protein",
         "Reviewed gene findings with exact identities, tissue/state, evidence limits and screening consequences",
@@ -263,10 +259,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
     "normal-induction-evidence": (
         "expression",
         "Cited normal induction contexts; qualitative reproductive-association counterevidence",
-    ),
-    "external-ihc-evidence": (
-        "protein",
-        "categorical external staining observations, source evidence, reagent identity and explicit validation gaps",
     ),
     "hpa-cancer-crosswalk": ("hpa", "IHC/RNA cancer correspondence and scope limitations"),
     "hpa-cancer-rna-cohorts": ("hpa", "HPA TCGA/validation RNA labels and sample counts"),
@@ -277,10 +269,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
     "rna-protein-hpa-prior-sources": (
         "protein-calibration",
         "checksum-pinned HPA v23 RNA and normal-tissue IHC weak-prior sources",
-    ),
-    "rna-protein-hpa-priors": (
-        "protein-calibration",
-        "gene-specific HPA v23 normal-tissue RNA/IHC weak priors",
     ),
     "rna-protein-calibration-samples": (
         "protein-calibration",
@@ -387,14 +375,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
         "cta-evidence",
         "reference-bound reviewed CTA findings, acceptance status, citations and limitations",
     ),
-    "cta-research-gene-sets": (
-        "cta",
-        "historical 215-gene expression/clinical research shortlist; see cta-membership-gene-sets for biological membership",
-    ),
-    "cta-selection-human": (
-        "cta",
-        "current research selection across the full human protein-group reference, with decisions, member identities and retained flags",
-    ),
     "cta-selection-sources": (
         "cta-evidence",
         "species-scoped evidence roles, native units, source integration status and coverage gaps",
@@ -402,14 +382,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
     "cta-protein-universe": (
         "cta-evidence",
         "coding or established-ncORF status per gene, the stage-0 universe for CTA selection, with evidence and exclusion reason",
-    ),
-    "target-selection": (
-        "cta",
-        "Cancer and Reproductive Antigen catalog for every human protein record, with set memberships, evidence receipts and paper links",
-    ),
-    "host-exposure": (
-        "cta-evidence",
-        "per-compartment host RNA/protein observations and coverage, independent of antigen membership and explicit tissue-loss choices",
     ),
     "tissue-marker-panels": (
         "expression-qc",
@@ -519,10 +491,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
         "cta-evidence",
         "isobaric (I==L) tryptic-peptide MS paralog sharing audit for CTAGE1/MIA2, TGM4/TGM2, and SPATA31A3/SPATA31C (#769)",
     ),
-    "baseline-2026-11-20-deltas": (
-        "cta-evidence",
-        "compact row-level delta reconstructing the 2026-11-20.2 human baseline catalog from the promoted catalog (#775)",
-    ),
     "gtex-deconvolution-anchors": (
         "cta-evidence",
         "auto-selected lineage-disjoint high-specificity GTEx v11 tissue anchor genes (#778)",
@@ -550,10 +518,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
     "gtex-donor-age": (
         "cta-evidence",
         "open-access GTEx v11 donor age brackets (20-29..70-79) and reproductive-age (20-49) indicator",
-    ),
-    "human-adult-oocyte-follicle-rna": (
-        "cta-evidence",
-        "stage-replicated adult human reproductive-age oocyte and granulosa linear TPMs (GSE107746, PMID:30472193)",
     ),
     "developmental-evidence": (
         "cta-evidence",
@@ -652,10 +616,6 @@ CANCERDATA_ORIGINATED: dict[str, tuple[str, str]] = {
     "representative-source-adjudications": (
         "expression",
         "reviewed source-sample roles and benchmark eligibility for representative artifacts",
-    ),
-    "ncbi-entrez-gene-mappings": (
-        "gene-id",
-        "filtered NCBI Entrez/GeneID -> canonical Ensembl gene mappings",
     ),
     "tissue-burden-map": ("ontology", "primary_tissue -> anatomic burden category"),
     "family-burden-map": ("ontology", "registry family -> burden category (fallback)"),
@@ -1039,6 +999,62 @@ EXTERNALIZED_ORIGINATED: dict[str, tuple[str, str]] = {
         "protein",
         "verified Ensembl 98 CanFam3.1 canine protein occurrence table for PEG grouping and PeptideIndex subtraction",
     ),
+    "target-selection": (
+        "cta",
+        "Cancer and Reproductive Antigen catalog for every human protein record, with set memberships, evidence receipts and paper links",
+    ),
+    "human-cta-reference-mappings": (
+        "cta-evidence",
+        "Sequence-backed Ensembl 115 human CTA reference mappings",
+    ),
+    "transcript-selection": (
+        "protein",
+        "Pinned MANE/canonical representative decisions, exact versions, evidence holds and support flags",
+    ),
+    "mouse-sequence-synonyms": (
+        "gene-id",
+        "Ensembl 115 GRCm39 murine protein-sequence and MGI/NCBI registry synonym index",
+    ),
+    "cta-selection-human": (
+        "cta",
+        "current research selection across the full human protein-group reference, with decisions, member identities and retained flags",
+    ),
+    "dog-sequence-synonyms": (
+        "gene-id",
+        "Ensembl 98 CanFam3.1 canine protein-sequence and VGNC/NCBI registry synonym index",
+    ),
+    "ncbi-entrez-gene-mappings": (
+        "gene-id",
+        "filtered NCBI Entrez/GeneID -> canonical Ensembl gene mappings",
+    ),
+    "human-adult-oocyte-follicle-rna": (
+        "cta-evidence",
+        "stage-replicated adult human reproductive-age oocyte and granulosa linear TPMs (GSE107746, PMID:30472193)",
+    ),
+    "rna-protein-hpa-priors": (
+        "protein-calibration",
+        "gene-specific HPA v23 normal-tissue RNA/IHC weak priors",
+    ),
+    "cta-literature": (
+        "cta-evidence",
+        "Cited CTA literature review registry, source roles, and protein-paper attestations",
+    ),
+    "baseline-2026-11-20-deltas": (
+        "cta-evidence",
+        "compact row-level delta reconstructing the 2026-11-20.2 human baseline catalog from the promoted catalog (#775)",
+    ),
+    "cta-research-gene-sets": (
+        "cta",
+        "historical 215-gene expression/clinical research shortlist; see cta-membership-gene-sets for biological membership",
+    ),
+    "host-exposure": (
+        "cta-evidence",
+        "per-compartment host RNA/protein observations and coverage, independent of antigen membership and explicit tissue-loss choices",
+    ),
+    "external-ihc-evidence": (
+        "protein",
+        "categorical external staining observations, source evidence, reagent identity and explicit validation gaps",
+    ),
 }
 
 
@@ -1066,17 +1082,26 @@ def package_data_size_audit() -> pd.DataFrame:
 
     import pandas as pd
 
+    from . import reference_data
+
+    externalized_by_rel = {
+        str(reference_data.REFERENCE_SOURCES[name]["filename"]): name
+        for name in EXTERNALIZED_ORIGINATED
+        if name in reference_data.REFERENCE_SOURCES
+    }
     data_root = Path(__file__).resolve().parent / "data"
     rows = []
     for path in sorted(p for p in data_root.rglob("*") if p.is_file()):
         rel = path.relative_to(data_root).as_posix()
         stem = _stem_for_data_file(rel)
         size_bytes = path.stat().st_size
-        shipped_in_wheel = (stem not in EXTERNALIZED_ORIGINATED) or (
-            rel.endswith(".json") and not rel.endswith(".json.gz")
-        )
+        external_key = externalized_by_rel.get(rel)
+        shipped_in_wheel = external_key is None
 
-        if stem in WHEEL:
+        if external_key is not None:
+            bucket = "EXTERNALIZED_ORIGINATED"
+            category = EXTERNALIZED_ORIGINATED[external_key][0]
+        elif stem in WHEEL:
             bucket = "WHEEL"
             category = WHEEL[stem][0]
         elif stem in CANCERDATA_ORIGINATED:
@@ -1112,7 +1137,9 @@ def package_data_size_audit() -> pd.DataFrame:
             )
         else:
             tier = "core_runtime"
-            packaging = "keep_in_wheel"
+            packaging = (
+                "externalized_reference_release" if not shipped_in_wheel else "keep_in_wheel"
+            )
 
         rows.append(
             {

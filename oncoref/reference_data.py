@@ -408,8 +408,8 @@ def download(
         is_raw_file = spec.get("archive_format") == "file"
         try:
             with tempfile.TemporaryDirectory(prefix=".hpa-", dir=dest.parent) as staging:
-                tmp_zip = Path(staging) / (spec["filename"] + ".zip.part")
-                tmp_tsv = Path(staging) / (spec["filename"] + ".part")
+                tmp_zip = Path(staging) / (dest.name + ".zip.part")
+                tmp_tsv = Path(staging) / (dest.name + ".part")
                 try:
                     _downloads.fetch_file(
                         url,
@@ -650,7 +650,7 @@ def pinned_path(name: str, version: str, *, import_path: str | Path | None = Non
         if not _matches_pin(source, pin):
             raise ReferenceDataError(f"Reference import does not match {name}/{version}")
         with tempfile.TemporaryDirectory(prefix=".reference-", dir=dest.parent) as staging:
-            candidate = Path(staging) / spec["filename"]
+            candidate = Path(staging) / dest.name
             shutil.copyfile(source, candidate)
             if not _matches_pin(candidate, pin):
                 raise ReferenceDataError("Reference changed during materialization")

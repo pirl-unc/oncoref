@@ -30,6 +30,7 @@ from . import (
     cta_policy,
     cta_provenance,
     gene_knowledge,
+    reference_data,
     tcr_trials,
 )
 
@@ -161,7 +162,7 @@ def _build_unmapped_records() -> list[dict]:
 
 
 def _load_target_selection_gene_index() -> dict[str, tuple[str, str, str, str]]:
-    raw = files("oncoref").joinpath("data/target-selection.csv.gz").read_bytes()
+    raw = reference_data.bundled_or_managed_path("target-selection").read_bytes()
     text = gzip.decompress(raw).decode("utf-8")
     index: dict[str, tuple[str, str, str, str]] = {}
     for row in csv.DictReader(io.StringIO(text)):

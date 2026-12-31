@@ -26,7 +26,7 @@ from importlib.resources import files
 
 import pandas as pd
 
-from . import gtex
+from . import gtex, reference_data
 from .load_dataset import get_data
 
 ADULT_FOLLICLE_PANEL_ID = "oncoref.human-adult-oocyte-follicle-rna.2026-11-26.1"
@@ -39,10 +39,10 @@ def _sha256_bytes(payload: bytes) -> str:
 @cache
 def _verified_follicle_payload() -> tuple[pd.DataFrame, dict]:
     data_root = files("oncoref").joinpath("data")
-    csv_res = data_root.joinpath("human-adult-oocyte-follicle-rna.csv.gz")
+    csv_path = reference_data.bundled_or_managed_path("human-adult-oocyte-follicle-rna")
     json_res = data_root.joinpath("human-adult-oocyte-follicle-rna.json")
     receipt = json.loads(json_res.read_text(encoding="utf-8"))
-    if _sha256_bytes(csv_res.read_bytes()) != receipt["sha256"]:
+    if _sha256_bytes(csv_path.read_bytes()) != receipt["sha256"]:
         raise ValueError(
             "human-adult-oocyte-follicle-rna.csv.gz does not match its SHA-256 receipt"
         )

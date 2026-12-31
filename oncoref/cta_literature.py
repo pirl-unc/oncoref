@@ -18,6 +18,8 @@ from importlib.resources import files
 
 import pandas as pd
 
+from . import reference_data
+
 # Uses describe the claim's role in curation, never automatic set admission.
 PAPER_USES = {
     "cta": "cta_nomination",
@@ -71,7 +73,7 @@ NOMINATION_SOURCE_TAGS = frozenset(
 
 @lru_cache(maxsize=1)
 def _cached_registry() -> dict:
-    payload = files("oncoref").joinpath("data/cta-literature.json.gz").read_bytes()
+    payload = reference_data.bundled_or_managed_path("cta-literature").read_bytes()
     return json.loads(gzip.decompress(payload))
 
 
